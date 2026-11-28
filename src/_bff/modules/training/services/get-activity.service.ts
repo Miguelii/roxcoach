@@ -2,7 +2,7 @@ import 'server-only'
 
 import type { User } from '@supabase/supabase-js'
 import { Effect } from 'effect'
-import { zoneBoundsBpm } from '@/_bff/core/constants/hr-zones.constants'
+import { zoneBoundsBpm, type HrZoneBounds } from '@/_bff/core/constants/hr-zones.constants'
 import { createDBServerClient } from '@/_bff/core/db'
 import { ErrorCode } from '@/_bff/lib/error-codes'
 import { CreateSbClientError, type ProfileQueryError } from '@/_bff/lib/errors'
@@ -12,6 +12,7 @@ import { STRENGTH_COMPARISON_HISTORY } from '@/_bff/core/constants/progress.cons
 import { buildStrengthComparison } from '@/_bff/modules/training/helpers/build-strength-comparison.helper'
 import {
     selectActivityById,
+    selectHrHistogram,
     selectHrSeries,
     selectStrengthWorkoutsBefore,
 } from '@/_bff/modules/training/repositories/activities.repository'
@@ -21,8 +22,7 @@ import {
     selectStrengthSets,
 } from '@/_bff/modules/training/repositories/strength-sets.repository'
 import type { ExerciseComparisonDTO } from '@/_bff/modules/training/types'
-import type { HrSeriesDTO } from '@/_bff/modules/training/types/progress'
-import type { HrZoneBounds } from '@/_bff/core/constants/hr-zones.constants'
+import type { HrHistogram, HrSeriesDTO } from '@/_bff/modules/training/types/progress'
 
 type GetActivityOptions = { withComparisons?: boolean; withHeartRate?: boolean }
 
@@ -92,19 +92,35 @@ export const getActivity = Effect.fn('getActivity')(function* (
         })
     }
 
-    // Only a free activity shows the heart rate chart, so only it reads the series and the zones.
+    // A free activity reads its series (chart and zones, stationary time included); a run reads its
+    // histogram (zones from moving time, which Zepp imports have too). The rest read neither.
     let hrSeries: HrSeriesDTO | null = null
-    let hrZoneBounds: HrZoneBounds[] | null = null
+    let hrHistogram: HrHistogram | null = null
+    let hasHeartRate = false
     if (options.withHeartRate !== false && activity.category === 'other') {
         const stored = yield* selectHrSeries(supabase, user.id, id)
         if (stored !== null) {
             hrSeries = { stepS: stored.step_s, points: stored.points }
-            if (stored.points.length > 0) {
-                const profile = yield* deps.getProfile(user)
-                hrZoneBounds = zoneBoundsBpm(profile)
-            }
+            hasHeartRate = stored.points.length > 0
         }
     }
+    if (options.withHeartRate !== false && activity.category === 'run') {
+        hrHistogram = yield* selectHrHistogram(supabase, user.id, id)
+        hasHeartRate = (hrHistogram?.bins.length ?? 0) > 0
+    }
+    let hrZoneBounds: HrZoneBounds[] | null = null
+    if (hasHeartRate) {
+        const profile = yield* deps.getProfile(user)
+        hrZoneBounds = zoneBoundsBpm(profile)
+    }
 
-    return { activity, laps, strengthSets, strengthComparisons, hrSeries, hrZoneBounds }
+    return {
+        activity,
+        laps,
+        strengthSets,
+        strengthComparisons,
+        hrSeries,
+        hrHistogram,
+        hrZoneBounds,
+    }
 })

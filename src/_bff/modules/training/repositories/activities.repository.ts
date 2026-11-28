@@ -213,6 +213,33 @@ export const selectHrSeries = Effect.fn('selectHrSeries')(function* (
     return parseHrSeries(data?.hr_series ?? null)
 })
 
+// The stored heart rate histogram of one activity; a malformed value reads as not computed.
+export const selectHrHistogram = Effect.fn('selectHrHistogram')(function* (
+    supabase: TrainingClient,
+    userId: string,
+    id: string
+) {
+    const { data, error } = yield* Effect.tryPromise({
+        try: () =>
+            supabase
+                .from(DbTables.ACTIVITIES)
+                .select(selectColumns(DbTables.ACTIVITIES, ['hr_histogram']))
+                .eq('id', id)
+                .eq('user_id', userId)
+                .is('deleted_at', null)
+                .maybeSingle(),
+        catch: (cause) =>
+            new ActivityQueryError({
+                cause: String(cause),
+                error_hash: ErrorCode.TRAINING_HR_HISTOGRAM_SELECT,
+            }),
+    })
+
+    if (error) return yield* queryError(error, ErrorCode.TRAINING_HR_HISTOGRAM_SELECT_ERR)
+
+    return parseHrHistogram(data?.hr_histogram ?? null)
+})
+
 const writeError = (error: ReturnedError, error_hash: ErrorCode) =>
     new ActivityWriteError({ cause: `${error.code}: ${error.message}`, error_hash })
 
