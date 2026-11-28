@@ -1,6 +1,6 @@
 # Free activity heart rate page
 
-Status: design, approved approach A. Binding once approved, together with the specs it amends:
+Status: implemented (migration `0027`). Binding, together with the specs it amends:
 [manual-upload.md](manual-upload.md), [database.md](database.md),
 [dashboard-progress.md](dashboard-progress.md) (backfill) and [ux-design.md](ux-design.md).
 
