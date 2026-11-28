@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { IconChevronDown, IconRefresh } from '@tabler/icons-react'
 import { Loader2Icon } from 'lucide-react'
 import { buttonVariants } from '@/components/ui/button'
-import { PopoverDrawer } from '@/components/ui/popover-drawer'
+import { POPOVER_DRAWER_ROW_CLASSES, PopoverDrawer } from '@/components/ui/popover-drawer'
 import { formatDateTime } from '@/lib/formatters'
 import type { SyncSource } from '@/lib/sync-source'
 import { cn } from '@/lib/utils'
@@ -18,9 +18,6 @@ type RowProps = {
     source: SyncSource
     onSync: (source: SyncSource) => void
 }
-
-const ROW_CLASSES =
-    'flex min-h-11 w-full items-center gap-3 rounded-[var(--radius-surface-inner)] px-3 py-2 text-left text-sm transition-colors duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-muted focus-visible:bg-muted focus-visible:outline-none disabled:pointer-events-none disabled:opacity-60 md:min-h-10 motion-reduce:transition-none'
 
 function RowText({ source, detail }: { source: SyncSource; detail: string }) {
     return (
@@ -44,7 +41,7 @@ function SourceRow({ source, onSync }: RowProps) {
         <button
             type="button"
             data-testid={testId}
-            className={ROW_CLASSES}
+            className={POPOVER_DRAWER_ROW_CLASSES}
             disabled={unavailable || source.isSyncing}
             onClick={() => onSync(source)}
         >

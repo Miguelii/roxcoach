@@ -29,6 +29,14 @@ const done = { type: 'done' }
 
 const noop = () => {}
 
+// jsdom has no matchMedia; `useIsMobile` reads it to pick a popover or a drawer.
+const setPhoneScreen = (phone: boolean) =>
+    Object.defineProperty(window, 'matchMedia', {
+        configurable: true,
+        writable: true,
+        value: () => ({ matches: phone, addEventListener: noop, removeEventListener: noop }),
+    })
+
 type HarnessProps = {
     send?: (body: SendBody, signal: AbortSignal) => Promise<Response>
     loadMessages?: (
@@ -36,7 +44,7 @@ type HarnessProps = {
     ) => Promise<
         { id: string; role: 'user' | 'assistant'; content: string; model: string | null }[]
     >
-    conversations?: { id: string; title: string; updatedAt: string }[]
+    conversations?: { id: string; title: string | null; updatedAt: string }[]
     onDelete?: (id: string) => void
     startOpen?: boolean
     voiceDeps?: VoiceDeps
@@ -100,6 +108,7 @@ const type = (value: string) =>
 
 describe('CoachChatView', () => {
     beforeEach(() => {
+        setPhoneScreen(false)
         mocks.toastError.mockClear()
     })
 
@@ -464,6 +473,11 @@ describe('CoachChatView', () => {
             { id: 'c2', title: 'Hyrox plan', updatedAt: '2026-11-18T10:00:00Z' },
         ]
 
+        const openMenu = async () => {
+            fireEvent.click(screen.getByTestId('coach-menu-trigger'))
+            return screen.findByTestId('coach-menu')
+        }
+
         it('lists conversations and opens one, loading its messages with a skeleton', async () => {
             let resolve!: (
                 v: { id: string; role: 'user' | 'assistant'; content: string; model: null }[]
@@ -475,12 +489,15 @@ describe('CoachChatView', () => {
                     })
             )
             render(<Harness conversations={conversations} loadMessages={loadMessages} />)
-            fireEvent.click(screen.getByTestId('coach-menu-trigger'))
+            await openMenu()
             const items = screen.getAllByTestId('coach-history-item')
-            expect(items.map((i) => i.textContent)).toEqual(['Pacing talk', 'Hyrox plan'])
+            expect(
+                items.map((i) => within(i).getByTestId('coach-history-title').textContent)
+            ).toEqual(['Pacing talk', 'Hyrox plan'])
+            expect(within(items[0]!).getByTestId('coach-history-date')).not.toBeEmptyDOMElement()
             fireEvent.click(within(items[1]!).getByTestId('coach-history-open'))
             expect(loadMessages).toHaveBeenCalledWith('c2')
-            expect(screen.queryByTestId('coach-menu')).not.toBeInTheDocument()
+            await waitFor(() => expect(screen.queryByTestId('coach-menu')).not.toBeInTheDocument())
             await waitFor(() =>
                 expect(screen.getByTestId('coach-history-skeleton')).toBeInTheDocument()
             )
@@ -493,6 +510,40 @@ describe('CoachChatView', () => {
             expect(screen.queryByTestId('coach-history-skeleton')).not.toBeInTheDocument()
         })
 
+        it('names an untitled conversation', async () => {
+            render(
+                <Harness
+                    conversations={[{ id: 'c3', title: null, updatedAt: '2026-11-19T10:00:00Z' }]}
+                />
+            )
+            await openMenu()
+            expect(screen.getByTestId('coach-history-title')).toHaveTextContent(
+                'Untitled conversation'
+            )
+        })
+
+        it('closes on a click outside it and keeps the panel open', async () => {
+            render(<Harness conversations={conversations} />)
+            await openMenu()
+            const outside = screen.getByTestId('coach-messages')
+            fireEvent.pointerDown(outside)
+            fireEvent.mouseDown(outside)
+            fireEvent.pointerUp(outside)
+            fireEvent.mouseUp(outside)
+            fireEvent.click(outside)
+            await waitFor(() => expect(screen.queryByTestId('coach-menu')).not.toBeInTheDocument())
+            expect(screen.getByTestId('coach-panel')).toBeInTheDocument()
+        })
+
+        it('closes on Escape and keeps the panel open', async () => {
+            render(<Harness conversations={conversations} />)
+            await openMenu()
+            fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' })
+            await waitFor(() => expect(screen.queryByTestId('coach-menu')).not.toBeInTheDocument())
+            expect(screen.getByTestId('coach-panel')).toBeInTheDocument()
+            expect(screen.queryByTestId('coach-launcher')).not.toBeInTheDocument()
+        })
+
         it('starts a new conversation', async () => {
             const send = vi.fn().mockResolvedValue(streamOf(ndjson(meta, text('a'), done)))
             render(<Harness send={send} conversations={conversations} />)
@@ -500,33 +551,53 @@ describe('CoachChatView', () => {
             await waitFor(() =>
                 expect(screen.getByTestId('coach-message-assistant')).toBeInTheDocument()
             )
-            fireEvent.click(screen.getByTestId('coach-menu-trigger'))
+            await openMenu()
             fireEvent.click(screen.getByTestId('coach-new-conversation'))
             expect(screen.queryByTestId('coach-message-assistant')).not.toBeInTheDocument()
             expect(screen.getByTestId('coach-empty')).toBeInTheDocument()
         })
 
-        it('deletes only after the inline confirmation, and cancel keeps it', () => {
+        it('deletes only after the confirmation dialog, and cancel keeps it', async () => {
             const onDelete = vi.fn()
             render(<Harness conversations={conversations} onDelete={onDelete} />)
-            fireEvent.click(screen.getByTestId('coach-menu-trigger'))
+            await openMenu()
             const first = screen.getAllByTestId('coach-history-item')[0]!
             fireEvent.click(within(first).getByTestId('coach-history-delete'))
+            await screen.findByTestId('coach-delete-dialog')
+            expect(screen.getByTestId('coach-delete-description')).toHaveTextContent(
+                '"Pacing talk" and its messages will be deleted'
+            )
             expect(onDelete).not.toHaveBeenCalled()
             fireEvent.click(screen.getByTestId('coach-delete-cancel'))
+            await waitFor(() =>
+                expect(screen.queryByTestId('coach-delete-dialog')).not.toBeInTheDocument()
+            )
             expect(onDelete).not.toHaveBeenCalled()
+
+            await openMenu()
             fireEvent.click(
                 within(screen.getAllByTestId('coach-history-item')[0]!).getByTestId(
                     'coach-history-delete'
                 )
             )
-            fireEvent.click(screen.getByTestId('coach-delete-confirm'))
+            fireEvent.click(await screen.findByTestId('coach-delete-confirm'))
             expect(onDelete).toHaveBeenCalledWith('c1')
+            expect(screen.getByTestId('coach-panel')).toBeInTheDocument()
         })
 
-        it('shows loading and empty states', () => {
+        it('is a popover on a wide screen and a bottom drawer on a phone', async () => {
+            const { unmount } = render(<Harness conversations={conversations} />)
+            expect(await openMenu()).toHaveAttribute('data-presentation', 'popover')
+            unmount()
+
+            setPhoneScreen(true)
+            render(<Harness conversations={conversations} />)
+            expect(await openMenu()).toHaveAttribute('data-presentation', 'drawer')
+        })
+
+        it('shows loading and empty states', async () => {
             const { rerender } = render(<Harness />)
-            fireEvent.click(screen.getByTestId('coach-menu-trigger'))
+            await openMenu()
             expect(screen.getByTestId('coach-history-loading')).toBeInTheDocument()
             rerender(<Harness conversations={[]} />)
             expect(screen.getByTestId('coach-history-empty')).toBeInTheDocument()

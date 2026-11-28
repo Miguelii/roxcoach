@@ -34,18 +34,33 @@ describe('buildCoachSystemPrompt', () => {
         expect(prompt).toContain('drop the jokes on injury')
     })
 
-    it('prompt counts fast runs as hard and uses the open weekly goals', () => {
-        expect(prompt.toLowerCase()).toContain('runs typed fast count as hard')
-        expect(prompt).toContain('open weekly goals')
+    it('takes race pace and HR targets from the data', () => {
+        expect(prompt).toContain('race pace and HR targets from the data')
+        expect(prompt).toContain('describe the intensity by feel')
     })
 
-    it('includes the running sessions library and the weekly hard-session cap', () => {
+    it('includes the running sessions library', () => {
         expect(prompt).toContain('Running sessions library')
         expect(prompt).toContain('4x4 Norwegian method')
         expect(prompt).toContain('5x1 km at race pace with 90 s rest')
         expect(prompt).toContain('faster than the 1 km race pace')
-        expect(prompt).toContain('At most 2 hard running sessions per week')
         expect(prompt).toContain('you may suggest other sessions')
+    })
+
+    it('caps hard runs with the fast runs goal and falls back to 2', () => {
+        expect(prompt).toContain('Weekly planning:')
+        expect(prompt).not.toContain('At most 2 hard running sessions')
+        expect(prompt).toContain('Runs typed fast count as hard runs')
+        expect(prompt).toContain('cap of hard runs is the fast runs goal')
+        expect(prompt).toContain('When no fast runs goal is set, the cap is 2')
+        expect(prompt).toContain('Never suggest hard runs on consecutive days')
+        expect(prompt).toContain('including hard runs that are not typed fast')
+    })
+
+    it('follows the open weekly goals and only warns about heavy ones', () => {
+        expect(prompt).toContain('open weekly goals')
+        expect(prompt).toContain("weekly goals are the athlete's choice: follow them")
+        expect(prompt).toContain('say so briefly and still respect it')
     })
 
     it('has no em-dash', () => {

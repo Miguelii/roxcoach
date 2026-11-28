@@ -18,6 +18,7 @@ type Props = {
     trigger: {
         testId: string
         className: string
+        ariaLabel?: string
         ariaBusy?: boolean
         children: ReactNode
     }
@@ -25,8 +26,14 @@ type Props = {
     title: string
     description: string
     testId: string
+    // Which edge of the button the popover lines up with on a wide screen.
+    align?: 'start' | 'end'
     children: ReactNode
 }
+
+// A full width, touch sized row for the buttons listed inside the popover or drawer.
+export const POPOVER_DRAWER_ROW_CLASSES =
+    'flex min-h-11 w-full items-center gap-3 rounded-[var(--radius-surface-inner)] px-3 py-2 text-left text-sm transition-colors duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-muted focus-visible:bg-muted focus-visible:outline-none disabled:pointer-events-none disabled:opacity-60 md:min-h-10 motion-reduce:transition-none'
 
 // A list that opens under its button in a popover on a wide screen and, on a phone, as a drawer
 // from the bottom, like the other sheets of the app.
@@ -37,6 +44,7 @@ export function PopoverDrawer({
     title,
     description,
     testId,
+    align = 'start',
     children,
 }: Props) {
     const isMobile = useIsMobile()
@@ -48,6 +56,7 @@ export function PopoverDrawer({
                     type="button"
                     data-testid={trigger.testId}
                     aria-haspopup="dialog"
+                    aria-label={trigger.ariaLabel}
                     aria-busy={trigger.ariaBusy}
                     className={trigger.className}
                     onClick={() => onOpenChange(true)}
@@ -77,6 +86,7 @@ export function PopoverDrawer({
         <Popover open={open} onOpenChange={onOpenChange}>
             <PopoverTrigger
                 data-testid={trigger.testId}
+                aria-label={trigger.ariaLabel}
                 aria-busy={trigger.ariaBusy}
                 className={trigger.className}
             >
@@ -84,7 +94,7 @@ export function PopoverDrawer({
             </PopoverTrigger>
             <PopoverContent
                 side="bottom"
-                align="start"
+                align={align}
                 data-testid={testId}
                 data-presentation="popover"
                 className="w-72 p-1.5"
