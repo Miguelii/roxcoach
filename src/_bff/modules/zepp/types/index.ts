@@ -33,7 +33,10 @@ export type ZeppHistory = { summaries: ZeppRunSummary[]; next: number }
 
 // The Roxcoach activity of a Zepp run. The histograms are built from `samples` by the training
 // import, which owns that logic.
-export type AdaptedActivity = Omit<ParsedActivity, 'format' | 'hrHistogram' | 'paceHistogram'> & {
+export type AdaptedActivity = Omit<
+    ParsedActivity,
+    'format' | 'hrHistogram' | 'paceHistogram' | 'hrSeries'
+> & {
     samples: HrSample[]
 }
 

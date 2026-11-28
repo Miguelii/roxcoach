@@ -147,6 +147,14 @@ describe('parseTcx hrHistogram', () => {
         expect(bins[0]?.[0]).toBe(130)
     })
 
+    it('builds a heart rate series from the trackpoints', () => {
+        const result = run(enc(trackDoc([0, 1, 2, 3, 4].map((s) => tp(s, 130, s * 3)).join(''))))
+        if (Result.isFailure(result)) throw new Error('expected success')
+        expect(result.success.hrSeries.step_s).toBe(5)
+        expect(result.success.hrSeries.points.length).toBeGreaterThan(0)
+        expect(result.success.hrSeries.points[0]?.[1]).toBe(130)
+    })
+
     it('returns an empty histogram without heart rate and keeps the rest unchanged', () => {
         const result = run(enc(trackDoc([0, 1, 2].map((s) => tp(s, null, s * 3)).join(''))))
         if (Result.isFailure(result)) throw new Error('expected success')

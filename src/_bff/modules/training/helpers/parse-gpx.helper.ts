@@ -4,6 +4,7 @@ import { ActivityFileParseError } from '@/_bff/lib/errors'
 import { ErrorCode } from '@/_bff/lib/error-codes'
 import { isoOf, numOf, parseXml, type XmlTree } from '@/_bff/modules/training/helpers/xml.helper'
 import { buildHrHistogram } from '@/_bff/modules/training/helpers/build-hr-histogram.helper'
+import { buildHrSeries } from '@/_bff/modules/training/helpers/build-hr-series.helper'
 import { buildPaceHistogram } from '@/_bff/modules/training/helpers/build-pace-histogram.helper'
 import type { ParsedActivity } from '@/_bff/modules/training/types'
 import type { HrSample } from '@/_bff/modules/training/types/progress'
@@ -117,6 +118,7 @@ function build(root: XmlTree): ParsedActivity | null {
     const distance = stats.some((s) => s.positions > 1) ? sumOf(stats.map((s) => s.distance)) : null
     const gain = stats.some((s) => s.eles > 0) ? sumOf(stats.map((s) => s.gain)) : null
     const hrs = points.flatMap((p) => p.hr ?? [])
+    const samples = gpxSamples(segments)
 
     const trk = trks[0]
     const type = trk?.type?.trim() ?? ''
@@ -138,8 +140,9 @@ function build(root: XmlTree): ParsedActivity | null {
         calories: null,
         noteText: null,
         laps: [],
-        hrHistogram: buildHrHistogram(gpxSamples(segments)),
-        paceHistogram: buildPaceHistogram(gpxSamples(segments)),
+        hrHistogram: buildHrHistogram(samples),
+        paceHistogram: buildPaceHistogram(samples),
+        hrSeries: buildHrSeries(samples, first),
     }
 }
 

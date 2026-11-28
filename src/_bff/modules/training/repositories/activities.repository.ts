@@ -17,12 +17,18 @@ import type {
 } from '@/_bff/modules/training/types'
 import { parseHrHistogram } from '@/_bff/modules/training/helpers/build-hr-histogram.helper'
 import { parsePaceHistogram } from '@/_bff/modules/training/helpers/build-pace-histogram.helper'
-import type { HrHistogram, PaceHistogram } from '@/_bff/modules/training/types/progress'
+import type { HrHistogram, HrSeries, PaceHistogram } from '@/_bff/modules/training/types/progress'
 import { RUN_TYPES, type RunType } from '@/_bff/core/constants/weekly-goals.constants'
 import { selectColumns } from '@/_bff/core/db/columns'
 import { DbTables } from '@/_bff/core/db/tables'
 
 type ReturnedError = Pick<PostgrestError, 'code' | 'message'>
+
+type DerivedColumnsUpdate = {
+    hr_histogram?: HrHistogram
+    pace_histogram?: PaceHistogram
+    hr_series?: HrSeries
+}
 
 const COLUMNS = selectColumns(DbTables.ACTIVITIES, [
     'id',
@@ -214,11 +220,15 @@ export const insertActivity = Effect.fn('insertActivity')(function* (
 
 const backfillTargetSchema = z.object({
     id: z.string(),
+    hr_histogram: z.unknown(),
+    pace_histogram: z.unknown(),
+    hr_series: z.unknown(),
     // One activity has one file in practice, but PostgREST returns the one-to-many embed as an array.
     activity_files: z.array(z.object({ storage_path: z.string() })),
 })
 
-// Activities of the user missing the HR or the pace histogram and that still have a parsed file.
+// Activities of the user missing a histogram or the heart rate series and that still have a parsed
+// file, with which of the three is missing.
 export const selectBackfillTargets = Effect.fn('selectBackfillTargets')(function* (
     supabase: TrainingClient,
     userId: string
@@ -227,9 +237,11 @@ export const selectBackfillTargets = Effect.fn('selectBackfillTargets')(function
         try: () =>
             supabase
                 .from(DbTables.ACTIVITIES)
-                .select('id, activity_files!inner(storage_path)')
+                .select(
+                    `${selectColumns(DbTables.ACTIVITIES, ['id', 'hr_histogram', 'pace_histogram', 'hr_series'])}, activity_files!inner(storage_path)`
+                )
                 .eq('user_id', userId)
-                .or('hr_histogram.is.null,pace_histogram.is.null')
+                .or('hr_histogram.is.null,pace_histogram.is.null,hr_series.is.null')
                 .is('deleted_at', null)
                 .eq('activity_files.status', 'parsed')
                 .order('started_at', { ascending: true }),
@@ -248,7 +260,13 @@ export const selectBackfillTargets = Effect.fn('selectBackfillTargets')(function
 
     return parsed.data.flatMap((row) => {
         const file = row.activity_files[0]
-        return file === undefined ? [] : [{ activityId: row.id, storagePath: file.storage_path }]
+        if (file === undefined) return []
+        const missing = {
+            hrHistogram: row.hr_histogram === null,
+            paceHistogram: row.pace_histogram === null,
+            hrSeries: row.hr_series === null,
+        }
+        return [{ activityId: row.id, storagePath: file.storage_path, missing }]
     })
 })
 
@@ -256,16 +274,22 @@ export const updateHistograms = Effect.fn('updateHistograms')(function* (
     supabase: TrainingClient,
     userId: string,
     activityId: string,
-    histograms: { hrHistogram: HrHistogram; paceHistogram: PaceHistogram }
+    values: {
+        hrHistogram: HrHistogram | null
+        paceHistogram: PaceHistogram | null
+        hrSeries: HrSeries | null
+    }
 ) {
+    const update: DerivedColumnsUpdate = {}
+    if (values.hrHistogram !== null) update.hr_histogram = values.hrHistogram
+    if (values.paceHistogram !== null) update.pace_histogram = values.paceHistogram
+    if (values.hrSeries !== null) update.hr_series = values.hrSeries
+
     const { error } = yield* Effect.tryPromise({
         try: () =>
             supabase
                 .from(DbTables.ACTIVITIES)
-                .update({
-                    hr_histogram: histograms.hrHistogram,
-                    pace_histogram: histograms.paceHistogram,
-                })
+                .update(update)
                 .eq('id', activityId)
                 .eq('user_id', userId),
         catch: (cause) =>

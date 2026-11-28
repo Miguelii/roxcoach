@@ -3,6 +3,7 @@ import { Effect } from 'effect'
 import { ActivityFileParseError } from '@/_bff/lib/errors'
 import { ErrorCode } from '@/_bff/lib/error-codes'
 import { buildHrHistogram } from '@/_bff/modules/training/helpers/build-hr-histogram.helper'
+import { buildHrSeries } from '@/_bff/modules/training/helpers/build-hr-series.helper'
 import { buildPaceHistogram } from '@/_bff/modules/training/helpers/build-pace-histogram.helper'
 import type { ActivityCategory, ParsedActivity, ParsedLap } from '@/_bff/modules/training/types'
 import type { HrSample } from '@/_bff/modules/training/types/progress'
@@ -108,6 +109,7 @@ function build(messages: FitMessages): ParsedActivity | null {
     const laps = (messages.lapMesgs ?? []).flatMap((lap, i) => parseLap(lap, i) ?? [])
     const sport = str(session?.sport)
     const subSport = str(session?.subSport)
+    const samples = fitSamples(records)
     const base = {
         format: 'fit' as const,
         sportType: sport,
@@ -116,8 +118,8 @@ function build(messages: FitMessages): ParsedActivity | null {
         elevationGainM: num(session?.totalAscent),
         noteText: null,
         laps,
-        hrHistogram: buildHrHistogram(fitSamples(records)),
-        paceHistogram: buildPaceHistogram(fitSamples(records)),
+        hrHistogram: buildHrHistogram(samples),
+        paceHistogram: buildPaceHistogram(samples),
     }
     const sessionStart = iso(session?.startTime)
     if (session && sessionStart) {
@@ -131,6 +133,7 @@ function build(messages: FitMessages): ParsedActivity | null {
             maxHr: int(session.maxHeartRate),
             avgSpeedMps: num(session.enhancedAvgSpeed) ?? num(session.avgSpeed),
             calories: int(session.totalCalories),
+            hrSeries: buildHrSeries(samples, sessionStart),
         }
     }
     const derived = fromRecords(records)
@@ -145,6 +148,7 @@ function build(messages: FitMessages): ParsedActivity | null {
         maxHr: derived.maxHr,
         avgSpeedMps: null,
         calories: null,
+        hrSeries: buildHrSeries(samples, derived.startedAt),
     }
 }
 

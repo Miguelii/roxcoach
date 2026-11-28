@@ -35,6 +35,7 @@ export type Database = {
                     pace_histogram: Json | null
                     run_type: 'long' | 'fast' | null
                     run_type_manual: boolean
+                    hr_series: Json | null
                 }
                 Insert: {
                     id?: string
@@ -65,6 +66,7 @@ export type Database = {
                     pace_histogram?: Json | null
                     run_type?: 'long' | 'fast' | null
                     run_type_manual?: boolean
+                    hr_series?: Json | null
                 }
                 Update: {
                     id?: string
@@ -95,6 +97,7 @@ export type Database = {
                     pace_histogram?: Json | null
                     run_type?: 'long' | 'fast' | null
                     run_type_manual?: boolean
+                    hr_series?: Json | null
                 }
             }
             activity_files: {

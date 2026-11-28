@@ -123,7 +123,9 @@ A service `backfillHistograms` plus a thin script in `tools/` (same conventions 
 download it from Storage, parse it, update the row. Idempotent and resumable (it only touches rows
 still `null`), a file that fails is logged with the activity id and error code only (never file
 content) and does not stop the run, and it prints counts at the end. The owner runs it once after
-applying `0015`. Activities without a stored file (for example Lyfta workouts) keep `null`.
+applying `0015`. Activities without a stored file (for example Lyfta workouts) keep `null`. The same
+service now also fills `hr_series` (`0027`) and writes only the columns that are still `null`, see
+[manual-upload.md](manual-upload.md).
 
 ## Heart rate zones
 

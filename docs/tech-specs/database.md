@@ -163,6 +163,7 @@ Every workout, uploaded or entered by hand, or imported from Lyfta. Strava sync 
 | `deleted_at`                 | timestamptz null    | soft delete                                                                                                                  |
 | `hr_histogram`               | jsonb null          | `{"v":1,"bins":[[bpm,time_s,distance_m]]}` (`0015`); null = not computed, empty bins = no heart rate                         |
 | `pace_histogram`             | jsonb null          | `{"v":1,"bins":[[pace_s_per_km,time_s,distance_m]]}` (`0016`); null = not computed, empty bins = no usable distance or speed |
+| `hr_series`                  | jsonb null          | `{"v":1,"step_s":5,"points":[[offset_s,bpm]]}` (`0027`); null = not computed, empty points = no heart rate                   |
 | `run_type`                   | `run_type` null     | `long` or `fast` (`0025`); null = no type                                                                                    |
 | `run_type_manual`            | boolean             | default false; true once the athlete picked a type, including none                                                           |
 
@@ -440,6 +441,7 @@ gets a `DbTables` member.
 | `0024_query_indexes.sql`                | Adds `activities (user_id, started_at)`, replaces the `coach_messages` history index with one starting at `user_id`, adds `public.logs (user_id)` (build it by hand first with `create index concurrently`) |
 | `0025_weekly_goals.sql`                 | Adds the `run_type` enum, `activities.run_type` and `run_type_manual`, `classify_run_default()` (classifies existing runs) and `weekly_goals`                                                               |
 | `0026_remove_availability.sql`          | Drops `availability_slots` and the `session_kind` enum (weekly goals replace availability)                                                                                                                  |
+| `0027_activity_hr_series.sql`           | `activities.hr_series` (heart rate every 5 s, read by the free activity page)                                                                                                                               |
 
 Before applying `0024`, build the shared-table index by hand, alone and outside a transaction: `create index concurrently if not exists logs_user_id_idx on public.logs (user_id) where user_id is not null;`.
 

@@ -191,6 +191,30 @@ describe('parseFit hrHistogram', () => {
         expect(result.success.hrHistogram).toEqual({ v: 1, bins: [] })
     })
 
+    it('builds a heart rate series from records without distance', () => {
+        const bytes = buildFit(
+            [0, 1, 2, 5, 6].map((s) => ({ timestamp: at(s), heartRate: 120 + s }))
+        )
+        const result = run(bytes)
+        if (Result.isFailure(result)) throw new Error('expected success')
+        expect(result.success.hrSeries).toEqual({
+            v: 1,
+            step_s: 5,
+            points: [
+                [0, 121],
+                [5, 126],
+            ],
+        })
+        expect(result.success.hrHistogram).toEqual({ v: 1, bins: [] })
+    })
+
+    it('has a heart rate series on the real Zepp file', () => {
+        const result = run(real())
+        if (Result.isFailure(result)) throw new Error('expected success')
+        expect(result.success.hrSeries.points.length).toBeGreaterThan(0)
+        expect(result.success.hrSeries.points[0]?.[0]).toBeGreaterThanOrEqual(0)
+    })
+
     it('has a histogram on the real Zepp file', () => {
         const result = run(real())
         if (Result.isFailure(result)) throw new Error('expected success')

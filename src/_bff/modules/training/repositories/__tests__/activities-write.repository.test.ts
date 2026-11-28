@@ -26,6 +26,7 @@ const ROW: NewActivityRow = {
     calories: null,
     hr_histogram: { v: 1, bins: [[150, 60, 200]] },
     pace_histogram: { v: 1, bins: [[300, 60, 200]] },
+    hr_series: { v: 1, step_s: 5, points: [[0, 150]] },
     run_type: 'long',
 }
 const failed = { code: '42501', message: 'permission denied' }
