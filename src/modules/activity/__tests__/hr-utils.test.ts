@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { zoneBoundsBpm } from '@/_bff/core/constants/hr-zones.constants'
-import { hrChartLabel, splitAtGaps, timeInZones } from '@/modules/activity/hr-utils'
+import {
+    hrChartLabel,
+    splitAtGaps,
+    timeInZones,
+    timeInZonesFromHistogram,
+} from '@/modules/activity/hr-utils'
 
 const BOUNDS = zoneBoundsBpm({ maxHr: 190, restingHr: 50 }) ?? []
 
@@ -66,6 +71,36 @@ describe('timeInZones', () => {
         const zones = timeInZones({ stepS: 5, points: [] }, BOUNDS)
 
         expect(zones.map((zone) => zone.zone)).toEqual([1, 2, 3, 4, 5])
+        expect(zones.every((zone) => zone.timeS === 0 && zone.share === 0)).toBe(true)
+    })
+})
+
+describe('timeInZonesFromHistogram', () => {
+    it('adds the time of every bin to the zone of its heart rate', () => {
+        const zones = timeInZonesFromHistogram(
+            {
+                v: 1,
+                bins: [
+                    [120, 60, 0],
+                    [150, 120, 0],
+                    [200, 60, 0],
+                ],
+            },
+            BOUNDS
+        )
+
+        expect(zones).toEqual([
+            { zone: 1, timeS: 60, share: 0.25 },
+            { zone: 2, timeS: 0, share: 0 },
+            { zone: 3, timeS: 120, share: 0.5 },
+            { zone: 4, timeS: 0, share: 0 },
+            { zone: 5, timeS: 60, share: 0.25 },
+        ])
+    })
+
+    it('returns five empty zones without bins', () => {
+        const zones = timeInZonesFromHistogram({ v: 1, bins: [] }, BOUNDS)
+
         expect(zones.every((zone) => zone.timeS === 0 && zone.share === 0)).toBe(true)
     })
 })

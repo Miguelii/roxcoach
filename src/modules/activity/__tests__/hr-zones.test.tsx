@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { zoneBoundsBpm } from '@/_bff/core/constants/hr-zones.constants'
 import type { HrSeriesDTO } from '@/_bff/modules/training/types/progress'
+import { timeInZones } from '@/modules/activity/hr-utils'
 import { HrZones } from '@/modules/activity/hr-zones'
 
 const BOUNDS = zoneBoundsBpm({ maxHr: 190, restingHr: 50 })
@@ -17,7 +18,7 @@ const SERIES: HrSeriesDTO = {
 
 describe('HrZones', () => {
     it('shows the time and the share of every zone, the hardest first', () => {
-        render(<HrZones series={SERIES} zoneBounds={BOUNDS} />)
+        render(<HrZones zoneTimes={timeInZones(SERIES, BOUNDS ?? [])} />)
 
         expect(screen.getByTestId('hr-zones')).toHaveTextContent('Time in zones')
         expect(screen.getByTestId('hr-zone-3-time')).toHaveTextContent('0:10')
@@ -36,13 +37,13 @@ describe('HrZones', () => {
     })
 
     it('sizes each bar by its share', () => {
-        render(<HrZones series={SERIES} zoneBounds={BOUNDS} />)
+        render(<HrZones zoneTimes={timeInZones(SERIES, BOUNDS ?? [])} />)
 
         expect(screen.getByTestId('hr-zone-3-bar')).toHaveStyle({ width: '50%' })
     })
 
     it('points to Settings when the zones are unknown', () => {
-        render(<HrZones series={SERIES} zoneBounds={null} />)
+        render(<HrZones zoneTimes={null} />)
 
         expect(screen.getByTestId('hr-zones-empty')).toHaveTextContent(
             'Add your max and resting heart rate in Settings to see zones.'

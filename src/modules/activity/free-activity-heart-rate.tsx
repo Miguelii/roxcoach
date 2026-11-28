@@ -1,6 +1,7 @@
 import type { HrZoneBounds } from '@/_bff/core/constants/hr-zones.constants'
 import type { HrSeriesDTO } from '@/_bff/modules/training/types/progress'
 import { HrTimeChart } from '@/modules/activity/hr-time-chart'
+import { timeInZones } from '@/modules/activity/hr-utils'
 import { HrZones } from '@/modules/activity/hr-zones'
 
 type Props = {
@@ -34,7 +35,7 @@ export function FreeActivityHeartRate({ series, zoneBounds, avgHr, maxHr }: Prop
                     />
                 </div>
             </section>
-            <HrZones series={series} zoneBounds={zoneBounds} />
+            <HrZones zoneTimes={zoneBounds && timeInZones(series, zoneBounds)} />
         </>
     )
 }

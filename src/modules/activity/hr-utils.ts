@@ -5,9 +5,19 @@ import {
     type ZoneNumber,
 } from '@/_bff/core/constants/hr-zones.constants'
 import { MAX_SAMPLE_GAP_S } from '@/_bff/core/constants/progress.constants'
-import type { HrSeriesDTO, HrSeriesPoint } from '@/_bff/modules/training/types/progress'
+import type {
+    HrHistogram,
+    HrSeriesDTO,
+    HrSeriesPoint,
+} from '@/_bff/modules/training/types/progress'
 
 export type ZoneTime = { zone: ZoneNumber; timeS: number; share: number }
+
+const toZoneTimes = (seconds: Map<ZoneNumber, number>, totalS: number): ZoneTime[] =>
+    HR_ZONES.map(({ zone }) => {
+        const timeS = seconds.get(zone) ?? 0
+        return { zone, timeS, share: totalS > 0 ? timeS / totalS : 0 }
+    })
 
 // Each point stands for the time until the next one, so a watch that records every 8 s is not
 // undercounted. Across a pause (a gap over the sample limit) and for the last point it counts one step.
@@ -22,10 +32,22 @@ export function timeInZones(series: HrSeriesDTO, bounds: HrZoneBounds[]): ZoneTi
         seconds.set(zone, (seconds.get(zone) ?? 0) + creditS)
         totalS += creditS
     })
-    return HR_ZONES.map(({ zone }) => {
-        const timeS = seconds.get(zone) ?? 0
-        return { zone, timeS, share: totalS > 0 ? timeS / totalS : 0 }
-    })
+    return toZoneTimes(seconds, totalS)
+}
+
+// A run's zones come from its histogram, which already holds moving time per bpm.
+export function timeInZonesFromHistogram(
+    histogram: HrHistogram,
+    bounds: HrZoneBounds[]
+): ZoneTime[] {
+    const seconds = new Map<ZoneNumber, number>()
+    let totalS = 0
+    for (const [bpm, timeS] of histogram.bins) {
+        const zone = zoneOfHeartRate(bpm, bounds)
+        seconds.set(zone, (seconds.get(zone) ?? 0) + timeS)
+        totalS += timeS
+    }
+    return toZoneTimes(seconds, totalS)
 }
 
 export function splitAtGaps(points: HrSeriesPoint[], maxGapS: number): HrSeriesPoint[][] {
