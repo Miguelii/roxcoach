@@ -31,6 +31,8 @@ const HEIGHT = 250
 const PAD = { top: 12, right: 12, bottom: 30, left: 52 }
 const COLOR = 'var(--color-destructive)'
 const BPM_STEP = 10
+// A band thinner than its 10 px label would overlap the next one, so it stays unlabelled.
+const MIN_BAND_LABEL_PX = 12
 const MAX_TIME_TICKS = 5
 const TIME_STEPS_S = [30, 60, 120, 300, 600, 900, 1200, 1800, 3600, 7200]
 
@@ -147,14 +149,17 @@ export function HrTimeChart({ series, zoneBounds, avgBpm, peakBpm }: Props) {
                             fill={ZONE_STYLES[band.zone].color}
                             fillOpacity="0.1"
                         />
-                        <text
-                            x={PAD.left + 6}
-                            y={(band.top + band.bottom) / 2}
-                            dominantBaseline="central"
-                            className="fill-muted-foreground font-mono text-[10px]"
-                        >
-                            Z{band.zone}
-                        </text>
+                        {band.bottom - band.top >= MIN_BAND_LABEL_PX && (
+                            <text
+                                data-testid={`hr-chart-band-label-${band.zone}`}
+                                x={PAD.left + 6}
+                                y={(band.top + band.bottom) / 2}
+                                dominantBaseline="central"
+                                className="fill-muted-foreground font-mono text-[10px]"
+                            >
+                                Z{band.zone}
+                            </text>
+                        )}
                     </g>
                 ))}
 

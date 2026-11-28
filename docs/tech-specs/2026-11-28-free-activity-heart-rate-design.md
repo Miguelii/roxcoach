@@ -177,7 +177,8 @@ Uses the same metric cards as today.
   `formatClock`, about 5 ticks.
 - Y axis: bpm, `niceTicks` from just under the minimum to just over the maximum.
 - Zone bands: when `hrZoneBounds` is set, five horizontal bands behind the curve in the zone colors
-  at low opacity, each labeled `Z1`..`Z5` at the left inside edge so zones never rely on color alone.
+  at low opacity, each labeled `Z1`..`Z5` at the left inside edge so zones never rely on color alone
+  (a band under 12 px, clipped by the Y range, stays unlabelled so labels never overlap).
   Only the bands that fall within the Y range are drawn.
 - A gap longer than `MAX_SAMPLE_GAP_S` splits the line and the area into separate pieces.
 - Tooltip on pointer and touch move: time, bpm and zone label (`Z3 Moderate`) when zones are known.
@@ -190,8 +191,10 @@ Uses the same metric cards as today.
 
 - One row per zone, Z5 at the top: label and name, a bar whose length is the share of the time with
   heart rate, the time (`formatClock`) and the share in percent.
-- Time per zone: every point counts `step_s` seconds in the zone of its bpm (`zoneOfHeartRate`). A
-  pure function in the module's `utils.ts`, unit tested.
+- Time per zone: every point counts the seconds until the next point (so a watch that records every
+  8 s is not undercounted), one `step_s` across a gap over `MAX_SAMPLE_GAP_S` and for the last
+  point, in the zone of its bpm (`zoneOfHeartRate`). A pure function in the module's utils, unit
+  tested.
 - Zone colors: `ZONE_STYLES` now has two consumers (the dashboard and the activity page), so it moves
   from `src/modules/dashboard/progress/series-styles.ts` to `src/lib/constants.ts`.
 - Without zone bounds: the section shows the same empty state as the dashboard zone chart, linking to

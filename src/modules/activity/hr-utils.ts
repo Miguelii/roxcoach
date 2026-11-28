@@ -4,18 +4,24 @@ import {
     type HrZoneBounds,
     type ZoneNumber,
 } from '@/_bff/core/constants/hr-zones.constants'
+import { MAX_SAMPLE_GAP_S } from '@/_bff/core/constants/progress.constants'
 import type { HrSeriesDTO, HrSeriesPoint } from '@/_bff/modules/training/types/progress'
 
 export type ZoneTime = { zone: ZoneNumber; timeS: number; share: number }
 
-// Each point stands for one step of the series, in the zone of its heart rate.
+// Each point stands for the time until the next one, so a watch that records every 8 s is not
+// undercounted. Across a pause (a gap over the sample limit) and for the last point it counts one step.
 export function timeInZones(series: HrSeriesDTO, bounds: HrZoneBounds[]): ZoneTime[] {
     const seconds = new Map<ZoneNumber, number>()
-    for (const [, bpm] of series.points) {
+    let totalS = 0
+    series.points.forEach(([offsetS, bpm], index) => {
+        const next = series.points[index + 1]
+        const gapS = next === undefined ? series.stepS : next[0] - offsetS
+        const creditS = gapS <= MAX_SAMPLE_GAP_S ? gapS : series.stepS
         const zone = zoneOfHeartRate(bpm, bounds)
-        seconds.set(zone, (seconds.get(zone) ?? 0) + series.stepS)
-    }
-    const totalS = series.points.length * series.stepS
+        seconds.set(zone, (seconds.get(zone) ?? 0) + creditS)
+        totalS += creditS
+    })
     return HR_ZONES.map(({ zone }) => {
         const timeS = seconds.get(zone) ?? 0
         return { zone, timeS, share: totalS > 0 ? timeS / totalS : 0 }

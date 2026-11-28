@@ -58,12 +58,22 @@ describe('HrTimeChart', () => {
     it('draws labelled zone bands only when the zones are known', () => {
         const { unmount } = renderChart(steady(600))
 
-        const band = screen.getByTestId('hr-chart-band-3')
-        expect(band).toHaveTextContent('Z3')
+        expect(screen.getByTestId('hr-chart-band-label-3')).toHaveTextContent('Z3')
 
         unmount()
         renderChart(steady(600), null)
         expect(screen.queryByTestId('hr-chart-band-3')).toBeNull()
+    })
+
+    it('labels only the zone bands tall enough to hold a label', () => {
+        renderChart([
+            [0, 80],
+            [5, 172],
+        ])
+
+        expect(screen.getByTestId('hr-chart-band-5')).toBeInTheDocument()
+        expect(screen.queryByTestId('hr-chart-band-label-5')).toBeNull()
+        expect(screen.getByTestId('hr-chart-band-label-3')).toHaveTextContent('Z3')
     })
 
     it('labels the time axis with hours past an hour', () => {

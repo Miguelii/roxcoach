@@ -28,6 +28,40 @@ describe('timeInZones', () => {
         ])
     })
 
+    it('credits the time until the next point for sparse recordings, not one step', () => {
+        const zones = timeInZones(
+            {
+                stepS: 5,
+                points: [
+                    [0, 120],
+                    [5, 120],
+                    [15, 150],
+                    [25, 150],
+                ],
+            },
+            BOUNDS
+        )
+
+        expect(zones[0]).toEqual({ zone: 1, timeS: 15, share: 0.5 })
+        expect(zones[2]).toEqual({ zone: 3, timeS: 15, share: 0.5 })
+    })
+
+    it('credits one step across a pause longer than the gap limit', () => {
+        const zones = timeInZones(
+            {
+                stepS: 5,
+                points: [
+                    [0, 120],
+                    [60, 150],
+                ],
+            },
+            BOUNDS
+        )
+
+        expect(zones[0]?.timeS).toBe(5)
+        expect(zones[2]?.timeS).toBe(5)
+    })
+
     it('returns five empty zones without points', () => {
         const zones = timeInZones({ stepS: 5, points: [] }, BOUNDS)
 
