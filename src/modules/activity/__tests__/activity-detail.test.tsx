@@ -46,4 +46,21 @@ describe('ActivityDetail', () => {
 
         expect(element.props.activity.name).toBe('Easy run')
     })
+
+    it('passes the heart rate series and zone bounds to the view', async () => {
+        const hrSeries = { stepS: 5, points: [[0, 120]] }
+        const hrZoneBounds = [{ zone: 1, fromBpm: 0, toBpm: 133 }]
+        const load = vi.fn().mockResolvedValue({
+            activity: makeActivity({ category: 'other' }),
+            laps: [],
+            strengthSets: [],
+            hrSeries,
+            hrZoneBounds,
+        })
+
+        const element = await ActivityDetail({ params: Promise.resolve({ id: ID }), load })
+
+        expect(element.props.hrSeries).toEqual(hrSeries)
+        expect(element.props.hrZoneBounds).toEqual(hrZoneBounds)
+    })
 })

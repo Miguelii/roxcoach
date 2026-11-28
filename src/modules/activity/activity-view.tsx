@@ -17,11 +17,14 @@ import type {
     LapDTO,
     StrengthSetDTO,
 } from '@/_bff/modules/training/types'
+import type { HrZoneBounds } from '@/_bff/core/constants/hr-zones.constants'
+import type { HrSeriesDTO } from '@/_bff/modules/training/types/progress'
 import { activityDurationS } from '@/_bff/core/utils/activity-time.utils'
 import { Button } from '@/components/ui/button'
 import { longDateLabel } from '@/modules/calendar/date-utils'
 import { KINDS } from '@/modules/calendar/kinds'
 import { cn } from '@/lib/utils'
+import { FreeActivityHeartRate } from '@/modules/activity/free-activity-heart-rate'
 import { toRunSplits } from '@/modules/activity/run-chart-utils'
 import { RunSplits } from '@/modules/activity/run-splits'
 import { StrengthExercises } from '@/modules/activity/strength-exercises'
@@ -40,6 +43,8 @@ type Props = {
     strengthSets: StrengthSetDTO[]
     strengthComparisons?: ExerciseComparisonDTO[]
     runTypeControl?: ReactNode
+    hrSeries?: HrSeriesDTO | null
+    hrZoneBounds?: HrZoneBounds[] | null
 }
 
 type Metric = {
@@ -51,6 +56,8 @@ type Metric = {
 }
 
 const DASH = '-'
+// A free activity shows its distance only when it moved this far (a walk, not a SkiErg).
+const FREE_ACTIVITY_MIN_DISTANCE_M = 100
 
 // Prefers the stored speed, else derives it from distance and time.
 const paceOf = (speed: number | null, distanceM: number | null, timeS: number | null) =>
@@ -73,11 +80,17 @@ export function ActivityView({
     strengthSets,
     strengthComparisons = NO_COMPARISONS,
     runTypeControl,
+    hrSeries = null,
+    hrZoneBounds = null,
 }: Props) {
     const { Icon, tone, label } = KINDS[activity.category]
     const timeS = activityDurationS(activity)
     const isStrengthActivity = activity.category === 'strength'
     const isRun = activity.category === 'run'
+    const isFree = activity.category === 'other'
+    const showsDistance = !isFree || (activity.distanceM ?? 0) >= FREE_ACTIVITY_MIN_DISTANCE_M
+    const showsLaps = !isRun && laps.length > 0 && !(isFree && laps.length === 1)
+    const lapsHaveDistance = !isFree || laps.some((lap) => (lap.distanceM ?? 0) > 0)
     const totalVolumeKgReps =
         activity.lyftaTotalVolumeKgReps ?? calculateTotalVolumeKgReps(strengthSets)
 
@@ -126,11 +139,17 @@ export function ActivityView({
                   },
               ]
             : [
-                  { id: 'distance', label: 'Distance', value: formatKm(activity.distanceM) },
+                  {
+                      id: 'distance',
+                      label: 'Distance',
+                      value: showsDistance ? formatKm(activity.distanceM) : null,
+                  },
                   {
                       id: 'pace',
                       label: 'Avg pace',
-                      value: paceOf(activity.avgSpeedMps, activity.distanceM, timeS),
+                      value: isFree
+                          ? null
+                          : paceOf(activity.avgSpeedMps, activity.distanceM, timeS),
                   },
               ]),
         ...(fastestSplit
@@ -152,6 +171,15 @@ export function ActivityView({
             label: 'Max heart rate',
             value: activity.maxHr ? `${Math.round(activity.maxHr)} bpm` : null,
         },
+        ...(isFree
+            ? [
+                  {
+                      id: 'calories',
+                      label: 'Calories',
+                      value: activity.calories ? `${Math.round(activity.calories)} kcal` : null,
+                  },
+              ]
+            : []),
         {
             id: 'effort',
             label: 'Effort',
@@ -231,7 +259,16 @@ export function ActivityView({
 
             {isRun && laps.length > 0 && <RunSplits laps={laps} />}
 
-            {!isRun && laps.length > 0 && (
+            {isFree && (
+                <FreeActivityHeartRate
+                    series={hrSeries}
+                    zoneBounds={hrZoneBounds}
+                    avgHr={activity.avgHr}
+                    maxHr={activity.maxHr}
+                />
+            )}
+
+            {showsLaps && (
                 <section aria-label="Laps" className="space-y-3">
                     <h2 className="display text-3xl">Laps</h2>
                     <div className="overflow-x-auto rounded-[var(--radius-surface-inner)] shadow-soft bg-card">
@@ -239,9 +276,9 @@ export function ActivityView({
                             <thead className="eyebrow text-left text-muted-foreground">
                                 <tr>
                                     <th className="px-4 py-2">Lap</th>
-                                    <th className="px-4 py-2">Segment</th>
+                                    {lapsHaveDistance && <th className="px-4 py-2">Segment</th>}
                                     <th className="px-4 py-2">Time</th>
-                                    <th className="px-4 py-2">Pace</th>
+                                    {lapsHaveDistance && <th className="px-4 py-2">Pace</th>}
                                     <th className="px-4 py-2">Heart rate</th>
                                 </tr>
                             </thead>
@@ -252,36 +289,40 @@ export function ActivityView({
                                     return (
                                         <tr key={lap.lapIndex} className="border-t border-hairline">
                                             <td className="px-4 py-2">{lap.lapIndex}</td>
-                                            <td
-                                                data-testid={`lap-${lap.lapIndex}-${lap.station ? 'station' : 'segment'}`}
-                                                className="px-4 py-2 font-sans"
-                                            >
-                                                {lap.station ? (
-                                                    <span className="rounded-full bg-signal-soft px-2 py-0.5 text-xs text-signal-deep">
-                                                        {HYROX_STATION_LABELS[lap.station]}
-                                                    </span>
-                                                ) : (
-                                                    (formatKm(lap.distanceM) ?? DASH)
-                                                )}
-                                            </td>
+                                            {lapsHaveDistance && (
+                                                <td
+                                                    data-testid={`lap-${lap.lapIndex}-${lap.station ? 'station' : 'segment'}`}
+                                                    className="px-4 py-2 font-sans"
+                                                >
+                                                    {lap.station ? (
+                                                        <span className="rounded-full bg-signal-soft px-2 py-0.5 text-xs text-signal-deep">
+                                                            {HYROX_STATION_LABELS[lap.station]}
+                                                        </span>
+                                                    ) : (
+                                                        (formatKm(lap.distanceM) ?? DASH)
+                                                    )}
+                                                </td>
+                                            )}
                                             <td
                                                 data-testid={`lap-${lap.lapIndex}-time`}
                                                 className="px-4 py-2"
                                             >
                                                 {formatClock(lapTimeS) ?? DASH}
                                             </td>
-                                            <td
-                                                data-testid={`lap-${lap.lapIndex}-pace`}
-                                                className="px-4 py-2"
-                                            >
-                                                {(lap.station
-                                                    ? null
-                                                    : paceOf(
-                                                          lap.avgSpeedMps,
-                                                          lap.distanceM,
-                                                          lapTimeS
-                                                      )) ?? DASH}
-                                            </td>
+                                            {lapsHaveDistance && (
+                                                <td
+                                                    data-testid={`lap-${lap.lapIndex}-pace`}
+                                                    className="px-4 py-2"
+                                                >
+                                                    {(lap.station
+                                                        ? null
+                                                        : paceOf(
+                                                              lap.avgSpeedMps,
+                                                              lap.distanceM,
+                                                              lapTimeS
+                                                          )) ?? DASH}
+                                                </td>
+                                            )}
                                             <td
                                                 data-testid={`lap-${lap.lapIndex}-hr`}
                                                 className="px-4 py-2"

@@ -1,11 +1,13 @@
 import { notFound } from 'next/navigation'
 import { z } from 'zod'
+import type { HrZoneBounds } from '@/_bff/core/constants/hr-zones.constants'
 import type {
     ActivityDTO,
     ExerciseComparisonDTO,
     LapDTO,
     StrengthSetDTO,
 } from '@/_bff/modules/training/types'
+import type { HrSeriesDTO } from '@/_bff/modules/training/types/progress'
 import { ActivityView } from '@/modules/activity/activity-view'
 import { RunTypeSection } from '@/modules/activity/run-type-section'
 
@@ -14,6 +16,8 @@ type Loaded = {
     laps: LapDTO[]
     strengthSets: StrengthSetDTO[]
     strengthComparisons?: ExerciseComparisonDTO[]
+    hrSeries?: HrSeriesDTO | null
+    hrZoneBounds?: HrZoneBounds[] | null
 }
 
 type Props = {
@@ -38,6 +42,8 @@ export async function ActivityDetail({ params, load }: Props) {
             laps={found.laps}
             strengthSets={found.strengthSets}
             strengthComparisons={found.strengthComparisons}
+            hrSeries={found.hrSeries}
+            hrZoneBounds={found.hrZoneBounds}
             runTypeControl={<RunTypeSection activity={found.activity} />}
         />
     )
