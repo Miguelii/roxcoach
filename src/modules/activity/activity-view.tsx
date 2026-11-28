@@ -174,15 +174,15 @@ export function ActivityView({
             label: 'Max heart rate',
             value: activity.maxHr ? `${Math.round(activity.maxHr)} bpm` : null,
         },
-        ...(isFree
-            ? [
+        ...(isStrengthActivity
+            ? []
+            : [
                   {
                       id: 'calories',
                       label: 'Calories',
                       value: activity.calories ? `${Math.round(activity.calories)} kcal` : null,
                   },
-              ]
-            : []),
+              ]),
         {
             id: 'effort',
             label: 'Effort',

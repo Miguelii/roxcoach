@@ -283,7 +283,7 @@ merged and ordered by date. Every switch on `type` is exhaustive (`Match.exhaust
 
 - Header: name, date, category chip. The document title uses the activity name, followed by the
   root title template (`| Roxcoach`).
-- Key numbers: distance, time, average pace, average and max heart rate, effort.
+- Key numbers: distance, time, average pace, average and max heart rate, calories when stored (Zepp, FIT and TCX give them, GPX does not), effort.
 - Laps table with pace per lap and station tags (Hyrox).
 - Runs (`category = run`) replace the laps table with Strava-style sections: Splits (km, pace, a
   bar per split where the fastest is longest, average HR), a Pace area chart and a Heart rate area
