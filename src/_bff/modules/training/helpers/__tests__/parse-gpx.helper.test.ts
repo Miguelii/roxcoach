@@ -133,6 +133,12 @@ describe('parseGpx hrHistogram', () => {
         expect(bins[0]?.[0]).toBe(150)
     })
 
+    it('builds a heart rate series from the points', () => {
+        const result = run(gpx('running', walk(150)))
+        if (Result.isFailure(result)) throw new Error('expected success')
+        expect(result.success.hrSeries).toEqual({ v: 1, step_s: 5, points: [[0, 150]] })
+    })
+
     it('returns an empty histogram without heart rate and keeps the rest unchanged', () => {
         const result = run(gpx('running', walk()))
         if (Result.isFailure(result)) throw new Error('expected success')

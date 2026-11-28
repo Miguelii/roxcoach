@@ -8,6 +8,8 @@ export const MIN_PACE_S_PER_KM = 150
 export const MAX_PACE_S_PER_KM = 600
 export const MIN_HR_BPM = 30
 export const MAX_HR_BPM = 250
+// Heart rate series: width of one bucket, in seconds.
+export const HR_SERIES_STEP_S = 5
 
 export const PROGRESS_RANGES = ['3m', '6m', '12m'] as const
 export type ProgressRange = (typeof PROGRESS_RANGES)[number]

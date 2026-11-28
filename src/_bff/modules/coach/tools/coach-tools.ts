@@ -13,7 +13,8 @@ const REAL_DEPS: CoachToolDeps = {
     listRaces: (user, filter) => Effect.runPromise(listRaces(user, filter)),
     getActivityCalendar: (user, range) => Effect.runPromise(getActivityCalendar(user, range)),
     // The tool drops the comparisons, so it skips reading the history for them.
-    getActivity: (user, id) => Effect.runPromise(getActivity(user, id, { withComparisons: false })),
+    getActivity: (user, id) =>
+        Effect.runPromise(getActivity(user, id, { withComparisons: false, withHeartRate: false })),
 }
 
 /** The read-only coach tools. The user is closed over: no tool input ever carries a user id. */

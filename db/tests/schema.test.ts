@@ -112,6 +112,7 @@ describe('schema layout', () => {
             '0024_query_indexes.sql',
             '0025_weekly_goals.sql',
             '0026_remove_availability.sql',
+            '0027_activity_hr_series.sql',
         ])
     })
 
@@ -447,6 +448,25 @@ describe('activities pace_histogram', () => {
             [activityId]
         )
         expect((await read()).rows[0].pace_histogram).toEqual({ v: 1, bins: [] })
+    })
+})
+
+describe('activities hr_series', () => {
+    it('adds a nullable hr_series jsonb to activities', async () => {
+        const userId = await createUser(testDb)
+        const activityId = await insertActivity(testDb, userId)
+        const read = () =>
+            testDb.db.query<{ hr_series: unknown }>(
+                `select hr_series from roxcoach.activities where id = $1`,
+                [activityId]
+            )
+
+        expect((await read()).rows[0].hr_series).toBeNull()
+        await testDb.db.query(
+            `update roxcoach.activities set hr_series = '{"v":1,"step_s":5,"points":[]}'::jsonb where id = $1`,
+            [activityId]
+        )
+        expect((await read()).rows[0].hr_series).toEqual({ v: 1, step_s: 5, points: [] })
     })
 })
 

@@ -2,7 +2,7 @@ import type { createDBAdminClient, createDBServerClient } from '@/_bff/core/db'
 import type { RunType } from '@/_bff/core/constants/weekly-goals.constants'
 import type { HyroxStation } from '@/_bff/core/constants/hyrox.constants'
 import type { RaceDTO } from '@/_bff/modules/races/types'
-import type { HrHistogram, PaceHistogram } from '@/_bff/modules/training/types/progress'
+import type { HrHistogram, HrSeries, PaceHistogram } from '@/_bff/modules/training/types/progress'
 
 export type ActivityCategory = 'run' | 'hyrox' | 'strength' | 'cross' | 'other'
 export type ActivitySource = 'strava' | 'manual' | 'lyfta' | 'zepp'
@@ -23,7 +23,8 @@ export type LyftaActivityRow = {
 }
 
 // Insert shape of an activity imported from Zepp: the manual shape plus the Zepp track id.
-export type NewZeppActivityRow = NewActivityRow & { source_id: string }
+// Zepp imports come from the API, not a file, so they store no heart rate series.
+export type NewZeppActivityRow = Omit<NewActivityRow, 'hr_series'> & { source_id: string }
 
 // A record Lyfta flagged on a set: `type` 1 is the estimated 1RM, 3 the volume of the set.
 type StrengthSetRecord = {
@@ -123,6 +124,7 @@ export type ParsedActivity = {
     laps: ParsedLap[]
     hrHistogram: HrHistogram
     paceHistogram: PaceHistogram
+    hrSeries: HrSeries
 }
 
 // The service-role client (server-side admin work) or the signed-in user's client (queries).
@@ -147,6 +149,7 @@ export type NewActivityRow = {
     calories: number | null
     hr_histogram: HrHistogram
     pace_histogram: PaceHistogram
+    hr_series: HrSeries
     run_type: RunType | null
 }
 

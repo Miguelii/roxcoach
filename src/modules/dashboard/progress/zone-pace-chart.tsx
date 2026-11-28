@@ -16,7 +16,8 @@ import {
     bucketRangeLabel,
     type ZoneSeries,
 } from '@/modules/dashboard/progress/progress-utils'
-import { AXIS_COLOR, GRID_COLOR, ZONE_STYLES } from '@/modules/dashboard/progress/series-styles'
+import { ZONE_STYLES } from '@/lib/constants'
+import { AXIS_COLOR, GRID_COLOR } from '@/modules/dashboard/progress/series-styles'
 import { SeriesMarker } from '@/modules/dashboard/progress/series-marker'
 
 type Props = {

@@ -8,7 +8,7 @@ import {
     updateHistograms,
 } from '@/_bff/modules/training/repositories/activities.repository'
 import { getActivityFile } from '@/_bff/modules/training/repositories/activity-files-storage.repository'
-import type { HrHistogram, PaceHistogram } from '@/_bff/modules/training/types/progress'
+import type { HrHistogram, HrSeries, PaceHistogram } from '@/_bff/modules/training/types/progress'
 import type { StorageReadClient } from '@/_bff/modules/training/types'
 
 const USER_ID = 'user-1'
@@ -17,26 +17,48 @@ const USER_ID = 'user-1'
 const okRows = (rows: unknown[]) => ok(rows as never)
 const HR: HrHistogram = { v: 1, bins: [[150, 10, 30]] }
 const PACE: PaceHistogram = { v: 1, bins: [[250, 10, 40]] }
-const HISTOGRAMS = { hrHistogram: HR, paceHistogram: PACE }
+const SERIES: HrSeries = { v: 1, step_s: 5, points: [[0, 150]] }
+const HISTOGRAMS = { hrHistogram: HR, paceHistogram: PACE, hrSeries: SERIES }
+const STORED = { hr_histogram: HR, pace_histogram: PACE, hr_series: SERIES }
 
 describe('selectBackfillTargets', () => {
-    it('selects the user rows missing the HR or the pace histogram that have a parsed file', async () => {
+    it('selects the user rows missing a histogram or the series that have a parsed file', async () => {
         const { chains, from, supabase } = makeFakeDb([
             okRows([
-                { id: 'a1', activity_files: [{ storage_path: 'user-1/f1.fit' }] },
-                { id: 'a2', activity_files: [{ storage_path: 'user-1/f2.tcx' }] },
+                {
+                    id: 'a1',
+                    ...STORED,
+                    hr_histogram: null,
+                    activity_files: [{ storage_path: 'user-1/f1.fit' }],
+                },
+                {
+                    id: 'a2',
+                    ...STORED,
+                    hr_series: null,
+                    activity_files: [{ storage_path: 'user-1/f2.tcx' }],
+                },
             ]),
         ])
         const targets = await Effect.runPromise(selectBackfillTargets(supabase, USER_ID))
 
         expect(from).toHaveBeenCalledWith('activities')
         expect(chains[0]?.eq).toHaveBeenCalledWith('user_id', USER_ID)
-        expect(chains[0]?.or).toHaveBeenCalledWith('hr_histogram.is.null,pace_histogram.is.null')
+        expect(chains[0]?.or).toHaveBeenCalledWith(
+            'hr_histogram.is.null,pace_histogram.is.null,hr_series.is.null'
+        )
         expect(chains[0]?.is).toHaveBeenCalledWith('deleted_at', null)
         expect(chains[0]?.eq).toHaveBeenCalledWith('activity_files.status', 'parsed')
         expect(targets).toEqual([
-            { activityId: 'a1', storagePath: 'user-1/f1.fit' },
-            { activityId: 'a2', storagePath: 'user-1/f2.tcx' },
+            {
+                activityId: 'a1',
+                storagePath: 'user-1/f1.fit',
+                missing: { hrHistogram: true, paceHistogram: false, hrSeries: false },
+            },
+            {
+                activityId: 'a2',
+                storagePath: 'user-1/f2.tcx',
+                missing: { hrHistogram: false, paceHistogram: false, hrSeries: true },
+            },
         ])
     })
 
@@ -52,17 +74,27 @@ describe('selectBackfillTargets', () => {
 })
 
 describe('updateHistograms', () => {
-    it('updates only the histograms of the user row', async () => {
+    it('updates the histograms and the series of the user row', async () => {
         const { chains, from, supabase } = makeFakeDb([ok()])
         await Effect.runPromise(updateHistograms(supabase, USER_ID, 'a1', HISTOGRAMS))
 
         expect(from).toHaveBeenCalledWith('activities')
-        expect(chains[0]?.update).toHaveBeenCalledWith({
-            hr_histogram: HR,
-            pace_histogram: PACE,
-        })
+        expect(chains[0]?.update).toHaveBeenCalledWith(STORED)
         expect(chains[0]?.eq).toHaveBeenCalledWith('id', 'a1')
         expect(chains[0]?.eq).toHaveBeenCalledWith('user_id', USER_ID)
+    })
+
+    it('leaves out the values passed as null', async () => {
+        const { chains, supabase } = makeFakeDb([ok()])
+        await Effect.runPromise(
+            updateHistograms(supabase, USER_ID, 'a1', {
+                hrHistogram: null,
+                paceHistogram: null,
+                hrSeries: SERIES,
+            })
+        )
+
+        expect(chains[0]?.update).toHaveBeenCalledWith({ hr_series: SERIES })
     })
 
     it('tags thrown and returned errors as ActivityWriteError', async () => {

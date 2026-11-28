@@ -62,6 +62,7 @@ const activitySchema = z.object({
     run_type: z.string().nullable(),
     hr_histogram: z.object({ v: z.literal(1), bins: z.array(z.unknown()) }),
     pace_histogram: z.object({ v: z.literal(1), bins: z.array(z.unknown()) }),
+    hr_series: z.object({ v: z.literal(1), step_s: z.number(), points: z.array(z.unknown()) }),
 })
 
 // Parses the first argument the chain's insert received.
@@ -120,6 +121,7 @@ describe('uploadActivity', () => {
             category: 'hyrox',
             hr_histogram: { v: 1, bins: [] },
             pace_histogram: { v: 1, bins: [] },
+            hr_series: { v: 1, step_s: 5, points: [] },
         })
         const stations = insertedLapStations(db.chains[3])
         expect(stations).toHaveLength(16)

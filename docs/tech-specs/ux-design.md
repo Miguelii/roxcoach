@@ -283,13 +283,29 @@ merged and ordered by date. Every switch on `type` is exhaustive (`Match.exhaust
 
 - Header: name, date, category chip. The document title uses the activity name, followed by the
   root title template (`| Roxcoach`).
-- Key numbers: distance, time, average pace, average and max heart rate, effort.
+- Key numbers: distance, time, average pace, average and max heart rate, calories when stored (Zepp, FIT and TCX give them, GPX does not), effort.
 - Laps table with pace per lap and station tags (Hyrox).
 - Runs (`category = run`) replace the laps table with Strava-style sections: Splits (km, pace, a
   bar per split where the fastest is longest, average HR), a Pace area chart and a Heart rate area
   chart. Charts are plain server-rendered SVG at lap resolution (track points are not stored, see
   `manual-upload.md`), drawn only when there are enough splits (and HR for the HR chart). Elevation
   is not shown because it is not stored per lap.
+- Runs also show Time in zones below the charts (the same section as free activities), from the
+  run's heart rate histogram, so moving time only and Zepp runs included. No histogram (not
+  backfilled) or no heart rate: the section is not shown. No max or resting heart rate: the
+  Settings empty state.
+- Free activities (`category = other`, what the watch saves for a session with no sport of its own)
+  are built around heart rate (see
+  [2026-11-28-free-activity-heart-rate-design.md](2026-11-28-free-activity-heart-rate-design.md)).
+  Key numbers: time, average and max heart rate, calories and effort when present, and distance only
+  from 100 m; never pace. Then a Heart rate section ("Every 5 s") with a heart rate over time area
+  chart (`HrTimeChart`): the athlete's zones as labelled bands behind the curve, the line broken at
+  gaps over 10 s, and a tooltip with bpm, time and zone. Below it, Time in zones: one row per zone,
+  Z5 first, with a bar, the time and the share. Without max and resting heart rate in the profile
+  the chart has no bands and Time in zones says "Add your max and resting heart rate in Settings to
+  see zones." with a link to Settings. Without a stored series (not backfilled, or a file without
+  heart rate) both sections render nothing. A single lap is hidden (it repeats the totals); with two
+  or more, the Segment and Pace columns are dropped when no lap has a distance.
 - Strength activities show duration, total volume and body weight when available. Lyfta's total
   volume is preferred; otherwise it is calculated only when every set has reps and load. Exercise
   groups follow the stored workout order and show the name with Lyfta's optional image. Sets appear
