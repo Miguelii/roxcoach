@@ -214,7 +214,7 @@ export function ActivityView({
                         {longDateLabel(activity.localDate)}
                     </span>
                 </p>
-                <h1 data-testid="activity-name" className="type-title">
+                <h1 data-testid="activity-name" className="type-title capitalize">
                     {activity.name}
                 </h1>
             </header>

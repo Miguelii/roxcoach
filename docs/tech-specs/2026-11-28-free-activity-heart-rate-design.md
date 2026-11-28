@@ -225,6 +225,25 @@ Uses the same metric cards as today.
   bounds, a single lap hidden, nothing rendered without a series.
 - `db/tests/database-types.test.ts` stays green after `pnpm db:types`.
 
+## Addendum: time in zones on runs
+
+Approved after the free activity page shipped. The run detail page also shows the Time in zones
+section, below the pace and heart rate charts.
+
+- Source: `activities.hr_histogram`, not `hr_series`. Every run has the histogram (uploads and Zepp
+  imports, which store no series) and it counts moving time only, which is what a run's zones should
+  measure. Approaches considered: the series (rejected, Zepp runs have none and it counts stopped
+  time) and the histogram (chosen).
+- `training.getActivity` also returns `hrHistogram: HrHistogram | null` for category `run` (null for
+  every other category), read by `selectHrHistogram` after the activity, and `hrZoneBounds` when the
+  histogram has bins. `withHeartRate: false` skips both, as for the series.
+- Time per zone from the histogram: each bin adds its `time_s` to the zone of its bpm
+  (`timeInZonesFromHistogram`); shares are of the histogram's total time.
+- `HrZones` takes the computed `zoneTimes` (null shows the Settings empty state), so the free
+  activity and the run page share it.
+- Not rendered when the histogram is null (a run uploaded before `0015` and not backfilled) or has
+  no bins (no heart rate).
+
 ## Left to the builder
 
 - Whether `HrTimeChart` is a new component or a generalized `RunAreaChart`.
