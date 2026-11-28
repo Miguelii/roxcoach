@@ -1,4 +1,7 @@
-import type { SeriesMarkerKind } from '@/lib/constants'
+import type { ZoneNumber } from '@/_bff/core/constants/hr-zones.constants'
+import { ZONE_STYLES, type SeriesMarkerKind } from '@/lib/constants'
+
+type ZoneMarkerProps = { zone: ZoneNumber }
 
 type Props = {
     kind: SeriesMarkerKind
@@ -41,4 +44,9 @@ export function SeriesMarker({ kind, color, x = 0, y = 0 }: Props) {
             fill="none"
         />
     )
+}
+
+export function ZoneMarker({ zone }: ZoneMarkerProps) {
+    const style = ZONE_STYLES[zone]
+    return <SeriesMarker kind={style.marker} color={style.color} />
 }

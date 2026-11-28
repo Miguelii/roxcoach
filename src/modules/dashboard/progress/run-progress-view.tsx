@@ -27,9 +27,8 @@ import { RaceReadinessCard } from '@/modules/dashboard/progress/race-readiness-c
 import { ProgressHero, ProgressHeroLoading } from '@/modules/dashboard/progress/progress-hero'
 import { RecentRuns } from '@/modules/dashboard/progress/recent-runs'
 import { WeekDots, WeekDotsLoading } from '@/modules/dashboard/progress/week-dots'
-import { ZONE_STYLES } from '@/lib/constants'
 import { HEART_RATE_COLOR } from '@/modules/dashboard/progress/series-styles'
-import { SeriesMarker } from '@/modules/dashboard/progress/series-marker'
+import { ZoneMarker } from '@/modules/dashboard/progress/series-marker'
 
 type Props = {
     data: RunProgressDTO
@@ -104,7 +103,6 @@ function ZoneCard({ data }: Props) {
                     className="grid h-auto w-full auto-cols-fr grid-flow-col sm:w-fit"
                 >
                     {withData.map((value) => {
-                        const style = ZONE_STYLES[value]
                         return (
                             <TabsTrigger
                                 key={value}
@@ -118,7 +116,7 @@ function ZoneCard({ data }: Props) {
                                     viewBox="-6 -6 12 12"
                                     aria-hidden="true"
                                 >
-                                    <SeriesMarker kind={style.marker} color={style.color} />
+                                    <ZoneMarker zone={value} />
                                 </svg>
                                 Z{value}
                             </TabsTrigger>
