@@ -1,4 +1,4 @@
-import type { SeriesMarkerKind } from '@/modules/dashboard/progress/series-styles'
+import type { SeriesMarkerKind } from '@/lib/constants'
 
 type Props = {
     kind: SeriesMarkerKind

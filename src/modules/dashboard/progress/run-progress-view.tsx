@@ -27,7 +27,8 @@ import { RaceReadinessCard } from '@/modules/dashboard/progress/race-readiness-c
 import { ProgressHero, ProgressHeroLoading } from '@/modules/dashboard/progress/progress-hero'
 import { RecentRuns } from '@/modules/dashboard/progress/recent-runs'
 import { WeekDots, WeekDotsLoading } from '@/modules/dashboard/progress/week-dots'
-import { ZONE_STYLES, HEART_RATE_COLOR } from '@/modules/dashboard/progress/series-styles'
+import { ZONE_STYLES } from '@/lib/constants'
+import { HEART_RATE_COLOR } from '@/modules/dashboard/progress/series-styles'
 import { SeriesMarker } from '@/modules/dashboard/progress/series-marker'
 
 type Props = {
