@@ -7,7 +7,7 @@ import type {
     LapDTO,
     StrengthSetDTO,
 } from '@/_bff/modules/training/types'
-import type { HrSeriesDTO } from '@/_bff/modules/training/types/progress'
+import type { HrHistogram, HrSeriesDTO } from '@/_bff/modules/training/types/progress'
 import { ActivityView } from '@/modules/activity/activity-view'
 import { RunTypeSection } from '@/modules/activity/run-type-section'
 
@@ -17,6 +17,7 @@ type Loaded = {
     strengthSets: StrengthSetDTO[]
     strengthComparisons?: ExerciseComparisonDTO[]
     hrSeries?: HrSeriesDTO | null
+    hrHistogram?: HrHistogram | null
     hrZoneBounds?: HrZoneBounds[] | null
 }
 
@@ -43,6 +44,7 @@ export async function ActivityDetail({ params, load }: Props) {
             strengthSets={found.strengthSets}
             strengthComparisons={found.strengthComparisons}
             hrSeries={found.hrSeries}
+            hrHistogram={found.hrHistogram}
             hrZoneBounds={found.hrZoneBounds}
             runTypeControl={<RunTypeSection activity={found.activity} />}
         />

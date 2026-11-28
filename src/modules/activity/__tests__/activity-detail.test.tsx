@@ -63,4 +63,19 @@ describe('ActivityDetail', () => {
         expect(element.props.hrSeries).toEqual(hrSeries)
         expect(element.props.hrZoneBounds).toEqual(hrZoneBounds)
     })
+
+    it('passes the heart rate histogram of a run to the view', async () => {
+        const hrHistogram = { v: 1, bins: [[150, 60, 200]] }
+        const load = vi.fn().mockResolvedValue({
+            activity: makeActivity(),
+            laps: [],
+            strengthSets: [],
+            hrHistogram,
+            hrZoneBounds: null,
+        })
+
+        const element = await ActivityDetail({ params: Promise.resolve({ id: ID }), load })
+
+        expect(element.props.hrHistogram).toEqual(hrHistogram)
+    })
 })

@@ -290,6 +290,10 @@ merged and ordered by date. Every switch on `type` is exhaustive (`Match.exhaust
   chart. Charts are plain server-rendered SVG at lap resolution (track points are not stored, see
   `manual-upload.md`), drawn only when there are enough splits (and HR for the HR chart). Elevation
   is not shown because it is not stored per lap.
+- Runs also show Time in zones below the charts (the same section as free activities), from the
+  run's heart rate histogram, so moving time only and Zepp runs included. No histogram (not
+  backfilled) or no heart rate: the section is not shown. No max or resting heart rate: the
+  Settings empty state.
 - Free activities (`category = other`, what the watch saves for a session with no sport of its own)
   are built around heart rate (see
   [2026-11-28-free-activity-heart-rate-design.md](2026-11-28-free-activity-heart-rate-design.md)).

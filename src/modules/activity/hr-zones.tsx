@@ -1,11 +1,17 @@
 import Link from 'next/link'
-import { HR_ZONES } from '@/_bff/core/constants/hr-zones.constants'
+import { HR_ZONES, type HrZoneBounds } from '@/_bff/core/constants/hr-zones.constants'
 import { formatClock } from '@/_bff/core/utils/formatters.utils'
+import type { HrHistogram } from '@/_bff/modules/training/types/progress'
 import { ZONE_STYLES } from '@/lib/constants'
-import type { ZoneTime } from '@/modules/activity/hr-utils'
+import { timeInZonesFromHistogram, type ZoneTime } from '@/modules/activity/hr-utils'
 
 // Null when the profile lacks the heart rates the zones need.
 type Props = { zoneTimes: ZoneTime[] | null }
+
+type HistogramZonesProps = {
+    histogram: HrHistogram | null
+    zoneBounds: HrZoneBounds[] | null
+}
 
 const PERCENT = new Intl.NumberFormat('en-US', { style: 'percent', maximumFractionDigits: 0 })
 
@@ -69,4 +75,10 @@ export function HrZones({ zoneTimes }: Props) {
             </div>
         </section>
     )
+}
+
+// A run's time in zones, from the moving time of its histogram. Nothing without heart rate.
+export function HistogramZones({ histogram, zoneBounds }: HistogramZonesProps) {
+    if (histogram === null || histogram.bins.length === 0) return null
+    return <HrZones zoneTimes={zoneBounds && timeInZonesFromHistogram(histogram, zoneBounds)} />
 }

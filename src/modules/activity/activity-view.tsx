@@ -18,13 +18,14 @@ import type {
     StrengthSetDTO,
 } from '@/_bff/modules/training/types'
 import type { HrZoneBounds } from '@/_bff/core/constants/hr-zones.constants'
-import type { HrSeriesDTO } from '@/_bff/modules/training/types/progress'
+import type { HrHistogram, HrSeriesDTO } from '@/_bff/modules/training/types/progress'
 import { activityDurationS } from '@/_bff/core/utils/activity-time.utils'
 import { Button } from '@/components/ui/button'
 import { longDateLabel } from '@/modules/calendar/date-utils'
 import { KINDS } from '@/modules/calendar/kinds'
 import { cn } from '@/lib/utils'
 import { FreeActivityHeartRate } from '@/modules/activity/free-activity-heart-rate'
+import { HistogramZones } from '@/modules/activity/hr-zones'
 import { toRunSplits } from '@/modules/activity/run-chart-utils'
 import { RunSplits } from '@/modules/activity/run-splits'
 import { StrengthExercises } from '@/modules/activity/strength-exercises'
@@ -44,6 +45,7 @@ type Props = {
     strengthComparisons?: ExerciseComparisonDTO[]
     runTypeControl?: ReactNode
     hrSeries?: HrSeriesDTO | null
+    hrHistogram?: HrHistogram | null
     hrZoneBounds?: HrZoneBounds[] | null
 }
 
@@ -81,6 +83,7 @@ export function ActivityView({
     strengthComparisons = NO_COMPARISONS,
     runTypeControl,
     hrSeries = null,
+    hrHistogram = null,
     hrZoneBounds = null,
 }: Props) {
     const { Icon, tone, label } = KINDS[activity.category]
@@ -258,6 +261,8 @@ export function ActivityView({
             )}
 
             {isRun && laps.length > 0 && <RunSplits laps={laps} />}
+
+            {isRun && <HistogramZones histogram={hrHistogram} zoneBounds={hrZoneBounds} />}
 
             {isFree && (
                 <FreeActivityHeartRate
