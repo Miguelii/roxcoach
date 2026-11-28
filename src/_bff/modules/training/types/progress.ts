@@ -82,6 +82,11 @@ export type HrBin = [bpm: number, timeS: number, distanceM: number]
 
 export type HrHistogram = { v: 1; bins: HrBin[] }
 
+// [offsetS, bpm]: offset from the activity start, a multiple of the series step
+export type HrSeriesPoint = [offsetS: number, bpm: number]
+
+export type HrSeries = { v: 1; step_s: number; points: HrSeriesPoint[] }
+
 // [paceSPerKm, timeS, distanceM]: moving time and distance at a pace, in 5 s/km bins
 export type PaceBin = [paceSPerKm: number, timeS: number, distanceM: number]
 
