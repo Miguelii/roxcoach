@@ -36,7 +36,11 @@ export const metadata: Metadata = SITE_METADATA
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
     return (
-        <html lang="en" className={cn(outfit.variable, geistMono.variable, 'h-full antialiased')}>
+        <html
+            data-scroll-behavior="smooth"
+            lang="en"
+            className={cn(outfit.variable, geistMono.variable, 'h-full antialiased')}
+        >
             <body className="min-h-full bg-background font-sans text-foreground">
                 <NuqsAdapter>
                     <TrpcContextProvider>{children}</TrpcContextProvider>
