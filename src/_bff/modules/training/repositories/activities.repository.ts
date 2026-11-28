@@ -16,6 +16,7 @@ import type {
     TrainingClient,
 } from '@/_bff/modules/training/types'
 import { parseHrHistogram } from '@/_bff/modules/training/helpers/build-hr-histogram.helper'
+import { parseHrSeries } from '@/_bff/modules/training/helpers/build-hr-series.helper'
 import { parsePaceHistogram } from '@/_bff/modules/training/helpers/build-pace-histogram.helper'
 import type { HrHistogram, HrSeries, PaceHistogram } from '@/_bff/modules/training/types/progress'
 import { RUN_TYPES, type RunType } from '@/_bff/core/constants/weekly-goals.constants'
@@ -183,6 +184,33 @@ export const selectActivityById = Effect.fn('selectActivityById')(function* (
         return yield* parseError(parsed.error.issues, ErrorCode.TRAINING_ACTIVITY_BY_ID_PARSE)
 
     return toDTO(parsed.data)
+})
+
+// The stored heart rate series of one activity; a malformed value reads as not computed.
+export const selectHrSeries = Effect.fn('selectHrSeries')(function* (
+    supabase: TrainingClient,
+    userId: string,
+    id: string
+) {
+    const { data, error } = yield* Effect.tryPromise({
+        try: () =>
+            supabase
+                .from(DbTables.ACTIVITIES)
+                .select(selectColumns(DbTables.ACTIVITIES, ['hr_series']))
+                .eq('id', id)
+                .eq('user_id', userId)
+                .is('deleted_at', null)
+                .maybeSingle(),
+        catch: (cause) =>
+            new ActivityQueryError({
+                cause: String(cause),
+                error_hash: ErrorCode.TRAINING_HR_SERIES_SELECT,
+            }),
+    })
+
+    if (error) return yield* queryError(error, ErrorCode.TRAINING_HR_SERIES_SELECT_ERR)
+
+    return parseHrSeries(data?.hr_series ?? null)
 })
 
 const writeError = (error: ReturnedError, error_hash: ErrorCode) =>

@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Effect } from 'effect'
 import { TRPCError } from '@trpc/server'
 import { appRouter } from '@/_bff/trpc/router'
-import { ActivityQueryError, CreateSbClientError } from '@/_bff/lib/errors'
+import { ActivityQueryError, CreateSbClientError, ProfileQueryError } from '@/_bff/lib/errors'
 import { ErrorCode } from '@/_bff/lib/error-codes'
 
 const { getActivityMock, getSessionMock } = vi.hoisted(() => ({
@@ -105,5 +105,21 @@ describe('GET_ACTIVITY_PROTECTED_CONTROLLER', () => {
         expect(query.message).toBe(ErrorCode.TRAINING_ACTIVITY_BY_ID_ERR)
         expect(client.code).toBe('INTERNAL_SERVER_ERROR')
         expect(client.message).toBe(ErrorCode.TRAINING_SB_CLIENT)
+    })
+
+    it('maps ProfileQueryError to INTERNAL_SERVER_ERROR', async () => {
+        getActivityMock.mockReturnValueOnce(
+            Effect.fail(
+                new ProfileQueryError({
+                    cause: 'boom',
+                    error_hash: ErrorCode.ATHLETE_PROFILE_SELECT,
+                })
+            )
+        )
+
+        const error = await caught(caller.training.getActivity({ id: ID }))
+
+        expect(error.code).toBe('INTERNAL_SERVER_ERROR')
+        expect(error.message).toBe(ErrorCode.ATHLETE_PROFILE_SELECT)
     })
 })

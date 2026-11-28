@@ -126,9 +126,9 @@ in manual-upload.md and dashboard-progress.md is updated to say so.
   the athlete module's profile service (the way `getRunProgress` does it). Only read when
   `hrSeries` has points. Null when the profile lacks `max_hr` or `resting_hr`.
 
-The series is read by its own repository function (`selectHrSeries`) in the same parallel
-round-trip as the activity, laps and sets, so `selectActivityById` and the calendar rows keep their
-columns. A failure to read the profile is not swallowed: it fails the request like any other read in
+The series is read by its own repository function (`selectHrSeries`) after the activity, only when
+it is an `other` activity, so runs and every other category pay no extra read and
+`selectActivityById` and the calendar rows keep their columns. A failure to read the profile is not swallowed: it fails the request like any other read in
 the service, and the controller maps `ProfileQueryError` to `INTERNAL_SERVER_ERROR`.
 
 The coach's `getActivity` tool never sends the series to the model, so it calls the service with

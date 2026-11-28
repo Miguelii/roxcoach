@@ -11,6 +11,7 @@ export const GET_ACTIVITY_PROTECTED_CONTROLLER = protectedProcedure
             Match.value(error).pipe(
                 Match.tag('CreateSbClientError', () => 'INTERNAL_SERVER_ERROR' as const),
                 Match.tag('ActivityQueryError', () => 'INTERNAL_SERVER_ERROR' as const),
+                Match.tag('ProfileQueryError', () => 'INTERNAL_SERVER_ERROR' as const),
                 Match.exhaustive
             )
         )

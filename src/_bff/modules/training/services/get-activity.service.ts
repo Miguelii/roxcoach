@@ -2,13 +2,17 @@ import 'server-only'
 
 import type { User } from '@supabase/supabase-js'
 import { Effect } from 'effect'
+import { zoneBoundsBpm } from '@/_bff/core/constants/hr-zones.constants'
 import { createDBServerClient } from '@/_bff/core/db'
 import { ErrorCode } from '@/_bff/lib/error-codes'
-import { CreateSbClientError } from '@/_bff/lib/errors'
+import { CreateSbClientError, type ProfileQueryError } from '@/_bff/lib/errors'
+import { getProfile } from '@/_bff/modules/athlete/services/get-profile.service'
+import type { ProfileDTO } from '@/_bff/modules/athlete/types'
 import { STRENGTH_COMPARISON_HISTORY } from '@/_bff/core/constants/progress.constants'
 import { buildStrengthComparison } from '@/_bff/modules/training/helpers/build-strength-comparison.helper'
 import {
     selectActivityById,
+    selectHrSeries,
     selectStrengthWorkoutsBefore,
 } from '@/_bff/modules/training/repositories/activities.repository'
 import { selectLaps } from '@/_bff/modules/training/repositories/activity-laps.repository'
@@ -17,6 +21,16 @@ import {
     selectStrengthSets,
 } from '@/_bff/modules/training/repositories/strength-sets.repository'
 import type { ExerciseComparisonDTO } from '@/_bff/modules/training/types'
+import type { HrSeriesDTO } from '@/_bff/modules/training/types/progress'
+import type { HrZoneBounds } from '@/_bff/core/constants/hr-zones.constants'
+
+type GetActivityOptions = { withComparisons?: boolean; withHeartRate?: boolean }
+
+type GetActivityDeps = {
+    getProfile: (user: User) => Effect.Effect<ProfileDTO, ProfileQueryError | CreateSbClientError>
+}
+
+const defaultDeps: GetActivityDeps = { getProfile }
 
 // Runs as the signed-in user (publishable key). Returns null when the activity does not exist, is
 // soft-deleted or belongs to someone else.
@@ -26,7 +40,8 @@ import type { ExerciseComparisonDTO } from '@/_bff/modules/training/types'
 export const getActivity = Effect.fn('getActivity')(function* (
     user: User,
     id: string,
-    options: { withComparisons?: boolean } = {}
+    options: GetActivityOptions = {},
+    deps: GetActivityDeps = defaultDeps
 ) {
     const supabase = yield* Effect.tryPromise({
         try: () => createDBServerClient(),
@@ -77,5 +92,19 @@ export const getActivity = Effect.fn('getActivity')(function* (
         })
     }
 
-    return { activity, laps, strengthSets, strengthComparisons }
+    // Only a free activity shows the heart rate chart, so only it reads the series and the zones.
+    let hrSeries: HrSeriesDTO | null = null
+    let hrZoneBounds: HrZoneBounds[] | null = null
+    if (options.withHeartRate !== false && activity.category === 'other') {
+        const stored = yield* selectHrSeries(supabase, user.id, id)
+        if (stored !== null) {
+            hrSeries = { stepS: stored.step_s, points: stored.points }
+            if (stored.points.length > 0) {
+                const profile = yield* deps.getProfile(user)
+                hrZoneBounds = zoneBoundsBpm(profile)
+            }
+        }
+    }
+
+    return { activity, laps, strengthSets, strengthComparisons, hrSeries, hrZoneBounds }
 })
