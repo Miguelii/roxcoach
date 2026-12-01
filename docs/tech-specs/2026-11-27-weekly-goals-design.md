@@ -218,6 +218,9 @@ plus `daysLeft`: the days from `today` to Sunday, today included (Monday 7, Sund
 
 ### Settings: Goals tab
 
+> Superseded on 2026-12-01: Goals is now its own `/goals` page and `/settings?tab=goals` redirects there. See
+> [2026-12-01-settings-pages-nav-design.md](2026-12-01-settings-pages-nav-design.md).
+
 `settings-tabs.tsx` replaces the `availability` tab with `goals` (label **Goals**, `data-testid="settings-tab-goals"`).
 The availability editor, its hook and tests are deleted.
 

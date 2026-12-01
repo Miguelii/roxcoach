@@ -1,17 +1,25 @@
 'use client'
 
+import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { IconListDetails, IconLogout, IconSparkles } from '@tabler/icons-react'
 import { toast } from 'sonner'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { PRIMARY_NAV_ITEMS, type NavItem } from '@/components/app-nav-items'
+import {
+    DESKTOP_NAV_ITEMS,
+    MOBILE_BAR_ITEMS,
+    MORE_NAV_ITEMS,
+    SETTINGS_NAV_ITEM,
+    type NavItem,
+} from '@/components/app-nav-items'
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
 import type { DashboardMode } from '@/_bff/core/constants/athlete.constants'
 import { useTRPC } from '@/lib/trpc'
 import { cn } from '@/lib/utils'
 import { MobileNav } from '@/components/mobile-nav'
+import { MoreNavDrawer } from '@/components/more-nav-drawer'
 import { DashboardModeToggle } from '@/modules/dashboard/dashboard-mode-toggle'
 import { useCoachPanel } from '@/modules/coach/coach-panel-context'
 
@@ -21,34 +29,11 @@ type Props = {
     rememberedDashboardMode?: DashboardMode | null
 }
 
-type AccountMenuProps = {
-    isPending: boolean
-    onLogout: () => void
-}
-
-const MOBILE_NAV_ITEMS = PRIMARY_NAV_ITEMS
-
 const LOGS_NAV_ITEM: NavItem = {
     href: '/logs',
     label: 'Logs',
     Icon: IconListDetails,
     testId: 'nav-logs',
-}
-
-// The phone top bar has a direct Log out icon button; the desktop sidebar has a labelled one.
-function MobileLogoutButton({ isPending, onLogout }: AccountMenuProps) {
-    return (
-        <Button
-            variant="outline"
-            size="icon"
-            aria-label="Log out"
-            data-testid="logout-button-mobile"
-            disabled={isPending}
-            onClick={onLogout}
-        >
-            <IconLogout className="size-5" aria-hidden="true" />
-        </Button>
-    )
 }
 
 export function AppShell({ children, isAdmin, rememberedDashboardMode = null }: Props) {
@@ -62,9 +47,11 @@ export function AppShell({ children, isAdmin, rememberedDashboardMode = null }: 
     const trpc = useTRPC()
     const queryClient = useQueryClient()
     const logout = useMutation(trpc.auth.logout.mutationOptions())
-    const desktopNavItems = isAdmin ? [...PRIMARY_NAV_ITEMS, LOGS_NAV_ITEM] : PRIMARY_NAV_ITEMS
+    const desktopNavItems = isAdmin ? [...DESKTOP_NAV_ITEMS, LOGS_NAV_ITEM] : DESKTOP_NAV_ITEMS
     const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`)
     const activeIndex = desktopNavItems.findIndex((item) => isActive(item.href))
+    const moreActive = MORE_NAV_ITEMS.some((item) => isActive(item.href))
+    const [moreOpen, setMoreOpen] = useState(false)
 
     const onLogout = async () => {
         const request: Promise<{ status: 200 }> = logout.mutateAsync()
@@ -142,6 +129,21 @@ export function AppShell({ children, isAdmin, rememberedDashboardMode = null }: 
                             initialMode={rememberedDashboardMode}
                         />
                     </div>
+                    <Link
+                        href={SETTINGS_NAV_ITEM.href}
+                        data-testid={SETTINGS_NAV_ITEM.testId}
+                        prefetch={true}
+                        aria-current={isActive(SETTINGS_NAV_ITEM.href) ? 'page' : undefined}
+                        className={cn(
+                            'flex h-9 items-center gap-3 rounded-[var(--radius-surface-inner)] px-3 text-sm font-medium transition-colors',
+                            isActive(SETTINGS_NAV_ITEM.href)
+                                ? 'bg-muted text-foreground'
+                                : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                        )}
+                    >
+                        <SETTINGS_NAV_ITEM.Icon className="size-5" aria-hidden="true" />
+                        {SETTINGS_NAV_ITEM.label}
+                    </Link>
                     <Button
                         variant="ghost"
                         data-testid="logout-button"
@@ -156,20 +158,29 @@ export function AppShell({ children, isAdmin, rememberedDashboardMode = null }: 
             </aside>
 
             <div className="min-w-0">
-                <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-hairline bg-paper/95 px-4 backdrop-blur md:hidden">
+                <header className="sticky top-0 z-30 flex h-14 items-center border-b border-hairline bg-paper/95 px-4 backdrop-blur md:hidden">
                     <Link href="/dashboard" className="display text-xl text-ink">
                         ROXCOACH
                     </Link>
-                    <MobileLogoutButton isPending={logout.isPending} onLogout={onLogout} />
                 </header>
 
                 <div className="pb-24 md:pb-6">{children}</div>
             </div>
 
             <MobileNav
-                items={MOBILE_NAV_ITEMS}
+                items={MOBILE_BAR_ITEMS}
                 isActive={isActive}
                 onCoach={() => setCoachOpen(true)}
+                onMore={() => setMoreOpen(true)}
+                moreActive={moreActive}
+            />
+            <MoreNavDrawer
+                open={moreOpen}
+                onOpenChange={setMoreOpen}
+                items={MORE_NAV_ITEMS}
+                isActive={isActive}
+                isLoggingOut={logout.isPending}
+                onLogout={onLogout}
             />
         </div>
     )

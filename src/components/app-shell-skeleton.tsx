@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { PRIMARY_NAV_ITEMS } from '@/components/app-nav-items'
+import { DESKTOP_NAV_ITEMS } from '@/components/app-nav-items'
 
 // The frame of AppShell without anything that needs the request (admin link, coach toggle, active
 // item). It is the Suspense fallback of the authenticated layout, so the app chrome is part of the
@@ -15,7 +15,7 @@ export function AppShellSkeleton() {
                     ROXCOACH
                 </Link>
                 <nav aria-label="Primary" className="mt-10 flex flex-col gap-1">
-                    {PRIMARY_NAV_ITEMS.map(({ href, label, Icon }) => (
+                    {DESKTOP_NAV_ITEMS.map(({ href, label, Icon }) => (
                         <Link
                             key={href}
                             href={href}

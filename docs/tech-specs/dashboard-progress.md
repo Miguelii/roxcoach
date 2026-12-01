@@ -313,7 +313,7 @@ distance tile. The load ratio always uses every activity.
 
 Right under it, `WeeklyGoalsCard` shows what is left of this week's goals for the mode (distance,
 long and fast runs in running mode, strength sessions in strength mode), or a link to
-`/settings?tab=goals` when the mode has no goal. It reads `athlete.getWeeklyGoals` and the same
+`/goals` when the mode has no goal. It reads `athlete.getWeeklyGoals` and the same
 `training.getCalendar` query as the week strip (same key, no second request). Details in
 `docs/tech-specs/2026-11-27-weekly-goals-design.md`.
 

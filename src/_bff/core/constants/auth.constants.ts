@@ -17,6 +17,8 @@ export const PROTECTED_PATHS: string[] = [
     '/activities',
     '/races',
     '/settings',
+    '/goals',
+    '/integrations',
 ]
 
 // Path prefixes that also require `app_metadata.roxcoach_admin === true`. A user with access but

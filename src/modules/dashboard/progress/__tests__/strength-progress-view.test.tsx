@@ -256,10 +256,10 @@ describe('StrengthProgressView', () => {
 
     it('points to the Lyfta sync when there is nothing at all', () => {
         render(<StrengthProgressView data={data([], [bucket('2026-10-05', 0, 0)])} />)
-
-        expect(screen.getByTestId('strength-progress-empty')).toHaveTextContent(
-            'Sync Lyfta to see your progress.'
-        )
+        const empty = screen.getByTestId('strength-progress-empty')
+        const link = screen.getByTestId('strength-progress-empty-link')
+        expect(empty).toHaveTextContent('Sync Lyfta to see your progress.')
+        expect(link).toHaveAttribute('href', '/integrations')
         expect(screen.queryByTestId('volume-chart')).toBeNull()
     })
 })

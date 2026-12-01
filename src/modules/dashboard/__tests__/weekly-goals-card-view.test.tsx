@@ -90,7 +90,7 @@ describe('WeeklyGoalsCardView', () => {
         expect(screen.queryByTestId('weekly-goal-distance')).toBeNull()
     })
 
-    it('shows the empty state linking to /settings?tab=goals when the mode has no goal', () => {
+    it('shows the empty state linking to /goals when the mode has no goal', () => {
         render(
             <WeeklyGoalsCardView
                 mode="strength"
@@ -101,10 +101,7 @@ describe('WeeklyGoalsCardView', () => {
         expect(screen.getByTestId('weekly-goals-empty')).toHaveTextContent(
             'Set weekly goals to see what is left this week'
         )
-        expect(screen.getByTestId('weekly-goals-empty-link')).toHaveAttribute(
-            'href',
-            '/settings?tab=goals'
-        )
+        expect(screen.getByTestId('weekly-goals-empty-link')).toHaveAttribute('href', '/goals')
     })
 
     it('shows 4 days left, and Last day on Sunday', () => {

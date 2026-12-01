@@ -5,84 +5,31 @@ import { SettingsTabs } from '@/modules/settings/settings-tabs'
 const panels = {
     profile: <div data-testid="panel-profile" />,
     dashboard: <div data-testid="panel-dashboard" />,
-    goals: <div data-testid="panel-goals" />,
-    integrations: <div data-testid="panel-integrations" />,
 }
 
 describe('SettingsTabs', () => {
     it('shows the profile tab by default', () => {
-        render(
-            <SettingsTabs
-                profile={panels.profile}
-                dashboard={panels.dashboard}
-                goals={panels.goals}
-                integrations={panels.integrations}
-            />
-        )
+        render(<SettingsTabs {...panels} />)
         expect(screen.getByTestId('panel-profile')).toBeInTheDocument()
-        expect(screen.queryByTestId('panel-goals')).toBeNull()
-        expect(screen.queryByTestId('panel-integrations')).toBeNull()
-    })
-
-    it('names the fourth tab Integrations', () => {
-        render(
-            <SettingsTabs
-                profile={panels.profile}
-                dashboard={panels.dashboard}
-                goals={panels.goals}
-                integrations={panels.integrations}
-            />
-        )
-        expect(screen.getByTestId('settings-tab-integrations')).toHaveTextContent('Integrations')
-        expect(screen.queryByTestId('settings-tab-lyfta')).toBeNull()
-    })
-
-    it('has its own Dashboard tab, apart from the profile', async () => {
-        render(
-            <SettingsTabs
-                profile={panels.profile}
-                dashboard={panels.dashboard}
-                goals={panels.goals}
-                integrations={panels.integrations}
-            />
-        )
         expect(screen.queryByTestId('panel-dashboard')).toBeNull()
+    })
+
+    it('has only the Profile and Dashboard tabs', () => {
+        render(<SettingsTabs {...panels} />)
+        expect(screen.getByTestId('settings-tab-profile')).toHaveTextContent('Profile')
+        expect(screen.getByTestId('settings-tab-dashboard')).toHaveTextContent('Dashboard')
+        expect(screen.queryByTestId('settings-tab-goals')).toBeNull()
+        expect(screen.queryByTestId('settings-tab-integrations')).toBeNull()
+        expect(screen.queryByTestId('settings-tab-availability')).toBeNull()
+    })
+
+    it('mounts the dashboard panel when its tab is first opened', async () => {
+        render(<SettingsTabs {...panels} />)
         fireEvent.click(screen.getByTestId('settings-tab-dashboard'))
         await waitFor(() => {
             expect(screen.getByTestId('panel-dashboard')).toBeVisible()
         })
-    })
-
-    it('switches to the goals tab', async () => {
-        render(
-            <SettingsTabs
-                profile={panels.profile}
-                dashboard={panels.dashboard}
-                goals={panels.goals}
-                integrations={panels.integrations}
-            />
-        )
-        fireEvent.click(screen.getByTestId('settings-tab-goals'))
-        await waitFor(() => {
-            expect(screen.getByTestId('panel-goals')).toBeVisible()
-        })
-    })
-
-    it('mounts a panel when its tab is first opened and keeps the ones already opened', async () => {
-        render(
-            <SettingsTabs
-                profile={panels.profile}
-                dashboard={panels.dashboard}
-                goals={panels.goals}
-                integrations={panels.integrations}
-            />
-        )
-        fireEvent.click(screen.getByTestId('settings-tab-integrations'))
-        await waitFor(() => {
-            expect(screen.getByTestId('panel-integrations')).toBeVisible()
-        })
         expect(screen.getByTestId('panel-profile')).toBeInTheDocument()
-        expect(screen.queryByTestId('panel-goals')).toBeNull()
     })
 
     it('keeps an unsaved edit in one panel after switching tabs and back', async () => {
@@ -90,14 +37,12 @@ describe('SettingsTabs', () => {
             <SettingsTabs
                 profile={<input data-testid="profile-input" defaultValue="" />}
                 dashboard={panels.dashboard}
-                goals={panels.goals}
-                integrations={panels.integrations}
             />
         )
         fireEvent.change(screen.getByTestId('profile-input'), { target: { value: 'draft' } })
-        fireEvent.click(screen.getByTestId('settings-tab-goals'))
+        fireEvent.click(screen.getByTestId('settings-tab-dashboard'))
         await waitFor(() => {
-            expect(screen.getByTestId('panel-goals')).toBeVisible()
+            expect(screen.getByTestId('panel-dashboard')).toBeVisible()
         })
         fireEvent.click(screen.getByTestId('settings-tab-profile'))
         await waitFor(() => {
@@ -106,20 +51,13 @@ describe('SettingsTabs', () => {
         expect(screen.getByTestId('profile-input')).toHaveValue('draft')
     })
 
-    it('opens the goals tab when initialTab is goals', () => {
-        render(<SettingsTabs {...panels} initialTab="goals" />)
-        expect(screen.getByTestId('panel-goals')).toBeVisible()
-        expect(screen.getByTestId('settings-tab-goals')).toHaveTextContent('Goals')
+    it('opens the dashboard tab when initialTab is dashboard', () => {
+        render(<SettingsTabs {...panels} initialTab="dashboard" />)
+        expect(screen.getByTestId('panel-dashboard')).toBeVisible()
     })
 
-    it('falls back to profile for an unknown tab', () => {
-        render(<SettingsTabs {...panels} initialTab="nope" />)
+    it.each(['goals', 'integrations', 'nope'])('falls back to profile for %s', (tab) => {
+        render(<SettingsTabs {...panels} initialTab={tab} />)
         expect(screen.getByTestId('panel-profile')).toBeVisible()
-        expect(screen.queryByTestId('panel-goals')).toBeNull()
-    })
-
-    it('has no availability tab', () => {
-        render(<SettingsTabs {...panels} />)
-        expect(screen.queryByTestId('settings-tab-availability')).toBeNull()
     })
 })

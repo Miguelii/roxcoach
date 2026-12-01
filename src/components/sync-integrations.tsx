@@ -60,7 +60,7 @@ function SourceRow({ source, onSync }: RowProps) {
 }
 
 // One button for every integration: it opens the list, and each row syncs a single integration or
-// links to Settings to connect it. A popover on a wide screen, a drawer from the bottom on a phone.
+// links to the Integrations page to connect it. A popover on a wide screen, a drawer from the bottom on a phone.
 export function SyncIntegrations({ sources }: Props) {
     const [open, setOpen] = useState(false)
     const syncing = sources.some((source) => source.isSyncing)
@@ -112,11 +112,11 @@ export function SyncIntegrations({ sources }: Props) {
                     >
                         <p className="font-medium">No integration connected</p>
                         <Link
-                            href="/settings"
+                            href="/integrations"
                             data-testid="sync-integrations-settings"
                             className="text-muted-foreground underline underline-offset-4"
                         >
-                            Connect one in Settings
+                            Connect one in Integrations
                         </Link>
                     </div>
                 ) : (
