@@ -5,7 +5,7 @@ athlete signs in once with the Zepp email and password on the Integrations page 
 has an eye button to show what was typed, `PasswordInput`), and starts each sync manually. Imported runs and rides become normal Roxcoach run and ride activities, so they appear in the calendar,
 the activity detail, the run dashboard and the coach context. Each sync the athlete starts runs as a
 Trigger.dev background task (see
-[2026-11-23-background-sync-design.md](../initiatives/2026-11-23-background-sync-design.md)); there is no scheduled
+[2026-11-23-background-sync-design.md](../initiatives/2026-11-23-background-sync/tech-spec.md)); there is no scheduled
 or automatic sync. Binding mocks: `mocks/zepp_history_mock.json`, `mocks/zepp_detail_mock.json` (the
 run) and `mocks/zepp_ride_detail_mock.json` (an outdoor ride), all real, anonymized responses. Read
 them before touching the integration or reading a new field.
@@ -110,7 +110,7 @@ Imported since 2026-12-01 (`ZEPP_IMPORTED_SPORT_TYPES = [1, 9]`, `ZEPP_RIDE_SPOR
 gives a type 9 summary the category `ride`, the sport type `cycling` and the fallback name "Ride",
 and `run_type` stays null. Laps, histograms and the track are read exactly like a run. The card and
 its toasts say "activities" ("Sync activities", "No new activities.", "Cleared 2 Zepp activities.").
-See [2026-12-01-ride-activity-design.md](../initiatives/2026-12-01-ride-activity-design.md).
+See [2026-12-01-ride-activity-design.md](../initiatives/2026-12-01-ride-activity/tech-spec.md).
 
 ## Import
 
@@ -121,7 +121,7 @@ the summary, category `run`, no elevation. Samples are one per distance point, w
 rate, speed and the route position carried forward (a sample before the first fix has no
 position). The training import builds the heart rate and pace histograms from
 them, builds the track (`activities.track`, see
-[2026-12-01-run-route-map-design.md](../initiatives/2026-12-01-run-route-map-design.md)) and stores the row with
+[2026-12-01-run-route-map-design.md](../initiatives/2026-12-01-run-route-map/tech-spec.md)) and stores the row with
 `source = 'zepp'` and `source_id = trackid`; there is no `activity_files` row.
 Each imported run also gets `run_type` from `classifyRun` with the rules the import context loads
 once per sync (`runTypeRules`).

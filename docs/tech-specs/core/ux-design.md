@@ -3,7 +3,7 @@
 Roxcoach owns its design system, Soft Studio: light only, mobile first, one rounded geometric
 typeface, pill buttons, nested soft cards and a liquid glass navbar. The decision, the full token
 tables and the reasoning are in
-[2026-11-21-design-system-design.md](../initiatives/2026-11-21-design-system-design.md). This file is the working
+[2026-11-21-design-system-design.md](../initiatives/2026-11-21-design-system/tech-spec.md). This file is the working
 summary; when they differ, update both in the same change.
 
 ## Tokens in use
@@ -109,7 +109,7 @@ respected, screen-reader labels on every icon-only control and on every calendar
   links to Events, Goals and Settings and a Log out button; choosing a link closes it. The bubble rests on
   More while the route is one of those destinations (`/races/...` included), and a drag snaps only to
   Dashboard, Calendar or Integrations (a drop on More goes to Integrations, a drop on Coach to its nearer
-  neighbour). See [2026-12-01-settings-pages-nav-design.md](../initiatives/2026-12-01-settings-pages-nav-design.md). It sits low, like Instagram's: its bottom edge is
+  neighbour). See [2026-12-01-settings-pages-nav-design.md](../initiatives/2026-12-01-settings-pages-nav/tech-spec.md). It sits low, like Instagram's: its bottom edge is
   at the safe area (the home indicator) with at least 8 px to the screen edge. Page content reserves
   `pb-24` above it.
 - Page container: every app page (dashboard, calendar, activity, events, goals, integrations, settings, logs) uses
@@ -231,7 +231,7 @@ latest runs, the pace trend with the goal pace line, pace by heart rate zone and
 dropdown on desktop and a bottom drawer on a phone), each with its
 picture, the latest top set and an area chart of its top set over time. In strength mode the week strip has no run distance
 tile and its time and sessions count strength workouts only. Ironman mode (see
-[2026-12-01-ironman-dashboard-design.md](../initiatives/2026-12-01-ironman-dashboard-design.md)) shows run km, bike km and
+[2026-12-01-ironman-dashboard-design.md](../initiatives/2026-12-01-ironman-dashboard/tech-spec.md)) shows run km, bike km and
 strength sessions per week against the weekly goals (Run, Bike and Strength tabs, a dashed goal line, "X of Y
 weeks at goal"), then the latest runs and rides; its week strip adds a bike distance tile. The load ratio counts
 the workouts of the mode only. Every chart has a text summary for screen readers; there are no data tables, only charts. Full behavior, data and design
@@ -258,7 +258,7 @@ links to Settings. The list is a popover under the button on a wide screen and a
 a phone (the shared `PopoverDrawer`). Each integration reports through toasts and exposes a
 `use-sync-<name>` hook that returns a `SyncSource` (`src/lib/sync-source.ts`); a new integration is
 one more hook in the list. A sync runs in the background (see
-[2026-11-23-background-sync-design.md](../initiatives/2026-11-23-background-sync-design.md)): pressing a row shows
+[2026-11-23-background-sync-design.md](../initiatives/2026-11-23-background-sync/tech-spec.md)): pressing a row shows
 the info toast "Syncing your activities. They will be available shortly."; while the stored sync
 state is `running` the row and the button show a spinner and the row is disabled (also after a
 reload, since it comes from the polled status); when the run this tab saw `running` ends, the row
@@ -303,7 +303,7 @@ merged and ordered by date. Every switch on `type` is exhaustive (`Match.exhaust
 - Key numbers: distance, time, average pace, average and max heart rate, calories when stored (Zepp, FIT and TCX give them, GPX does not), effort.
 - Laps table with pace per lap and station tags (Hyrox).
 - Runs (`category = run`) replace the laps table with Strava-style sections
-  (`run-route-section.tsx`, see [2026-12-01-run-route-map-design.md](../initiatives/2026-12-01-run-route-map-design.md)):
+  (`run-route-section.tsx`, see [2026-12-01-run-route-map-design.md](../initiatives/2026-12-01-run-route-map/tech-spec.md)):
     - A route map (MapLibre GL with the OpenFreeMap `positron` style, loaded client side only) with
       start and finish markers, zoom, fullscreen, scale and a replay button that moves a dot along the
       route in 12 s (pauses skipped). On touch, cooperative gestures keep one finger for page scroll.
@@ -318,7 +318,7 @@ merged and ordered by date. Every switch on `type` is exhaustive (`Match.exhaust
       no map, the splits take the full width. No track (not backfilled yet): the older per kilometre
       Pace and Heart rate area charts at lap resolution.
 - Rides (`category = ride`, `ride-route-section.tsx`, see
-  [2026-12-01-ride-activity-design.md](../initiatives/2026-12-01-ride-activity-design.md)): key numbers in km/h
+  [2026-12-01-ride-activity-design.md](../initiatives/2026-12-01-ride-activity/tech-spec.md)): key numbers in km/h
   (average speed, max speed from the track, elevation gain when stored) instead of pace, no splits
   and no laps table. The same route map across the full width (16:9 from `md`, 4:3 on a phone, no
   split highlight), then one chart of speed (left axis in km/h, not inverted) and heart rate over the
@@ -329,7 +329,7 @@ merged and ordered by date. Every switch on `type` is exhaustive (`Match.exhaust
   Settings empty state.
 - Free activities (`category = other`, what the watch saves for a session with no sport of its own)
   are built around heart rate (see
-  [2026-11-28-free-activity-heart-rate-design.md](../initiatives/2026-11-28-free-activity-heart-rate-design.md)).
+  [2026-11-28-free-activity-heart-rate-design.md](../initiatives/2026-11-28-free-activity-heart-rate/tech-spec.md)).
   Key numbers: time, average and max heart rate, calories and effort when present, and distance only
   from 100 m; never pace. Then a Heart rate section ("Every 5 s") with a heart rate over time area
   chart (`HrTimeChart`): the athlete's zones as labelled bands behind the curve, the line broken at
@@ -485,7 +485,7 @@ states are specified in [lyfta.md](lyfta.md) and [zepp.md](zepp.md).
   [athlete-races.md](athlete-races.md), "Delete profile"), clears the query cache and goes to
   `/login`; a failure keeps the dialog open with one fixed message.
 - **Goals** (`GoalsForm`, hook `use-goals-form`): see
-  [2026-11-27-weekly-goals-design.md](../initiatives/2026-11-27-weekly-goals-design.md), "Settings: Goals tab" (now its own `/goals` page).
+  [2026-11-27-weekly-goals-design.md](../initiatives/2026-11-27-weekly-goals/tech-spec.md), "Settings: Goals tab" (now its own `/goals` page).
   Weekly goals (running km, long runs, fast runs, strength sessions; empty means no goal) and run
   type rules (short run under km, long run over km, fast pace `m:ss`) with a live summary of the
   rule. Save toasts "Goals saved" or "Goals saved. N runs reclassified.".

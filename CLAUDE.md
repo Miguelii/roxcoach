@@ -7,9 +7,9 @@ Roxcoach is a training coach for endurance and strength athletes. Specs in `docs
 in the same change when behavior, data or contracts change.
 
 - `docs/tech-specs/core/`: one spec per module, always kept current.
-- `docs/tech-specs/initiatives/`: dated design docs of one initiative (`YYYY-MM-DD-<topic>-design.md`). An implemented
-  initiative stays binding together with the core specs it amends. Add each new one to the initiatives table in
-  `docs/tech-specs/README.md`.
+- `docs/tech-specs/initiatives/YYYY-MM-DD-<topic>/`: one folder per initiative, holding its `tech-spec.md` (when the
+  initiative has its own design doc) and its `implementation-plan.md`. An implemented initiative stays binding together
+  with the core specs it amends. Add each new one to the initiatives table in `docs/tech-specs/README.md`.
 
 ## General Rules
 
@@ -26,8 +26,9 @@ in the same change when behavior, data or contracts change.
 
 These preferences override the default paths of the superpowers skills (brainstorming, writing-plans and the rest):
 
-- Design docs and specs go in `docs/tech-specs/initiatives/` as `YYYY-MM-DD-<topic>-design.md`. Never create `docs/superpowers/`.
-- Implementation plans go in `docs/plans/` as `YYYY-MM-DD-<topic>.md`.
+- Design docs and specs go in `docs/tech-specs/initiatives/YYYY-MM-DD-<topic>/tech-spec.md`. Never create `docs/superpowers/`.
+- Implementation plans go in the same folder as `implementation-plan.md` (a core-spec-only initiative gets a folder with
+  just the plan).
 - A plan names its spec by its `docs/tech-specs/` path.
 
 ## Imports: ALWAYS use the `@/` alias

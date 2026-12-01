@@ -4,7 +4,7 @@ Lyfta is a read-only source for the athlete's completed gym workouts. The athlet
 personal Lyfta API key in Settings and starts each sync manually. Imported workouts become normal
 Roxcoach strength activities, so they appear in the calendar, activity detail and coach context.
 Each sync the athlete starts runs as a Trigger.dev background task (see
-[2026-11-23-background-sync-design.md](../initiatives/2026-11-23-background-sync-design.md)); there is no scheduled
+[2026-11-23-background-sync-design.md](../initiatives/2026-11-23-background-sync/tech-spec.md)); there is no scheduled
 or automatic sync.
 
 ## Goals and scope
@@ -68,7 +68,7 @@ request runs both buttons are disabled; a failure keeps the dialog open and show
 - **Replace key:** allow submitting a new key through the same validation flow. Do not remove the
   existing connection until the replacement key has been validated and stored successfully.
 - **Sync feedback:** the sync runs in the background (see
-  [2026-11-23-background-sync-design.md](../initiatives/2026-11-23-background-sync-design.md)). `useLyftaSync`
+  [2026-11-23-background-sync-design.md](../initiatives/2026-11-23-background-sync/tech-spec.md)). `useLyftaSync`
   starts it, then invalidates `lyfta.getConnectionStatus`. Every `getConnectionStatus` query polls
   every 5 seconds (`SYNC_POLL_INTERVAL_MS`, `pollWhileSyncing` in `src/lib/sync-state.ts`) only while
   `sync.status` is `running`. The button shows a spinner and stays disabled while the stored state is

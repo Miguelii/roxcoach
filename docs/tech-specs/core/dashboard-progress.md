@@ -1,7 +1,7 @@
 # Dashboard progress
 
 The dashboard becomes mode based: the athlete picks **Running** or **Strength** (and, since `0030`,
-**Ironman**, see [2026-12-01-ironman-dashboard-design.md](../initiatives/2026-12-01-ironman-dashboard-design.md)), the choice
+**Ironman**, see [2026-12-01-ironman-dashboard-design.md](../initiatives/2026-12-01-ironman-dashboard/tech-spec.md)), the choice
 is saved in the athlete profile, and the page shows progress charts for that mode. Status: implemented (migration `0015`, branch `feat/dashboard-progress`).
 
 ## Why
@@ -314,13 +314,13 @@ distance tile. The load ratio counts the workouts of the mode only too (runs, st
 strength in Ironman mode, `DASHBOARD_MODE_CATEGORIES`), so a week of runs never reads as "Too high" in
 Strength mode; without 4 weeks of history in those categories the tile says "No history yet". Ironman mode
 adds a bike distance tile (five tiles from `lg`). See
-[2026-12-01-ironman-dashboard-design.md](../initiatives/2026-12-01-ironman-dashboard-design.md).
+[2026-12-01-ironman-dashboard-design.md](../initiatives/2026-12-01-ironman-dashboard/tech-spec.md).
 
 Right under it, `WeeklyGoalsCard` shows what is left of this week's goals for the mode (distance,
 long and fast runs in running mode, strength sessions in strength mode), or a link to
 `/goals` when the mode has no goal. It reads `athlete.getWeeklyGoals` and the same
 `training.getCalendar` query as the week strip (same key, no second request). Details in
-`docs/tech-specs/initiatives/2026-11-27-weekly-goals-design.md`.
+`docs/tech-specs/initiatives/2026-11-27-weekly-goals/tech-spec.md`.
 
 ### Mode switch and range
 
@@ -526,7 +526,7 @@ sentence), [architecture.md](architecture.md) (module map and procedures), and t
 
 ## Race readiness
 
-Design: `docs/tech-specs/initiatives/2026-11-21-race-readiness-design.md`. Running mode opens with a race
+Design: `docs/tech-specs/initiatives/2026-11-21-race-readiness/tech-spec.md`. Running mode opens with a race
 banner and a readiness card for the next race, Hyrox included. The athlete reads them as "Next event" and "Ready for
 the event" (see the Events section of [ux-design.md](ux-design.md)).
 

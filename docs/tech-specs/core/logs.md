@@ -2,7 +2,7 @@
 
 Server errors and the sync info events are persisted in the shared `public.logs` table and read on
 the `/logs` page. The decision and the reasoning are in
-[2026-11-23-logs-page-design.md](../initiatives/2026-11-23-logs-page-design.md); the table is described in
+[2026-11-23-logs-page-design.md](../initiatives/2026-11-23-logs-page/tech-spec.md); the table is described in
 [database.md](database.md) and the logger in [architecture.md](architecture.md).
 
 ## What is logged
