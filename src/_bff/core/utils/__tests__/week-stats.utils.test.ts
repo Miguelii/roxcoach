@@ -94,6 +94,14 @@ describe('computeLoadRatio', () => {
 
         expect(computeLoadRatio(items, '2026-11-19')).toBe(2)
     })
+
+    it('counts only the given categories', () => {
+        const items = [run('2026-11-18', 120, null), run('2026-11-01', 240, null)]
+
+        expect(computeLoadRatio(items, '2026-11-19', ['strength'])).toBeNull()
+        expect(computeLoadRatio(items, '2026-11-19', ['run'])).toBe(2)
+        expect(computeLoadRatio(items, '2026-11-19', ['run', 'ride', 'strength'])).toBe(2)
+    })
 })
 
 describe('loadLabel', () => {

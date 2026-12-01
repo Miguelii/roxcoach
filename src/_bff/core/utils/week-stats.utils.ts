@@ -47,10 +47,21 @@ export const computeTotals = (items: StatsItem[], from: string, to: string): Wee
     return totals
 }
 
-/** Acute (last 7 days) to chronic (weekly average of the 28 days before) load ratio, or null without history. */
-export const computeLoadRatio = (items: StatsItem[], today: string) => {
+/**
+ * Acute (last 7 days) to chronic (weekly average of the 28 days before) load ratio, or null without
+ * history. Only `categories` count when given; without them every activity does.
+ */
+export const computeLoadRatio = (
+    items: StatsItem[],
+    today: string,
+    categories?: readonly string[]
+) => {
+    const counted = (item: ActivityItem) =>
+        categories === undefined || categories.includes(item.activity.category)
     const minutesIn = (from: string, to: string) =>
-        activitiesIn(items, from, to).reduce((sum, item) => sum + minutesOf(item), 0)
+        activitiesIn(items, from, to)
+            .filter(counted)
+            .reduce((sum, item) => sum + minutesOf(item), 0)
 
     const acute = minutesIn(addDays(today, -6), today)
     const chronic = minutesIn(addDays(today, -34), addDays(today, -7)) / 4

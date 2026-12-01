@@ -144,4 +144,72 @@ describe('WeekStripView', () => {
             expect(screen.getByTestId('week-tile-time-value')).toHaveTextContent('0m')
         })
     })
+
+    it('shows "No history yet" in strength mode when the history is runs only', () => {
+        const items = [
+            makeItem({ id: 'r1', category: 'run', localDate: '2026-11-18', movingTimeS: 7200 }),
+            makeItem({ id: 'r2', category: 'run', localDate: '2026-11-01', movingTimeS: 14_400 }),
+        ]
+
+        render(<WeekStripView items={items} today="2026-11-19" mode="strength" />)
+
+        expect(screen.getByTestId('week-tile-load-value')).toHaveTextContent('No history yet')
+    })
+
+    describe('in ironman mode', () => {
+        const items = [
+            makeItem({
+                id: 'r',
+                category: 'run',
+                localDate: '2026-11-18',
+                movingTimeS: 3600,
+                distanceM: 10_000,
+            }),
+            makeItem({
+                id: 'b',
+                category: 'ride',
+                localDate: '2026-11-17',
+                movingTimeS: 5400,
+                distanceM: 40_000,
+            }),
+            makeItem({
+                id: 's',
+                category: 'strength',
+                localDate: '2026-11-16',
+                movingTimeS: 1800,
+                distanceM: null,
+            }),
+            makeItem({
+                id: 'h',
+                category: 'hyrox',
+                localDate: '2026-11-19',
+                movingTimeS: 3600,
+                distanceM: 8000,
+            }),
+        ]
+
+        it('counts runs, rides and strength, with run and bike distance tiles', () => {
+            render(<WeekStripView items={items} today="2026-11-19" mode="ironman" />)
+
+            expect(screen.getByTestId('week-tile-time-value')).toHaveTextContent('3h 00m')
+            expect(screen.getByTestId('week-tile-sessions-value')).toHaveTextContent('3')
+            expect(screen.getByTestId('week-tile-run-value')).toHaveTextContent('10.0 km')
+            expect(screen.getByTestId('week-tile-ride-value')).toHaveTextContent('40.0 km')
+            expect(screen.getByTestId('week-tile-ride')).toHaveTextContent('Bike distance')
+            expect(screen.getByTestId('week-tile-load')).toBeInTheDocument()
+        })
+
+        it('keeps the five tiles while loading', () => {
+            render(<WeekStripLoading mode="ironman" />)
+
+            expect(screen.getByTestId('week-tile-ride-loading')).toBeInTheDocument()
+            expect(screen.getByTestId('week-tile-load')).toBeInTheDocument()
+        })
+    })
+
+    it('has no bike distance tile in run mode', () => {
+        render(<WeekStripView items={[]} today="2026-11-19" mode="run" />)
+
+        expect(screen.queryByTestId('week-tile-ride')).toBeNull()
+    })
 })

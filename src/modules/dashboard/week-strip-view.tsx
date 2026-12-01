@@ -1,4 +1,7 @@
-import type { DashboardMode } from '@/_bff/core/constants/athlete.constants'
+import {
+    DASHBOARD_MODE_CATEGORIES,
+    type DashboardMode,
+} from '@/_bff/core/constants/athlete.constants'
 import { formatDuration } from '@/_bff/core/utils/formatters.utils'
 import type { CalendarItem } from '@/_bff/modules/training/types'
 import { addDays, startOfWeek } from '@/_bff/core/utils/week-dates.utils'
@@ -21,6 +24,7 @@ type TileValues = {
     time: string
     sessions: string
     run: string
+    ride: string
     load: string
     loadHint: string
 }
@@ -64,15 +68,16 @@ function Tile({ id, label, value, hint }: TileProps) {
     )
 }
 
+const GRID_COLUMNS: Record<DashboardMode, string> = {
+    run: 'lg:grid-cols-4',
+    strength: 'lg:grid-cols-3',
+    ironman: 'lg:grid-cols-5',
+}
+
 function WeekTiles({ mode, label, values }: TilesProps) {
     return (
         <section data-testid="week-strip" aria-label={label} aria-busy={values === null}>
-            <div
-                className={cn(
-                    'grid grid-cols-2 gap-3',
-                    mode === 'strength' ? 'lg:grid-cols-3' : 'lg:grid-cols-4'
-                )}
-            >
+            <div className={cn('grid grid-cols-2 gap-3', GRID_COLUMNS[mode])}>
                 <Tile id="time" label="Time this week" value={values?.time ?? null} hint={SO_FAR} />
                 <Tile
                     id="sessions"
@@ -83,6 +88,14 @@ function WeekTiles({ mode, label, values }: TilesProps) {
                 {mode === 'strength' ? null : (
                     <Tile id="run" label="Run distance" value={values?.run ?? null} hint={SO_FAR} />
                 )}
+                {mode === 'ironman' ? (
+                    <Tile
+                        id="ride"
+                        label="Bike distance"
+                        value={values?.ride ?? null}
+                        hint={SO_FAR}
+                    />
+                ) : null}
                 <Tile
                     id="load"
                     label="Load"
@@ -95,18 +108,18 @@ function WeekTiles({ mode, label, values }: TilesProps) {
 }
 
 /**
- * This week at a glance, from the last 35 days of real activities. Time and sessions count the
- * workouts of the mode only (runs in run mode, strength in strength mode), and strength mode has
- * no run distance; the load ratio always uses every activity.
+ * This week at a glance, from the last 35 days of real activities. Time, sessions and the load ratio
+ * count the workouts of the mode only (`DASHBOARD_MODE_CATEGORIES`); strength mode has no run
+ * distance and only ironman mode has a bike distance.
  */
 export function WeekStripView({ items, today, mode }: Props) {
     const start = startOfWeek(today)
-    const category = mode === 'strength' ? 'strength' : 'run'
+    const categories: readonly string[] = DASHBOARD_MODE_CATEGORIES[mode]
     const scoped = items.filter(
-        (item) => item.type === 'activity' && item.activity.category === category
+        (item) => item.type === 'activity' && categories.includes(item.activity.category)
     )
     const totals = computeTotals(scoped, start, addDays(start, 6))
-    const ratio = computeLoadRatio(items, today)
+    const ratio = computeLoadRatio(items, today, categories)
 
     return (
         <WeekTiles
@@ -119,6 +132,7 @@ export function WeekStripView({ items, today, mode }: Props) {
                         : '0m',
                 sessions: String(totals.doneSessions),
                 run: `${totals.runKm.toFixed(1)} km`,
+                ride: `${totals.rideKm.toFixed(1)} km`,
                 load: loadLabel(ratio) ?? 'No history yet',
                 loadHint:
                     ratio == null
