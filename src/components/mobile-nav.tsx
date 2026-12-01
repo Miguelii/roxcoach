@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { IconSparkles, type Icon } from '@tabler/icons-react'
+import { IconDots, IconSparkles, type Icon } from '@tabler/icons-react'
 import { cn } from '@/lib/utils'
 
 type MobileNavItem = {
@@ -16,6 +16,8 @@ type Props = {
     items: MobileNavItem[]
     isActive: (href: string) => boolean
     onCoach: () => void
+    onMore: () => void
+    moreActive: boolean
 }
 
 type LinkProps = {
@@ -34,6 +36,7 @@ type DragState = {
 
 const SLOT_COUNT = 5
 const COACH_SLOT = 2
+const MORE_SLOT = 4
 const DRAG_THRESHOLD_PX = 6
 
 // Items sit around the centered coach button, so items from index 2 on skip its slot.
@@ -41,7 +44,7 @@ const slotOf = (index: number) => (index < COACH_SLOT ? index : index + 1)
 
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max)
 
-export function MobileNav({ items, isActive, onCoach }: Props) {
+export function MobileNav({ items, isActive, onCoach, onMore, moreActive }: Props) {
     const router = useRouter()
     const trackRef = useRef<HTMLDivElement>(null)
     const drag = useRef<DragState | null>(null)
@@ -59,25 +62,28 @@ export function MobileNav({ items, isActive, onCoach }: Props) {
     const dragging = dragX !== null
     const [slotWidth, setSlotWidth] = useState(0)
 
-    // Nearest route slot to a bubble offset (the coach slot is an action, never a destination).
+    // Nearest route slot to a bubble offset. Coach and More are actions, never destinations, so a
+    // drop on Coach goes to its nearer neighbour and a drop on More goes to the last route.
     const nearestItemIndex = (x: number) => {
         const width = slotWidth
         if (width === 0) return Math.max(currentIndex, 0)
         const slot = clamp(Math.round(x / width), 0, SLOT_COUNT - 1)
-        const index = slot < COACH_SLOT ? slot : slot - 1
-        if (slot !== COACH_SLOT) return index
-        return x / width < COACH_SLOT ? COACH_SLOT - 1 : COACH_SLOT
+        if (slot === MORE_SLOT) return items.length - 1
+        if (slot === COACH_SLOT) return x / width < COACH_SLOT ? COACH_SLOT - 1 : COACH_SLOT
+        return slot < COACH_SLOT ? slot : slot - 1
     }
 
     const previewIndex = dragging ? nearestItemIndex(dragX) : currentIndex
+    const onMoreSlot = !dragging && currentIndex < 0 && moreActive
+    const restingSlot = onMoreSlot ? MORE_SLOT : slotOf(Math.max(previewIndex, 0))
 
     const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
-        if (currentIndex < 0) return
+        if (currentIndex < 0 && !moreActive) return
         const measured = (trackRef.current?.clientWidth ?? 0) / SLOT_COUNT
         setSlotWidth(measured)
         drag.current = {
             startX: event.clientX,
-            originX: slotOf(currentIndex) * measured,
+            originX: (currentIndex < 0 ? MORE_SLOT : slotOf(currentIndex)) * measured,
             pointerId: event.pointerId,
             moved: false,
         }
@@ -117,7 +123,7 @@ export function MobileNav({ items, isActive, onCoach }: Props) {
 
     const bubbleTransform =
         dragX === null
-            ? `translate3d(${slotOf(Math.max(previewIndex, 0)) * 100}%,0,0)`
+            ? `translate3d(${restingSlot * 100}%,0,0)`
             : `translate3d(${dragX}px,0,0) scale(1.14, 1.08)`
 
     return (
@@ -144,7 +150,7 @@ export function MobileNav({ items, isActive, onCoach }: Props) {
                 onClickCapture={onClickCapture}
                 className="relative grid touch-pan-y grid-cols-5 items-center select-none"
             >
-                {currentIndex >= 0 || dragging ? (
+                {currentIndex >= 0 || dragging || moreActive ? (
                     <span
                         aria-hidden="true"
                         data-testid="nav-mobile-bubble"
@@ -187,6 +193,19 @@ export function MobileNav({ items, isActive, onCoach }: Props) {
                         onSelect={() => setPending({ href: item.href, from: activeIndex })}
                     />
                 ))}
+                <button
+                    type="button"
+                    data-testid="nav-more"
+                    aria-label="Open more"
+                    onClick={onMore}
+                    className={cn(
+                        'relative flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-medium transition-[color,transform] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none',
+                        onMoreSlot ? 'scale-105 text-ink' : 'text-muted-foreground'
+                    )}
+                >
+                    <IconDots className="size-5" aria-hidden="true" />
+                    More
+                </button>
             </div>
         </nav>
     )

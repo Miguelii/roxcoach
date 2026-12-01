@@ -12,6 +12,7 @@ const mocks = vi.hoisted(() => ({
     refresh: vi.fn(),
     toastError: vi.fn(),
     setDashboardMode: vi.fn(),
+    pathname: '/dashboard',
 }))
 
 vi.mock('@/lib/trpc', () => import('@/lib/__mocks__/trpc'))
@@ -36,11 +37,29 @@ vi.mock('@tanstack/react-query', async (importOriginal) => {
 })
 
 vi.mock('next/navigation', () => ({
-    usePathname: () => '/dashboard',
-    useRouter: () => ({ replace: mocks.replace, refresh: mocks.refresh }),
+    usePathname: () => mocks.pathname,
+    useRouter: () => ({
+        push: vi.fn(),
+        replace: mocks.replace,
+        refresh: mocks.refresh,
+        prefetch: vi.fn(),
+    }),
 }))
 
 vi.mock('sonner', () => ({ toast: { error: mocks.toastError } }))
+
+beforeEach(() => {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+        matches: true,
+        media: query,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+        addListener: () => {},
+        removeListener: () => {},
+        dispatchEvent: () => false,
+        onchange: null,
+    }))
+})
 
 const clickLogout = async (queryClient: QueryClient) => {
     render(
@@ -100,7 +119,7 @@ describe('AppShell navigation', () => {
             </QueryClientProvider>
         )
         const desktopNav = screen.getByTestId('nav-desktop')
-        expect(desktopNav.textContent).toMatch(/Dashboard.*Calendar.*Events.*Goals.*Integrations/)
+        expect(desktopNav.textContent).toMatch(/Dashboard.*Calendar.*Events.*Goals.*Integrations/u)
         expect(desktopNav).not.toHaveTextContent('Settings')
         expect(screen.getByTestId('nav-settings')).toHaveAttribute('href', '/settings')
         expect(desktopNav).not.toContainElement(screen.getByTestId('nav-settings'))
@@ -109,11 +128,10 @@ describe('AppShell navigation', () => {
         expect(desktopNav).toContainElement(screen.getByTestId('nav-logs'))
 
         const mobileNav = screen.getByTestId('nav-mobile')
+        expect(mobileNav.textContent).toMatch(/Dashboard.*Calendar.*Integrations.*More/u)
         expect(mobileNav).not.toHaveTextContent('Logs')
-        expect(mobileNav).toHaveTextContent('Dashboard')
-        expect(mobileNav).toHaveTextContent('Calendar')
-        expect(mobileNav).toHaveTextContent('Events')
-        expect(mobileNav).toHaveTextContent('Settings')
+        expect(mobileNav).not.toHaveTextContent('Events')
+        expect(mobileNav).not.toHaveTextContent('Settings')
     })
 
     it('hides the Logs link from a user without the admin flag', () => {
@@ -159,18 +177,17 @@ describe('AppShell navigation', () => {
         expect(screen.queryByTestId('account-menu-trigger')).toBeNull()
     })
 
-    it('has a Log out icon button in the phone top bar, with no account dropdown', () => {
+    it('has no Log out button in the phone top bar', () => {
         render(
             <QueryClientProvider client={new QueryClient()}>
                 <AppShell isAdmin={false}>content</AppShell>
             </QueryClientProvider>
         )
 
-        expect(screen.getByTestId('logout-button-mobile')).toHaveAccessibleName('Log out')
-        expect(screen.queryByTestId('account-menu-trigger-mobile')).toBeNull()
+        expect(screen.queryByTestId('logout-button-mobile')).toBeNull()
     })
 
-    it('logs out from the phone top bar button', async () => {
+    it('logs out from the More drawer', async () => {
         mocks.mutateAsync.mockResolvedValue({ status: 200 })
         render(
             <QueryClientProvider client={new QueryClient()}>
@@ -178,9 +195,24 @@ describe('AppShell navigation', () => {
             </QueryClientProvider>
         )
 
-        fireEvent.click(screen.getByTestId('logout-button-mobile'))
+        fireEvent.click(screen.getByTestId('nav-more'))
+        fireEvent.click(await screen.findByTestId('logout-button-drawer'))
 
         await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith('/login'))
+    })
+
+    it('puts the phone bubble on More inside an event', () => {
+        mocks.pathname = '/races/abc'
+        render(
+            <QueryClientProvider client={new QueryClient()}>
+                <AppShell isAdmin={false}>content</AppShell>
+            </QueryClientProvider>
+        )
+
+        expect(screen.getByTestId('nav-mobile-bubble').style.transform).toBe(
+            'translate3d(400%, 0px, 0px)'
+        )
+        mocks.pathname = '/dashboard'
     })
 
     it('has the dashboard mode switch at the bottom of the sidebar and saves a change', () => {
