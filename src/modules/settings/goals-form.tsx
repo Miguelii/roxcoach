@@ -61,6 +61,10 @@ const GOAL_FIELDS: FieldSpec[] = [
     },
 ]
 
+// Each field spans three rows (label, input, message) of the parent grid, so a label that wraps
+// keeps the three inputs on one line.
+const RUN_TYPE_ITEM_CLASS = 'sm:row-span-3 sm:grid sm:grid-rows-subgrid'
+
 const RUN_TYPE_FIELDS: FieldSpec[] = [
     {
         name: 'shortRunMaxKm',
@@ -112,13 +116,16 @@ export function GoalsForm({ defaults, onSubmit }: Props) {
         }
     }
 
-    const renderField = ({ name, label, testId, inputMode, placeholder }: FieldSpec) => (
+    const renderField = (
+        { name, label, testId, inputMode, placeholder }: FieldSpec,
+        itemClassName?: string
+    ) => (
         <FormField
             key={name}
             control={form.control}
             name={name}
             render={({ field }) => (
-                <FormItem>
+                <FormItem className={itemClassName}>
                     <FormLabel>{label}</FormLabel>
                     <FormControl>
                         <Input
@@ -153,8 +160,11 @@ export function GoalsForm({ defaults, onSubmit }: Props) {
                 </section>
                 <section className="grid gap-4">
                     <h2 className="type-heading">Run types</h2>
-                    <div className="grid gap-4 sm:grid-cols-3">
-                        {RUN_TYPE_FIELDS.map((spec) => renderField(spec))}
+                    <div
+                        data-testid="goals-run-type-fields"
+                        className="grid gap-4 sm:grid-cols-3 sm:gap-y-1.5"
+                    >
+                        {RUN_TYPE_FIELDS.map((spec) => renderField(spec, RUN_TYPE_ITEM_CLASS))}
                     </div>
                     <p data-testid="goals-rule-summary" className="text-sm text-muted-foreground">
                         {rules === null ? null : describeRunTypeRules(rules)}
