@@ -1,7 +1,7 @@
-// What the dashboard shows: running or strength charts.
-export const DASHBOARD_MODES = ['run', 'strength'] as const
-
 export type DashboardMode = (typeof DASHBOARD_MODES)[number]
+
+// What the dashboard shows: running, strength, or run, ride and strength volume (Ironman).
+export const DASHBOARD_MODES = ['run', 'strength', 'ironman'] as const
 
 // Profile field limits shared by the validation helper, the controller input and the form.
 export const PROFILE_LIMITS = {

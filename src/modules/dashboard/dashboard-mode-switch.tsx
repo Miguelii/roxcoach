@@ -1,4 +1,4 @@
-import { IconBarbell, IconRun } from '@tabler/icons-react'
+import { IconBarbell, IconRun, IconTriangle } from '@tabler/icons-react'
 import { DASHBOARD_MODES, type DashboardMode } from '@/_bff/core/constants/athlete.constants'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { cn } from '@/lib/utils'
@@ -6,19 +6,23 @@ import { cn } from '@/lib/utils'
 type Props = {
     mode: DashboardMode
     onChange: (mode: DashboardMode) => void
-    // Prefix of the test ids: `<prefix>-run` and `<prefix>-strength`.
+    // Prefix of the test ids: `<prefix>-<mode>`.
     testIdPrefix: string
     // Smaller, for the sidebar.
     compact?: boolean
 }
 
-const MODE_LABELS: Record<DashboardMode, string> = { run: 'Running', strength: 'Strength' }
-const MODE_ICONS = { run: IconRun, strength: IconBarbell }
+const MODE_LABELS: Record<DashboardMode, string> = {
+    run: 'Running',
+    strength: 'Strength',
+    ironman: 'Ironman',
+}
+const MODE_ICONS = { run: IconRun, strength: IconBarbell, ironman: IconTriangle }
 
 // Tabs report any string; only accept a mode this control offers.
 const asMode = (value: string) => DASHBOARD_MODES.find((mode) => mode === value)
 
-// The Running or Strength choice as a segmented control, used in the sidebar and in Settings.
+// The dashboard mode choice as a segmented control, used in the sidebar and in Settings.
 export function DashboardModeSwitch({ mode, onChange, testIdPrefix, compact = false }: Props) {
     return (
         <Tabs

@@ -115,6 +115,7 @@ describe('schema layout', () => {
             '0027_activity_hr_series.sql',
             '0028_activity_track.sql',
             '0029_ride_category.sql',
+            '0030_ironman_dashboard.sql',
         ])
     })
 
@@ -408,6 +409,11 @@ describe('dashboard progress columns', () => {
             [userId]
         )
         expect((await read()).rows[0].dashboard_mode).toBe('strength')
+        await testDb.db.query(
+            `update roxcoach.athlete_profiles set dashboard_mode = 'ironman' where user_id = $1`,
+            [userId]
+        )
+        expect((await read()).rows[0].dashboard_mode).toBe('ironman')
         await expect(
             testDb.db.query(
                 `update roxcoach.athlete_profiles set dashboard_mode = 'swim' where user_id = $1`,
@@ -754,6 +760,28 @@ describe('weekly goals', () => {
         await expect(insertGoals(userId, ', long_runs_per_week', ', 8')).rejects.toThrow(
             CHECK_ERROR
         )
+    })
+
+    it('weekly_goals: weekly_ride_distance_m accepts null and 1000..1000000 only', async () => {
+        const userId = await createUser(testDb)
+        const other = await createUser(testDb)
+        const third = await createUser(testDb)
+
+        await expect(insertGoals(userId, ', weekly_ride_distance_m', ', 999')).rejects.toThrow(
+            CHECK_ERROR
+        )
+        await expect(insertGoals(userId, ', weekly_ride_distance_m', ', 1000001')).rejects.toThrow(
+            CHECK_ERROR
+        )
+        await expect(
+            insertGoals(userId, ', weekly_ride_distance_m', ', 1000')
+        ).resolves.toBeUndefined()
+        await expect(
+            insertGoals(other, ', weekly_ride_distance_m', ', 1000000')
+        ).resolves.toBeUndefined()
+        await expect(
+            insertGoals(third, ', weekly_ride_distance_m', ', null')
+        ).resolves.toBeUndefined()
     })
 
     it('activities: rejects a run_type on a non run activity', async () => {

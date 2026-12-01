@@ -100,16 +100,16 @@ make a second user work with no migration:
 
 One row per user (`user_id` is the primary key).
 
-| Column             | Type          | Notes                                                                      |
-| ------------------ | ------------- | -------------------------------------------------------------------------- |
-| `display_name`     | text          |                                                                            |
-| `timezone`         | text not null | default `Europe/Lisbon`                                                    |
-| `max_hr`           | int null      |                                                                            |
-| `resting_hr`       | int null      |                                                                            |
-| `hyrox_division`   | text null     | for example `open_men`, `pro_women`; keys defined in `hyrox.constants.ts`  |
-| `weekly_hours_cap` | numeric null  | upper bound the coach must respect                                         |
-| `notes`            | text null     | injuries, constraints, preferences                                         |
-| `dashboard_mode`   | text not null | `run` (default) or `strength`, check constraint (`0015`); dashboard charts |
+| Column             | Type          | Notes                                                                                          |
+| ------------------ | ------------- | ---------------------------------------------------------------------------------------------- |
+| `display_name`     | text          |                                                                                                |
+| `timezone`         | text not null | default `Europe/Lisbon`                                                                        |
+| `max_hr`           | int null      |                                                                                                |
+| `resting_hr`       | int null      |                                                                                                |
+| `hyrox_division`   | text null     | for example `open_men`, `pro_women`; keys defined in `hyrox.constants.ts`                      |
+| `weekly_hours_cap` | numeric null  | upper bound the coach must respect                                                             |
+| `notes`            | text null     | injuries, constraints, preferences                                                             |
+| `dashboard_mode`   | text not null | `run` (default), `strength` or `ironman` (`0030`), check constraint (`0015`); dashboard charts |
 
 ### `races`
 
@@ -256,7 +256,7 @@ for `authenticated` and `service_role`) takes one slot atomically. See [coach-ch
 ### `weekly_goals`
 
 One row per athlete (`0025`), missing row = no goals and default rules. `user_id` uuid primary key (default
-`auth.uid()`, cascade), `weekly_run_distance_m` int null (1000..500000), `long_runs_per_week` and `fast_runs_per_week`
+`auth.uid()`, cascade), `weekly_run_distance_m` int null (1000..500000), `weekly_ride_distance_m` int null (1000..1000000, `0030`), `long_runs_per_week` and `fast_runs_per_week`
 smallint null (1..7), `strength_sessions_per_week` smallint null (1..14), `short_run_max_m` int default 3000,
 `long_run_min_m` int default 6000 (check `short_run_max_m > 0 and short_run_max_m < long_run_min_m and long_run_min_m
 <= 100000`), `fast_pace_s_per_km` smallint default 300 (120..600), `created_at`, `updated_at` (`set_updated_at`
@@ -445,6 +445,7 @@ gets a `DbTables` member.
 | `0027_activity_hr_series.sql`           | `activities.hr_series` (heart rate every 5 s, read by the free activity page)                                                                                                                               |
 | `0028_activity_track.sql`               | `activities.track` (run track every 5 s with GPS, heart rate and speed, read by the run page map and chart)                                                                                                 |
 | `0029_ride_category.sql`                | Adds `ride` to `activity_category` (Zepp outdoor rides and cycling files)                                                                                                                                   |
+| `0030_ironman_dashboard.sql`            | `ironman` dashboard mode, `weekly_goals.weekly_ride_distance_m`                                                                                                                                             |
 
 Before applying `0024`, build the shared-table index by hand, alone and outside a transaction: `create index concurrently if not exists logs_user_id_idx on public.logs (user_id) where user_id is not null;`.
 

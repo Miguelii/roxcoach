@@ -558,6 +558,7 @@ export type Database = {
                     fast_pace_s_per_km: number
                     created_at: string
                     updated_at: string
+                    weekly_ride_distance_m: number | null
                 }
                 Insert: {
                     user_id?: string
@@ -570,6 +571,7 @@ export type Database = {
                     fast_pace_s_per_km?: number
                     created_at?: string
                     updated_at?: string
+                    weekly_ride_distance_m?: number | null
                 }
                 Update: {
                     user_id?: string
@@ -582,6 +584,7 @@ export type Database = {
                     fast_pace_s_per_km?: number
                     created_at?: string
                     updated_at?: string
+                    weekly_ride_distance_m?: number | null
                 }
             }
             zepp_connections: {
