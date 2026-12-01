@@ -48,6 +48,12 @@ describe('DashboardModeSwitch', () => {
         expect(screen.getByTestId('m-ironman')).toHaveTextContent('Ironman')
     })
 
+    it('marks the ironman mode with the M-dot', () => {
+        render(<DashboardModeSwitch mode="run" onChange={vi.fn()} testIdPrefix="m" compact />)
+
+        expect(screen.getByTestId('m-ironman-icon')).toHaveAttribute('data-mark', 'ironman')
+    })
+
     it('lays the three modes out in one row', () => {
         render(<DashboardModeSwitch mode="run" onChange={vi.fn()} testIdPrefix="m" />)
 

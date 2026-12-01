@@ -1,5 +1,6 @@
-import { IconBarbell, IconRun, IconTriangle } from '@tabler/icons-react'
+import { IconBarbell, IconRun } from '@tabler/icons-react'
 import { DASHBOARD_MODES, type DashboardMode } from '@/_bff/core/constants/athlete.constants'
+import { IronmanMark } from '@/components/ironman-mark'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { cn } from '@/lib/utils'
 
@@ -17,7 +18,7 @@ const MODE_LABELS: Record<DashboardMode, string> = {
     strength: 'Strength',
     ironman: 'Ironman',
 }
-const MODE_ICONS = { run: IconRun, strength: IconBarbell, ironman: IconTriangle }
+const MODE_ICONS = { run: IconRun, strength: IconBarbell, ironman: IronmanMark }
 
 // Tabs report any string; only accept a mode this control offers.
 const asMode = (value: string) => DASHBOARD_MODES.find((mode) => mode === value)
@@ -51,7 +52,11 @@ export function DashboardModeSwitch({ mode, onChange, testIdPrefix, compact = fa
                                     : 'h-11 gap-1.5 sm:h-9'
                             )}
                         >
-                            <Icon className="size-4" aria-hidden="true" />
+                            <Icon
+                                className="size-4"
+                                aria-hidden="true"
+                                data-testid={`${testIdPrefix}-${value}-icon`}
+                            />
                             {MODE_LABELS[value]}
                         </TabsTrigger>
                     )
