@@ -99,25 +99,26 @@ const toStatsItems = (activities: ActivityDTO[]) =>
         activity,
     }))
 
+const distanceLine = (label: string, progress: GoalProgress) => {
+    if (!progress) return []
+    const toGo = progress.remaining > 0 ? `, ${formatKmNumber(progress.remaining)} km to go` : ''
+    return [
+        `${label}: ${formatKmNumber(progress.done)} of ${formatKmNumber(progress.goal)} km done${toGo}`,
+    ]
+}
+
 const countLine = (label: string, progress: GoalProgress) =>
     progress ? [`${label}: ${progress.done} of ${progress.goal} done`] : []
 
 const weeklyGoalsSection = ({ goals, activities, today }: CoachContextInput): Section => {
     const progress = computeWeeklyGoalProgress({ goals, items: toStatsItems(activities), today })
-    const lines: string[] = []
-    const { distanceM } = progress
-    if (distanceM) {
-        const toGo =
-            distanceM.remaining > 0 ? `, ${formatKmNumber(distanceM.remaining)} km to go` : ''
-        lines.push(
-            `Running distance: ${formatKmNumber(distanceM.done)} of ${formatKmNumber(distanceM.goal)} km done${toGo}`
-        )
-    }
-    lines.push(
+    const lines = [
+        ...distanceLine('Running distance', progress.distanceM),
+        ...distanceLine('Riding distance', progress.rideDistanceM),
         ...countLine('Long runs', progress.longRuns),
         ...countLine('Fast runs', progress.fastRuns),
-        ...countLine('Strength sessions', progress.strengthSessions)
-    )
+        ...countLine('Strength sessions', progress.strengthSessions),
+    ]
 
     const rule = describeRunTypeRules(goals.runTypeRules)
     if (lines.length === 0) return { title: 'Weekly goals', lines: ['No weekly goals set.', rule] }

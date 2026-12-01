@@ -8,6 +8,7 @@ import { validateWeeklyGoals } from '@/_bff/modules/athlete/helpers/weekly-goals
 
 const VALID: WeeklyGoals = {
     weeklyRunDistanceM: 30000,
+    weeklyRideDistanceM: 120000,
     longRunsPerWeek: 1,
     fastRunsPerWeek: 2,
     strengthSessionsPerWeek: 3,
@@ -35,6 +36,8 @@ describe('validateWeeklyGoals', () => {
     it.each<[string, Partial<WeeklyGoals>, Partial<RunTypeRules>]>([
         ['weeklyRunDistanceM', { weeklyRunDistanceM: 999 }, {}],
         ['weeklyRunDistanceM', { weeklyRunDistanceM: 500001 }, {}],
+        ['weeklyRideDistanceM', { weeklyRideDistanceM: 999 }, {}],
+        ['weeklyRideDistanceM', { weeklyRideDistanceM: 1000001 }, {}],
         ['longRunsPerWeek', { longRunsPerWeek: 0 }, {}],
         ['longRunsPerWeek', { longRunsPerWeek: 8 }, {}],
         ['fastRunsPerWeek', { fastRunsPerWeek: 0 }, {}],

@@ -34,7 +34,8 @@ Running is the priority; the strength goal is a single count.
 
 ## Non-goals
 
-- Goals that change week to week, a goal history, or "goal met" streaks. There is one set of goals, the same every week.
+- Goals that change week to week, a goal history, or "goal met" streaks. There is one set of goals, the same every week. The Ironman dashboard counts the weeks of a range that reached the current goal (see
+  [2026-12-01-ironman-dashboard-design.md](2026-12-01-ironman-dashboard-design.md)); there is still no goal history.
 - Notifications or push reminders. Reminders live on the dashboard only.
 - Run type badges in the calendar or in the dashboard's latest runs list (possible follow-up).
 - Detecting intervals from laps or heart rate zones. The rule uses distance and overall pace only, as the athlete
@@ -120,6 +121,7 @@ Run `pnpm db:types` in the same change. Update [database.md](database.md).
 | ---------------------------- | ----------------- | ----------------------------------------------------------------------------------------------------------- |
 | `user_id`                    | uuid primary key  | `default auth.uid()`, references `auth.users (id) on delete cascade`                                        |
 | `weekly_run_distance_m`      | int null          | null = no goal; check between 1000 and 500000                                                               |
+| `weekly_ride_distance_m`     | int null          | null = no goal; check between 1000 and 1000000 (added by `0030`, see the Ironman dashboard design)          |
 | `long_runs_per_week`         | smallint null     | null = no goal; check between 1 and 7                                                                       |
 | `fast_runs_per_week`         | smallint null     | null = no goal; check between 1 and 7                                                                       |
 | `strength_sessions_per_week` | smallint null     | null = no goal; check between 1 and 14                                                                      |
@@ -166,7 +168,7 @@ Replaces every availability file (controllers, services, repository, validation 
 | `controllers/get-weekly-goals.controller.ts`  | protected query `athlete.getWeeklyGoals`                                                      |
 | `controllers/save-weekly-goals.controller.ts` | protected mutation `athlete.saveWeeklyGoals`                                                  |
 
-Type (`WeeklyGoals`, in `_bff/core/constants/weekly-goals.constants.ts` so the client and `core/utils` can use it): `weeklyRunDistanceM`, `longRunsPerWeek`, `fastRunsPerWeek`, `strengthSessionsPerWeek` (each
+Type (`WeeklyGoals`, in `_bff/core/constants/weekly-goals.constants.ts` so the client and `core/utils` can use it): `weeklyRunDistanceM`, `weeklyRideDistanceM` (bike, `0030`), `longRunsPerWeek`, `fastRunsPerWeek`, `strengthSessionsPerWeek` (each
 `number | null`) and `runTypeRules: { shortRunMaxM, longRunMinM, fastPaceSPerKm }`. Defaults and limits live in
 `src/_bff/core/constants/weekly-goals.constants.ts` (the form uses them too).
 
@@ -227,7 +229,7 @@ The availability editor, its hook and tests are deleted.
 `goals-tab.tsx` loads `athlete.getWeeklyGoals` and renders `goals-form.tsx` with its hook `use-goals-form.ts`
 (react-hook-form, zod schema and `FormValues` in the hook, shadcn `Form` / `FormField`). Two groups:
 
-- **Weekly goals**: Running distance (km, decimal), Long runs per week, Fast runs per week, Strength sessions per week. Each field can be left
+- **Weekly goals**: Running distance (km, decimal), Bike distance (km, decimal, `0030`), Long runs per week, Fast runs per week, Strength sessions per week. Each field can be left
   empty; a helper line says "Leave empty for no goal."
 - **Run types**: No type under (km), Always long over (km), Fast if faster than (/km, entered as `m:ss`, the
   placeholder). A one-line summary under the group reads the rule back in words, in the order the rule is applied, for

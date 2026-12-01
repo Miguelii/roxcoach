@@ -26,6 +26,14 @@ export const validateWeeklyGoals = (goals: WeeklyGoals): ValidationResult => {
             ),
         ],
         [
+            'weeklyRideDistanceM',
+            optionalInRange(
+                goals.weeklyRideDistanceM,
+                LIMITS.weeklyRideDistanceMinM,
+                LIMITS.weeklyRideDistanceMaxM
+            ),
+        ],
+        [
             'longRunsPerWeek',
             optionalInRange(goals.longRunsPerWeek, LIMITS.runsPerWeekMin, LIMITS.runsPerWeekMax),
         ],

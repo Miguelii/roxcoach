@@ -47,6 +47,7 @@ One optional row per athlete in `weekly_goals` (see [database.md](database.md) a
 | Field                         | Rules                                         |
 | ----------------------------- | --------------------------------------------- |
 | `weeklyRunDistanceM`          | optional, meters, 1000 to 500000              |
+| `weeklyRideDistanceM`         | optional, meters, 1000 to 1000000             |
 | `longRunsPerWeek`             | optional, 1 to 7                              |
 | `fastRunsPerWeek`             | optional, 1 to 7                              |
 | `strengthSessionsPerWeek`     | optional, 1 to 14                             |

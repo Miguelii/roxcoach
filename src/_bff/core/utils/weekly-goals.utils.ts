@@ -11,6 +11,7 @@ type GoalProgress = { goal: number; done: number; remaining: number }
 export type WeeklyGoalProgress = {
     daysLeft: number
     distanceM: GoalProgress | null
+    rideDistanceM: GoalProgress | null
     longRuns: GoalProgress | null
     fastRuns: GoalProgress | null
     strengthSessions: GoalProgress | null
@@ -36,6 +37,7 @@ export const computeWeeklyGoalProgress = ({
     const from = startOfWeek(today)
     const to = addDays(from, 6)
     let distanceM = 0
+    let rideDistanceM = 0
     let longRuns = 0
     let fastRuns = 0
     let strengthSessions = 0
@@ -44,6 +46,7 @@ export const computeWeeklyGoalProgress = ({
         const { activity } = item
         if (item.type !== 'activity' || !activity || item.date < from || item.date > to) continue
         if (activity.category === 'strength') strengthSessions += 1
+        if (activity.category === 'ride') rideDistanceM += activity.distanceM ?? 0
         if (activity.category !== 'run') continue
         distanceM += activity.distanceM ?? 0
         if (activity.runType === 'long') longRuns += 1
@@ -53,6 +56,7 @@ export const computeWeeklyGoalProgress = ({
     return {
         daysLeft: 8 - isoWeekday(today),
         distanceM: progressOf(goals.weeklyRunDistanceM, distanceM),
+        rideDistanceM: progressOf(goals.weeklyRideDistanceM, rideDistanceM),
         longRuns: progressOf(goals.longRunsPerWeek, longRuns),
         fastRuns: progressOf(goals.fastRunsPerWeek, fastRuns),
         strengthSessions: progressOf(goals.strengthSessionsPerWeek, strengthSessions),

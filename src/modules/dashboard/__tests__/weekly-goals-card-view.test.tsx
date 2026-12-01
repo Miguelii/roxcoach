@@ -9,6 +9,7 @@ import {
 const progressOf = (overrides: Partial<WeeklyGoalProgress> = {}): WeeklyGoalProgress => ({
     daysLeft: 4,
     distanceM: null,
+    rideDistanceM: null,
     longRuns: null,
     fastRuns: null,
     strengthSessions: null,

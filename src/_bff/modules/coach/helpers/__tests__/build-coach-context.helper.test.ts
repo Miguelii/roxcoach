@@ -173,6 +173,25 @@ const GOALS_WEEK: CoachContextInput = {
 }
 
 describe('buildCoachContext', () => {
+    it('adds a riding distance line when the bike goal is set', () => {
+        const text = buildCoachContext({
+            ...GOALS_WEEK,
+            goals: { ...GOALS_WEEK.goals, weeklyRideDistanceM: 120000 },
+            activities: [
+                ...GOALS_WEEK.activities,
+                activity({ id: 'w5', localDate: '2026-11-24', category: 'ride', distanceM: 42000 }),
+            ],
+        })
+
+        expect(text).toContain(
+            'Running distance: 13.4 of 30 km done, 16.6 km to go\nRiding distance: 42 of 120 km done, 78 km to go'
+        )
+    })
+
+    it('has no riding distance line without a bike goal', () => {
+        expect(buildCoachContext(GOALS_WEEK)).not.toContain('Riding distance')
+    })
+
     it('builds the full block for a complete athlete', () => {
         const expected = `${TODAY_SECTION}
 

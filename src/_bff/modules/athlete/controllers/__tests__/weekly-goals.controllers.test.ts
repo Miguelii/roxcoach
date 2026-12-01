@@ -97,6 +97,27 @@ describe('weekly goals controllers', () => {
         expect(saveWeeklyGoalsMock).not.toHaveBeenCalled()
     })
 
+    it.each([999, 1000001])(
+        'save controller rejects a bike distance goal of %i m',
+        async (weeklyRideDistanceM) => {
+            const error = await caught(
+                caller.athlete.saveWeeklyGoals({ ...DEFAULT_WEEKLY_GOALS, weeklyRideDistanceM })
+            )
+
+            expect(error.code).toBe('BAD_REQUEST')
+            expect(saveWeeklyGoalsMock).not.toHaveBeenCalled()
+        }
+    )
+
+    it('save controller passes a bike distance goal through', async () => {
+        const goals = { ...DEFAULT_WEEKLY_GOALS, weeklyRideDistanceM: 120000 }
+        saveWeeklyGoalsMock.mockReturnValue(Effect.succeed({ goals, reclassified: 0 }))
+
+        await caller.athlete.saveWeeklyGoals(goals)
+
+        expect(saveWeeklyGoalsMock).toHaveBeenCalledWith(USER, goals)
+    })
+
     it.each([
         [
             'BAD_REQUEST',

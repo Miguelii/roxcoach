@@ -32,6 +32,32 @@ const daysLeft = (today: string) =>
     computeWeeklyGoalProgress({ goals: DEFAULT_WEEKLY_GOALS, items: [], today }).daysLeft
 
 describe('computeWeeklyGoalProgress', () => {
+    it('sums ride distance of this week from rides only', () => {
+        const items = [
+            activity('2026-11-24', 'ride', 42000),
+            activity('2026-11-22', 'ride', 30000),
+            activity('2026-11-25', 'run', 10000),
+        ]
+        const progress = computeWeeklyGoalProgress({
+            goals: goals({ weeklyRunDistanceM: 30000, weeklyRideDistanceM: 100000 }),
+            items,
+            today: TODAY,
+        })
+
+        expect(progress.rideDistanceM).toEqual({ goal: 100000, done: 42000, remaining: 58000 })
+        expect(progress.distanceM?.done).toBe(10000)
+    })
+
+    it('has no ride progress without a bike goal', () => {
+        const progress = computeWeeklyGoalProgress({
+            goals: DEFAULT_WEEKLY_GOALS,
+            items: [activity('2026-11-24', 'ride', 42000)],
+            today: TODAY,
+        })
+
+        expect(progress.rideDistanceM).toBeNull()
+    })
+
     it('sums run distance and counts types for this week only', () => {
         const items = [
             activity('2026-11-22', 'run', 10000, 'long'),
@@ -77,6 +103,7 @@ describe('computeWeeklyGoalProgress', () => {
         expect(progress).toEqual({
             daysLeft: 4,
             distanceM: null,
+            rideDistanceM: null,
             longRuns: null,
             fastRuns: null,
             strengthSessions: null,

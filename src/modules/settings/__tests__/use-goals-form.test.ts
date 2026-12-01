@@ -11,6 +11,7 @@ import {
 
 const RAW: GoalsFormValues = {
     weeklyRunKm: '12.5',
+    weeklyRideKm: '120',
     longRunsPerWeek: '1',
     fastRunsPerWeek: '2',
     strengthSessionsPerWeek: '3',
@@ -25,6 +26,7 @@ describe('parseGoalsValues', () => {
             success: true,
             values: {
                 weeklyRunDistanceM: 12500,
+                weeklyRideDistanceM: 120000,
                 longRunsPerWeek: 1,
                 fastRunsPerWeek: 2,
                 strengthSessionsPerWeek: 3,
@@ -37,12 +39,14 @@ describe('parseGoalsValues', () => {
         const result = parseGoalsValues({
             ...RAW,
             weeklyRunKm: ' ',
+            weeklyRideKm: '',
             longRunsPerWeek: '',
             fastRunsPerWeek: '',
             strengthSessionsPerWeek: '',
         })
         expect(result.success && result.values).toMatchObject({
             weeklyRunDistanceM: null,
+            weeklyRideDistanceM: null,
             longRunsPerWeek: null,
             fastRunsPerWeek: null,
             strengthSessionsPerWeek: null,
@@ -55,6 +59,25 @@ describe('parseGoalsValues', () => {
         if (!result.success) expect(result.errors.fastPace).toBeDefined()
     })
 
+    it.each(['0.5', '1000.5'])('rejects a bike distance of %s km', (weeklyRideKm) => {
+        const result = parseGoalsValues({ ...RAW, weeklyRideKm })
+        expect(result.success).toBe(false)
+        if (!result.success) expect(result.errors.weeklyRideKm).toBe('Enter km from 1 to 1000')
+    })
+
+    it('loads a bike goal of 80000 m as 80 km', () => {
+        expect(
+            toGoalsFormValues({
+                weeklyRunDistanceM: null,
+                weeklyRideDistanceM: 80000,
+                longRunsPerWeek: null,
+                fastRunsPerWeek: null,
+                strengthSessionsPerWeek: null,
+                runTypeRules: DEFAULT_RUN_TYPE_RULES,
+            }).weeklyRideKm
+        ).toBe('80')
+    })
+
     it('rejects short run >= long run on shortRunMaxKm', () => {
         const result = parseGoalsValues({ ...RAW, shortRunMaxKm: '6' })
         expect(result.success).toBe(false)
@@ -64,6 +87,7 @@ describe('parseGoalsValues', () => {
     it('round-trips toGoalsFormValues -> parseGoalsValues', () => {
         const goals: WeeklyGoals = {
             weeklyRunDistanceM: 30500,
+            weeklyRideDistanceM: 150000,
             longRunsPerWeek: null,
             fastRunsPerWeek: 1,
             strengthSessionsPerWeek: 2,
