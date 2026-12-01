@@ -289,7 +289,7 @@ newer one (zero rows matched is not an error).
 the same key keeps the checkpoint. The key input is at most 512 characters.
 
 **Known limits.** A workout imported from Lyfta and also uploaded as a file is counted twice: there
-is no cross-source duplicate guard, so weekly totals and the coach load ratio include both. A Lyfta
+is no cross-source duplicate guard, so weekly totals include both. A Lyfta
 workout with an empty duration counts as 0 minutes but 1 session.
 
 Make page requests sequential to respect rate limits. Handle 401 as an invalid/revoked key, 429 as

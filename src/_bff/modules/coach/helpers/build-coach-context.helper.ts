@@ -13,7 +13,7 @@ import {
     describeRunTypeRules,
     type WeeklyGoalProgress,
 } from '@/_bff/core/utils/weekly-goals.utils'
-import { computeLoadRatio, computeTotals, loadLabel } from '@/_bff/core/utils/week-stats.utils'
+import { computeTotals } from '@/_bff/core/utils/week-stats.utils'
 import {
     addDays,
     DAY_MS,
@@ -143,13 +143,6 @@ const weeksSection = (input: CoachContextInput, shown: number): Section => {
             `Week of ${weekStart}: ${formatDuration(totals.doneMinutes * 60)}, ${totals.doneSessions} sessions, ${totals.runKm.toFixed(1)} km run`
         )
     }
-
-    const ratio = computeLoadRatio(items, input.today)
-    const label = loadLabel(ratio)
-    if (ratio != null && label)
-        lines.push(
-            `Load ratio (last 7 days to weekly average of the 28 days before): ${ratio.toFixed(2)} (${label})`
-        )
 
     return { title: 'Last 4 weeks', lines: [...lines, ...omittedNote(WEEKS_SHOWN - shown)] }
 }

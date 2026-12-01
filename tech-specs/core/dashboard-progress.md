@@ -310,10 +310,9 @@ columns.
 
 The week strip above the charts follows the mode: time and sessions count the workouts of the mode
 only (runs in running mode, strength workouts in strength mode), and strength mode has no run
-distance tile. The load ratio counts the workouts of the mode only too (runs, strength, or runs, rides and
-strength in Ironman mode, `DASHBOARD_MODE_CATEGORIES`), so a week of runs never reads as "Too high" in
-Strength mode; without 4 weeks of history in those categories the tile says "No history yet". Ironman mode
-adds a bike distance tile (five tiles from `lg`). See
+distance tile. Ironman mode adds a bike distance tile: three tiles from `lg` in Running mode, two in
+Strength mode, four in Ironman mode. There is no Load tile (removed on 2026-12-01, with the acute to chronic
+load ratio it showed; the readiness card keeps its own Load row). See
 [2026-12-01-ironman-dashboard-design.md](../initiatives/2026-12-01-ironman-dashboard/tech-spec.md).
 
 Right under it, `WeeklyGoalsCard` shows what is left of this week's goals for the mode (distance,

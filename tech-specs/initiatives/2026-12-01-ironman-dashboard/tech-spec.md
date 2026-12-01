@@ -201,7 +201,8 @@ Progress                                          [ 3M  6M  1Y ]   [Upload] [Syn
 - **Week strip** in Ironman mode: time and sessions count runs, rides and strength; a run km tile and a ride km tile
   (`computeTotals` already returns `rideKm`), and the Load tile as in Running mode. Five tiles: two columns on a
   phone, five in one row from `lg` (my call: load matters most when volume across sports grows).
-- **Load per mode** (decided by the athlete, applies to every mode): the Load tile's acute to chronic ratio only
+- **Load per mode** (superseded on 2026-12-01: the athlete removed the Load tile and the load ratio from the
+  dashboard and the coach, so the week strip has four tiles in Ironman mode). Original decision, applies to every mode: the Load tile's acute to chronic ratio only
   counts the activities of the mode, like Time and Sessions already do. Running: `run`. Strength: `strength`.
   Ironman: `run`, `ride` and `strength`. Today it counts every activity, so Strength mode shows "Too high" after a
   week of runs with no strength at all. `computeLoadRatio` takes the categories to count (the week strip passes the

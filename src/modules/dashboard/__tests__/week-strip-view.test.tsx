@@ -11,16 +11,15 @@ describe('WeekStripView', () => {
         expect(screen.getByTestId('week-tile-time')).toHaveTextContent('Time this week')
         expect(screen.getByTestId('week-tile-run-loading')).toBeInTheDocument()
         expect(screen.queryByTestId('week-tile-time-value')).toBeNull()
-        expect(screen.getByTestId('week-strip').textContent).not.toMatch(/0m|No history yet/u)
+        expect(screen.getByTestId('week-strip').textContent).not.toMatch(/0m/u)
     })
 
-    it('shows zeros and "No history yet" for an athlete without activities', () => {
+    it('shows zeros for an athlete without activities', () => {
         render(<WeekStripView items={[]} today="2026-11-19" mode="run" />)
 
         expect(screen.getByTestId('week-tile-time-value')).toHaveTextContent('0m')
         expect(screen.getByTestId('week-tile-sessions-value')).toHaveTextContent('0')
         expect(screen.getByTestId('week-tile-run-value')).toHaveTextContent('0.0 km')
-        expect(screen.getByTestId('week-tile-load-value')).toHaveTextContent('No history yet')
         expect(screen.getByTestId('week-strip').textContent).not.toMatch(/planned/iu)
     })
 
@@ -36,7 +35,6 @@ describe('WeekStripView', () => {
         expect(screen.getByTestId('week-tile-time-value')).toHaveTextContent('3h 00m')
         expect(screen.getByTestId('week-tile-sessions-value')).toHaveTextContent('2')
         expect(screen.getByTestId('week-tile-run-value')).toHaveTextContent('15.0 km')
-        expect(screen.getByTestId('week-tile-load-value')).toHaveTextContent('Too high')
     })
 
     describe('in run mode', () => {
@@ -83,10 +81,11 @@ describe('WeekStripView', () => {
             expect(screen.getByTestId('week-tile-run-value')).toHaveTextContent('4.0 km')
         })
 
-        it('still shows the load tile', () => {
+        it('shows three tiles and no load tile', () => {
             render(<WeekStripView items={items} today="2026-11-19" mode="run" />)
 
-            expect(screen.getByTestId('week-tile-load')).toBeInTheDocument()
+            expect(screen.queryByTestId('week-tile-load')).toBeNull()
+            expect(screen.getByTestId('week-strip-grid')).toHaveClass('lg:grid-cols-3')
         })
     })
 
@@ -125,7 +124,8 @@ describe('WeekStripView', () => {
             expect(screen.queryByTestId('week-tile-run')).toBeNull()
             expect(screen.getByTestId('week-tile-time')).toBeInTheDocument()
             expect(screen.getByTestId('week-tile-sessions')).toBeInTheDocument()
-            expect(screen.getByTestId('week-tile-load')).toBeInTheDocument()
+            expect(screen.queryByTestId('week-tile-load')).toBeNull()
+            expect(screen.getByTestId('week-strip-grid')).toHaveClass('lg:grid-cols-2')
         })
 
         it('counts only strength workouts for time and sessions', () => {
@@ -143,17 +143,6 @@ describe('WeekStripView', () => {
             expect(screen.getByTestId('week-tile-sessions-value')).toHaveTextContent('0')
             expect(screen.getByTestId('week-tile-time-value')).toHaveTextContent('0m')
         })
-    })
-
-    it('shows "No history yet" in strength mode when the history is runs only', () => {
-        const items = [
-            makeItem({ id: 'r1', category: 'run', localDate: '2026-11-18', movingTimeS: 7200 }),
-            makeItem({ id: 'r2', category: 'run', localDate: '2026-11-01', movingTimeS: 14_400 }),
-        ]
-
-        render(<WeekStripView items={items} today="2026-11-19" mode="strength" />)
-
-        expect(screen.getByTestId('week-tile-load-value')).toHaveTextContent('No history yet')
     })
 
     describe('in ironman mode', () => {
@@ -196,14 +185,15 @@ describe('WeekStripView', () => {
             expect(screen.getByTestId('week-tile-run-value')).toHaveTextContent('10.0 km')
             expect(screen.getByTestId('week-tile-ride-value')).toHaveTextContent('40.0 km')
             expect(screen.getByTestId('week-tile-ride')).toHaveTextContent('Bike distance')
-            expect(screen.getByTestId('week-tile-load')).toBeInTheDocument()
+            expect(screen.queryByTestId('week-tile-load')).toBeNull()
+            expect(screen.getByTestId('week-strip-grid')).toHaveClass('lg:grid-cols-4')
         })
 
-        it('keeps the five tiles while loading', () => {
+        it('keeps the four tiles while loading', () => {
             render(<WeekStripLoading mode="ironman" />)
 
             expect(screen.getByTestId('week-tile-ride-loading')).toBeInTheDocument()
-            expect(screen.getByTestId('week-tile-load')).toBeInTheDocument()
+            expect(screen.queryByTestId('week-tile-load')).toBeNull()
         })
     })
 

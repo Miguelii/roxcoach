@@ -8,7 +8,7 @@ import { addDays, startOfWeek } from '@/_bff/core/utils/week-dates.utils'
 import { Skeleton } from '@/components/ui/skeleton'
 import { isoWeekNumber } from '@/modules/calendar/date-utils'
 import { cn } from '@/lib/utils'
-import { computeLoadRatio, computeTotals, loadLabel } from '@/_bff/core/utils/week-stats.utils'
+import { computeTotals } from '@/_bff/core/utils/week-stats.utils'
 
 type Props = {
     items: CalendarItem[]
@@ -25,8 +25,6 @@ type TileValues = {
     sessions: string
     run: string
     ride: string
-    load: string
-    loadHint: string
 }
 
 type TilesProps = {
@@ -40,12 +38,11 @@ type TileProps = {
     id: string
     label: string
     value: string | null
-    hint: string | null
 }
 
 const SO_FAR = 'this week so far'
 
-function Tile({ id, label, value, hint }: TileProps) {
+function Tile({ id, label, value }: TileProps) {
     return (
         <div
             data-testid={`week-tile-${id}`}
@@ -59,57 +56,39 @@ function Tile({ id, label, value, hint }: TileProps) {
                     {value}
                 </p>
             )}
-            {hint === null ? (
-                <Skeleton className="mt-2.5 h-3 w-28 max-w-full" />
-            ) : (
-                <p className="mt-2 text-xs text-muted-foreground">{hint}</p>
-            )}
+            <p className="mt-2 text-xs text-muted-foreground">{SO_FAR}</p>
         </div>
     )
 }
 
 const GRID_COLUMNS: Record<DashboardMode, string> = {
-    run: 'lg:grid-cols-4',
-    strength: 'lg:grid-cols-3',
-    ironman: 'lg:grid-cols-5',
+    run: 'lg:grid-cols-3',
+    strength: 'lg:grid-cols-2',
+    ironman: 'lg:grid-cols-4',
 }
 
 function WeekTiles({ mode, label, values }: TilesProps) {
     return (
         <section data-testid="week-strip" aria-label={label} aria-busy={values === null}>
-            <div className={cn('grid grid-cols-2 gap-3', GRID_COLUMNS[mode])}>
-                <Tile id="time" label="Time this week" value={values?.time ?? null} hint={SO_FAR} />
-                <Tile
-                    id="sessions"
-                    label="Sessions"
-                    value={values?.sessions ?? null}
-                    hint={SO_FAR}
-                />
+            <div
+                data-testid="week-strip-grid"
+                className={cn('grid grid-cols-2 gap-3', GRID_COLUMNS[mode])}
+            >
+                <Tile id="time" label="Time this week" value={values?.time ?? null} />
+                <Tile id="sessions" label="Sessions" value={values?.sessions ?? null} />
                 {mode === 'strength' ? null : (
-                    <Tile id="run" label="Run distance" value={values?.run ?? null} hint={SO_FAR} />
+                    <Tile id="run" label="Run distance" value={values?.run ?? null} />
                 )}
                 {mode === 'ironman' ? (
-                    <Tile
-                        id="ride"
-                        label="Bike distance"
-                        value={values?.ride ?? null}
-                        hint={SO_FAR}
-                    />
+                    <Tile id="ride" label="Bike distance" value={values?.ride ?? null} />
                 ) : null}
-                <Tile
-                    id="load"
-                    label="Load"
-                    value={values?.load ?? null}
-                    hint={values?.loadHint ?? null}
-                />
             </div>
         </section>
     )
 }
 
 /**
- * This week at a glance, from the last 35 days of real activities. Time, sessions and the load ratio
- * count the workouts of the mode only (`DASHBOARD_MODE_CATEGORIES`); strength mode has no run
+ * This week at a glance, from real activities. Time and sessions count the workouts of the mode only (`DASHBOARD_MODE_CATEGORIES`); strength mode has no run
  * distance and only ironman mode has a bike distance.
  */
 export function WeekStripView({ items, today, mode }: Props) {
@@ -119,7 +98,6 @@ export function WeekStripView({ items, today, mode }: Props) {
         (item) => item.type === 'activity' && categories.includes(item.activity.category)
     )
     const totals = computeTotals(scoped, start, addDays(start, 6))
-    const ratio = computeLoadRatio(items, today, categories)
 
     return (
         <WeekTiles
@@ -133,11 +111,6 @@ export function WeekStripView({ items, today, mode }: Props) {
                 sessions: String(totals.doneSessions),
                 run: `${totals.runKm.toFixed(1)} km`,
                 ride: `${totals.rideKm.toFixed(1)} km`,
-                load: loadLabel(ratio) ?? 'No history yet',
-                loadHint:
-                    ratio == null
-                        ? 'Needs 4 weeks of history'
-                        : `Acute to chronic ratio ${ratio.toFixed(1)}`,
             }}
         />
     )

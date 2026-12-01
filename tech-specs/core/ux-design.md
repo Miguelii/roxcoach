@@ -219,8 +219,7 @@ The dashboard is focused on training progress, not the calendar. Its title greet
 first name for the hour in their profile timezone ("Good morning, Miguel": morning from 5:00,
 afternoon from 12:00, evening from 18:00, `greetingFor` and `hourIn` in `modules/dashboard/utils.ts`),
 a skeleton while the profile loads and "Hello" when it fails. It shows the real-data weekly
-summary (time, sessions, run km and the acute:chronic load ratio from the last 35 days of
-activities, with zeros and "No history yet" when there is no history) and, below it, progress
+summary (time, sessions and run km of this week, with zeros when there is nothing yet) and, below it, progress
 charts for the athlete's chosen mode. The **Running**, **Strength** or **Ironman** choice is a segmented control at the bottom of the
 desktop sidebar and in its own Settings tab, Dashboard (so a phone user, who has no sidebar, can change it); it is
 saved in `athlete_profiles.dashboard_mode` (applied at once, reverted with a toast if the save
@@ -233,8 +232,7 @@ picture, the latest top set and an area chart of its top set over time. In stren
 tile and its time and sessions count strength workouts only. Ironman mode (see
 [2026-12-01-ironman-dashboard-design.md](../initiatives/2026-12-01-ironman-dashboard/tech-spec.md)) shows run km, bike km and
 strength sessions per week against the weekly goals (Run, Bike and Strength tabs, a dashed goal line, "X of Y
-weeks at goal"), then the latest runs and rides; its week strip adds a bike distance tile. The load ratio counts
-the workouts of the mode only. Every chart has a text summary for screen readers; there are no data tables, only charts. Full behavior, data and design
+weeks at goal"), then the latest runs and rides; its week strip adds a bike distance tile. Every chart has a text summary for screen readers; there are no data tables, only charts. Full behavior, data and design
 rules are in [dashboard-progress.md](dashboard-progress.md). "Today" comes from the athlete
 timezone in `athlete.getProfile` (`todayIn(timezone)`), never from the browser clock. Upcoming races remain on `/races`. A shared action group offers activity upload
 and manual Lyfta sync.

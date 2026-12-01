@@ -211,7 +211,6 @@ Week of 2026-11-16: 2h 05m, 2 sessions, 10.0 km run
 Week of 2026-11-09: 1h 50m, 1 sessions, 20.0 km run
 Week of 2026-11-02: 30m, 1 sessions, 5.0 km run
 Week of 2026-10-26: 1h 00m, 1 sessions, 0.0 km run
-Load ratio (last 7 days to weekly average of the 28 days before): 2.50 (Too high)
 
 Recent
 - 2026-11-19 | Tempo run | run | 10.0 km at 5:00 /km | 50m | avg HR 160 | effort 7
@@ -347,7 +346,6 @@ No activities in the last 35 days.`)
         expect(tiny).toContain(TODAY_SECTION)
         expect(tiny).toContain('Notes: Left knee sensitive')
         expect(tiny).toContain(`Last 4 weeks
-Load ratio (last 7 days to weekly average of the 28 days before): 2.50 (Too high)
 (4 older entries omitted for length)
 
 Recent
