@@ -226,9 +226,10 @@ The availability editor, its hook and tests are deleted.
 
 - **Weekly goals**: Running distance (km, decimal), Long runs per week, Fast runs per week, Strength sessions per week. Each field can be left
   empty; a helper line says "Leave empty for no goal."
-- **Run types**: Short run under (km), Long run over (km), Fast pace under (/km, entered as `m:ss`, the placeholder). A
-  one-line summary under the group reads the rule back in words, for example "Runs from 3 to 6 km faster than 5:00/km
-  are fast. Longer or slower runs are long. Runs under 3 km have no type."
+- **Run types**: No type under (km), Always long over (km), Fast if faster than (/km, entered as `m:ss`, the
+  placeholder). A one-line summary under the group reads the rule back in words, in the order the rule is applied, for
+  example "Runs over 6 km are always long. From 3 to 6 km, a run faster than 5:00/km is fast, otherwise long. Runs
+  under 3 km get no type." (they still count in the weekly distance)
 
 The form converts km to meters and `m:ss` to seconds. Save shows a toast and invalidates `athlete.getWeeklyGoals`,
 `training.getCalendar` and `training.getActivity` (types may have changed).

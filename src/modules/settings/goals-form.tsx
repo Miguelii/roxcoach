@@ -64,19 +64,19 @@ const GOAL_FIELDS: FieldSpec[] = [
 const RUN_TYPE_FIELDS: FieldSpec[] = [
     {
         name: 'shortRunMaxKm',
-        label: 'Short run under (km)',
+        label: 'No type under (km)',
         testId: 'goals-short-run-km',
         inputMode: 'decimal',
     },
     {
         name: 'longRunMinKm',
-        label: 'Long run over (km)',
+        label: 'Always long over (km)',
         testId: 'goals-long-run-km',
         inputMode: 'decimal',
     },
     {
         name: 'fastPace',
-        label: 'Fast pace under (/km)',
+        label: 'Fast if faster than (/km)',
         testId: 'goals-fast-pace',
         inputMode: 'text',
         placeholder: 'm:ss',
