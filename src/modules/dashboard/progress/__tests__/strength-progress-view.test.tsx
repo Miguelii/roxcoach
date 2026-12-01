@@ -260,6 +260,10 @@ describe('StrengthProgressView', () => {
         expect(screen.getByTestId('strength-progress-empty')).toHaveTextContent(
             'Sync Lyfta to see your progress.'
         )
+        expect(screen.getByTestId('strength-progress-empty-link')).toHaveAttribute(
+            'href',
+            '/integrations'
+        )
         expect(screen.queryByTestId('volume-chart')).toBeNull()
     })
 })

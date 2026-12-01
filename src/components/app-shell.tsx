@@ -5,7 +5,12 @@ import { usePathname, useRouter } from 'next/navigation'
 import { IconListDetails, IconLogout, IconSparkles } from '@tabler/icons-react'
 import { toast } from 'sonner'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { PRIMARY_NAV_ITEMS, type NavItem } from '@/components/app-nav-items'
+import {
+    DESKTOP_NAV_ITEMS,
+    MORE_NAV_ITEMS,
+    SETTINGS_NAV_ITEM,
+    type NavItem,
+} from '@/components/app-nav-items'
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
 import type { DashboardMode } from '@/_bff/core/constants/athlete.constants'
@@ -26,7 +31,7 @@ type AccountMenuProps = {
     onLogout: () => void
 }
 
-const MOBILE_NAV_ITEMS = PRIMARY_NAV_ITEMS
+const MOBILE_NAV_ITEMS = [...DESKTOP_NAV_ITEMS.slice(0, 3), SETTINGS_NAV_ITEM]
 
 const LOGS_NAV_ITEM: NavItem = {
     href: '/logs',
@@ -62,7 +67,7 @@ export function AppShell({ children, isAdmin, rememberedDashboardMode = null }: 
     const trpc = useTRPC()
     const queryClient = useQueryClient()
     const logout = useMutation(trpc.auth.logout.mutationOptions())
-    const desktopNavItems = isAdmin ? [...PRIMARY_NAV_ITEMS, LOGS_NAV_ITEM] : PRIMARY_NAV_ITEMS
+    const desktopNavItems = isAdmin ? [...DESKTOP_NAV_ITEMS, LOGS_NAV_ITEM] : DESKTOP_NAV_ITEMS
     const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`)
     const activeIndex = desktopNavItems.findIndex((item) => isActive(item.href))
 
@@ -142,6 +147,21 @@ export function AppShell({ children, isAdmin, rememberedDashboardMode = null }: 
                             initialMode={rememberedDashboardMode}
                         />
                     </div>
+                    <Link
+                        href={SETTINGS_NAV_ITEM.href}
+                        data-testid={SETTINGS_NAV_ITEM.testId}
+                        prefetch={true}
+                        aria-current={isActive(SETTINGS_NAV_ITEM.href) ? 'page' : undefined}
+                        className={cn(
+                            'flex h-9 items-center gap-3 rounded-[var(--radius-surface-inner)] px-3 text-sm font-medium transition-colors',
+                            isActive(SETTINGS_NAV_ITEM.href)
+                                ? 'bg-muted text-foreground'
+                                : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                        )}
+                    >
+                        <SETTINGS_NAV_ITEM.Icon className="size-5" aria-hidden="true" />
+                        {SETTINGS_NAV_ITEM.label}
+                    </Link>
                     <Button
                         variant="ghost"
                         data-testid="logout-button"

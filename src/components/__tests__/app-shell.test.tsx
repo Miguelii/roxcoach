@@ -100,10 +100,10 @@ describe('AppShell navigation', () => {
             </QueryClientProvider>
         )
         const desktopNav = screen.getByTestId('nav-desktop')
-        expect(desktopNav).toHaveTextContent('Dashboard')
-        expect(desktopNav).toHaveTextContent('Calendar')
-        expect(desktopNav).toHaveTextContent('Events')
-        expect(desktopNav).toHaveTextContent('Settings')
+        expect(desktopNav.textContent).toMatch(/Dashboard.*Calendar.*Events.*Goals.*Integrations/)
+        expect(desktopNav).not.toHaveTextContent('Settings')
+        expect(screen.getByTestId('nav-settings')).toHaveAttribute('href', '/settings')
+        expect(desktopNav).not.toContainElement(screen.getByTestId('nav-settings'))
 
         expect(screen.getByTestId('nav-logs')).toHaveAttribute('href', '/logs')
         expect(desktopNav).toContainElement(screen.getByTestId('nav-logs'))

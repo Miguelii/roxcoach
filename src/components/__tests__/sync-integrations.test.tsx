@@ -124,7 +124,7 @@ describe('SyncIntegrations', () => {
         expect(screen.queryByTestId('sync-integrations-empty')).toBeNull()
     })
 
-    it('points to Settings when no integration is connected', async () => {
+    it('points to Integrations when no integration is connected', async () => {
         render(
             <SyncIntegrations
                 sources={[
@@ -140,7 +140,10 @@ describe('SyncIntegrations', () => {
         )
         expect(screen.getByTestId('sync-integrations-settings')).toHaveAttribute(
             'href',
-            '/settings'
+            '/integrations'
+        )
+        expect(screen.getByTestId('sync-integrations-settings')).toHaveTextContent(
+            'Connect one in Integrations'
         )
         expect(screen.queryByTestId('sync-source-lyfta')).toBeNull()
     })

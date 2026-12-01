@@ -69,7 +69,11 @@ export function StrengthProgressView({ data }: Props) {
                 data-testid="strength-progress-empty"
                 className="rounded-[var(--radius-surface)] shadow-soft bg-card p-5 text-sm text-muted-foreground"
             >
-                <Link href="/settings" className="underline">
+                <Link
+                    href="/integrations"
+                    data-testid="strength-progress-empty-link"
+                    className="underline"
+                >
                     Sync Lyfta
                 </Link>{' '}
                 to see your progress.

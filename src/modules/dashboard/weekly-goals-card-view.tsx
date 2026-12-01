@@ -163,7 +163,7 @@ export function WeeklyGoalsCardView({ progress, mode }: Props) {
                 <p data-testid="weekly-goals-empty" className="mt-3 text-sm text-muted-foreground">
                     <Link
                         data-testid="weekly-goals-empty-link"
-                        href="/settings?tab=goals"
+                        href="/goals"
                         className="underline underline-offset-4 hover:text-foreground"
                     >
                         Set weekly goals to see what is left this week

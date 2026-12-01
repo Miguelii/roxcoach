@@ -112,11 +112,11 @@ export function SyncIntegrations({ sources }: Props) {
                     >
                         <p className="font-medium">No integration connected</p>
                         <Link
-                            href="/settings"
+                            href="/integrations"
                             data-testid="sync-integrations-settings"
                             className="text-muted-foreground underline underline-offset-4"
                         >
-                            Connect one in Settings
+                            Connect one in Integrations
                         </Link>
                     </div>
                 ) : (
