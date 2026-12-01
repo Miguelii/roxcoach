@@ -115,6 +115,8 @@ describe('schema layout', () => {
             '0027_activity_hr_series.sql',
             '0028_activity_track.sql',
             '0029_ride_category.sql',
+            '0030_ironman_dashboard.sql',
+            '0031_multisport_race_types.sql',
         ])
     })
 
@@ -157,6 +159,27 @@ describe('schema layout', () => {
             lyftaConnections: false,
             migrations: false,
         })
+    })
+
+    it('adds the triathlon, duathlon and ironman race types after the original ones', async () => {
+        await testDb.asSuperuser()
+        const result = await testDb.db.query<{ enumlabel: string }>(
+            `select e.enumlabel
+             from pg_enum e
+             join pg_type t on t.oid = e.enumtypid
+             join pg_namespace n on n.oid = t.typnamespace
+             where n.nspname = 'roxcoach' and t.typname = 'race_type'
+             order by e.enumsortorder`
+        )
+
+        expect(result.rows.map((row) => row.enumlabel)).toEqual([
+            'hyrox',
+            'running',
+            'other',
+            'triathlon',
+            'duathlon',
+            'ironman',
+        ])
     })
 
     it('retains the old activity source labels and adds lyfta and zepp', async () => {
@@ -408,6 +431,11 @@ describe('dashboard progress columns', () => {
             [userId]
         )
         expect((await read()).rows[0].dashboard_mode).toBe('strength')
+        await testDb.db.query(
+            `update roxcoach.athlete_profiles set dashboard_mode = 'ironman' where user_id = $1`,
+            [userId]
+        )
+        expect((await read()).rows[0].dashboard_mode).toBe('ironman')
         await expect(
             testDb.db.query(
                 `update roxcoach.athlete_profiles set dashboard_mode = 'swim' where user_id = $1`,
@@ -754,6 +782,28 @@ describe('weekly goals', () => {
         await expect(insertGoals(userId, ', long_runs_per_week', ', 8')).rejects.toThrow(
             CHECK_ERROR
         )
+    })
+
+    it('weekly_goals: weekly_ride_distance_m accepts null and 1000..1000000 only', async () => {
+        const userId = await createUser(testDb)
+        const other = await createUser(testDb)
+        const third = await createUser(testDb)
+
+        await expect(insertGoals(userId, ', weekly_ride_distance_m', ', 999')).rejects.toThrow(
+            CHECK_ERROR
+        )
+        await expect(insertGoals(userId, ', weekly_ride_distance_m', ', 1000001')).rejects.toThrow(
+            CHECK_ERROR
+        )
+        await expect(
+            insertGoals(userId, ', weekly_ride_distance_m', ', 1000')
+        ).resolves.toBeUndefined()
+        await expect(
+            insertGoals(other, ', weekly_ride_distance_m', ', 1000000')
+        ).resolves.toBeUndefined()
+        await expect(
+            insertGoals(third, ', weekly_ride_distance_m', ', null')
+        ).resolves.toBeUndefined()
     })
 
     it('activities: rejects a run_type on a non run activity', async () => {

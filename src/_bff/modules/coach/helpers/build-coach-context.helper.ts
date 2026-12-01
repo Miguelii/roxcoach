@@ -13,7 +13,7 @@ import {
     describeRunTypeRules,
     type WeeklyGoalProgress,
 } from '@/_bff/core/utils/weekly-goals.utils'
-import { computeLoadRatio, computeTotals, loadLabel } from '@/_bff/core/utils/week-stats.utils'
+import { computeTotals } from '@/_bff/core/utils/week-stats.utils'
 import {
     addDays,
     DAY_MS,
@@ -99,25 +99,26 @@ const toStatsItems = (activities: ActivityDTO[]) =>
         activity,
     }))
 
+const distanceLine = (label: string, progress: GoalProgress) => {
+    if (!progress) return []
+    const toGo = progress.remaining > 0 ? `, ${formatKmNumber(progress.remaining)} km to go` : ''
+    return [
+        `${label}: ${formatKmNumber(progress.done)} of ${formatKmNumber(progress.goal)} km done${toGo}`,
+    ]
+}
+
 const countLine = (label: string, progress: GoalProgress) =>
     progress ? [`${label}: ${progress.done} of ${progress.goal} done`] : []
 
 const weeklyGoalsSection = ({ goals, activities, today }: CoachContextInput): Section => {
     const progress = computeWeeklyGoalProgress({ goals, items: toStatsItems(activities), today })
-    const lines: string[] = []
-    const { distanceM } = progress
-    if (distanceM) {
-        const toGo =
-            distanceM.remaining > 0 ? `, ${formatKmNumber(distanceM.remaining)} km to go` : ''
-        lines.push(
-            `Running distance: ${formatKmNumber(distanceM.done)} of ${formatKmNumber(distanceM.goal)} km done${toGo}`
-        )
-    }
-    lines.push(
+    const lines = [
+        ...distanceLine('Running distance', progress.distanceM),
+        ...distanceLine('Riding distance', progress.rideDistanceM),
         ...countLine('Long runs', progress.longRuns),
         ...countLine('Fast runs', progress.fastRuns),
-        ...countLine('Strength sessions', progress.strengthSessions)
-    )
+        ...countLine('Strength sessions', progress.strengthSessions),
+    ]
 
     const rule = describeRunTypeRules(goals.runTypeRules)
     if (lines.length === 0) return { title: 'Weekly goals', lines: ['No weekly goals set.', rule] }
@@ -142,13 +143,6 @@ const weeksSection = (input: CoachContextInput, shown: number): Section => {
             `Week of ${weekStart}: ${formatDuration(totals.doneMinutes * 60)}, ${totals.doneSessions} sessions, ${totals.runKm.toFixed(1)} km run`
         )
     }
-
-    const ratio = computeLoadRatio(items, input.today)
-    const label = loadLabel(ratio)
-    if (ratio != null && label)
-        lines.push(
-            `Load ratio (last 7 days to weekly average of the 28 days before): ${ratio.toFixed(2)} (${label})`
-        )
 
     return { title: 'Last 4 weeks', lines: [...lines, ...omittedNote(WEEKS_SHOWN - shown)] }
 }

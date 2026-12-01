@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react'
 import { CalendarChip } from '@/modules/calendar/calendar-chip'
 import { DayPanel } from '@/modules/calendar/day-panel'
 import { getItemKey } from '@/modules/calendar/item-key'
-import { computeLoadRatio, computeTotals } from '@/_bff/core/utils/week-stats.utils'
+import { computeTotals } from '@/_bff/core/utils/week-stats.utils'
 import { makeItem, makeRaceItem } from '@/modules/calendar/__tests__/fixtures'
 
 describe('race calendar items', () => {
@@ -68,8 +68,5 @@ describe('race calendar items', () => {
             runKm: 10,
             rideKm: 0,
         })
-        expect(
-            computeLoadRatio([makeRaceItem({ raceDate: '2026-11-18' })], '2026-11-19')
-        ).toBeNull()
     })
 })

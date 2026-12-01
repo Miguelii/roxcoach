@@ -6,6 +6,7 @@ import { formatClock, parseClock } from '@/_bff/core/utils/formatters.utils'
 // What the inputs hold: every field is a string, "no goal" is an empty string.
 export type GoalsFormValues = {
     weeklyRunKm: string
+    weeklyRideKm: string
     longRunsPerWeek: string
     fastRunsPerWeek: string
     strengthSessionsPerWeek: string
@@ -20,6 +21,7 @@ type ParseResult = { success: true; values: WeeklyGoals } | { success: false; er
 
 const FIELDS = [
     'weeklyRunKm',
+    'weeklyRideKm',
     'longRunsPerWeek',
     'fastRunsPerWeek',
     'strengthSessionsPerWeek',
@@ -60,15 +62,15 @@ const kmToMeters = (minM: number, maxM: number) => (raw: string, ctx: z.Refineme
     return Math.round(km * 1000)
 }
 
+const optionalKm = (minM: number, maxM: number) =>
+    z
+        .string()
+        .transform((raw, ctx) => (raw.trim() === '' ? null : kmToMeters(minM, maxM)(raw, ctx)))
+
 const goalsSchema = z
     .object({
-        weeklyRunKm: z
-            .string()
-            .transform((raw, ctx) =>
-                raw.trim() === ''
-                    ? null
-                    : kmToMeters(L.weeklyRunDistanceMinM, L.weeklyRunDistanceMaxM)(raw, ctx)
-            ),
+        weeklyRunKm: optionalKm(L.weeklyRunDistanceMinM, L.weeklyRunDistanceMaxM),
+        weeklyRideKm: optionalKm(L.weeklyRideDistanceMinM, L.weeklyRideDistanceMaxM),
         longRunsPerWeek: optionalCount(L.runsPerWeekMin, L.runsPerWeekMax),
         fastRunsPerWeek: optionalCount(L.runsPerWeekMin, L.runsPerWeekMax),
         strengthSessionsPerWeek: optionalCount(
@@ -111,6 +113,7 @@ export const parseGoalsValues = (raw: GoalsFormValues): ParseResult => {
             success: true,
             values: {
                 weeklyRunDistanceM: data.weeklyRunKm,
+                weeklyRideDistanceM: data.weeklyRideKm,
                 longRunsPerWeek: data.longRunsPerWeek,
                 fastRunsPerWeek: data.fastRunsPerWeek,
                 strengthSessionsPerWeek: data.strengthSessionsPerWeek,
@@ -136,6 +139,7 @@ const metersToKm = (meters: number | null) => (meters === null ? '' : String(met
 
 export const toGoalsFormValues = (goals: WeeklyGoals): GoalsFormValues => ({
     weeklyRunKm: metersToKm(goals.weeklyRunDistanceM),
+    weeklyRideKm: metersToKm(goals.weeklyRideDistanceM),
     longRunsPerWeek: toText(goals.longRunsPerWeek),
     fastRunsPerWeek: toText(goals.fastRunsPerWeek),
     strengthSessionsPerWeek: toText(goals.strengthSessionsPerWeek),

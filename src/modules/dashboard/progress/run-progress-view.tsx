@@ -25,7 +25,7 @@ import { GoalPaceCard } from '@/modules/dashboard/progress/goal-pace-card'
 import { RaceBanner } from '@/modules/dashboard/progress/race-banner'
 import { RaceReadinessCard } from '@/modules/dashboard/progress/race-readiness-card'
 import { ProgressHero, ProgressHeroLoading } from '@/modules/dashboard/progress/progress-hero'
-import { RecentRuns } from '@/modules/dashboard/progress/recent-runs'
+import { RecentActivities } from '@/modules/dashboard/progress/recent-activities'
 import { WeekDots, WeekDotsLoading } from '@/modules/dashboard/progress/week-dots'
 import { HEART_RATE_COLOR } from '@/modules/dashboard/progress/series-styles'
 import { ZoneMarker } from '@/modules/dashboard/progress/series-marker'
@@ -227,7 +227,7 @@ export function RunProgressView({ data, items, today }: ViewProps) {
     const race =
         data.readiness === null ? null : (
             <div className="space-y-4">
-                <RaceBanner readiness={data.readiness} />
+                <RaceBanner race={data.readiness.race} />
                 <RaceReadinessCard readiness={data.readiness} />
             </div>
         )
@@ -251,7 +251,7 @@ export function RunProgressView({ data, items, today }: ViewProps) {
             <WeekDots items={items} today={today} />
             <ProgressHero data={data} />
             <GoalPaceCard goal={data.goal} deltaSecPerKm={data.kpis.goalDeltaSecPerKm} />
-            <RecentRuns items={items} />
+            <RecentActivities items={items} categories={['run']} />
             <PaceCard data={data} />
             <ZoneCard data={data} />
             <HeartRateCard data={data} />

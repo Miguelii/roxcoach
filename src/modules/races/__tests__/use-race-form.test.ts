@@ -77,6 +77,7 @@ describe('race form schema', () => {
     it('does not require a division for running or other races', () => {
         expect(firstError({ hyroxDivision: '' }, RUN_VALUES)).toBeNull()
         expect(firstError({ raceType: 'other', hyroxDivision: '' })).toBeNull()
+        expect(firstError({ raceType: 'triathlon', hyroxDivision: '' })).toBeNull()
     })
 
     it('rejects invalid goal times and checks the 1 minute to 24 hour range', () => {
@@ -126,6 +127,17 @@ describe('toRaceInput', () => {
             targetTimeS: 2399,
             location: 'Lisbon',
         })
+    })
+
+    it('keeps neither distance nor division for multisport races', () => {
+        expect(
+            toRaceInput({
+                ...RUN_VALUES,
+                raceType: 'ironman',
+                distanceKm: '113',
+                hyroxDivision: 'open_men',
+            })
+        ).toMatchObject({ raceType: 'ironman', distanceM: null, hyroxDivision: null })
     })
 
     it('keeps neither distance nor division for other races', () => {

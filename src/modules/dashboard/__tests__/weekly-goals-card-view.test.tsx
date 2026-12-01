@@ -9,6 +9,7 @@ import {
 const progressOf = (overrides: Partial<WeeklyGoalProgress> = {}): WeeklyGoalProgress => ({
     daysLeft: 4,
     distanceM: null,
+    rideDistanceM: null,
     longRuns: null,
     fastRuns: null,
     strengthSessions: null,
@@ -16,6 +17,75 @@ const progressOf = (overrides: Partial<WeeklyGoalProgress> = {}): WeeklyGoalProg
 })
 
 describe('WeeklyGoalsCardView', () => {
+    describe('in ironman mode', () => {
+        const progress = progressOf({
+            distanceM: { goal: 40_000, done: 34_200, remaining: 5800 },
+            rideDistanceM: { goal: 120_000, done: 42_000, remaining: 78_000 },
+            longRuns: { goal: 1, done: 0, remaining: 1 },
+            fastRuns: { goal: 1, done: 0, remaining: 1 },
+            strengthSessions: { goal: 2, done: 1, remaining: 1 },
+        })
+
+        it('shows run distance, bike distance, long and fast runs and strength', () => {
+            render(<WeeklyGoalsCardView mode="ironman" progress={progress} />)
+
+            expect(screen.getByTestId('weekly-goal-distance')).toHaveTextContent('Run distance')
+            expect(screen.getByTestId('weekly-goal-ride')).toHaveTextContent('Bike distance')
+            expect(screen.getByTestId('weekly-goal-ride-value')).toHaveTextContent('42 / 120 km')
+            expect(screen.getByTestId('weekly-goal-ride-remaining')).toHaveTextContent(
+                '78 km to go'
+            )
+            expect(screen.getByTestId('weekly-goal-strength-value')).toHaveTextContent('1 / 2')
+            expect(screen.getByTestId('weekly-goal-long-remaining')).toHaveTextContent(
+                'You still need a long run'
+            )
+            expect(screen.getByTestId('weekly-goal-fast-value')).toHaveTextContent('0 / 1')
+        })
+
+        it('shows long and fast runs when they are the only goals set', () => {
+            render(
+                <WeeklyGoalsCardView
+                    mode="ironman"
+                    progress={progressOf({
+                        longRuns: { goal: 1, done: 0, remaining: 1 },
+                        fastRuns: { goal: 1, done: 0, remaining: 1 },
+                    })}
+                />
+            )
+
+            expect(screen.queryByTestId('weekly-goals-empty')).toBeNull()
+            expect(screen.getByTestId('weekly-goal-long')).toBeInTheDocument()
+            expect(screen.getByTestId('weekly-goal-fast')).toBeInTheDocument()
+        })
+
+        it('orders run distance, bike distance, long runs, fast runs, then strength', () => {
+            render(<WeeklyGoalsCardView mode="ironman" progress={progress} />)
+
+            const ids = ['distance', 'ride', 'long', 'fast', 'strength'].map((id) =>
+                screen.getByTestId(`weekly-goal-${id}`)
+            )
+            for (const [index, row] of ids.slice(1).entries())
+                expect(ids[index]?.compareDocumentPosition(row)).toBe(
+                    Node.DOCUMENT_POSITION_FOLLOWING
+                )
+        })
+    })
+
+    it('never shows the bike goal in run mode', () => {
+        render(
+            <WeeklyGoalsCardView
+                mode="run"
+                progress={progressOf({
+                    distanceM: { goal: 30_000, done: 0, remaining: 30_000 },
+                    rideDistanceM: { goal: 120_000, done: 0, remaining: 120_000 },
+                })}
+            />
+        )
+
+        expect(screen.getByTestId('weekly-goal-distance')).toHaveTextContent('Weekly distance')
+        expect(screen.queryByTestId('weekly-goal-ride')).toBeNull()
+    })
+
     it('shows distance, long and fast runs in run mode', () => {
         render(
             <WeeklyGoalsCardView

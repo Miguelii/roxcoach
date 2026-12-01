@@ -11,7 +11,9 @@ type Props = {
     mode: DashboardMode
 }
 
-type GoalId = 'distance' | 'long' | 'fast' | 'strength'
+type GoalId = 'distance' | 'ride' | 'long' | 'fast' | 'strength'
+
+type GoalProgress = NonNullable<WeeklyGoalProgress['distanceM']>
 
 type GoalRowProps = {
     id: GoalId
@@ -108,24 +110,27 @@ function GoalRow({ id, label, value, remaining, met, ratio }: GoalRowProps) {
     )
 }
 
+const distanceRow = (id: GoalId, label: string, progress: GoalProgress): GoalRowProps => ({
+    id,
+    label,
+    value: `${formatKmNumber(progress.done)} / ${formatKmNumber(progress.goal)} km`,
+    remaining: progress.remaining === 0 ? 'Done' : `${formatKmNumber(progress.remaining)} km to go`,
+    met: progress.remaining === 0,
+    ratio: progress.goal > 0 ? Math.min(progress.done / progress.goal, 1) : 1,
+})
+
 /** What is left of this week's goals for the current mode, or a link to set them. */
 export function WeeklyGoalsCardView({ progress, mode }: Props) {
-    const { distanceM, longRuns, fastRuns, strengthSessions } = progress
+    const { distanceM, rideDistanceM, longRuns, fastRuns, strengthSessions } = progress
     const rows: GoalRowProps[] = []
 
-    if (mode === 'run') {
-        if (distanceM)
-            rows.push({
-                id: 'distance',
-                label: 'Weekly distance',
-                value: `${formatKmNumber(distanceM.done)} / ${formatKmNumber(distanceM.goal)} km`,
-                remaining:
-                    distanceM.remaining === 0
-                        ? 'Done'
-                        : `${formatKmNumber(distanceM.remaining)} km to go`,
-                met: distanceM.remaining === 0,
-                ratio: distanceM.goal > 0 ? Math.min(distanceM.done / distanceM.goal, 1) : 1,
-            })
+    if (mode === 'run' && distanceM)
+        rows.push(distanceRow('distance', 'Weekly distance', distanceM))
+    if (mode === 'ironman') {
+        if (distanceM) rows.push(distanceRow('distance', 'Run distance', distanceM))
+        if (rideDistanceM) rows.push(distanceRow('ride', 'Bike distance', rideDistanceM))
+    }
+    if (mode !== 'strength') {
         if (longRuns)
             rows.push({
                 id: 'long',
@@ -144,7 +149,8 @@ export function WeeklyGoalsCardView({ progress, mode }: Props) {
                     fastRuns.remaining === 0 ? 'Done' : stillNeed(fastRuns.remaining, 'fast'),
                 met: fastRuns.remaining === 0,
             })
-    } else if (strengthSessions) {
+    }
+    if (mode !== 'run' && strengthSessions) {
         rows.push({
             id: 'strength',
             label: 'Strength sessions',

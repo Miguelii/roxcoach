@@ -10,6 +10,7 @@ import { makeFakeAdminDb, ok } from '@/_bff/lib/fake-admin-db'
 
 const ROW = {
     weekly_run_distance_m: 25000,
+    weekly_ride_distance_m: 120000,
     long_runs_per_week: 1,
     fast_runs_per_week: 2,
     strength_sessions_per_week: null,
@@ -20,6 +21,7 @@ const ROW = {
 
 const GOALS: WeeklyGoals = {
     weeklyRunDistanceM: 25000,
+    weeklyRideDistanceM: 120000,
     longRunsPerWeek: 1,
     fastRunsPerWeek: 2,
     strengthSessionsPerWeek: null,

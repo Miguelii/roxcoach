@@ -64,6 +64,14 @@ async function PrefetchedDashboard({ searchParams, loadingMode }: PrefetchedDash
         .query(trpc.athlete.getProfile.queryOptions())
         .catch(() => null)
 
+    const prefetchProgress = (mode: DashboardMode) => {
+        if (mode === 'run')
+            return queryClient.query(trpc.training.getRunProgress.queryOptions({ range }))
+        if (mode === 'strength')
+            return queryClient.query(trpc.training.getStrengthProgress.queryOptions({ range }))
+        return queryClient.query(trpc.training.getIronmanProgress.queryOptions({ range }))
+    }
+
     if (profile) {
         const today = todayIn(profile.timezone)
         // A prefetch only fills the cache, so its error is swallowed (the client query retries).
@@ -71,13 +79,7 @@ async function PrefetchedDashboard({ searchParams, loadingMode }: PrefetchedDash
             queryClient
                 .query(trpc.training.getCalendar.queryOptions(weekStripWindow(today)))
                 .catch(() => null),
-            profile.dashboardMode === 'run'
-                ? queryClient
-                      .query(trpc.training.getRunProgress.queryOptions({ range }))
-                      .catch(() => null)
-                : queryClient
-                      .query(trpc.training.getStrengthProgress.queryOptions({ range }))
-                      .catch(() => null),
+            prefetchProgress(profile.dashboardMode).catch(() => null),
         ])
     }
 

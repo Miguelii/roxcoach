@@ -2,12 +2,12 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { HYROX_DIVISION_KEYS, type HyroxDivision } from '@/_bff/core/constants/hyrox.constants'
+import { RACE_TYPES } from '@/_bff/core/constants/race.constants'
 import { formatClock, parseClock } from '@/_bff/core/utils/formatters.utils'
 import type { RaceDTO, RaceInput } from '@/_bff/modules/races/types'
 
 export type RaceFormValues = z.infer<ReturnType<typeof createRaceSchema>>
 
-const RACE_TYPES = ['hyrox', 'running', 'other'] as const
 const PRIORITIES = ['A', 'B', 'C'] as const
 
 const MIN_GOAL_S = 60

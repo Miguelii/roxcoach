@@ -7,6 +7,7 @@ import type { GoalsFormValues } from '@/modules/settings/use-goals-form'
 
 const DEFAULTS: GoalsFormValues = {
     weeklyRunKm: '',
+    weeklyRideKm: '',
     longRunsPerWeek: '',
     fastRunsPerWeek: '',
     strengthSessionsPerWeek: '',
@@ -33,17 +34,37 @@ describe('GoalsForm', () => {
         const onSubmit = vi.fn().mockResolvedValue(null)
         render(<GoalsForm defaults={DEFAULTS} onSubmit={onSubmit} />)
         fireEvent.change(screen.getByTestId('goals-weekly-km'), { target: { value: '20' } })
+        fireEvent.change(screen.getByTestId('goals-ride-distance'), { target: { value: '120' } })
         fireEvent.change(screen.getByTestId('goals-long-runs'), { target: { value: '1' } })
         fireEvent.change(screen.getByTestId('goals-fast-pace'), { target: { value: '4:30' } })
         fireEvent.click(screen.getByTestId('goals-save'))
         await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
         expect(onSubmit).toHaveBeenCalledWith({
             weeklyRunDistanceM: 20000,
+            weeklyRideDistanceM: 120000,
             longRunsPerWeek: 1,
             fastRunsPerWeek: null,
             strengthSessionsPerWeek: null,
             runTypeRules: { shortRunMaxM: 3000, longRunMinM: 6000, fastPaceSPerKm: 270 },
         })
+    })
+
+    it('labels the bike distance field', () => {
+        render(<GoalsForm defaults={DEFAULTS} onSubmit={vi.fn()} />)
+        expect(screen.getByTestId('goals-ride-distance-label')).toHaveTextContent(
+            'Bike distance (km)'
+        )
+    })
+
+    it('shows a field error under the bike distance and does not save it', async () => {
+        const onSubmit = vi.fn()
+        render(<GoalsForm defaults={DEFAULTS} onSubmit={onSubmit} />)
+        fireEvent.change(screen.getByTestId('goals-ride-distance'), { target: { value: '0.5' } })
+        fireEvent.click(screen.getByTestId('goals-save'))
+        expect(await screen.findByTestId('goals-ride-distance-error')).toHaveTextContent(
+            'Enter km from 1 to 1000'
+        )
+        expect(onSubmit).not.toHaveBeenCalled()
     })
 
     it('shows a field error and does not save an invalid pace', async () => {

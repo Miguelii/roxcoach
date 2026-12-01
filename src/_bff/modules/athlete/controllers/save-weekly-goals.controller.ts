@@ -10,6 +10,10 @@ const int = (min: number, max: number) => z.number().int().min(min).max(max)
 // Field ranges only; validateWeeklyGoals owns shortRunMaxM < longRunMinM.
 const SAVE_WEEKLY_GOALS_INPUT = z.object({
     weeklyRunDistanceM: int(LIMITS.weeklyRunDistanceMinM, LIMITS.weeklyRunDistanceMaxM).nullable(),
+    weeklyRideDistanceM: int(
+        LIMITS.weeklyRideDistanceMinM,
+        LIMITS.weeklyRideDistanceMaxM
+    ).nullable(),
     longRunsPerWeek: int(LIMITS.runsPerWeekMin, LIMITS.runsPerWeekMax).nullable(),
     fastRunsPerWeek: int(LIMITS.runsPerWeekMin, LIMITS.runsPerWeekMax).nullable(),
     strengthSessionsPerWeek: int(

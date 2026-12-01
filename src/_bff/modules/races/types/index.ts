@@ -1,6 +1,6 @@
 import type { HyroxDivision } from '@/_bff/core/constants/hyrox.constants'
+import type { RaceType } from '@/_bff/core/constants/race.constants'
 
-type RaceType = 'hyrox' | 'running' | 'other'
 type RacePriority = 'A' | 'B' | 'C'
 export type RaceStatus = 'upcoming' | 'completed' | 'cancelled'
 

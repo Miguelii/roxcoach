@@ -42,6 +42,12 @@ const GOAL_FIELDS: FieldSpec[] = [
         inputMode: 'decimal',
     },
     {
+        name: 'weeklyRideKm',
+        label: 'Bike distance (km)',
+        testId: 'goals-ride-distance',
+        inputMode: 'decimal',
+    },
+    {
         name: 'longRunsPerWeek',
         label: 'Long runs per week',
         testId: 'goals-long-runs',
@@ -126,7 +132,7 @@ export function GoalsForm({ defaults, onSubmit }: Props) {
             name={name}
             render={({ field }) => (
                 <FormItem className={itemClassName}>
-                    <FormLabel>{label}</FormLabel>
+                    <FormLabel data-testid={`${testId}-label`}>{label}</FormLabel>
                     <FormControl>
                         <Input
                             data-testid={testId}

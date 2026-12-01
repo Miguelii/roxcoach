@@ -25,6 +25,7 @@ const USER = { id: 'user-1' } as User
 
 const ROW = {
     weekly_run_distance_m: 30000,
+    weekly_ride_distance_m: null,
     long_runs_per_week: 1,
     fast_runs_per_week: null,
     strength_sessions_per_week: 3,
@@ -57,6 +58,7 @@ describe('getWeeklyGoals', () => {
         expect(await Effect.runPromise(getWeeklyGoals(USER))).toEqual({
             ...DEFAULT_WEEKLY_GOALS,
             weeklyRunDistanceM: 30000,
+            weeklyRideDistanceM: null,
             longRunsPerWeek: 1,
             strengthSessionsPerWeek: 3,
         })

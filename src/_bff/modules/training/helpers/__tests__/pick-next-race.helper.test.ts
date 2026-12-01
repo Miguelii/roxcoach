@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import type { RaceDTO } from '@/_bff/modules/races/types'
-import { pickNextRace } from '@/_bff/modules/training/helpers/pick-next-race.helper'
+import {
+    pickNextMultisportRace,
+    pickNextRace,
+} from '@/_bff/modules/training/helpers/pick-next-race.helper'
 
 const race = (overrides: Partial<RaceDTO>): RaceDTO => ({
     id: 'r1',
@@ -42,5 +45,33 @@ describe('pickNextRace', () => {
             race({ id: 'a-early-a', priority: 'A', raceDate: '2027-01-01', name: 'A' }),
         ])
         expect(picked?.id).toBe('a-early-a')
+    })
+})
+
+describe('pickNextMultisportRace', () => {
+    it('accepts upcoming triathlon, duathlon and ironman races', () => {
+        for (const raceType of ['triathlon', 'duathlon', 'ironman'] as const)
+            expect(pickNextMultisportRace([race({ id: raceType, raceType })])?.id).toBe(raceType)
+    })
+
+    it('ignores running, hyrox, other and finished races', () => {
+        expect(
+            pickNextMultisportRace([
+                race({ raceType: 'running', distanceM: 10_000 }),
+                race({ raceType: 'hyrox' }),
+                race({ raceType: 'other' }),
+                race({ raceType: 'ironman', status: 'completed' }),
+            ])
+        ).toBeNull()
+    })
+
+    it('prefers priority, then the earliest date', () => {
+        const picked = pickNextMultisportRace([
+            race({ id: 'b', raceType: 'triathlon', priority: 'B', raceDate: '2026-12-01' }),
+            race({ id: 'a-late', raceType: 'ironman', priority: 'A', raceDate: '2027-06-01' }),
+            race({ id: 'a-early', raceType: 'duathlon', priority: 'A', raceDate: '2027-03-01' }),
+        ])
+
+        expect(picked?.id).toBe('a-early')
     })
 })

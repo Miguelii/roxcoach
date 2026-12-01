@@ -63,6 +63,12 @@ describe('RaceCardView', () => {
         expect(screen.queryByTestId('race-pace-r-run')).not.toBeInTheDocument()
     })
 
+    it('labels a multisport race by its type with no required pace', () => {
+        setup({ ...RUN_RACE, raceType: 'ironman', distanceM: null })
+        expect(screen.getByTestId('race-type-r-run')).toHaveTextContent('Ironman')
+        expect(screen.queryByTestId('race-pace-r-run')).not.toBeInTheDocument()
+    })
+
     it('has no required pace once a hyrox race is completed', () => {
         setup({ ...HYROX_RACE, status: 'completed', resultTimeS: 4300 })
         expect(screen.queryByTestId('race-pace-r-hyrox')).not.toBeInTheDocument()

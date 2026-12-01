@@ -40,8 +40,8 @@ export const validateRace = (
         if (distance === null || !Number.isInteger(distance) || distance < 400 || distance > 200000)
             return fail('distanceM', 'Distance must be 400 to 200000 meters')
     }
-    if (input.raceType === 'other' && input.distanceM !== null)
-        return fail('distanceM', 'Other races have no distance')
+    if (input.raceType !== 'running' && input.raceType !== 'hyrox' && input.distanceM !== null)
+        return fail('distanceM', 'Only running races have a distance')
     if (input.raceType !== 'hyrox' && input.hyroxDivision !== null)
         return fail('hyroxDivision', 'Only Hyrox races have a division')
     if (input.raceType === 'hyrox') {

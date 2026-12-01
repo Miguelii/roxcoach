@@ -383,7 +383,7 @@ export type Database = {
                     id: string
                     user_id: string
                     name: string
-                    race_type: 'hyrox' | 'running' | 'other'
+                    race_type: 'hyrox' | 'running' | 'other' | 'triathlon' | 'duathlon' | 'ironman'
                     race_date: string
                     location: string | null
                     distance_m: number | null
@@ -400,7 +400,7 @@ export type Database = {
                     id?: string
                     user_id?: string
                     name: string
-                    race_type: 'hyrox' | 'running' | 'other'
+                    race_type: 'hyrox' | 'running' | 'other' | 'triathlon' | 'duathlon' | 'ironman'
                     race_date: string
                     location?: string | null
                     distance_m?: number | null
@@ -417,7 +417,7 @@ export type Database = {
                     id?: string
                     user_id?: string
                     name?: string
-                    race_type?: 'hyrox' | 'running' | 'other'
+                    race_type?: 'hyrox' | 'running' | 'other' | 'triathlon' | 'duathlon' | 'ironman'
                     race_date?: string
                     location?: string | null
                     distance_m?: number | null
@@ -558,6 +558,7 @@ export type Database = {
                     fast_pace_s_per_km: number
                     created_at: string
                     updated_at: string
+                    weekly_ride_distance_m: number | null
                 }
                 Insert: {
                     user_id?: string
@@ -570,6 +571,7 @@ export type Database = {
                     fast_pace_s_per_km?: number
                     created_at?: string
                     updated_at?: string
+                    weekly_ride_distance_m?: number | null
                 }
                 Update: {
                     user_id?: string
@@ -582,6 +584,7 @@ export type Database = {
                     fast_pace_s_per_km?: number
                     created_at?: string
                     updated_at?: string
+                    weekly_ride_distance_m?: number | null
                 }
             }
             zepp_connections: {
@@ -640,7 +643,7 @@ export type Database = {
                 | 'wall_balls'
             race_priority: 'A' | 'B' | 'C'
             race_status: 'upcoming' | 'completed' | 'cancelled'
-            race_type: 'hyrox' | 'running' | 'other'
+            race_type: 'hyrox' | 'running' | 'other' | 'triathlon' | 'duathlon' | 'ironman'
             run_type: 'long' | 'fast'
             sync_status: 'idle' | 'running' | 'succeeded' | 'failed'
         }

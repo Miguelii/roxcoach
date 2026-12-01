@@ -85,6 +85,21 @@ describe('validateRace', () => {
         ).toMatchObject({ ok: false, field: 'hyroxDivision' })
     })
 
+    it('accepts triathlon, duathlon and ironman races without a distance or division', () => {
+        for (const raceType of ['triathlon', 'duathlon', 'ironman'] as const)
+            expect(check({ raceType, distanceM: null, hyroxDivision: null })).toEqual({ ok: true })
+    })
+
+    it('rejects a distance or a division on a multisport race', () => {
+        expect(check({ raceType: 'ironman', distanceM: 113000 })).toMatchObject({
+            ok: false,
+            field: 'distanceM',
+        })
+        expect(
+            check({ raceType: 'triathlon', distanceM: null, hyroxDivision: 'open_men' })
+        ).toMatchObject({ ok: false, field: 'hyroxDivision' })
+    })
+
     it('rejects a distance on an other race', () => {
         expect(check({ raceType: 'other', distanceM: 5000 })).toMatchObject({
             ok: false,

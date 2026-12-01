@@ -15,6 +15,7 @@ export type GoalsClient =
 
 const COLUMNS = selectColumns(DbTables.WEEKLY_GOALS, [
     'weekly_run_distance_m',
+    'weekly_ride_distance_m',
     'long_runs_per_week',
     'fast_runs_per_week',
     'strength_sessions_per_week',
@@ -25,6 +26,7 @@ const COLUMNS = selectColumns(DbTables.WEEKLY_GOALS, [
 
 const goalsRowSchema = z.object({
     weekly_run_distance_m: z.number().int().nullable(),
+    weekly_ride_distance_m: z.number().int().nullable(),
     long_runs_per_week: z.number().int().nullable(),
     fast_runs_per_week: z.number().int().nullable(),
     strength_sessions_per_week: z.number().int().nullable(),
@@ -35,6 +37,7 @@ const goalsRowSchema = z.object({
 
 const toWeeklyGoals = (row: z.infer<typeof goalsRowSchema>): WeeklyGoals => ({
     weeklyRunDistanceM: row.weekly_run_distance_m,
+    weeklyRideDistanceM: row.weekly_ride_distance_m,
     longRunsPerWeek: row.long_runs_per_week,
     fastRunsPerWeek: row.fast_runs_per_week,
     strengthSessionsPerWeek: row.strength_sessions_per_week,
@@ -92,6 +95,7 @@ export const upsertWeeklyGoals = Effect.fn('upsertWeeklyGoals')(function* (
                 {
                     user_id: userId,
                     weekly_run_distance_m: goals.weeklyRunDistanceM,
+                    weekly_ride_distance_m: goals.weeklyRideDistanceM,
                     long_runs_per_week: goals.longRunsPerWeek,
                     fast_runs_per_week: goals.fastRunsPerWeek,
                     strength_sessions_per_week: goals.strengthSessionsPerWeek,

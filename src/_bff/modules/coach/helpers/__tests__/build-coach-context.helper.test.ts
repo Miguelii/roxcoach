@@ -173,6 +173,25 @@ const GOALS_WEEK: CoachContextInput = {
 }
 
 describe('buildCoachContext', () => {
+    it('adds a riding distance line when the bike goal is set', () => {
+        const text = buildCoachContext({
+            ...GOALS_WEEK,
+            goals: { ...GOALS_WEEK.goals, weeklyRideDistanceM: 120000 },
+            activities: [
+                ...GOALS_WEEK.activities,
+                activity({ id: 'w5', localDate: '2026-11-24', category: 'ride', distanceM: 42000 }),
+            ],
+        })
+
+        expect(text).toContain(
+            'Running distance: 13.4 of 30 km done, 16.6 km to go\nRiding distance: 42 of 120 km done, 78 km to go'
+        )
+    })
+
+    it('has no riding distance line without a bike goal', () => {
+        expect(buildCoachContext(GOALS_WEEK)).not.toContain('Riding distance')
+    })
+
     it('builds the full block for a complete athlete', () => {
         const expected = `${TODAY_SECTION}
 
@@ -192,7 +211,6 @@ Week of 2026-11-16: 2h 05m, 2 sessions, 10.0 km run
 Week of 2026-11-09: 1h 50m, 1 sessions, 20.0 km run
 Week of 2026-11-02: 30m, 1 sessions, 5.0 km run
 Week of 2026-10-26: 1h 00m, 1 sessions, 0.0 km run
-Load ratio (last 7 days to weekly average of the 28 days before): 2.50 (Too high)
 
 Recent
 - 2026-11-19 | Tempo run | run | 10.0 km at 5:00 /km | 50m | avg HR 160 | effort 7
@@ -328,7 +346,6 @@ No activities in the last 35 days.`)
         expect(tiny).toContain(TODAY_SECTION)
         expect(tiny).toContain('Notes: Left knee sensitive')
         expect(tiny).toContain(`Last 4 weeks
-Load ratio (last 7 days to weekly average of the 28 days before): 2.50 (Too high)
 (4 older entries omitted for length)
 
 Recent

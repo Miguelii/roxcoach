@@ -2,9 +2,14 @@
 
 # Project Conventions
 
-Roxcoach is a training coach for endurance and strength athletes. Specs in `docs/tech-specs/` are binding. Before touching a module, read
-`docs/tech-specs/<module>.md` (start from `docs/tech-specs/README.md` and `docs/tech-specs/architecture.md`), and update that spec
+Roxcoach is a training coach for endurance and strength athletes. Specs in `tech-specs/` are binding. Before touching a module, read
+`tech-specs/core/<module>.md` (start from `tech-specs/README.md` and `tech-specs/core/architecture.md`), and update that spec
 in the same change when behavior, data or contracts change.
+
+- `tech-specs/core/`: one spec per module, always kept current.
+- `tech-specs/initiatives/YYYY-MM-DD-<topic>/`: one folder per initiative, holding its `tech-spec.md` (when the
+  initiative has its own design doc) and its `implementation-plan.md`. An implemented initiative stays binding together
+  with the core specs it amends. Add each new one to the initiatives table in `tech-specs/README.md`.
 
 ## General Rules
 
@@ -21,9 +26,10 @@ in the same change when behavior, data or contracts change.
 
 These preferences override the default paths of the superpowers skills (brainstorming, writing-plans and the rest):
 
-- Design docs and specs go in `docs/tech-specs/` as `YYYY-MM-DD-<topic>-design.md`. Never create `docs/superpowers/`.
-- Implementation plans go in `docs/plans/` as `YYYY-MM-DD-<topic>.md`.
-- A plan names its spec by its `docs/tech-specs/` path.
+- Design docs and specs go in `tech-specs/initiatives/YYYY-MM-DD-<topic>/tech-spec.md`. Never create `docs/` or `docs/superpowers/`.
+- Implementation plans go in the same folder as `implementation-plan.md` (a core-spec-only initiative gets a folder with
+  just the plan).
+- A plan names its spec by its `tech-specs/` path.
 
 ## Imports: ALWAYS use the `@/` alias
 
@@ -52,7 +58,7 @@ Ownership follows usage.
 
 ## Backend (`src/_bff`)
 
-Controller to service to (repository | processor | helper). Full layout in `docs/tech-specs/architecture.md`.
+Controller to service to (repository | processor | helper). Full layout in `tech-specs/core/architecture.md`.
 
 - **Controller** (`controllers/<name>.controller.ts`): thin tRPC binding with a zod input, `runEffect(...)` and an exhaustive `Match.tag` error map. One file per route exporting exactly one constant `<NAME>_PROTECTED_CONTROLLER` or `<NAME>_PUBLIC_CONTROLLER`. No business logic, no Supabase access.
 - **Service** (`services/<name>.service.ts`): exported `Effect.fn('name')` function on Effect v4. Creates the Supabase client (publishable or service-role key) and passes it to repositories.
@@ -73,11 +79,11 @@ Controller to service to (repository | processor | helper). Full layout in `docs
 - `src/_bff/core/db/database.types.ts` is generated, never edited. Run `pnpm db:types` in the same change as every migration (`db/tests/database-types.test.ts` fails when it is stale).
 - Login failure shows one generic message for a wrong password and for an account without the flag: "Invalid email or password".
 - Secrets, tokens and passwords never reach logs or error payloads.
-- Read `docs/tech-specs/database.md` and `docs/tech-specs/auth-security.md` before touching schema, RLS or auth.
+- Read `tech-specs/core/database.md` and `tech-specs/core/auth-security.md` before touching schema, RLS or auth.
 
 ## Env
 
-Variables are declared and validated in `src/env/server.ts` and `src/env/client.ts` with `@t3-oss/env-nextjs`. Never read `process.env` elsewhere. Add every new variable to `.env.example` and to the table in `docs/tech-specs/architecture.md`.
+Variables are declared and validated in `src/env/server.ts` and `src/env/client.ts` with `@t3-oss/env-nextjs`. Never read `process.env` elsewhere. Add every new variable to `.env.example` and to the table in `tech-specs/core/architecture.md`.
 
 ## Frontend
 
@@ -131,12 +137,12 @@ Logic lives in a hook, UI in the component.
 data anonymized). It is the source of truth for the payload shape.
 
 - Before touching anything in the Lyfta integration (`src/_bff/modules/lyfta`, the Lyfta import in
-  the `training` module, `docs/tech-specs/lyfta.md`), read this mock first.
+  the `training` module, `tech-specs/core/lyfta.md`), read this mock first.
 - Before using a Lyfta field that is not imported yet, check that it exists in the mock and how it
   looks (types, string numbers, empty strings, comma separated lists). Never invent or assume a
   field. If it is not in the mock, ask the user for a real sample instead of guessing.
 - When a real payload shows something the mock does not (a new field or format), update the mock
-  in the same change and document the finding in `docs/tech-specs/lyfta.md`.
+  in the same change and document the finding in `tech-specs/core/lyfta.md`.
 
 ## Zepp
 
@@ -145,11 +151,11 @@ data anonymized). It is the source of truth for the payload shape.
 API, anonymized. The API is not public, so they are the source of truth for the payload shape.
 
 - Before touching anything in the Zepp integration (`src/_bff/modules/zepp`, the Zepp import in the
-  `training` module, `docs/tech-specs/zepp.md`), read the mocks first.
+  `training` module, `tech-specs/core/zepp.md`), read the mocks first.
 - Never invent or assume a field. If a field or workout type is not in a mock, ask the user for a
   real sample instead of guessing.
 - When a real payload shows something the mock does not, update the mock in the same change and
-  document the finding in `docs/tech-specs/zepp.md`.
+  document the finding in `tech-specs/core/zepp.md`.
 
 ## Tests
 
