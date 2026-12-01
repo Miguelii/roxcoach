@@ -26,7 +26,7 @@ describe('WeeklyGoalsCardView', () => {
             strengthSessions: { goal: 2, done: 1, remaining: 1 },
         })
 
-        it('shows run distance, bike distance and strength, not long or fast runs', () => {
+        it('shows run distance, bike distance, long and fast runs and strength', () => {
             render(<WeeklyGoalsCardView mode="ironman" progress={progress} />)
 
             expect(screen.getByTestId('weekly-goal-distance')).toHaveTextContent('Run distance')
@@ -36,11 +36,13 @@ describe('WeeklyGoalsCardView', () => {
                 '78 km to go'
             )
             expect(screen.getByTestId('weekly-goal-strength-value')).toHaveTextContent('1 / 2')
-            expect(screen.queryByTestId('weekly-goal-long')).toBeNull()
-            expect(screen.queryByTestId('weekly-goal-fast')).toBeNull()
+            expect(screen.getByTestId('weekly-goal-long-remaining')).toHaveTextContent(
+                'You still need a long run'
+            )
+            expect(screen.getByTestId('weekly-goal-fast-value')).toHaveTextContent('0 / 1')
         })
 
-        it('links to the goals page when only long and fast runs are set', () => {
+        it('shows long and fast runs when they are the only goals set', () => {
             render(
                 <WeeklyGoalsCardView
                     mode="ironman"
@@ -51,7 +53,21 @@ describe('WeeklyGoalsCardView', () => {
                 />
             )
 
-            expect(screen.getByTestId('weekly-goals-empty')).toBeInTheDocument()
+            expect(screen.queryByTestId('weekly-goals-empty')).toBeNull()
+            expect(screen.getByTestId('weekly-goal-long')).toBeInTheDocument()
+            expect(screen.getByTestId('weekly-goal-fast')).toBeInTheDocument()
+        })
+
+        it('orders run distance, bike distance, long runs, fast runs, then strength', () => {
+            render(<WeeklyGoalsCardView mode="ironman" progress={progress} />)
+
+            const ids = ['distance', 'ride', 'long', 'fast', 'strength'].map((id) =>
+                screen.getByTestId(`weekly-goal-${id}`)
+            )
+            for (const [index, row] of ids.slice(1).entries())
+                expect(ids[index]?.compareDocumentPosition(row)).toBe(
+                    Node.DOCUMENT_POSITION_FOLLOWING
+                )
         })
     })
 

@@ -88,8 +88,8 @@ repository zod enum, the `setDashboardMode` controller input, `modeFromCookie` a
 - `WeeklyGoalsCardView` per mode:
     - Running: unchanged (run distance, long runs, fast runs).
     - Strength: unchanged (strength sessions).
-    - Ironman: run distance, bike distance and strength sessions (the ones that are set). Long and fast runs are
-      left to Running mode (my call: this mode is about volume).
+    - Ironman: run distance, bike distance, long runs, fast runs and strength sessions, in that order (the ones
+      that are set). Long and fast runs come from the same rules as in Running mode (decided by the athlete).
     - No goal set for the mode: the existing link to `/goals`.
 - Coach: the Weekly goals section of the context gets a `Riding distance: 42.0 of 120 km done` line when the bike
   goal is set. Nothing else in the coach changes.
@@ -140,7 +140,7 @@ type IronmanProgressDTO = { buckets: IronmanBucket[] }
 Progress                                          [ 3M  6M  1Y ]   [Upload] [Sync]
 
 [ week strip: time and sessions of runs + rides + strength, run km, ride km ]
-[ This week's goals: run km · bike km · strength sessions ]
+[ This week's goals: run km · bike km · long runs · fast runs · strength sessions ]
 
 +--------------------------------------------------------------------+
 | [ Run | Bike | Strength ]                                          |
