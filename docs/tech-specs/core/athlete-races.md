@@ -83,19 +83,23 @@ The athlete can add any number of races. Each has its own goal. Validation lives
 `helpers/race-validation.helper.ts`; the controller input schema is `race-input.schema.ts` (same
 ranges).
 
-| Field       | Rules                                                                                                     |
-| ----------- | --------------------------------------------------------------------------------------------------------- |
-| Name        | required, trimmed, 1 to 80 characters, for example `Hyrox Lisbon` or `S. Silvestre Guimaraes 10k`         |
-| Type        | `hyrox`, `running` or `other`                                                                             |
-| Date        | a real calendar date. Must be after the athlete's today, see the date rules below                         |
-| Location    | optional, at most 80 characters, blank is stored as NULL                                                  |
-| Distance    | required for `running` (integer meters, 400 to 200000), rejected for `hyrox`                              |
-| Division    | required for `hyrox` (a valid key). Rejected for `running` and `other`: non-hyrox races carry no division |
-| Target time | required integer seconds, 60 to 86400, entered as `h:mm:ss`. Examples: Hyrox `1:10:00`, 10k `0:39:59`     |
-| Priority    | `A`, `B` or `C`, default `A`                                                                              |
-| Status      | `upcoming`, `completed`, `cancelled`. A new race is `upcoming`                                            |
-| Result time | set when completing a race, integer seconds 1 to 86400                                                    |
-| Notes       | optional, at most 500 characters, blank is stored as NULL                                                 |
+| Field       | Rules                                                                                                                                   |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Name        | required, trimmed, 1 to 80 characters, for example `Hyrox Lisbon` or `S. Silvestre Guimaraes 10k`                                       |
+| Type        | `hyrox`, `running`, `triathlon`, `duathlon`, `ironman` (`0031`) or `other`. Labels: Hyrox, Running, Triathlon, Duathlon, Ironman, Other |
+| Date        | a real calendar date. Must be after the athlete's today, see the date rules below                                                       |
+| Location    | optional, at most 80 characters, blank is stored as NULL                                                                                |
+| Distance    | required for `running` (integer meters, 400 to 200000), rejected for every other type                                                   |
+| Division    | required for `hyrox` (a valid key). Rejected for every other type: non-hyrox races carry no division                                    |
+| Target time | required integer seconds, 60 to 86400, entered as `h:mm:ss`. Examples: Hyrox `1:10:00`, 10k `0:39:59`                                   |
+| Priority    | `A`, `B` or `C`, default `A`                                                                                                            |
+| Status      | `upcoming`, `completed`, `cancelled`. A new race is `upcoming`                                                                          |
+| Result time | set when completing a race, integer seconds 1 to 86400                                                                                  |
+| Notes       | optional, at most 500 characters, blank is stored as NULL                                                                               |
+
+Triathlon, duathlon and Ironman races behave like `other`: a goal time, no distance, no division
+and no required pace. The format (sprint, olympic, 70.3, full) goes in the name. They do not drive
+race readiness or the next race banner, which stay on running and Hyrox races.
 
 Goal examples that must be expressible: "Hyrox in 1h10" (target `1:10:00`) and "S. Silvestre 10k
 sub 40 min" (target `0:39:59`). The app always shows the stored time, never rewrites it as "sub".

@@ -10,6 +10,9 @@ export const PRIORITY_LABELS: Record<RaceDTO['priority'], string> = {
 export const RACE_TYPE_LABELS: Record<RaceDTO['raceType'], string> = {
     hyrox: 'Hyrox',
     running: 'Running',
+    triathlon: 'Triathlon',
+    duathlon: 'Duathlon',
+    ironman: 'Ironman',
     other: 'Other',
 }
 

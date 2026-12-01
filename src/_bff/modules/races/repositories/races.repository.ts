@@ -1,3 +1,4 @@
+import { RACE_TYPES } from '@/_bff/core/constants/race.constants'
 import 'server-only'
 
 import { Effect } from 'effect'
@@ -38,7 +39,7 @@ const COLUMNS = selectColumns(DbTables.RACES, [
 const raceRowSchema = z.object({
     id: z.string(),
     name: z.string(),
-    race_type: z.enum(['hyrox', 'running', 'other']),
+    race_type: z.enum(RACE_TYPES),
     race_date: z.string(),
     location: z.string().nullable(),
     distance_m: z.number().int().nullable(),

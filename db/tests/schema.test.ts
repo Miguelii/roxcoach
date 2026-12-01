@@ -116,6 +116,7 @@ describe('schema layout', () => {
             '0028_activity_track.sql',
             '0029_ride_category.sql',
             '0030_ironman_dashboard.sql',
+            '0031_multisport_race_types.sql',
         ])
     })
 
@@ -158,6 +159,27 @@ describe('schema layout', () => {
             lyftaConnections: false,
             migrations: false,
         })
+    })
+
+    it('adds the triathlon, duathlon and ironman race types after the original ones', async () => {
+        await testDb.asSuperuser()
+        const result = await testDb.db.query<{ enumlabel: string }>(
+            `select e.enumlabel
+             from pg_enum e
+             join pg_type t on t.oid = e.enumtypid
+             join pg_namespace n on n.oid = t.typnamespace
+             where n.nspname = 'roxcoach' and t.typname = 'race_type'
+             order by e.enumsortorder`
+        )
+
+        expect(result.rows.map((row) => row.enumlabel)).toEqual([
+            'hyrox',
+            'running',
+            'other',
+            'triathlon',
+            'duathlon',
+            'ironman',
+        ])
     })
 
     it('retains the old activity source labels and adds lyfta and zepp', async () => {

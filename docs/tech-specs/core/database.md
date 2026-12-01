@@ -88,7 +88,7 @@ make a second user work with no migration:
 | ------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | `activity_source`   | `strava`, `manual`, `lyfta`                                                                                         |
 | `activity_category` | `run`, `hyrox`, `strength`, `cross`, `other`, `ride` (`0029`)                                                       |
-| `race_type`         | `hyrox`, `running`, `other`                                                                                         |
+| `race_type`         | `hyrox`, `running`, `other`, `triathlon`, `duathlon`, `ironman` (`0031`)                                            |
 | `race_priority`     | `A`, `B`, `C`                                                                                                       |
 | `race_status`       | `upcoming`, `completed`, `cancelled`                                                                                |
 | `run_type`          | `long`, `fast` (`0025`; null on an activity = no type)                                                              |
@@ -446,6 +446,7 @@ gets a `DbTables` member.
 | `0028_activity_track.sql`               | `activities.track` (run track every 5 s with GPS, heart rate and speed, read by the run page map and chart)                                                                                                 |
 | `0029_ride_category.sql`                | Adds `ride` to `activity_category` (Zepp outdoor rides and cycling files)                                                                                                                                   |
 | `0030_ironman_dashboard.sql`            | `ironman` dashboard mode, `weekly_goals.weekly_ride_distance_m`                                                                                                                                             |
+| `0031_multisport_race_types.sql`        | Adds `triathlon`, `duathlon` and `ironman` to `race_type`                                                                                                                                                   |
 
 Before applying `0024`, build the shared-table index by hand, alone and outside a transaction: `create index concurrently if not exists logs_user_id_idx on public.logs (user_id) where user_id is not null;`.
 

@@ -91,6 +91,16 @@ describe('selectRaces', () => {
         ])
     })
 
+    it('reads a triathlon race', async () => {
+        const { supabase } = makeFakeAdminDb(() =>
+            ok([{ ...ROW, race_type: 'triathlon', hyrox_division: null }])
+        )
+
+        const races = await Effect.runPromise(selectRaces(supabase, 'user-1', {}))
+
+        expect(races[0]?.raceType).toBe('triathlon')
+    })
+
     it('applies the status and date range filters', async () => {
         const { calls, supabase } = makeFakeAdminDb(() => ok([]))
 
