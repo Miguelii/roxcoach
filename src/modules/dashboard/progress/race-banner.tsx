@@ -1,11 +1,22 @@
 import Link from 'next/link'
 import { IconArrowUpRight, IconFlag } from '@tabler/icons-react'
 import { formatClock, formatPaceSeconds } from '@/_bff/core/utils/formatters.utils'
-import type { RunReadinessDTO } from '@/_bff/modules/training/types/progress'
 import { formatDaysToGo, formatRaceDate, PRIORITY_LABELS } from '@/modules/races/utils'
 
 type Props = {
-    readiness: RunReadinessDTO
+    race: BannerRace
+}
+
+type BannerRace = {
+    name: string
+    raceDate: string
+    daysLeft: number
+    priority: string
+    targetTimeS: number
+    // Running and Hyrox races show the pace they ask for.
+    racePaceSPerKm?: number
+    // Multisport races show their type instead.
+    typeLabel?: string
 }
 
 type Stat = { id: string; label: string; value: string }
@@ -16,11 +27,21 @@ const priorityLabel = (priority: string) =>
 
 // The next race: days to go and what it asks for. A bezel (outer tray, inner plate) around a
 // tinted core, with the arrow in its own circle that drifts on hover.
-export function RaceBanner({ readiness }: Props) {
-    const { race } = readiness
+export function RaceBanner({ race }: Props) {
     const stats: Stat[] = [
         { id: 'goal', label: 'Goal', value: formatClock(race.targetTimeS) ?? '-' },
-        { id: 'pace', label: 'Race pace', value: formatPaceSeconds(race.racePaceSPerKm) ?? '-' },
+        ...(race.racePaceSPerKm === undefined
+            ? []
+            : [
+                  {
+                      id: 'pace',
+                      label: 'Race pace',
+                      value: formatPaceSeconds(race.racePaceSPerKm) ?? '-',
+                  },
+              ]),
+        ...(race.typeLabel === undefined
+            ? []
+            : [{ id: 'type', label: 'Type', value: race.typeLabel }]),
     ]
 
     return (

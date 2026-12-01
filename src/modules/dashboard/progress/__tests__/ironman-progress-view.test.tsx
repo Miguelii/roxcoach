@@ -64,7 +64,7 @@ const GOALS: WeeklyGoals = {
 }
 
 const renderView = (goals: WeeklyGoals | undefined = GOALS, buckets = BUCKETS) =>
-    render(<IronmanProgressView data={{ buckets }} goals={goals} items={[]} />)
+    render(<IronmanProgressView data={{ buckets, nextRace: null }} goals={goals} items={[]} />)
 
 describe('IronmanProgressView', () => {
     it('opens on the run tab with this week against the run goal', () => {
@@ -114,7 +114,13 @@ describe('IronmanProgressView', () => {
     })
 
     it('shows neither a goal nor the set goal link while the goals load', () => {
-        render(<IronmanProgressView data={{ buckets: BUCKETS }} goals={undefined} items={[]} />)
+        render(
+            <IronmanProgressView
+                data={{ buckets: BUCKETS, nextRace: null }}
+                goals={undefined}
+                items={[]}
+            />
+        )
 
         expect(screen.queryByTestId('ironman-goal-label')).toBeNull()
         expect(screen.queryByTestId('ironman-set-goal-link')).toBeNull()
@@ -153,10 +159,43 @@ describe('IronmanProgressView', () => {
         expect(screen.getByTestId('ironman-empty-link')).toHaveAttribute('href', '/integrations')
     })
 
+    it('shows the next multisport race first, with its goal and type and no pace', () => {
+        render(
+            <IronmanProgressView
+                data={{
+                    buckets: BUCKETS,
+                    nextRace: {
+                        raceId: 'race-1',
+                        name: 'IRONMAN 70.3 Portugal',
+                        raceType: 'ironman',
+                        raceDate: '2027-03-21',
+                        daysLeft: 109,
+                        targetTimeS: 21600,
+                        priority: 'A',
+                    },
+                }}
+                goals={GOALS}
+                items={[]}
+            />
+        )
+
+        expect(screen.getByTestId('race-banner-name')).toHaveTextContent('IRONMAN 70.3 Portugal')
+        expect(screen.getByTestId('race-banner-days')).toHaveTextContent('109 days to go')
+        expect(screen.getByTestId('race-banner-goal')).toHaveTextContent('6:00:00')
+        expect(screen.getByTestId('race-banner-type')).toHaveTextContent('Ironman')
+        expect(screen.queryByTestId('race-banner-pace')).toBeNull()
+    })
+
+    it('shows no race banner without a multisport race', () => {
+        renderView()
+
+        expect(screen.queryByTestId('race-banner')).toBeNull()
+    })
+
     it('lists runs and rides in the recent activities', () => {
         render(
             <IronmanProgressView
-                data={{ buckets: BUCKETS }}
+                data={{ buckets: BUCKETS, nextRace: null }}
                 goals={GOALS}
                 items={[
                     makeItem({ id: 'b1', category: 'ride', distanceM: 40000, avgSpeedMps: 8 }),

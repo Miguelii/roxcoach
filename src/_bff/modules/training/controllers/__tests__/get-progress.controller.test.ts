@@ -53,9 +53,6 @@ const ERRORS = [
     new RaceQueryError({ cause: 'x', error_hash: ErrorCode.RACES_SELECT_ERR }),
 ]
 
-// The ironman service reads no races, so it never fails with RaceQueryError.
-const IRONMAN_ERRORS = ERRORS.slice(0, 3)
-
 describe('progress controllers', () => {
     beforeEach(() => {
         ironmanMock.mockReset()
@@ -88,15 +85,16 @@ describe('progress controllers', () => {
     })
 
     it('passes the user and range to the ironman service and returns its result', async () => {
-        ironmanMock.mockReturnValue(Effect.succeed({ buckets: [] }))
+        ironmanMock.mockReturnValue(Effect.succeed({ buckets: [], nextRace: null }))
 
         await expect(caller.training.getIronmanProgress({ range: '6m' })).resolves.toEqual({
             buckets: [],
+            nextRace: null,
         })
         expect(ironmanMock).toHaveBeenCalledWith(USER, '6m')
     })
 
-    it.each(IRONMAN_ERRORS.map((error) => [error._tag, error] as const))(
+    it.each(ERRORS.map((error) => [error._tag, error] as const))(
         'maps %s to INTERNAL_SERVER_ERROR on the ironman query',
         async (_tag, error) => {
             ironmanMock.mockReturnValue(Effect.fail(error))

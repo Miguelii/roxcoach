@@ -213,6 +213,7 @@ describe('getIronmanProgress', () => {
             getIronmanProgress(USER, '3m', {
                 createClient: () => Effect.succeed(supabase),
                 getProfile: () => Effect.succeed({ ...PROFILE, timezone: 'Europe/Lisbon' }),
+                listRaces: () => Effect.succeed([]),
                 now: () => new Date('2026-12-06T23:30:00Z'),
             })
         )
@@ -220,5 +221,30 @@ describe('getIronmanProgress', () => {
         expect(chains[0]?.lte).toHaveBeenCalledWith('local_date', '2026-12-06')
         expect(chains[0]?.eq).toHaveBeenCalledWith('user_id', 'user-1')
         expect(dto.buckets.at(-1)).toMatchObject({ start: '2026-11-30', runDistanceM: 10000 })
+    })
+
+    it('reads the upcoming races and picks the next multisport one', async () => {
+        const { supabase } = makeFakeDb([okRows([])])
+        const filters: RaceFilter[] = []
+        const triathlon: RaceDTO = {
+            ...RACE,
+            id: 'tri',
+            raceType: 'triathlon',
+            raceDate: '2027-05-01',
+        }
+        const dto = await Effect.runPromise(
+            getIronmanProgress(USER, '3m', {
+                createClient: () => Effect.succeed(supabase),
+                getProfile: () => Effect.succeed({ ...PROFILE, timezone: 'Europe/Lisbon' }),
+                listRaces: (_user: User, filter: RaceFilter) => {
+                    filters.push(filter)
+                    return Effect.succeed([RACE, triathlon])
+                },
+                now: () => new Date('2026-12-06T12:00:00Z'),
+            })
+        )
+
+        expect(filters).toEqual([{ status: ['upcoming'] }])
+        expect(dto.nextRace).toMatchObject({ raceId: 'tri', raceType: 'triathlon' })
     })
 })

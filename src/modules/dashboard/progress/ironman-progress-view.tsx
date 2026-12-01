@@ -4,10 +4,12 @@ import type { WeeklyGoals } from '@/_bff/core/constants/weekly-goals.constants'
 import type { CalendarItem } from '@/_bff/modules/training/types'
 import type { IronmanProgressDTO } from '@/_bff/modules/training/types/progress'
 import { IronmanHero, IronmanHeroLoading } from '@/modules/dashboard/progress/ironman-hero'
+import { RaceBanner } from '@/modules/dashboard/progress/race-banner'
 import {
     RecentActivities,
     RecentActivitiesLoading,
 } from '@/modules/dashboard/progress/recent-activities'
+import { RACE_TYPE_LABELS } from '@/modules/races/utils'
 
 type Props = {
     data: IronmanProgressDTO
@@ -17,11 +19,16 @@ type Props = {
     items: CalendarItem[]
 }
 
-// The Ironman mode of the dashboard: run, bike and strength volume per week against the weekly
-// goals, then the latest runs and rides.
+// The Ironman mode of the dashboard: the next multisport race, run, bike and strength volume per
+// week against the weekly goals, then the latest runs and rides.
 export function IronmanProgressView({ data, goals, items }: Props) {
     return (
         <div data-testid="ironman-progress" className="space-y-4">
+            {data.nextRace === null ? null : (
+                <RaceBanner
+                    race={{ ...data.nextRace, typeLabel: RACE_TYPE_LABELS[data.nextRace.raceType] }}
+                />
+            )}
             <IronmanHero buckets={data.buckets} goals={goals} />
             <RecentActivities items={items} categories={['run', 'ride']} />
         </div>

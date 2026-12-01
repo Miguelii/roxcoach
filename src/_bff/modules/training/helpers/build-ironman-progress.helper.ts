@@ -1,9 +1,12 @@
 import type { ProgressRange } from '@/_bff/core/constants/progress.constants'
 import { bucketStartOf, bucketStarts, rangeBounds } from '@/_bff/core/utils/progress-range.utils'
+import { DAY_MS, parseIsoDate } from '@/_bff/core/utils/week-dates.utils'
+import type { RaceDTO } from '@/_bff/modules/races/types'
 import type {
     IronmanBucketDTO,
     IronmanCategory,
     IronmanProgressDTO,
+    IronmanRaceDTO,
 } from '@/_bff/modules/training/types/progress'
 
 type ActivityRow = {
@@ -17,6 +20,7 @@ type Input = {
     activities: ActivityRow[]
     today: string
     range: ProgressRange
+    nextRace: RaceDTO | null
 }
 
 const emptyBucket = (start: string): IronmanBucketDTO => ({
@@ -30,9 +34,27 @@ const emptyBucket = (start: string): IronmanBucketDTO => ({
     strengthSessions: 0,
 })
 
+const toIronmanRace = (race: RaceDTO, today: string): IronmanRaceDTO => ({
+    raceId: race.id,
+    name: race.name,
+    raceType: race.raceType,
+    raceDate: race.raceDate,
+    daysLeft: Math.max(
+        0,
+        Math.round((parseIsoDate(race.raceDate).getTime() - parseIsoDate(today).getTime()) / DAY_MS)
+    ),
+    targetTimeS: race.targetTimeS,
+    priority: race.priority,
+})
+
 // Weekly run, ride and strength volume over the range, every week present so a week with nothing
 // reads as zero against the goal.
-export function buildIronmanProgress({ activities, today, range }: Input): IronmanProgressDTO {
+export function buildIronmanProgress({
+    activities,
+    today,
+    range,
+    nextRace,
+}: Input): IronmanProgressDTO {
     const { from, granularity } = rangeBounds(today, range)
     const buckets = new Map(
         bucketStarts(from, today, granularity).map((start) => [start, emptyBucket(start)])
@@ -56,5 +78,8 @@ export function buildIronmanProgress({ activities, today, range }: Input): Ironm
         }
     }
 
-    return { buckets: [...buckets.values()] }
+    return {
+        buckets: [...buckets.values()],
+        nextRace: nextRace === null ? null : toIronmanRace(nextRace, today),
+    }
 }

@@ -227,7 +227,7 @@ export function RunProgressView({ data, items, today }: ViewProps) {
     const race =
         data.readiness === null ? null : (
             <div className="space-y-4">
-                <RaceBanner readiness={data.readiness} />
+                <RaceBanner race={data.readiness.race} />
                 <RaceReadinessCard readiness={data.readiness} />
             </div>
         )

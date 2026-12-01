@@ -13,6 +13,7 @@ export const GET_IRONMAN_PROGRESS_PROTECTED_CONTROLLER = protectedProcedure
                 Match.tag('CreateSbClientError', () => 'INTERNAL_SERVER_ERROR' as const),
                 Match.tag('ActivityQueryError', () => 'INTERNAL_SERVER_ERROR' as const),
                 Match.tag('ProfileQueryError', () => 'INTERNAL_SERVER_ERROR' as const),
+                Match.tag('RaceQueryError', () => 'INTERNAL_SERVER_ERROR' as const),
                 Match.exhaustive
             )
         )

@@ -552,6 +552,7 @@ the event" (see the Events section of [ux-design.md](ux-design.md)).
 - **Payload**: `RunProgressDTO.readiness` is `null` without a next race or a race pace. It carries
   the race summary and the numbers behind both rows (weekly km and its change, ratio, easy share,
   hard sessions, hard runs in the last 7 days, back to back flag and fast time); the wording is built in the frontend (`readiness-utils.ts`).
-- **UI**: `RaceBanner` (days to go, date, priority, goal, race pace, links to `/races`) and
+- **UI**: `RaceBanner` (days to go, date, priority, goal, race pace, links to `/races`; the Ironman
+  mode reuses it for the next triathlon, duathlon or Ironman with the race type instead of the pace) and
   `RaceReadinessCard` (Load and Pace rows, each with a state label and icon and a reason) sit above
   the week dots, also before the first run.

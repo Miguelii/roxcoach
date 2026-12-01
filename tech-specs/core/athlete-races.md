@@ -99,7 +99,9 @@ ranges).
 
 Triathlon, duathlon and Ironman races behave like `other`: a goal time, no distance, no division
 and no required pace. The format (sprint, olympic, 70.3, full) goes in the name. They do not drive
-race readiness or the next race banner, which stay on running and Hyrox races.
+race readiness or the Running next race banner, which stay on running and Hyrox races. The Ironman
+dashboard shows the next one of them in its own race banner (see
+[the Ironman dashboard design](../initiatives/2026-12-01-ironman-dashboard/tech-spec.md)).
 
 Goal examples that must be expressible: "Hyrox in 1h10" (target `1:10:00`) and "S. Silvestre 10k
 sub 40 min" (target `0:39:59`). The app always shows the stored time, never rewrites it as "sub".

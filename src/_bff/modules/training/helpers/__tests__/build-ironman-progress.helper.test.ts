@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import type { RaceDTO } from '@/_bff/modules/races/types'
 import { buildIronmanProgress } from '@/_bff/modules/training/helpers/build-ironman-progress.helper'
 
 type Row = Parameters<typeof buildIronmanProgress>[0]['activities'][number]
@@ -14,13 +15,18 @@ const row = (overrides: Partial<Row>): Row => ({
 })
 
 const bucketOf = (activities: Row[], start: string) =>
-    buildIronmanProgress({ activities, today: TODAY, range: '3m' }).buckets.find(
+    buildIronmanProgress({ activities, today: TODAY, range: '3m', nextRace: null }).buckets.find(
         (bucket) => bucket.start === start
     )
 
 describe('buildIronmanProgress', () => {
     it('returns every week of the range, empty weeks as zeros', () => {
-        const { buckets } = buildIronmanProgress({ activities: [], today: TODAY, range: '3m' })
+        const { buckets } = buildIronmanProgress({
+            activities: [],
+            today: TODAY,
+            range: '3m',
+            nextRace: null,
+        })
 
         expect(buckets).toHaveLength(13)
         expect(buckets[0]?.start).toBe('2026-09-07')
@@ -88,5 +94,48 @@ describe('buildIronmanProgress', () => {
             rideMovingTimeS: 5400,
             rides: 1,
         })
+    })
+})
+
+describe('buildIronmanProgress next race', () => {
+    const RACE: RaceDTO = {
+        id: 'race-1',
+        name: 'IRONMAN 70.3 Portugal',
+        raceType: 'ironman',
+        raceDate: '2027-03-21',
+        location: 'Cascais',
+        distanceM: null,
+        hyroxDivision: null,
+        targetTimeS: 21600,
+        priority: 'A',
+        status: 'upcoming',
+        resultTimeS: null,
+        notes: null,
+    }
+
+    it('carries the race with its days left', () => {
+        const { nextRace } = buildIronmanProgress({
+            activities: [],
+            today: TODAY,
+            range: '3m',
+            nextRace: RACE,
+        })
+
+        expect(nextRace).toEqual({
+            raceId: 'race-1',
+            name: 'IRONMAN 70.3 Portugal',
+            raceType: 'ironman',
+            raceDate: '2027-03-21',
+            daysLeft: 109,
+            targetTimeS: 21600,
+            priority: 'A',
+        })
+    })
+
+    it('has no next race without one', () => {
+        expect(
+            buildIronmanProgress({ activities: [], today: TODAY, range: '3m', nextRace: null })
+                .nextRace
+        ).toBeNull()
     })
 })

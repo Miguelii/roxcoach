@@ -36,8 +36,8 @@ goal so the bike has something to be measured against.
   built for it now.
 - Ironman specific goals (total hours, brick sessions, long ride). Later.
 - A history of weekly goals. Past weeks are measured against the current goal.
-- Pace trend, pace by zone, heart rate, race readiness, goal pace or race banner in this mode. There is no
-  triathlon race type, so there is no race to give a target.
+- Pace trend, pace by zone, heart rate, race readiness or goal pace in this mode. (The race banner came later,
+  see "Next multisport race" below.)
 - Exercise detail (top sets, volume) in this mode.
 - Indoor rides, power, cadence (still out of scope from the ride design).
 - Any change to the Running or Strength modes, other than the mode switch gaining a third option and the Load tile
@@ -118,7 +118,17 @@ type IronmanBucket = {
     strengthSessions: number
 }
 
-type IronmanProgressDTO = { buckets: IronmanBucket[] }
+type IronmanRace = {
+    raceId: string
+    name: string
+    raceType: 'triathlon' | 'duathlon' | 'ironman'
+    raceDate: string
+    daysLeft: number
+    targetTimeS: number
+    priority: string
+}
+
+type IronmanProgressDTO = { buckets: IronmanBucket[]; nextRace: IronmanRace | null }
 ```
 
 - Buckets are ISO weeks like the other modes (`3m` 13, `6m` 26, `12m` 52), keyed by their Monday, empty weeks
@@ -131,6 +141,20 @@ type IronmanProgressDTO = { buckets: IronmanBucket[] }
 - The goals are not in the payload: the client already reads `athlete.getWeeklyGoals` for the goals card, so the
   charts take the goal lines from that query.
 - Errors: same tagged errors and controller `Match` as `getRunProgress`.
+
+### Next multisport race
+
+Added after the first release, once the race types `triathlon`, `duathlon` and `ironman` existed (migration
+`0031`, see [athlete-races.md](../../core/athlete-races.md)).
+
+- The service also reads the upcoming races (`listRaces` with `status: ['upcoming']`) and picks the next
+  triathlon, duathlon or Ironman with `pickNextMultisportRace`: priority A to C, then the earliest date, then the
+  name (the same order as the running readiness race). `daysLeft` is whole days from the athlete's today, never
+  below 0.
+- The controller also maps `RaceQueryError` to `INTERNAL_SERVER_ERROR`.
+- The Ironman view shows the shared `RaceBanner` first ("Next event", days to go, name, date, priority, links to
+  `/races`) with two stats: the goal time and the race type ("Ironman"). No race pace: a multisport race has no
+  single pace. Without such a race there is no banner. Running and Hyrox races never show here.
 
 ## Frontend
 

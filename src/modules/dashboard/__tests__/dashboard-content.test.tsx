@@ -181,7 +181,7 @@ describe('DashboardContent', () => {
     it('shows the ironman view in ironman mode, with the training error copy', () => {
         mocks.getProfileQuery.mockReturnValue(profile('ironman'))
         mocks.getIronmanProgressQuery.mockReturnValue({
-            data: { buckets: [] },
+            data: { buckets: [], nextRace: null },
             isPending: false,
             refetch: vi.fn(),
         })
