@@ -25,7 +25,8 @@ const generateCSP = () => {
     const scriptEvalDirective =
         process.env.NODE_ENV === 'development' ? "'unsafe-eval' 'wasm-unsafe-eval'" : ''
 
-    // The coach voice input streams audio from the browser straight to Gemini Live.
+    // The coach voice input streams audio from the browser straight to Gemini Live. The run route
+    // map loads its style, tiles, glyphs and sprites from OpenFreeMap.
     const csp = `
         default-src 'self';
         style-src 'self' 'unsafe-inline';
@@ -36,7 +37,7 @@ const generateCSP = () => {
         object-src 'none';
         media-src 'self';
         base-uri 'self';
-        connect-src 'self' wss://generativelanguage.googleapis.com;
+        connect-src 'self' wss://generativelanguage.googleapis.com https://tiles.openfreemap.org;
         worker-src 'self';
         form-action 'self';
         frame-ancestors 'none';

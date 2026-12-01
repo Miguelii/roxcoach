@@ -29,6 +29,7 @@ const ROW: NewZeppActivityRow = {
     hr_histogram: { v: 1, bins: [[150, 60, 200]] },
     pace_histogram: { v: 1, bins: [[300, 60, 200]] },
     run_type: 'long',
+    track: null,
 }
 
 describe('insertZeppActivity', () => {

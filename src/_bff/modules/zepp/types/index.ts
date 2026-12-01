@@ -27,6 +27,9 @@ export type ZeppRunDetail = {
     speed: string
     // One `;` separated entry per full kilometre (see `decodeKiloPace`).
     kiloPace: string
+    // `longitude_latitude` and its `time` series, see `decodeZeppRoute`.
+    route: string
+    routeTime: string
 }
 
 export type ZeppHistory = { summaries: ZeppRunSummary[]; next: number }
@@ -35,7 +38,7 @@ export type ZeppHistory = { summaries: ZeppRunSummary[]; next: number }
 // import, which owns that logic.
 export type AdaptedActivity = Omit<
     ParsedActivity,
-    'format' | 'hrHistogram' | 'paceHistogram' | 'hrSeries'
+    'format' | 'hrHistogram' | 'paceHistogram' | 'hrSeries' | 'track'
 > & {
     samples: HrSample[]
 }

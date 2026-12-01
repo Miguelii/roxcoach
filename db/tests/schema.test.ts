@@ -113,6 +113,7 @@ describe('schema layout', () => {
             '0025_weekly_goals.sql',
             '0026_remove_availability.sql',
             '0027_activity_hr_series.sql',
+            '0028_activity_track.sql',
         ])
     })
 

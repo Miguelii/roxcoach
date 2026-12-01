@@ -15,6 +15,7 @@ import {
     selectHrHistogram,
     selectHrSeries,
     selectStrengthWorkoutsBefore,
+    selectTrack,
 } from '@/_bff/modules/training/repositories/activities.repository'
 import { selectLaps } from '@/_bff/modules/training/repositories/activity-laps.repository'
 import {
@@ -22,7 +23,7 @@ import {
     selectStrengthSets,
 } from '@/_bff/modules/training/repositories/strength-sets.repository'
 import type { ExerciseComparisonDTO } from '@/_bff/modules/training/types'
-import type { HrHistogram, HrSeriesDTO } from '@/_bff/modules/training/types/progress'
+import type { HrHistogram, HrSeriesDTO, TrackDTO } from '@/_bff/modules/training/types/progress'
 
 type GetActivityOptions = { withComparisons?: boolean; withHeartRate?: boolean }
 
@@ -96,6 +97,7 @@ export const getActivity = Effect.fn('getActivity')(function* (
     // histogram (zones from moving time, which Zepp imports have too). The rest read neither.
     let hrSeries: HrSeriesDTO | null = null
     let hrHistogram: HrHistogram | null = null
+    let track: TrackDTO | null = null
     let hasHeartRate = false
     if (options.withHeartRate !== false && activity.category === 'other') {
         const stored = yield* selectHrSeries(supabase, user.id, id)
@@ -104,9 +106,15 @@ export const getActivity = Effect.fn('getActivity')(function* (
             hasHeartRate = stored.points.length > 0
         }
     }
+    // A run also reads its track (map and chart), in parallel with the histogram.
     if (options.withHeartRate !== false && activity.category === 'run') {
-        hrHistogram = yield* selectHrHistogram(supabase, user.id, id)
+        const [histogram, stored] = yield* Effect.all(
+            [selectHrHistogram(supabase, user.id, id), selectTrack(supabase, user.id, id)],
+            { concurrency: 2 }
+        )
+        hrHistogram = histogram
         hasHeartRate = (hrHistogram?.bins.length ?? 0) > 0
+        if (stored !== null) track = { stepS: stored.step_s, points: stored.points }
     }
     let hrZoneBounds: HrZoneBounds[] | null = null
     if (hasHeartRate) {
@@ -122,5 +130,6 @@ export const getActivity = Effect.fn('getActivity')(function* (
         hrSeries,
         hrHistogram,
         hrZoneBounds,
+        track,
     }
 })

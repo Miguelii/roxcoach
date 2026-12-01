@@ -10,6 +10,8 @@ export const MIN_HR_BPM = 30
 export const MAX_HR_BPM = 250
 // Heart rate series: width of one bucket, in seconds.
 export const HR_SERIES_STEP_S = 5
+// Run track (map and chart of the run page): width of one bucket, in seconds.
+export const TRACK_STEP_S = 5
 
 export const PROGRESS_RANGES = ['3m', '6m', '12m'] as const
 export type ProgressRange = (typeof PROGRESS_RANGES)[number]

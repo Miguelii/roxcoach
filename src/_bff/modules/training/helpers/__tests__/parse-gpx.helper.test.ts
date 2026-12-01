@@ -175,4 +175,12 @@ describe('gpxSamples', () => {
         expect(samples[0]?.distanceM).toBeNull()
         expect(samples.every((s) => Number.isFinite(s.t))).toBe(true)
     })
+
+    it('sets the position from lat and lon', () => {
+        const samples = gpxSamples([
+            [p(38.71, -9.13, '2026-01-01T10:00:00Z'), p(38.71, null, '2026-01-01T10:00:01Z')],
+        ])
+        expect(samples[0]?.position).toEqual({ lat: 38.71, lon: -9.13 })
+        expect(samples[1]?.position).toBeNull()
+    })
 })

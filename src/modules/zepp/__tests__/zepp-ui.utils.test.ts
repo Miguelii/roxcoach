@@ -51,12 +51,12 @@ describe('zeppSyncMessage', () => {
         )
     })
 
-    it('counts the runs that got their splits, alone or after the imported ones', () => {
+    it('counts the updated runs, alone or after the imported ones', () => {
         expect(zeppSyncMessage({ imported: 0, skipped: 0, updated: 3, remaining: 0 })).toBe(
-            'Added splits to 3 runs.'
+            'Updated 3 runs.'
         )
         expect(zeppSyncMessage({ imported: 1, skipped: 0, updated: 1, remaining: 0 })).toBe(
-            'Imported 1 run. Added splits to 1 run.'
+            'Imported 1 run. Updated 1 run.'
         )
     })
 

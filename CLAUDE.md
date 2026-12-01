@@ -140,12 +140,12 @@ data anonymized). It is the source of truth for the payload shape.
 
 ## Zepp
 
-`mocks/zepp_history_mock.json` and `mocks/zepp_detail_mock.json` are real responses of the Zepp
-(Amazfit) cloud API, anonymized. The API is not public, so they are the source of truth for the
-payload shape.
+`mocks/zepp_history_mock.json`, `mocks/zepp_detail_mock.json` (a run) and
+`mocks/zepp_ride_detail_mock.json` (an outdoor ride) are real responses of the Zepp (Amazfit) cloud
+API, anonymized. The API is not public, so they are the source of truth for the payload shape.
 
 - Before touching anything in the Zepp integration (`src/_bff/modules/zepp`, the Zepp import in the
-  `training` module, `docs/tech-specs/zepp.md`), read both mocks first.
+  `training` module, `docs/tech-specs/zepp.md`), read the mocks first.
 - Never invent or assume a field. If a field or workout type is not in a mock, ask the user for a
   real sample instead of guessing.
 - When a real payload shows something the mock does not, update the mock in the same change and

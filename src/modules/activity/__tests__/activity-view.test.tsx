@@ -64,6 +64,28 @@ describe('ActivityView', () => {
         expect(screen.getByTestId('metric-fastest-split-value')).toHaveTextContent('4:50 /km')
     })
 
+    it('shows the route section with the track chart for a run with a track', () => {
+        render(
+            <ActivityView
+                activity={makeActivity()}
+                laps={[makeLap({ lapIndex: 1 }), makeLap({ lapIndex: 2, movingTimeS: 290 })]}
+                strengthSets={[]}
+                track={{
+                    stepS: 5,
+                    points: [
+                        [0, 0, null, null, 140, 3.4],
+                        [5, 17, null, null, 142, 3.4],
+                        [10, 34, null, null, 144, 3.4],
+                    ],
+                }}
+            />
+        )
+
+        expect(screen.getByTestId('run-route-section')).toBeInTheDocument()
+        expect(screen.getByTestId('run-track-chart')).toBeInTheDocument()
+        expect(screen.queryByTestId('run-pace-chart')).toBeNull()
+    })
+
     it('omits the laps section without laps', () => {
         render(<ActivityView activity={makeActivity()} laps={[]} strengthSets={[]} />)
 

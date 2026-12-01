@@ -69,12 +69,16 @@ export type StrengthProgressDTO = {
     exercises: TopExerciseDTO[]
 }
 
-// `t` is epoch ms, `distanceM` is cumulative distance in meters.
+export type LatLon = { lat: number; lon: number }
+
+// `t` is epoch ms, `distanceM` is cumulative distance in meters, `position` is the GPS fix (when
+// the source has one).
 export type HrSample = {
     t: number
     hr: number | null
     distanceM: number | null
     speedMps: number | null
+    position?: LatLon | null
 }
 
 // [bpm, timeS, distanceM]
@@ -88,6 +92,21 @@ export type HrSeriesPoint = [offsetS: number, bpm: number]
 export type HrSeries = { v: 1; step_s: number; points: HrSeriesPoint[] }
 
 export type HrSeriesDTO = { stepS: number; points: HrSeriesPoint[] }
+
+// Offset from the activity start (a multiple of the track step), cumulative distance, GPS fix, heart
+// rate and speed of one track bucket.
+export type TrackPoint = [
+    offsetS: number,
+    distanceM: number,
+    lat: number | null,
+    lon: number | null,
+    hr: number | null,
+    speedMps: number | null,
+]
+
+export type Track = { v: 1; step_s: number; points: TrackPoint[] }
+
+export type TrackDTO = { stepS: number; points: TrackPoint[] }
 
 // [paceSPerKm, timeS, distanceM]: moving time and distance at a pace, in 5 s/km bins
 export type PaceBin = [paceSPerKm: number, timeS: number, distanceM: number]

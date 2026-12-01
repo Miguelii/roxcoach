@@ -8,7 +8,12 @@ import {
     updateHistograms,
 } from '@/_bff/modules/training/repositories/activities.repository'
 import { getActivityFile } from '@/_bff/modules/training/repositories/activity-files-storage.repository'
-import type { HrHistogram, HrSeries, PaceHistogram } from '@/_bff/modules/training/types/progress'
+import type {
+    HrHistogram,
+    HrSeries,
+    PaceHistogram,
+    Track,
+} from '@/_bff/modules/training/types/progress'
 import type { StorageReadClient } from '@/_bff/modules/training/types'
 
 const USER_ID = 'user-1'
@@ -18,8 +23,9 @@ const okRows = (rows: unknown[]) => ok(rows as never)
 const HR: HrHistogram = { v: 1, bins: [[150, 10, 30]] }
 const PACE: PaceHistogram = { v: 1, bins: [[250, 10, 40]] }
 const SERIES: HrSeries = { v: 1, step_s: 5, points: [[0, 150]] }
-const HISTOGRAMS = { hrHistogram: HR, paceHistogram: PACE, hrSeries: SERIES }
-const STORED = { hr_histogram: HR, pace_histogram: PACE, hr_series: SERIES }
+const TRACK: Track = { v: 1, step_s: 5, points: [[0, 0, 38.7, -9.1, 150, 2.5]] }
+const HISTOGRAMS = { hrHistogram: HR, paceHistogram: PACE, hrSeries: SERIES, track: TRACK }
+const STORED = { hr_histogram: HR, pace_histogram: PACE, hr_series: SERIES, track: TRACK }
 
 describe('selectBackfillTargets', () => {
     it('selects the user rows missing a histogram or the series that have a parsed file', async () => {
@@ -27,15 +33,26 @@ describe('selectBackfillTargets', () => {
             okRows([
                 {
                     id: 'a1',
+                    category: 'run',
                     ...STORED,
                     hr_histogram: null,
                     activity_files: [{ storage_path: 'user-1/f1.fit' }],
                 },
                 {
                     id: 'a2',
+                    category: 'run',
                     ...STORED,
                     hr_series: null,
+                    track: null,
                     activity_files: [{ storage_path: 'user-1/f2.tcx' }],
+                },
+                {
+                    id: 'a3',
+                    category: 'other',
+                    ...STORED,
+                    hr_series: null,
+                    track: null,
+                    activity_files: [{ storage_path: 'user-1/f3.fit' }],
                 },
             ]),
         ])
@@ -44,7 +61,7 @@ describe('selectBackfillTargets', () => {
         expect(from).toHaveBeenCalledWith('activities')
         expect(chains[0]?.eq).toHaveBeenCalledWith('user_id', USER_ID)
         expect(chains[0]?.or).toHaveBeenCalledWith(
-            'hr_histogram.is.null,pace_histogram.is.null,hr_series.is.null'
+            'hr_histogram.is.null,pace_histogram.is.null,hr_series.is.null,and(category.eq.run,track.is.null)'
         )
         expect(chains[0]?.is).toHaveBeenCalledWith('deleted_at', null)
         expect(chains[0]?.eq).toHaveBeenCalledWith('activity_files.status', 'parsed')
@@ -52,12 +69,17 @@ describe('selectBackfillTargets', () => {
             {
                 activityId: 'a1',
                 storagePath: 'user-1/f1.fit',
-                missing: { hrHistogram: true, paceHistogram: false, hrSeries: false },
+                missing: { hrHistogram: true, paceHistogram: false, hrSeries: false, track: false },
             },
             {
                 activityId: 'a2',
                 storagePath: 'user-1/f2.tcx',
-                missing: { hrHistogram: false, paceHistogram: false, hrSeries: true },
+                missing: { hrHistogram: false, paceHistogram: false, hrSeries: true, track: true },
+            },
+            {
+                activityId: 'a3',
+                storagePath: 'user-1/f3.fit',
+                missing: { hrHistogram: false, paceHistogram: false, hrSeries: true, track: false },
             },
         ])
     })
@@ -91,6 +113,7 @@ describe('updateHistograms', () => {
                 hrHistogram: null,
                 paceHistogram: null,
                 hrSeries: SERIES,
+                track: null,
             })
         )
 

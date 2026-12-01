@@ -3,8 +3,7 @@ import { DEFAULT_RUN_TYPE_RULES } from '@/_bff/core/constants/weekly-goals.const
 import { Effect } from 'effect'
 import { makeFakeAdminDb, ok } from '@/_bff/lib/fake-admin-db'
 import { syncZeppActivities } from '@/_bff/modules/zepp/services/sync-zepp-activities.service'
-import type { ParsedLap } from '@/_bff/modules/training/types'
-import type { ZeppJson, ZeppRunSummary } from '@/_bff/modules/zepp/types'
+import type { AdaptedActivity, ZeppJson, ZeppRunSummary } from '@/_bff/modules/zepp/types'
 import { encryptZeppToken } from '@/_bff/modules/zepp/utils/credentials.utils'
 import { readMock } from '@/_bff/modules/zepp/utils/__tests__/mocks'
 
@@ -52,6 +51,7 @@ export const setup = (
         leaseAtRead?: { read: number; status: string; startedAt: string | null }
         checkpointMatchesNothing?: boolean
         withoutLaps?: Record<string, string>
+        withoutTrack?: Record<string, string>
     } = {}
 ) => {
     let reads = 0
@@ -87,11 +87,25 @@ export const setup = (
     })
     const findKnownTrackIds = vi.fn(() => Effect.succeed(new Set(options.known ?? [])))
     const findDuplicateTrackIds = vi.fn(() => Effect.succeed(new Set(options.duplicates ?? [])))
-    const findRunsWithoutLaps = vi.fn(() =>
-        Effect.succeed(new Map(Object.entries(options.withoutLaps ?? {})))
-    )
-    const replaceRunLaps = vi.fn(
-        (_user: string, _activityId: string, _laps: ParsedLap[]) => Effect.void
+    const findRunsToBackfill = vi.fn(() => {
+        const missing = new Map<string, { activityId: string; laps: boolean; track: boolean }>()
+        for (const [trackId, activityId] of Object.entries(options.withoutLaps ?? {}))
+            missing.set(trackId, { activityId, laps: true, track: false })
+        for (const [trackId, activityId] of Object.entries(options.withoutTrack ?? {}))
+            missing.set(trackId, {
+                activityId,
+                laps: missing.get(trackId)?.laps ?? false,
+                track: true,
+            })
+        return Effect.succeed(missing)
+    })
+    const backfillRun = vi.fn(
+        (
+            _user: string,
+            _activityId: string,
+            _missing: { laps: boolean; track: boolean },
+            _activity: AdaptedActivity
+        ) => Effect.void
     )
     const sleep = vi.fn(async () => {})
     const dependencies = {
@@ -107,8 +121,8 @@ export const setup = (
         findKnownTrackIds,
         findDuplicateTrackIds,
         importActivity,
-        findRunsWithoutLaps,
-        replaceRunLaps,
+        findRunsToBackfill,
+        backfillRun,
         sleep,
         now: () => NOW,
     }
@@ -122,7 +136,7 @@ export const setup = (
         selects: () => admin.calls.filter((call) => call.op === 'select').length,
         checkpoints: () => admin.calls.filter((call) => call.op === 'update'),
         findKnownTrackIds,
-        replaceRunLaps,
+        backfillRun,
         sleep,
         sync,
     }

@@ -1,16 +1,17 @@
 import type { HrSample } from '@/_bff/modules/training/types/progress'
 import type { AdaptedActivity, ZeppRunDetail, ZeppRunSummary } from '@/_bff/modules/zepp/types'
 import { buildZeppLaps } from '@/_bff/modules/zepp/utils/laps.utils'
-import {
-    decodeAbsoluteSeries,
-    decodeDeltaSeries,
-    type ZeppPoint,
-} from '@/_bff/modules/zepp/utils/series.utils'
+import { decodeZeppRoute } from '@/_bff/modules/zepp/utils/route.utils'
+import { decodeAbsoluteSeries, decodeDeltaSeries } from '@/_bff/modules/zepp/utils/series.utils'
 
 const CENTIMETRES_PER_METRE = 100
 
 // The value of the latest point at or before the offset; `cursor` only moves forward.
-function carryForward(points: ZeppPoint[], offsetS: number, cursor: { index: number }) {
+function carryForward<T>(
+    points: { offsetS: number; value: T }[],
+    offsetS: number,
+    cursor: { index: number }
+): T | null {
     while (points[cursor.index + 1] !== undefined && points[cursor.index + 1]!.offsetS <= offsetS) {
         cursor.index += 1
     }
@@ -18,13 +19,19 @@ function carryForward(points: ZeppPoint[], offsetS: number, cursor: { index: num
     return point !== undefined && point.offsetS <= offsetS ? point.value : null
 }
 
-// The timeline is the cumulative distance series; heart rate and speed are read at each of its points.
+// The timeline is the cumulative distance series; heart rate, speed and position are read at each of
+// its points.
 function buildSamples(summary: ZeppRunSummary, detail: ZeppRunDetail): HrSample[] {
     const distance = decodeAbsoluteSeries(detail.distance)
     const heartRate = decodeDeltaSeries(detail.heartRate)
     const speed = decodeAbsoluteSeries(detail.speed)
+    const route = decodeZeppRoute(detail.route, detail.routeTime).map((point) => ({
+        offsetS: point.offsetS,
+        value: point.position,
+    }))
     const heartCursor = { index: 0 }
     const speedCursor = { index: 0 }
+    const routeCursor = { index: 0 }
     const trackMs = Number(summary.trackId) * 1000
 
     return distance.map((point) => ({
@@ -32,6 +39,7 @@ function buildSamples(summary: ZeppRunSummary, detail: ZeppRunDetail): HrSample[
         hr: carryForward(heartRate, point.offsetS, heartCursor),
         distanceM: point.value / CENTIMETRES_PER_METRE,
         speedMps: carryForward(speed, point.offsetS, speedCursor),
+        position: carryForward(route, point.offsetS, routeCursor),
     }))
 }
 

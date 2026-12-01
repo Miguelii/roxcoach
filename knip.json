@@ -12,6 +12,7 @@
         "src/env/client.ts",
         "src/components/ui/**",
         "tools/oxlint/anti-slop/**",
-        "public/assets/coach-pcm-worklet.js"
+        "public/assets/coach-pcm-worklet.js",
+        "public/assets/maplibre-gl-worker.mjs"
     ]
 }

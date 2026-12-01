@@ -102,6 +102,7 @@ export default defineConfig({
             '.roo/**',
             '.windsurf/**',
             'tools/oxlint/anti-slop/**',
+            'public/assets/maplibre-gl-worker.mjs',
         ],
     },
 
@@ -127,6 +128,7 @@ export default defineConfig({
             '.roo/**',
             '.windsurf/**',
             'tools/oxlint/anti-slop/**',
+            'public/assets/maplibre-gl-worker.mjs',
         ],
     },
 })

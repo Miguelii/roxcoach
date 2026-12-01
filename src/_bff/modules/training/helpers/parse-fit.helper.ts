@@ -5,6 +5,7 @@ import { ErrorCode } from '@/_bff/lib/error-codes'
 import { buildHrHistogram } from '@/_bff/modules/training/helpers/build-hr-histogram.helper'
 import { buildHrSeries } from '@/_bff/modules/training/helpers/build-hr-series.helper'
 import { buildPaceHistogram } from '@/_bff/modules/training/helpers/build-pace-histogram.helper'
+import { buildTrack, toPosition } from '@/_bff/modules/training/helpers/build-track.helper'
 import type { ActivityCategory, ParsedActivity, ParsedLap } from '@/_bff/modules/training/types'
 import type { HrSample } from '@/_bff/modules/training/types/progress'
 
@@ -28,6 +29,8 @@ type FitMessage = {
     distance?: Maybe<number>
     speed?: Maybe<number>
     enhancedSpeed?: Maybe<number>
+    positionLat?: Maybe<number>
+    positionLong?: Maybe<number>
 }
 type FitMessages = {
     sessionMesgs?: FitMessage[]
@@ -44,6 +47,13 @@ const int = (v: Maybe<number>): number | null => {
 const iso = (v: Maybe<Date>): string | null =>
     v instanceof Date && !Number.isNaN(v.getTime()) ? v.toISOString() : null
 const str = (v: Maybe<string>): string | null => (v ? v : null)
+// FIT stores coordinates in semicircles (2^31 per 180 degrees); a value already within the degree
+// range is kept as is.
+const degrees = (v: Maybe<number>): number | null => {
+    const n = num(v)
+    if (n === null) return null
+    return Math.abs(n) > 180 ? (n * 180) / 2 ** 31 : n
+}
 
 // Pure mapping from FIT sport and sub_sport to the app category.
 export function categoryFromSport(
@@ -67,6 +77,7 @@ export function fitSamples(records: FitMessage[]): HrSample[] {
                 hr: num(r.heartRate),
                 distanceM: num(r.distance),
                 speedMps: num(r.enhancedSpeed) ?? num(r.speed),
+                position: toPosition(degrees(r.positionLat), degrees(r.positionLong)),
             },
         ]
     })
@@ -134,6 +145,7 @@ function build(messages: FitMessages): ParsedActivity | null {
             avgSpeedMps: num(session.enhancedAvgSpeed) ?? num(session.avgSpeed),
             calories: int(session.totalCalories),
             hrSeries: buildHrSeries(samples, sessionStart),
+            track: buildTrack(samples, sessionStart),
         }
     }
     const derived = fromRecords(records)
@@ -149,6 +161,7 @@ function build(messages: FitMessages): ParsedActivity | null {
         avgSpeedMps: null,
         calories: null,
         hrSeries: buildHrSeries(samples, derived.startedAt),
+        track: buildTrack(samples, derived.startedAt),
     }
 }
 

@@ -6,6 +6,7 @@ import { isoOf, numOf, parseXml, type XmlTree } from '@/_bff/modules/training/he
 import { buildHrHistogram } from '@/_bff/modules/training/helpers/build-hr-histogram.helper'
 import { buildHrSeries } from '@/_bff/modules/training/helpers/build-hr-series.helper'
 import { buildPaceHistogram } from '@/_bff/modules/training/helpers/build-pace-histogram.helper'
+import { buildTrack, toPosition } from '@/_bff/modules/training/helpers/build-track.helper'
 import type { ParsedActivity, ParsedLap } from '@/_bff/modules/training/types'
 import type { HrSample } from '@/_bff/modules/training/types/progress'
 
@@ -16,10 +17,16 @@ type LapWithMax = { lap: ParsedLap; maxHr: number | null }
 const leaf = z.string().optional()
 // oxlint-disable-next-line unicorn/no-useless-undefined -- zod needs the fallback value spelled out
 const hrSchema = z.object({ Value: leaf }).optional().catch(undefined)
+const positionSchema = z
+    .object({ LatitudeDegrees: leaf, LongitudeDegrees: leaf })
+    .optional()
+    // oxlint-disable-next-line unicorn/no-useless-undefined -- zod needs the fallback value spelled out
+    .catch(undefined)
 const trackpointSchema = z.object({
     Time: leaf,
     HeartRateBpm: hrSchema,
     DistanceMeters: leaf,
+    Position: positionSchema,
 })
 const lapSchema = z.object({
     '@_StartTime': leaf,
@@ -65,6 +72,10 @@ export function tcxSamples(laps: TcxLap[]): HrSample[] {
                     hr: hrValue(p.HeartRateBpm),
                     distanceM: numOf(p.DistanceMeters),
                     speedMps: null,
+                    position: toPosition(
+                        numOf(p.Position?.LatitudeDegrees),
+                        numOf(p.Position?.LongitudeDegrees)
+                    ),
                 },
             ]
         })
@@ -140,6 +151,7 @@ function build(root: XmlTree): ParsedActivity | null {
         hrHistogram: buildHrHistogram(samples),
         paceHistogram: buildPaceHistogram(samples),
         hrSeries: buildHrSeries(samples, first.startedAt),
+        track: buildTrack(samples, first.startedAt),
     }
 }
 

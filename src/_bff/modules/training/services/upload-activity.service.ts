@@ -156,6 +156,7 @@ export const uploadActivity = Effect.fn('uploadActivity')(function* (
             hr_histogram: parsed.hrHistogram,
             pace_histogram: parsed.paceHistogram,
             hr_series: parsed.hrSeries,
+            track: category === 'run' ? parsed.track : null,
             run_type: category === 'run' ? classifyRun(parsed, runTypeRules) : null,
         })
 

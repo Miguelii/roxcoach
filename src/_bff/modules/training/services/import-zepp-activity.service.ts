@@ -8,13 +8,16 @@ import { ZeppImportError } from '@/_bff/lib/errors'
 import { classifyRun } from '@/_bff/modules/training/helpers/classify-run.helper'
 import { buildHrHistogram } from '@/_bff/modules/training/helpers/build-hr-histogram.helper'
 import { buildPaceHistogram } from '@/_bff/modules/training/helpers/build-pace-histogram.helper'
+import { buildTrack } from '@/_bff/modules/training/helpers/build-track.helper'
 import {
     deleteActivity,
     insertZeppActivity,
     selectIdNearStartedAt,
     selectSourceIds,
     selectStartedAtsBetween,
+    selectActivityIdsWithoutTrack,
     selectZeppActivityIds,
+    updateTrack,
 } from '@/_bff/modules/training/repositories/activities.repository'
 import {
     insertLaps,
@@ -116,6 +119,7 @@ export const importZeppActivity = Effect.fn('importZeppActivity')(function* (
         hr_histogram: buildHrHistogram(activity.samples),
         pace_histogram: buildPaceHistogram(activity.samples),
         run_type: activity.category === 'run' ? classifyRun(activity, runTypeRules) : null,
+        track: buildTrack(activity.samples, activity.startedAt),
     })
     if (!inserted.created || activity.laps.length === 0) return { created: inserted.created }
 
@@ -127,33 +131,44 @@ export const importZeppActivity = Effect.fn('importZeppActivity')(function* (
     return { created: true }
 })
 
-// The Zepp runs already imported without laps (imported before laps existed), by track id.
-export const findZeppRunsWithoutLaps = Effect.fn('findZeppRunsWithoutLaps')(function* (
+// The Zepp runs already imported that miss their laps (imported before laps existed) or their track
+// (imported before the track existed), by track id, with which of the two is missing.
+export const findZeppRunsToBackfill = Effect.fn('findZeppRunsToBackfill')(function* (
     userId: string,
     trackIds: string[],
     context: ImportContext
 ) {
-    if (trackIds.length === 0) return new Map<string, string>()
+    const result = new Map<string, { activityId: string; laps: boolean; track: boolean }>()
+    if (trackIds.length === 0) return result
 
     const activities = yield* selectZeppActivityIds(context.supabase, userId, trackIds)
-    if (activities.length === 0) return new Map<string, string>()
-    const withLaps = yield* selectActivityIdsWithLaps(
-        context.supabase,
-        userId,
-        activities.map((activity) => activity.id)
-    )
-    return new Map(
-        activities.flatMap((activity) =>
-            withLaps.has(activity.id) ? [] : [[activity.sourceId, activity.id] as const]
-        )
-    )
+    if (activities.length === 0) return result
+    const ids = activities.map((activity) => activity.id)
+    const withLaps = yield* selectActivityIdsWithLaps(context.supabase, userId, ids)
+    const withoutTrack = yield* selectActivityIdsWithoutTrack(context.supabase, userId, ids)
+    for (const activity of activities) {
+        const laps = !withLaps.has(activity.id)
+        const track = withoutTrack.has(activity.id)
+        if (laps || track) result.set(activity.sourceId, { activityId: activity.id, laps, track })
+    }
+    return result
 })
 
-export const replaceZeppLaps = Effect.fn('replaceZeppLaps')(function* (
+// Writes only the parts an imported run is missing, from a fresh adaptation of its detail.
+export const backfillZeppRun = Effect.fn('backfillZeppRun')(function* (
     userId: string,
     activityId: string,
-    laps: ParsedLap[],
+    missing: { laps: boolean; track: boolean },
+    activity: AdaptedActivity,
     context: ImportContext
 ) {
-    yield* replaceLaps(context.supabase, userId, activityId, toLapRows(laps))
+    if (missing.laps)
+        yield* replaceLaps(context.supabase, userId, activityId, toLapRows(activity.laps))
+    if (missing.track)
+        yield* updateTrack(
+            context.supabase,
+            userId,
+            activityId,
+            buildTrack(activity.samples, activity.startedAt)
+        )
 })

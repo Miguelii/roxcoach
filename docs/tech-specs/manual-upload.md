@@ -57,6 +57,13 @@ series in `activities.hr_series` (migration `0027`): the mean heart rate of ever
 the start (`{"v":1,"step_s":5,"points":[[offset_s,bpm]]}`), stationary time included, read by the
 heart rate chart of the free activity page (see
 [2026-11-28-free-activity-heart-rate-design.md](2026-11-28-free-activity-heart-rate-design.md)).
+The fourth one, for runs only, is the track in `activities.track` (migration `0028`): one point per
+5 s bucket with the cumulative distance, the GPS position (GPX `lat`/`lon`, TCX
+`Position/LatitudeDegrees` and `LongitudeDegrees`, FIT `positionLat`/`positionLong` converted from
+semicircles), the mean heart rate and the speed
+(`{"v":1,"step_s":5,"points":[[offset_s,distance_m,lat,lon,hr,speed_mps]]}`), read by the run page
+map and chart (see [2026-12-01-run-route-map-design.md](2026-12-01-run-route-map-design.md)). Other
+categories store `null`.
 Anything else a later feature needs is re-parsed from the stored file.
 
 An uploaded `run` gets `activities.run_type` (long, fast or null) from `classifyRun` with the athlete's
@@ -66,15 +73,16 @@ rules, loaded with the timezone; an upload labelled as Hyrox gets no type (see
 ### Backfill of the histograms and the heart rate series
 
 Runs uploaded before `0015` have no HR histogram, runs uploaded before `0016` have no pace
-histogram and activities uploaded before `0027` have no heart rate series. After applying the
+histogram, activities uploaded before `0027` have no heart rate series and runs uploaded before
+`0028` have no track. After applying the
 migration, the owner runs once:
 
 ```bash
 pnpm dlx tsx --conditions=react-server tools/backfill-histograms.ts <user_id>
 ```
 
-It reads every parsed file of that user whose activity lacks a histogram or the series, parses it
-again and writes only the missing ones. It is safe to rerun (only rows still missing one are touched), a failing file does
+It reads every parsed file of that user whose activity lacks a histogram or the series (or, for a
+run, the track), parses it again and writes only the missing ones. It is safe to rerun (only rows still missing one are touched), a failing file does
 not stop it, and it prints `updated: N, failed: M` plus one `failed <activity id>: <error code>`
 line per failure (never a path or file content). `--conditions=react-server` lets the
 server-only modules load outside Next.

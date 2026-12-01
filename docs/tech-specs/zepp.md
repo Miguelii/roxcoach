@@ -6,8 +6,9 @@ has an eye button to show what was typed, `PasswordInput`), and starts each sync
 the activity detail, the run dashboard and the coach context. Each sync the athlete starts runs as a
 Trigger.dev background task (see
 [2026-11-23-background-sync-design.md](2026-11-23-background-sync-design.md)); there is no scheduled
-or automatic sync. Binding mocks: `mocks/zepp_history_mock.json` and `mocks/zepp_detail_mock.json` (real,
-anonymized responses). Read them before touching the integration or reading a new field.
+or automatic sync. Binding mocks: `mocks/zepp_history_mock.json`, `mocks/zepp_detail_mock.json` (the
+run) and `mocks/zepp_ride_detail_mock.json` (an outdoor ride), all real, anonymized responses. Read
+them before touching the integration or reading a new field.
 
 ## Goals and scope
 
@@ -17,9 +18,9 @@ anonymized responses). Read them before touching the integration or reading a ne
 - Repeated syncs are idempotent and safe to retry or to press twice at once.
 - Do not write, update or delete anything in Zepp.
 
-Out of scope: Xiaomi, Google and Apple sign-ins, scheduled sync, GPS coordinates, the laps the athlete marks by hand, and the
+Out of scope: Xiaomi, Google and Apple sign-ins, scheduled sync, the laps the athlete marks by hand, and the
 workout types that have no mock yet: 6 (probably treadmill), 214 (Hyrox) and the rest. Type 52 looks
-like strength and stays with Lyfta.
+like strength and stays with Lyfta. Type 9 (outdoor ride) has a mock but is not imported yet.
 
 ## The Zepp API
 
@@ -66,8 +67,44 @@ that kilometre, value 4 its mean heart rate, value 5 the offset from `trackid` w
 offsets. The other values are not understood and not read. An entry with a missing or non positive
 moving time or offset is dropped.
 
+`longitude_latitude` is the route and has its own clock: one `;` separated entry per entry of
+`time`, where each `time` entry is the seconds since the previous point (the first one is the
+lead-in before the first fix), so the running sum of `time` is the offset from `trackid`. Each route
+entry is `a,b` in units of 1e-8 degrees; the first is absolute and every later one is the change
+from the previous point. Despite the field name, `a` is the latitude and `b` the longitude
+(`3871000000,-913000000` is 38.71, -9.13). A malformed entry still advances the clock but adds no
+position (`decodeZeppRoute`, `zepp/utils/route.utils.ts`). `altitude` is `-2000000` (no data) at
+every point in both mocks and is not read. Checked against the mock run: 723 route and time entries
+(722 positions, the last entry is empty), the first fix at offset 142, the last at 1329 (the same
+last offset as the heart rate), and the decoded route is 3239 m long. The mock route is anonymized
+(see below). Confirmed on 2026-12-01 with a real synced run: latitude first and 1e-8 degrees, the
+route lands on the real streets on the map.
+
 Checked against the mock run: 721 heart rate points ending at offset 1329 (`end_time - trackid`),
 mean 143 (the summary says 143), last distance 3115 m (the summary says 3119 m).
+
+### Outdoor ride (type 9)
+
+The history mock holds a 24.9 km outdoor ride (`trackid` 1796053286) and its detail is
+`mocks/zepp_ride_detail_mock.json`. It uses the same `source`, the same summary fields and the same
+detail fields as a run, so the parsers above read it without changes. Differences seen against the
+run:
+
+- Summary: no cadence or stride (`avg_frequency`, `total_step`, `avg_stride_length` and
+  `max_frequency` are 0), `average_power` and `max_power` are `-1.0` (no power meter), `VO2_max` is
+  `-1`, and the running dynamics keys (`averageGct`, `averageVo`, `avgVertStrideRatio`, `maxVo`,
+  `minGct`) are absent. `pb` is a JSON string of ride records (`ride_5_mi`, `ride_10_mi`,
+  `ride_longest_time` and more, in seconds).
+- Detail: `gait` is all zeros and `runPosture`, `power_meter` and `fitnessStatus` are empty.
+  `heart_rate` starts with `0,95;0,0`, a first entry with `dt` 0 followed by an empty step.
+- Checked: 4496 heart rate points ending at offset 4801 (`end_time - trackid` is 4800), mean 103.5
+  (the summary says 104), last distance 24905 m (the summary says 24905 m), top `speed` 10.2 m/s.
+  `kilo_pace` has 24 entries for 24905 m; their moving seconds (4355) plus the one pause (294 s)
+  match the last offset (4653).
+
+Anonymized in the mocks: the route in `longitude_latitude` is replaced by a loop with the same point
+count and step lengths starting at a fixed anchor, the geohashes in `location`, `kilo_pace` and
+`mile_pace` are zeroed, and `city`, `deviceid` and `sn` are blanked or zeroed.
 
 ## Import
 
@@ -75,9 +112,11 @@ mean 143 (the summary says 143), last distance 3115 m (the summary says 3119 m).
 activity: `startedAt` is `trackid`, `elapsedTimeS` is `end_time - trackid` (it includes the pauses
 and the lead-in the watch counts before the first sample), `movingTimeS` and `distanceM` come from
 the summary, category `run`, no elevation. Samples are one per distance point, with heart
-rate and speed carried forward. The training import builds the heart rate and pace histograms from
-them and stores the row with `source = 'zepp'` and `source_id = trackid`; there is no
-`activity_files` row.
+rate, speed and the route position carried forward (a sample before the first fix has no
+position). The training import builds the heart rate and pace histograms from
+them, builds the track (`activities.track`, see
+[2026-12-01-run-route-map-design.md](2026-12-01-run-route-map-design.md)) and stores the row with
+`source = 'zepp'` and `source_id = trackid`; there is no `activity_files` row.
 Each imported run also gets `run_type` from `classifyRun` with the rules the import context loads
 once per sync (`runTypeRules`).
 
@@ -106,13 +145,15 @@ account finishes in one run. A run whose start is within 300 seconds of an activ
 already has from another source (a hand uploaded Zepp file) is dropped before the batch is cut, with
 one range query; an earlier Zepp activity does not count, so a stopped start-up run cannot block the
 real one. A manual upload applies the same window, so a file uploaded after a sync is also a
-duplicate. Runs imported before laps existed (a Zepp activity with no `activity_laps` row) are
-fetched again with the budget the new runs leave, newest first, and get their laps; the activity
-itself is not touched. A detail that Zepp refuses (HTTP error or `code` other than 1) is skipped for
+duplicate. Runs imported before laps existed (a Zepp activity with no `activity_laps` row) or before
+the track existed (`track` is null) are fetched again with the budget the new runs leave, newest
+first (`findZeppRunsToBackfill`), and `backfillZeppRun` writes only what is missing: the laps, the
+track or both; the other columns of the activity are not touched. A detail that Zepp refuses (HTTP error or `code` other than 1) is skipped for
 that run only. The unique `(user_id, source, source_id)` index turns a concurrent second insert into
 "already imported". The result is `{ imported, skipped, updated, remaining }`
-(`zeppSyncResultSchema`), where `updated` counts the runs that got their laps and `remaining` counts
-both the new runs and the runs still without laps (above zero only when the ceiling is hit). An
+(`zeppSyncResultSchema`), where `updated` counts the runs that got their laps or their track and
+`remaining` counts both the new runs and the runs still missing either (above zero only when the
+ceiling is hit). An
 expired token aborts the sync. The lap lookup (`selectActivityIdsWithLaps`) returns one row per lap, so it is chunked by activity id and paged, because PostgREST cuts a response at its max rows without an error.
 
 Every 25 detail requests the sync re-reads the connection. When it is gone (the athlete
@@ -146,7 +187,7 @@ Every `zepp.getConnectionStatus` query polls every 5 seconds (`pollWhileSyncing`
 `SYNC_POLL_INTERVAL_MS`) only while `sync.status` is `running`; the row and the card show a spinner
 and stay disabled while it is, so a reload keeps the spinner. `useSyncCompletion` remembers the
 `startedAt` the tab saw `running`; when that run turns `succeeded` or `failed`, the row shows the
-final toast once ("Zepp synced: Imported 2 runs." or "Added splits to 3 runs.", an info toast
+final toast once ("Zepp synced: Imported 2 runs." or "Updated 3 runs.", an info toast
 when `remaining` is above zero, or the mapped error) and the hook invalidates
 `training.getCalendar` and `training.getRunProgress`. A page that loads after the run ended shows
 no toast. The "More runs to sync" copy only appears when the 1000 detail ceiling is hit.

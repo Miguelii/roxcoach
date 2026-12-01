@@ -46,11 +46,20 @@ describe('setCSP', () => {
         expect(csp).toContain('upgrade-insecure-requests')
     })
 
-    it('lets the browser reach the Gemini Live socket and nothing else outside', () => {
+    it('lets the browser reach the Gemini Live socket and the map tiles and nothing else outside', () => {
         const connect = getCsp()
             .split(';')
             .find((directive) => directive.trim().startsWith('connect-src'))
-        expect(connect?.trim()).toBe("connect-src 'self' wss://generativelanguage.googleapis.com")
+        expect(connect?.trim()).toBe(
+            "connect-src 'self' wss://generativelanguage.googleapis.com https://tiles.openfreemap.org"
+        )
+    })
+
+    it('runs workers from this origin only', () => {
+        const worker = getCsp()
+            .split(';')
+            .find((directive) => directive.trim().startsWith('worker-src'))
+        expect(worker?.trim()).toBe("worker-src 'self'")
     })
 
     it('loads no script from blob URLs', () => {

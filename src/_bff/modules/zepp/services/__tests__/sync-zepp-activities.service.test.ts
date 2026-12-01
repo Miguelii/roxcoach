@@ -98,7 +98,7 @@ describe('syncZeppActivities', () => {
         const nowS = Math.floor(NOW.getTime() / 1000)
         const old = nowS - 361 * DAY_S
         const recent = nowS - 359 * DAY_S
-        const { fetcher, importedTrackIds, replaceRunLaps, sync } = setup({
+        const { fetcher, importedTrackIds, backfillRun, sync } = setup({
             historyBody: history([run(recent), run(old), run(old - 1)]),
             known: [String(old - 1)],
             withoutLaps: { [String(old - 1)]: 'activity-old' },
@@ -114,7 +114,7 @@ describe('syncZeppActivities', () => {
         })
         expect(importedTrackIds).toEqual([String(recent)])
         expect(detailCalls(fetcher)).toHaveLength(1)
-        expect(replaceRunLaps).not.toHaveBeenCalled()
+        expect(backfillRun).not.toHaveBeenCalled()
     })
 
     it('stops quietly when the connection is gone at the 25th detail and leaves the checkpoint alone', async () => {
@@ -189,7 +189,7 @@ describe('syncZeppActivities', () => {
     })
 
     it('adds the kilometre laps to a run imported before laps existed', async () => {
-        const { fetcher, importActivity, replaceRunLaps, sync } = setup({
+        const { fetcher, importActivity, backfillRun, sync } = setup({
             known: ['1794943080'],
             withoutLaps: { '1794943080': 'activity-1' },
         })
@@ -204,13 +204,35 @@ describe('syncZeppActivities', () => {
         })
         expect(importActivity).not.toHaveBeenCalled()
         expect(detailCalls(fetcher)).toHaveLength(1)
-        expect(replaceRunLaps.mock.calls[0]?.[1]).toBe('activity-1')
-        expect(replaceRunLaps.mock.calls[0]?.[2]).toHaveLength(4)
+        expect(backfillRun.mock.calls[0]?.[1]).toBe('activity-1')
+        expect(backfillRun.mock.calls[0]?.[2]).toEqual({ laps: true, track: false })
+        expect(backfillRun.mock.calls[0]?.[3].laps).toHaveLength(4)
+    })
+
+    it('adds the track to a run imported before the track existed, without touching its laps', async () => {
+        const { fetcher, importActivity, backfillRun, sync } = setup({
+            known: ['1794943080'],
+            withoutTrack: { '1794943080': 'activity-1' },
+        })
+
+        const exit = await sync()
+
+        expect(Exit.isSuccess(exit) && exit.value).toEqual({
+            imported: 0,
+            skipped: 0,
+            updated: 1,
+            remaining: 0,
+        })
+        expect(importActivity).not.toHaveBeenCalled()
+        expect(detailCalls(fetcher)).toHaveLength(1)
+        expect(backfillRun.mock.calls[0]?.[1]).toBe('activity-1')
+        expect(backfillRun.mock.calls[0]?.[2]).toEqual({ laps: false, track: true })
+        expect(backfillRun.mock.calls[0]?.[3].samples.some((sample) => sample.position)).toBe(true)
     })
 
     it('imports new runs first and leaves the laps for the next sync when the ceiling is reached', async () => {
         const runs = Array.from({ length: 1001 }, (_, index) => run(NEWEST_RUN_S - 2000 + index))
-        const { replaceRunLaps, sync } = setup({
+        const { backfillRun, sync } = setup({
             historyBody: history(runs),
             known: [String(NEWEST_RUN_S - 2000)],
             withoutLaps: { [String(NEWEST_RUN_S - 2000)]: 'activity-1' },
@@ -224,11 +246,11 @@ describe('syncZeppActivities', () => {
             updated: 0,
             remaining: 1,
         })
-        expect(replaceRunLaps).not.toHaveBeenCalled()
+        expect(backfillRun).not.toHaveBeenCalled()
     })
 
     it('leaves a run without laps for the next sync when Zepp refuses its detail', async () => {
-        const { replaceRunLaps, sync } = setup({
+        const { backfillRun, sync } = setup({
             known: ['1794943080'],
             withoutLaps: { '1794943080': 'activity-1' },
             detailBody: { code: 0, message: 'no data' },
@@ -237,6 +259,6 @@ describe('syncZeppActivities', () => {
         const exit = await sync()
 
         expect(Exit.isSuccess(exit) && exit.value).toMatchObject({ updated: 0, remaining: 0 })
-        expect(replaceRunLaps).not.toHaveBeenCalled()
+        expect(backfillRun).not.toHaveBeenCalled()
     })
 })

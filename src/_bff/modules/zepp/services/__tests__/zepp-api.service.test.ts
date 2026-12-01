@@ -148,7 +148,7 @@ describe('fetchZeppHistory', () => {
 
         const exit = await run(fetchZeppHistory(TOKEN, { fetch: fetcher }))
 
-        expect(Exit.isSuccess(exit) && exit.value.summaries).toHaveLength(8)
+        expect(Exit.isSuccess(exit) && exit.value.summaries).toHaveLength(9)
         const [url, init] = fetcher.mock.calls[0] ?? []
         expect(String(url)).toBe('https://api-mifit-us2.zepp.com/v1/sport/run/history.json')
         expect(init?.headers).toMatchObject({ apptoken: TOKEN, appPlatform: 'web' })

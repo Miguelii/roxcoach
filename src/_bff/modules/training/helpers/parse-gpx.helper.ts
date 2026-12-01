@@ -6,6 +6,7 @@ import { isoOf, numOf, parseXml, type XmlTree } from '@/_bff/modules/training/he
 import { buildHrHistogram } from '@/_bff/modules/training/helpers/build-hr-histogram.helper'
 import { buildHrSeries } from '@/_bff/modules/training/helpers/build-hr-series.helper'
 import { buildPaceHistogram } from '@/_bff/modules/training/helpers/build-pace-histogram.helper'
+import { buildTrack } from '@/_bff/modules/training/helpers/build-track.helper'
 import type { ParsedActivity } from '@/_bff/modules/training/types'
 import type { HrSample } from '@/_bff/modules/training/types/progress'
 
@@ -82,7 +83,7 @@ export function gpxSamples(segments: Point[][]): HrSample[] {
             prev = here
             const ms = p.time === null ? Number.NaN : Date.parse(p.time)
             if (!Number.isFinite(ms)) return []
-            return [{ t: ms, hr: p.hr, distanceM, speedMps: null }]
+            return [{ t: ms, hr: p.hr, distanceM, speedMps: null, position: here }]
         })
     })
 }
@@ -143,6 +144,7 @@ function build(root: XmlTree): ParsedActivity | null {
         hrHistogram: buildHrHistogram(samples),
         paceHistogram: buildPaceHistogram(samples),
         hrSeries: buildHrSeries(samples, first),
+        track: buildTrack(samples, first),
     }
 }
 

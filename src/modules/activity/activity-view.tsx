@@ -18,7 +18,7 @@ import type {
     StrengthSetDTO,
 } from '@/_bff/modules/training/types'
 import type { HrZoneBounds } from '@/_bff/core/constants/hr-zones.constants'
-import type { HrHistogram, HrSeriesDTO } from '@/_bff/modules/training/types/progress'
+import type { HrHistogram, HrSeriesDTO, TrackDTO } from '@/_bff/modules/training/types/progress'
 import { activityDurationS } from '@/_bff/core/utils/activity-time.utils'
 import { Button } from '@/components/ui/button'
 import { longDateLabel } from '@/modules/calendar/date-utils'
@@ -27,7 +27,7 @@ import { cn } from '@/lib/utils'
 import { FreeActivityHeartRate } from '@/modules/activity/free-activity-heart-rate'
 import { HistogramZones } from '@/modules/activity/hr-zones'
 import { toRunSplits } from '@/modules/activity/run-chart-utils'
-import { RunSplits } from '@/modules/activity/run-splits'
+import { RunRouteSection } from '@/modules/activity/run-route-section'
 import { StrengthExercises } from '@/modules/activity/strength-exercises'
 import { StrengthSummary } from '@/modules/activity/strength-summary'
 import {
@@ -47,6 +47,7 @@ type Props = {
     hrSeries?: HrSeriesDTO | null
     hrHistogram?: HrHistogram | null
     hrZoneBounds?: HrZoneBounds[] | null
+    track?: TrackDTO | null
 }
 
 type Metric = {
@@ -85,6 +86,7 @@ export function ActivityView({
     hrSeries = null,
     hrHistogram = null,
     hrZoneBounds = null,
+    track = null,
 }: Props) {
     const { Icon, tone, label } = KINDS[activity.category]
     const timeS = activityDurationS(activity)
@@ -260,7 +262,17 @@ export function ActivityView({
                 </dl>
             )}
 
-            {isRun && laps.length > 0 && <RunSplits laps={laps} />}
+            {isRun && (
+                <RunRouteSection
+                    track={track}
+                    laps={laps}
+                    avgSpeedMps={
+                        activity.avgSpeedMps ??
+                        (activity.distanceM && timeS ? activity.distanceM / timeS : null)
+                    }
+                    avgHr={activity.avgHr}
+                />
+            )}
 
             {isRun && <HistogramZones histogram={hrHistogram} zoneBounds={hrZoneBounds} />}
 

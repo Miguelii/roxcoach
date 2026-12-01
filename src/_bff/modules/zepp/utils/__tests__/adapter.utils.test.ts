@@ -33,6 +33,25 @@ describe('adaptZeppRun', () => {
         expect(activity.avgSpeedMps).toBeCloseTo(4.32, 2)
     })
 
+    it('gives every sample from the first fix on a position', () => {
+        const { summary, detail } = run()
+        const { samples } = adaptZeppRun(summary, detail)
+        const trackMs = Number(summary.trackId) * 1000
+        const afterFirstFix = samples.filter((sample) => sample.t >= trackMs + 142_000)
+
+        expect(afterFirstFix.length).toBeGreaterThan(0)
+        expect(afterFirstFix.every((sample) => sample.position !== null)).toBe(true)
+        expect(afterFirstFix[0]?.position).toEqual({ lat: 38.71, lon: -9.13 })
+    })
+
+    it('still adapts a run without a route, with no positions', () => {
+        const { summary, detail } = run()
+        const { samples } = adaptZeppRun(summary, { ...detail, route: '', routeTime: '' })
+
+        expect(samples.length).toBeGreaterThan(0)
+        expect(samples.every((sample) => sample.position === null)).toBe(true)
+    })
+
     it('uses the Zepp title as the name when there is one', () => {
         const { summary, detail } = run()
 
@@ -47,8 +66,20 @@ describe('adaptZeppRun', () => {
         const trackMs = 1794943080 * 1000
 
         expect(samples).toHaveLength(723)
-        expect(samples[0]).toEqual({ t: trackMs, hr: null, distanceM: 0, speedMps: 1.38122 })
-        expect(samples[1]).toEqual({ t: trackMs + 142_000, hr: 99, distanceM: 0, speedMps: 0 })
+        expect(samples[0]).toEqual({
+            t: trackMs,
+            hr: null,
+            distanceM: 0,
+            speedMps: 1.38122,
+            position: null,
+        })
+        expect(samples[1]).toEqual({
+            t: trackMs + 142_000,
+            hr: 99,
+            distanceM: 0,
+            speedMps: 0,
+            position: { lat: 38.71, lon: -9.13 },
+        })
         expect(samples.at(-1)?.distanceM).toBeCloseTo(3115.05, 1)
         const rates = samples.flatMap((sample) => sample.hr ?? [])
         expect(Math.min(...rates)).toBe(96)

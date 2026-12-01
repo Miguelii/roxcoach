@@ -12,9 +12,9 @@ import {
 import {
     findKnownZeppTrackIds,
     findZeppDuplicateTrackIds,
-    findZeppRunsWithoutLaps,
+    backfillZeppRun,
+    findZeppRunsToBackfill,
     importZeppActivity,
-    replaceZeppLaps,
 } from '@/_bff/modules/training/services/import-zepp-activity.service'
 import {
     CONNECTION_RECHECK_EVERY,
@@ -36,15 +36,14 @@ import {
 } from '@/_bff/modules/zepp/services/zepp-connection.service'
 import type { ZeppRunSummary } from '@/_bff/modules/zepp/types'
 import { adaptZeppRun } from '@/_bff/modules/zepp/utils/adapter.utils'
-import { buildZeppLaps } from '@/_bff/modules/zepp/utils/laps.utils'
 
 type SyncDependencies = ZeppConnectionDependencies & {
     createImportContext: typeof createImportContext
     findKnownTrackIds: typeof findKnownZeppTrackIds
     findDuplicateTrackIds: typeof findZeppDuplicateTrackIds
     importActivity: typeof importZeppActivity
-    findRunsWithoutLaps: typeof findZeppRunsWithoutLaps
-    replaceRunLaps: typeof replaceZeppLaps
+    findRunsToBackfill: typeof findZeppRunsToBackfill
+    backfillRun: typeof backfillZeppRun
     sleep: (ms: number) => Promise<void>
     now: () => Date
 }
@@ -59,8 +58,8 @@ const DEFAULT_SYNC_DEPENDENCIES: SyncDependencies = {
     findKnownTrackIds: findKnownZeppTrackIds,
     findDuplicateTrackIds: findZeppDuplicateTrackIds,
     importActivity: importZeppActivity,
-    findRunsWithoutLaps: findZeppRunsWithoutLaps,
-    replaceRunLaps: replaceZeppLaps,
+    findRunsToBackfill: findZeppRunsToBackfill,
+    backfillRun: backfillZeppRun,
     sleep: (ms) =>
         new Promise((resolve) => {
             setTimeout(resolve, ms)
@@ -77,9 +76,9 @@ const isWithinHistory = (summary: ZeppRunSummary, oldestStartMs: number) =>
 const newestFirst = (a: ZeppRunSummary, b: ZeppRunSummary) => Number(b.trackId) - Number(a.trackId)
 
 // Imports the runs of the last ZEPP_SYNC_HISTORY_DAYS days of the Zepp history that are not in
-// Roxcoach yet, newest first, then adds the kilometre laps to runs imported before laps existed, at
-// most MAX_DETAILS_PER_SYNC details per call in all. Safe to repeat: a run is fetched again only
-// while it has no laps. The caller holds the sync lease started at `startedAt`: a disconnected
+// Roxcoach yet, newest first, then adds the kilometre laps or the track to runs imported before
+// they existed, at most MAX_DETAILS_PER_SYNC details per call in all. Safe to repeat: a run is
+// fetched again only while it has no laps or no track. The caller holds the sync lease started at `startedAt`: a disconnected
 // account, a replaced token or a lease taken over by a newer run stops the run quietly without a
 // checkpoint, and the checkpoint only moves while the lease is still this run's.
 export const syncZeppActivities = Effect.fn('syncZeppActivities')(function* (
@@ -124,13 +123,13 @@ export const syncZeppActivities = Effect.fn('syncZeppActivities')(function* (
     )
     const fresh = unknown.filter((run) => !duplicates.has(run.trackId))
     const batch = fresh.slice(0, MAX_DETAILS_PER_SYNC)
-    const withoutLaps = yield* dependencies.findRunsWithoutLaps(
+    const toBackfill = yield* dependencies.findRunsToBackfill(
         userId,
         runs.filter((run) => known.has(run.trackId)).map((run) => run.trackId),
         context
     )
-    const unsplit = runs.filter((run) => withoutLaps.has(run.trackId))
-    const backfill = unsplit.slice(0, MAX_DETAILS_PER_SYNC - batch.length)
+    const incomplete = runs.filter((run) => toBackfill.has(run.trackId))
+    const backfill = incomplete.slice(0, MAX_DETAILS_PER_SYNC - batch.length)
 
     let requests = 0
     let leaseLost = false
@@ -178,14 +177,15 @@ export const syncZeppActivities = Effect.fn('syncZeppActivities')(function* (
 
     let updated = 0
     for (const summary of backfill) {
-        const activityId = withoutLaps.get(summary.trackId)
+        const missing = toBackfill.get(summary.trackId)
         const detail = yield* fetchDetail(summary)
         if (detail === STOP_SYNC) break
-        if (detail === null || activityId === undefined) continue
-        yield* dependencies.replaceRunLaps(
+        if (detail === null || missing === undefined) continue
+        yield* dependencies.backfillRun(
             userId,
-            activityId,
-            buildZeppLaps(summary, detail),
+            missing.activityId,
+            { laps: missing.laps, track: missing.track },
+            adaptZeppRun(summary, detail),
             context
         )
         updated += 1
@@ -199,7 +199,7 @@ export const syncZeppActivities = Effect.fn('syncZeppActivities')(function* (
         imported,
         skipped,
         updated,
-        remaining: fresh.length - batch.length + unsplit.length - backfill.length,
+        remaining: fresh.length - batch.length + incomplete.length - backfill.length,
     }
     return result
 })

@@ -5,10 +5,21 @@ import { asClient } from '@/_bff/lib/tests-utils'
 import { makeFakeDb, ok } from '@/_bff/lib/fake-bd'
 import { backfillHistograms } from '@/_bff/modules/training/services/backfill-histograms.service'
 import type { StorageReadClient, TrainingClient } from '@/_bff/modules/training/types'
-import type { HrHistogram, PaceHistogram } from '@/_bff/modules/training/types/progress'
+import type {
+    HrHistogram,
+    HrSeries,
+    PaceHistogram,
+    Track,
+} from '@/_bff/modules/training/types/progress'
 
 type Files = Record<string, Uint8Array | Error>
-type Stored = { hr_histogram?: HrHistogram; pace_histogram?: PaceHistogram }
+type Stored = {
+    hr_histogram?: HrHistogram
+    pace_histogram?: PaceHistogram
+    hr_series?: HrSeries
+    track?: Track
+    category?: string
+}
 
 const USER_ID = 'user-1'
 
@@ -41,7 +52,18 @@ const makeClient = (queue: Parameters<typeof makeFakeDb>[0], files: Files) => {
     return { client, db, download }
 }
 
-const MISSING_ALL = { hr_histogram: null, pace_histogram: null, hr_series: null }
+const MISSING_ALL = {
+    category: 'run',
+    hr_histogram: null,
+    pace_histogram: null,
+    hr_series: null,
+    track: null,
+}
+const TRACK_150 = {
+    v: 1,
+    step_s: 5,
+    points: [[0, 9, null, null, 150, null]],
+}
 const target = (id: string, stored: Stored = {}) => ({
     id,
     ...MISSING_ALL,
@@ -64,11 +86,13 @@ describe('backfillHistograms', () => {
             hr_histogram: { v: 1, bins: [[150, 3, 9]] },
             pace_histogram: { v: 1, bins: [[330, 3, 9]] },
             hr_series: { v: 1, step_s: 5, points: [[0, 150]] },
+            track: TRACK_150,
         })
         expect(db.chains[2]?.update).toHaveBeenCalledWith({
             hr_histogram: { v: 1, bins: [[160, 3, 9]] },
             pace_histogram: { v: 1, bins: [[330, 3, 9]] },
             hr_series: { v: 1, step_s: 5, points: [[0, 160]] },
+            track: { v: 1, step_s: 5, points: [[0, 9, null, null, 160, null]] },
         })
     })
 
@@ -81,13 +105,15 @@ describe('backfillHistograms', () => {
             hr_histogram: { v: 1, bins: [] },
             pace_histogram: { v: 1, bins: [[330, 3, 9]] },
             hr_series: { v: 1, step_s: 5, points: [] },
+            track: { v: 1, step_s: 5, points: [[0, 9, null, null, null, null]] },
         })
     })
 
-    it('fills only hr_series when both histograms exist', async () => {
+    it('fills only hr_series when both histograms and the track exist', async () => {
         const stored: Stored = {
             hr_histogram: { v: 1, bins: [] },
             pace_histogram: { v: 1, bins: [] },
+            track: { v: 1, step_s: 5, points: [] },
         }
         // SAFETY: the fake only carries rows through; an embedded relation is not a flat FakeRow.
         const { client, db } = makeClient([ok([target('a1', stored)] as never), ok()], {
@@ -99,6 +125,43 @@ describe('backfillHistograms', () => {
         expect(db.chains[1]?.update).toHaveBeenCalledWith({
             hr_series: { v: 1, step_s: 5, points: [[0, 150]] },
         })
+    })
+
+    it('fills only the track of a run that has everything else', async () => {
+        const stored: Stored = {
+            hr_histogram: { v: 1, bins: [] },
+            pace_histogram: { v: 1, bins: [] },
+            hr_series: { v: 1, step_s: 5, points: [] },
+        }
+        // SAFETY: the fake only carries rows through; an embedded relation is not a flat FakeRow.
+        const { client, db } = makeClient([ok([target('a1', stored)] as never), ok()], {
+            'user-1/a1.tcx': tcx(150),
+        })
+        await Effect.runPromise(backfillHistograms(client, USER_ID))
+
+        expect(db.chains[1]?.update).toHaveBeenCalledWith({ track: TRACK_150 })
+    })
+
+    it('never fills a track for an activity that is not a run', async () => {
+        const stored: Stored = { category: 'other' }
+        // SAFETY: the fake only carries rows through; an embedded relation is not a flat FakeRow.
+        const { client, db } = makeClient([ok([target('a1', stored)] as never), ok()], {
+            'user-1/a1.tcx': tcx(150),
+        })
+        await Effect.runPromise(backfillHistograms(client, USER_ID))
+
+        expect(db.chains[1]?.update).toHaveBeenCalledWith(
+            expect.not.objectContaining({ track: expect.anything() })
+        )
+    })
+
+    it('selects runs without a track and nothing else for the track', async () => {
+        const { client, db } = makeClient([ok([])], {})
+        await Effect.runPromise(backfillHistograms(client, USER_ID))
+
+        expect(db.chains[0]?.or).toHaveBeenCalledWith(
+            'hr_histogram.is.null,pace_histogram.is.null,hr_series.is.null,and(category.eq.run,track.is.null)'
+        )
     })
 
     it('counts parse and download failures, records only id and code, and keeps going', async () => {

@@ -14,7 +14,7 @@ type BackfillClient = TrainingClient & StorageReadClient
 type Target = {
     activityId: string
     storagePath: string
-    missing: { hrHistogram: boolean; paceHistogram: boolean; hrSeries: boolean }
+    missing: { hrHistogram: boolean; paceHistogram: boolean; hrSeries: boolean; track: boolean }
 }
 
 // Only the activity id and the error code: never a path, a file name or file content.
@@ -31,11 +31,12 @@ const processTarget = (client: BackfillClient, userId: string, target: Target) =
             hrHistogram: missing.hrHistogram ? parsed.hrHistogram : null,
             paceHistogram: missing.paceHistogram ? parsed.paceHistogram : null,
             hrSeries: missing.hrSeries ? parsed.hrSeries : null,
+            track: missing.track ? parsed.track : null,
         })
     })
 
-// Recomputes the HR and pace histograms and the heart rate series of every activity of the user
-// missing one, from the stored file, and writes only the missing ones.
+// Recomputes the HR and pace histograms, the heart rate series and (runs only) the track of every
+// activity of the user missing one, from the stored file, and writes only the missing ones.
 // Sequential and resumable: only rows still null are selected, so a rerun picks up the rest. A
 // file that fails is counted and skipped, it never stops the run.
 export const backfillHistograms = Effect.fn('backfillHistograms')(function* (

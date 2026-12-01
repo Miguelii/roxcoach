@@ -285,11 +285,21 @@ merged and ordered by date. Every switch on `type` is exhaustive (`Match.exhaust
   root title template (`| Roxcoach`).
 - Key numbers: distance, time, average pace, average and max heart rate, calories when stored (Zepp, FIT and TCX give them, GPX does not), effort.
 - Laps table with pace per lap and station tags (Hyrox).
-- Runs (`category = run`) replace the laps table with Strava-style sections: Splits (km, pace, a
-  bar per split where the fastest is longest, average HR), a Pace area chart and a Heart rate area
-  chart. Charts are plain server-rendered SVG at lap resolution (track points are not stored, see
-  `manual-upload.md`), drawn only when there are enough splits (and HR for the HR chart). Elevation
-  is not shown because it is not stored per lap.
+- Runs (`category = run`) replace the laps table with Strava-style sections
+  (`run-route-section.tsx`, see [2026-12-01-run-route-map-design.md](2026-12-01-run-route-map-design.md)):
+    - A route map (MapLibre GL with the OpenFreeMap `positron` style, loaded client side only) with
+      start and finish markers, zoom, fullscreen, scale and a replay button that moves a dot along the
+      route in 12 s (pauses skipped). On touch, cooperative gestures keep one finger for page scroll.
+    - Splits beside the map from `lg` (map 2/3 on the right, splits 1/3 on the left). The heading is
+      above the row, so the card and the map share the same top and height (the card's height,
+      360 to 560 px, the card scrolls beyond), stacked below `lg` with the map first. Hovering or tapping a split highlights
+      that kilometre on the route.
+    - Below, one chart of pace (left axis, inverted) and heart rate (right axis) over the distance from
+      the stored track (5 s points), with a switch per series, the averages, a tooltip and a cursor
+      that moves the map dot (arrow keys on the focused chart too).
+    - No positioned points (indoor run) or the map fails to load (one toast "Could not load the map."):
+      no map, the splits take the full width. No track (not backfilled yet): the older per kilometre
+      Pace and Heart rate area charts at lap resolution.
 - Runs also show Time in zones below the charts (the same section as free activities), from the
   run's heart rate histogram, so moving time only and Zepp runs included. No histogram (not
   backfilled) or no heart rate: the section is not shown. No max or resting heart rate: the

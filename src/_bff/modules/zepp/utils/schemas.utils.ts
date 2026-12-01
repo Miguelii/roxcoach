@@ -44,6 +44,8 @@ const detailSchema = z.object({
         currentDistance: z.string().optional(),
         speed: z.string().optional(),
         kilo_pace: z.string().optional(),
+        longitude_latitude: z.string().optional(),
+        time: z.string().optional(),
     }),
 })
 
@@ -60,5 +62,7 @@ export function parseZeppDetail(json: ZeppJson): ZeppRunDetail {
         distance: data.currentDistance ?? '',
         speed: data.speed ?? '',
         kiloPace: data.kilo_pace ?? '',
+        route: data.longitude_latitude ?? '',
+        routeTime: data.time ?? '',
     }
 }

@@ -7,7 +7,7 @@ describe('parseZeppHistory', () => {
     it('reads every summary of the real history and the paging marker', () => {
         const { summaries, next } = parseZeppHistory(readMock('zepp_history_mock.json'))
 
-        expect(summaries).toHaveLength(8)
+        expect(summaries).toHaveLength(9)
         expect(next).toBe(-1)
     })
 
@@ -86,6 +86,15 @@ describe('parseZeppDetail', () => {
             distance: '',
             speed: '',
             kiloPace: '',
+            route: '',
+            routeTime: '',
         })
+    })
+
+    it('keeps the route and its time series', () => {
+        const detail = parseZeppDetail(readMock('zepp_detail_mock.json'))
+
+        expect(detail.route.startsWith('3871000000,-913000000;0,-1133')).toBe(true)
+        expect(detail.routeTime.startsWith('142;1;1')).toBe(true)
     })
 })

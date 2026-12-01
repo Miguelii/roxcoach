@@ -222,6 +222,15 @@ describe('parseFit hrHistogram', () => {
     })
 })
 
+describe('parseFit track', () => {
+    it('builds the track from the real file', () => {
+        const result = run(real())
+        if (Result.isFailure(result)) throw new Error('expected success')
+        expect(result.success.track.v).toBe(1)
+        expect(result.success.track.points.length).toBeGreaterThan(0)
+    })
+})
+
 describe('fitSamples', () => {
     it('maps fields, prefers enhancedSpeed and never emits NaN', () => {
         const samples = fitSamples([
@@ -236,9 +245,29 @@ describe('fitSamples', () => {
             { timestamp: new Date(Number.NaN), heartRate: 90 },
         ])
         expect(samples).toEqual([
-            { t: 1000, hr: 100, distanceM: 5, speedMps: 3 },
-            { t: 2000, hr: null, distanceM: null, speedMps: 2 },
+            { t: 1000, hr: 100, distanceM: 5, speedMps: 3, position: null },
+            { t: 2000, hr: null, distanceM: null, speedMps: 2, position: null },
         ])
+    })
+
+    it('maps positionLat and positionLong from semicircles to degrees', () => {
+        const [sample] = fitSamples([
+            { timestamp: new Date(1000), positionLat: 461815384, positionLong: -109009166 },
+        ])
+        expect(sample?.position?.lat).toBeCloseTo(38.7089, 4)
+        expect(sample?.position?.lon).toBeCloseTo(-9.137, 4)
+    })
+
+    it('keeps positions already in degrees', () => {
+        const [sample] = fitSamples([
+            { timestamp: new Date(1000), positionLat: 38.7, positionLong: -9.13 },
+        ])
+        expect(sample?.position).toEqual({ lat: 38.7, lon: -9.13 })
+    })
+
+    it('leaves the position null without coordinates', () => {
+        const [sample] = fitSamples([{ timestamp: new Date(1000), positionLat: 38.7 }])
+        expect(sample?.position).toBeNull()
     })
 
     it('returns no heart rate when records have none', () => {

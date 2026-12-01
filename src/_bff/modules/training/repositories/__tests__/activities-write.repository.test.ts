@@ -28,6 +28,7 @@ const ROW: NewActivityRow = {
     pace_histogram: { v: 1, bins: [[300, 60, 200]] },
     hr_series: { v: 1, step_s: 5, points: [[0, 150]] },
     run_type: 'long',
+    track: null,
 }
 const failed = { code: '42501', message: 'permission denied' }
 const LYFTA_ROW: LyftaActivityRow = {

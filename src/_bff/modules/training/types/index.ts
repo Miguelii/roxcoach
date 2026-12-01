@@ -2,7 +2,12 @@ import type { createDBAdminClient, createDBServerClient } from '@/_bff/core/db'
 import type { RunType } from '@/_bff/core/constants/weekly-goals.constants'
 import type { HyroxStation } from '@/_bff/core/constants/hyrox.constants'
 import type { RaceDTO } from '@/_bff/modules/races/types'
-import type { HrHistogram, HrSeries, PaceHistogram } from '@/_bff/modules/training/types/progress'
+import type {
+    HrHistogram,
+    HrSeries,
+    PaceHistogram,
+    Track,
+} from '@/_bff/modules/training/types/progress'
 
 export type ActivityCategory = 'run' | 'hyrox' | 'strength' | 'cross' | 'other'
 export type ActivitySource = 'strava' | 'manual' | 'lyfta' | 'zepp'
@@ -125,6 +130,7 @@ export type ParsedActivity = {
     hrHistogram: HrHistogram
     paceHistogram: PaceHistogram
     hrSeries: HrSeries
+    track: Track
 }
 
 // The service-role client (server-side admin work) or the signed-in user's client (queries).
@@ -150,6 +156,7 @@ export type NewActivityRow = {
     hr_histogram: HrHistogram
     pace_histogram: PaceHistogram
     hr_series: HrSeries
+    track: Track | null
     run_type: RunType | null
 }
 

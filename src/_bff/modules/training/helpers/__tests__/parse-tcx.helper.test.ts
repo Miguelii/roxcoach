@@ -180,7 +180,40 @@ describe('tcxSamples', () => {
             },
         ])
         expect(samples).toEqual([
-            { t: Date.parse('2026-01-01T10:00:00Z'), hr: null, distanceM: null, speedMps: null },
+            {
+                t: Date.parse('2026-01-01T10:00:00Z'),
+                hr: null,
+                distanceM: null,
+                speedMps: null,
+                position: null,
+            },
         ])
+    })
+
+    it('reads Position/LatitudeDegrees and LongitudeDegrees', () => {
+        const track = [
+            {
+                Trackpoint: [
+                    {
+                        Time: '2026-01-01T10:00:00Z',
+                        Position: { LatitudeDegrees: '38.71', LongitudeDegrees: '-9.13' },
+                    },
+                    { Time: '2026-01-01T10:00:01Z' },
+                ],
+            },
+        ]
+        const samples = tcxSamples([
+            {
+                Track: track,
+                '@_StartTime': undefined,
+                TotalTimeSeconds: undefined,
+                DistanceMeters: undefined,
+                Calories: undefined,
+                AverageHeartRateBpm: undefined,
+                MaximumHeartRateBpm: undefined,
+            },
+        ])
+        expect(samples[0]?.position).toEqual({ lat: 38.71, lon: -9.13 })
+        expect(samples[1]?.position).toBeNull()
     })
 })

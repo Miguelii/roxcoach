@@ -63,6 +63,9 @@ const activitySchema = z.object({
     hr_histogram: z.object({ v: z.literal(1), bins: z.array(z.unknown()) }),
     pace_histogram: z.object({ v: z.literal(1), bins: z.array(z.unknown()) }),
     hr_series: z.object({ v: z.literal(1), step_s: z.number(), points: z.array(z.unknown()) }),
+    track: z
+        .object({ v: z.literal(1), step_s: z.number(), points: z.array(z.unknown()) })
+        .nullable(),
 })
 
 // Parses the first argument the chain's insert received.
@@ -122,6 +125,7 @@ describe('uploadActivity', () => {
             hr_histogram: { v: 1, bins: [] },
             pace_histogram: { v: 1, bins: [] },
             hr_series: { v: 1, step_s: 5, points: [] },
+            track: null,
         })
         const stations = insertedLapStations(db.chains[3])
         expect(stations).toHaveLength(16)
@@ -136,6 +140,14 @@ describe('uploadActivity', () => {
         const { db, run } = setup(HAPPY)
         await run(runTcx(), false)
         expect(insertedActivity(db.chains[2])).toMatchObject({ category: 'run', run_type: 'fast' })
+    })
+
+    it('an uploaded run stores its track', async () => {
+        const { db, run } = setup(HAPPY)
+        await run(runTcx(), false)
+        const inserted = insertedActivity(db.chains[2])
+        expect(inserted.track?.v).toBe(1)
+        expect(inserted.track?.step_s).toBe(5)
     })
 
     it('a failed goals read falls back to the default rules and still uploads', async () => {
