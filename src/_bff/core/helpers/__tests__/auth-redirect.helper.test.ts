@@ -10,6 +10,8 @@ describe('decideAuthRedirect', () => {
             '/activities',
             '/races',
             '/settings',
+            '/goals',
+            '/integrations',
         ])
     })
 

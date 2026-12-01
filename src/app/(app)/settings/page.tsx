@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
+import { redirect } from 'next/navigation'
 import { Suspense } from 'react'
 import { z } from 'zod'
+import { legacySettingsTabPath } from '@/modules/settings/utils'
 import { SettingsView } from '@/modules/settings/settings-view'
 
 type Props = PageProps<'/settings'>
@@ -25,5 +27,8 @@ export default function SettingsPage({ searchParams }: Props) {
 
 async function SettingsWithTab({ searchParams }: SettingsWithTabProps) {
     const { tab } = await searchParams
-    return <SettingsView initialTab={tabParam.safeParse(tab).data} />
+    const parsed = tabParam.safeParse(tab).data
+    const legacyPath = legacySettingsTabPath(parsed)
+    if (legacyPath) redirect(legacyPath)
+    return <SettingsView initialTab={parsed} />
 }
