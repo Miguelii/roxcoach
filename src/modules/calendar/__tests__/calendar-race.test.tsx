@@ -66,6 +66,7 @@ describe('race calendar items', () => {
             doneMinutes: 60,
             doneSessions: 1,
             runKm: 10,
+            rideKm: 0,
         })
         expect(
             computeLoadRatio([makeRaceItem({ raceDate: '2026-11-18' })], '2026-11-19')

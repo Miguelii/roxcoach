@@ -39,6 +39,7 @@ export function MonthView({ weeks, month, today, items, isLoading, onSelectDay }
 
             {weeks.map((week) => {
                 const totals = computeTotals(items, week[0] ?? '', week[6] ?? '')
+                const distanceKm = totals.runKm + totals.rideKm
 
                 return (
                     <div
@@ -118,7 +119,7 @@ export function MonthView({ weeks, month, today, items, isLoading, onSelectDay }
                                     <p className="font-mono text-[11px] text-muted-foreground">
                                         {totals.doneSessions}{' '}
                                         {totals.doneSessions === 1 ? 'session' : 'sessions'}
-                                        {totals.runKm > 0 && `  ·  ${totals.runKm.toFixed(1)} km`}
+                                        {distanceKm > 0 && `  ·  ${distanceKm.toFixed(1)} km`}
                                     </p>
                                 </>
                             ) : (

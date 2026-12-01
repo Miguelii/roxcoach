@@ -78,4 +78,14 @@ describe('MonthView', () => {
         expect(screen.getByTestId('week-summary-2026-11-16')).toHaveTextContent('1 session')
         expect(screen.getByTestId('week-summary-2026-11-23')).toHaveTextContent('No sessions')
     })
+
+    it('adds ride distance to the week distance', () => {
+        renderView([
+            makeItem({ id: 'run', localDate: '2026-11-18', distanceM: 8000 }),
+            makeItem({ id: 'ride', localDate: '2026-11-17', category: 'ride', distanceM: 24_900 }),
+        ])
+
+        expect(screen.getByTestId('week-summary-2026-11-16')).toHaveTextContent('2 sessions')
+        expect(screen.getByTestId('week-summary-2026-11-16')).toHaveTextContent('32.9 km')
+    })
 })

@@ -260,6 +260,8 @@ merged and ordered by date. Every switch on `type` is exhaustive (`Match.exhaust
   date (`date`) and selected view (`view`) with nuqs, so refresh restores the same calendar view.
 - Each day shows up to three activity or race chips. A "+N" overflow opens the day panel. Races
   link to `/races` and do not count as training activity or load.
+- The month grid's week totals column shows the time, the session count and the distance (runs
+  plus rides). The dashboard and the coach keep run km on its own.
 - Selecting a day opens a side panel, or a bottom sheet on mobile, with links to its activities.
 - While a range has no data yet, the real grid is drawn at once (marked `aria-busy`) and the items
   fill in when the query returns. Nothing claims emptiness before that: the month view hides the

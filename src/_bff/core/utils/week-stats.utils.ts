@@ -5,6 +5,7 @@ type WeekTotals = {
     doneMinutes: number
     doneSessions: number
     runKm: number
+    rideKm: number
 }
 
 type LoadLabel = 'Light' | 'Balanced' | 'Ramping fast' | 'Too high'
@@ -33,12 +34,14 @@ const minutesOf = (item: ActivityItem) => (activityDurationS(item.activity) ?? 0
 
 /** Totals of the activities from `from` to `to` (inclusive). */
 export const computeTotals = (items: StatsItem[], from: string, to: string): WeekTotals => {
-    const totals: WeekTotals = { doneMinutes: 0, doneSessions: 0, runKm: 0 }
+    const totals: WeekTotals = { doneMinutes: 0, doneSessions: 0, runKm: 0, rideKm: 0 }
 
     for (const item of activitiesIn(items, from, to)) {
         totals.doneMinutes += minutesOf(item)
         totals.doneSessions += 1
-        if (item.activity.category === 'run') totals.runKm += (item.activity.distanceM ?? 0) / 1000
+        const km = (item.activity.distanceM ?? 0) / 1000
+        if (item.activity.category === 'run') totals.runKm += km
+        if (item.activity.category === 'ride') totals.rideKm += km
     }
 
     return totals

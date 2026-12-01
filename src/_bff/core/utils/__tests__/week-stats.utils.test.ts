@@ -43,6 +43,7 @@ describe('computeTotals', () => {
             doneMinutes: 105,
             doneSessions: 2,
             runKm: 18,
+            rideKm: 0,
         })
     })
 
@@ -55,6 +56,21 @@ describe('computeTotals', () => {
             doneMinutes: 60,
             doneSessions: 1,
             runKm: 0,
+            rideKm: 0,
+        })
+    })
+
+    it('keeps ride distance apart from run distance', () => {
+        const items = [
+            run('2026-11-16', 36, 8000),
+            makeItem({ id: 'ride', category: 'ride', distanceM: 24_900, movingTimeS: 4500 }),
+        ]
+
+        expect(computeTotals(items, '2026-11-16', '2026-11-22')).toEqual({
+            doneMinutes: 111,
+            doneSessions: 2,
+            runKm: 8,
+            rideKm: 24.9,
         })
     })
 
@@ -63,6 +79,7 @@ describe('computeTotals', () => {
             doneMinutes: 0,
             doneSessions: 0,
             runKm: 0,
+            rideKm: 0,
         })
     })
 })
