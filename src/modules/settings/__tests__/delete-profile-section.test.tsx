@@ -74,7 +74,7 @@ describe('DeleteProfileSection', () => {
             'cannot be undone'
         )
         expect(screen.getByTestId('profile-delete-description')).toHaveTextContent(
-            'profile, goals, races'
+            'profile, goals, events'
         )
         expect(mocks.mutateAsync).not.toHaveBeenCalled()
     })

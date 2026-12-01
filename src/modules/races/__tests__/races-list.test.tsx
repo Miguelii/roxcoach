@@ -37,9 +37,9 @@ describe('RacesList', () => {
     it('shows the empty state with the New race button', () => {
         setup([])
         expect(screen.getByTestId('races-empty')).toHaveTextContent(
-            'No races yet. Add one so your coach knows your goal.'
+            'No events yet. Add one so your coach knows your goal.'
         )
-        expect(screen.getByTestId('race-new')).toHaveTextContent('New race')
+        expect(screen.getByTestId('race-new')).toHaveTextContent('New event')
         expect(screen.queryByTestId('races-history')).not.toBeInTheDocument()
     })
 
@@ -96,7 +96,7 @@ describe('RacesList', () => {
         setup([])
         fireEvent.click(screen.getByTestId('race-new'))
         fireEvent.change(await screen.findByTestId('race-form-name'), {
-            target: { value: 'Unsaved race' },
+            target: { value: 'Unsaved event' },
         })
         fireEvent.click(screen.getByTestId('race-form-cancel'))
 
@@ -118,7 +118,7 @@ describe('RacesList', () => {
         const handlers = setup([RUN_RACE, CANCELLED_RACE])
         fireEvent.click(screen.getByTestId('race-cancel-r-run'))
         expect(await screen.findByTestId('race-confirm-dialog-r-run')).toHaveTextContent(
-            'This moves the race to your history.'
+            'This moves the event to your history.'
         )
         fireEvent.click(screen.getByTestId('race-confirm-no-r-run'))
         expect(handlers.onCancel).not.toHaveBeenCalled()
@@ -128,7 +128,7 @@ describe('RacesList', () => {
         await waitFor(() => expect(handlers.onCancel).toHaveBeenCalledWith('r-run'))
         fireEvent.click(screen.getByTestId('race-delete-r-cancelled'))
         expect(await screen.findByTestId('race-confirm-dialog-r-cancelled')).toHaveTextContent(
-            'This permanently removes the race.'
+            'This permanently removes the event.'
         )
         fireEvent.click(screen.getByTestId('race-confirm-yes-r-cancelled'))
         await waitFor(() => expect(handlers.onDelete).toHaveBeenCalledWith('r-cancelled'))

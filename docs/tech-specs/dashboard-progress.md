@@ -387,8 +387,8 @@ copy in the query's `meta.errorMessage` ("Could not load your running progress."
 your strength progress.") and the card is not drawn.
 
 Empty states: no runs in the range ("Upload a run to see your pace"); zones need heart rate
-settings (link to Settings); no race with a distance (the goal tile says "Add a running race to see
-your goal pace", linking to Races); no strength data ("Sync Lyfta to see your progress", linking to
+settings (link to Settings); no race with a distance (the goal tile says "Add a running event to see
+your goal pace", linking to Events); no strength data ("Sync Lyfta to see your progress", linking to
 the Lyfta settings tab). A chart is always drawn when there is data, even with one or two points (a
 dot or a short line); a chart with no data at all becomes an empty state with a way to fill it.
 
@@ -521,7 +521,8 @@ sentence), [architecture.md](architecture.md) (module map and procedures), and t
 ## Race readiness
 
 Design: `docs/tech-specs/2026-11-21-race-readiness-design.md`. Running mode opens with a race
-banner and a readiness card for the next race, Hyrox included.
+banner and a readiness card for the next race, Hyrox included. The athlete reads them as "Next event" and "Ready for
+the event" (see the Events section of [ux-design.md](ux-design.md)).
 
 - **Next race**: `pickNextRace` takes the upcoming races that are Hyrox or running with a distance,
   priority A first, then the earliest date, then the name. It feeds `readiness`, while `goal`

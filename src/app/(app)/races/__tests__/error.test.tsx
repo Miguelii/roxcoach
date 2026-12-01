@@ -10,7 +10,7 @@ describe('RacesError', () => {
     it('toasts fixed copy, never the error message, and renders nothing', () => {
         const { container } = render(<RacesError error={new Error('secret_internal_hash')} />)
 
-        expect(mocks.error).toHaveBeenCalledWith('Could not load your races. Please try again.', {
+        expect(mocks.error).toHaveBeenCalledWith('Could not load your events. Please try again.', {
             id: 'races-error',
         })
         expect(JSON.stringify(mocks.error.mock.calls)).not.toContain('secret_internal_hash')

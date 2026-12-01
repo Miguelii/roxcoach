@@ -80,13 +80,13 @@ export function RaceReadinessCard({ readiness }: Props) {
     return (
         <section
             data-testid="readiness-card"
-            aria-label="Ready for the race"
+            aria-label="Ready for the event"
             className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-700 motion-safe:delay-100"
         >
             <div className="rounded-[var(--radius-surface)] bg-card p-5 shadow-soft md:p-6">
                 <header className="mb-4 space-y-1">
                     <p className="eyebrow text-muted-foreground">Last 4 weeks</p>
-                    <h2 className="display text-2xl">Ready for the race</h2>
+                    <h2 className="display text-2xl">Ready for the event</h2>
                 </header>
                 <div className="divide-y divide-hairline">
                     <ReadinessRow

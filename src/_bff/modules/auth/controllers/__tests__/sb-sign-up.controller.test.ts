@@ -9,7 +9,6 @@ import {
     CreateSbClientError,
     CreateUserError,
     GrantAccessError,
-    InvalidAccessCodeError,
     SignInWithPasswordError,
     SignUpClosedError,
 } from '@/_bff/lib/errors'
@@ -27,7 +26,6 @@ const valid = {
     displayName: 'Ana',
     email: 'ana@example.com',
     password: 'secret-password',
-    accessCode: 'some-code',
 }
 
 const caught = async (promise: Promise<unknown>): Promise<TRPCError> => {
@@ -41,7 +39,6 @@ const caught = async (promise: Promise<unknown>): Promise<TRPCError> => {
 
 const failures = [
     new SignUpClosedError({ cause: 'closed', error_hash: ErrorCode.AUTH_SIGNUP_CLOSED }),
-    new InvalidAccessCodeError({ cause: 'bad', error_hash: ErrorCode.AUTH_SIGNUP_BAD_CODE }),
     new CreateUserError({ cause: 'taken', error_hash: ErrorCode.AUTH_SIGNUP_CREATE_USER_ERR }),
     new GrantAccessError({ cause: 'grant', error_hash: ErrorCode.AUTH_SIGNUP_GRANT_ERR }),
     new SignInWithPasswordError({ cause: 'sign in', error_hash: ErrorCode.AUTH_SIGNUP_SIGN_IN }),
@@ -98,7 +95,6 @@ describe('SB_SIGN_UP_PUBLIC_CONTROLLER', () => {
         ['a bad email', { ...valid, email: 'nope' }],
         ['a 7 character password', { ...valid, password: '1234567' }],
         ['a 73 character password', { ...valid, password: 'a'.repeat(73) }],
-        ['an empty access code', { ...valid, accessCode: '' }],
         ['a blank name', { ...valid, displayName: '   ' }],
         ['a 61 character name', { ...valid, displayName: 'a'.repeat(61) }],
     ])('rejects %s before reaching the service', async (_name, input) => {

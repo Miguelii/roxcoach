@@ -6,6 +6,7 @@ import type { User } from '@supabase/supabase-js'
 import { failureTag } from '@/_bff/lib/tests-utils'
 import { makeFakeDb } from '@/_bff/lib/fake-bd'
 import { getActivity } from '@/_bff/modules/training/services/get-activity.service'
+import type { ProfileDTO } from '@/_bff/modules/athlete/types'
 
 const { createDBServerClientMock } = vi.hoisted(() => ({ createDBServerClientMock: vi.fn() }))
 
@@ -61,6 +62,19 @@ const DB_STRENGTH_SET = {
     rpe: null,
 }
 
+const PROFILE: ProfileDTO = {
+    displayName: 'A',
+    timezone: 'Europe/Lisbon',
+    maxHr: 190,
+    restingHr: 50,
+    hyroxDivision: null,
+    weeklyHoursCap: null,
+    notes: null,
+    dashboardMode: 'run',
+}
+
+const DEPS = { getProfile: () => Effect.succeed(PROFILE) }
+
 describe('getActivity', () => {
     beforeEach(() => {
         createDBServerClientMock.mockReset()
@@ -74,7 +88,7 @@ describe('getActivity', () => {
         ])
         createDBServerClientMock.mockResolvedValue(supabase)
 
-        const result = await Effect.runPromise(getActivity(USER, ID))
+        const result = await Effect.runPromise(getActivity(USER, ID, {}, DEPS))
 
         expect(result?.activity.id).toBe(ID)
         expect(result?.laps).toHaveLength(1)
@@ -126,7 +140,7 @@ describe('getActivity', () => {
         ])
         createDBServerClientMock.mockResolvedValue(supabase)
 
-        const result = await Effect.runPromise(getActivity(USER, ID))
+        const result = await Effect.runPromise(getActivity(USER, ID, {}, DEPS))
 
         expect(result?.strengthComparisons).toEqual([
             {
@@ -156,7 +170,7 @@ describe('getActivity', () => {
         ])
         createDBServerClientMock.mockResolvedValue(supabase)
 
-        const result = await Effect.runPromise(getActivity(USER, ID))
+        const result = await Effect.runPromise(getActivity(USER, ID, {}, DEPS))
 
         expect(result?.strengthComparisons).toEqual([])
         expect(from).toHaveBeenCalledTimes(3)
@@ -171,7 +185,7 @@ describe('getActivity', () => {
         ])
         createDBServerClientMock.mockResolvedValue(supabase)
 
-        const result = await Effect.runPromise(getActivity(USER, ID))
+        const result = await Effect.runPromise(getActivity(USER, ID, {}, DEPS))
 
         expect(result).toBeNull()
         expect(from.mock.calls.map(([table]) => table)).toEqual([
@@ -181,10 +195,43 @@ describe('getActivity', () => {
         ])
     })
 
+    it('reads the activity row with its heart rate and track, the laps, the sets and the profile in one round', async () => {
+        const db = makeFakeDb([
+            {
+                data: {
+                    ...DB_ROW,
+                    category: 'run',
+                    hr_histogram: { v: 1, bins: [[150, 60, 200]] },
+                },
+                error: null,
+            },
+            { data: [], error: null },
+            { data: [], error: null },
+        ])
+        createDBServerClientMock.mockResolvedValue(db.supabase)
+        let requestsWhenProfileStarted = -1
+        const getProfile = () =>
+            Effect.sync(() => {
+                requestsWhenProfileStarted = db.from.mock.calls.length
+                return PROFILE
+            })
+
+        const result = await Effect.runPromise(getActivity(USER, ID, {}, { getProfile }))
+
+        expect(result?.hrZoneBounds).not.toBeNull()
+        expect(db.from).toHaveBeenCalledTimes(3)
+        expect(requestsWhenProfileStarted).toBe(3)
+        const selectCalls: unknown[][] = db.chains[0]?.select.mock.calls ?? []
+        const columns = String(selectCalls[0]?.[0])
+        expect(columns).toContain('hr_series')
+        expect(columns).toContain('hr_histogram')
+        expect(columns).toContain('track')
+    })
+
     it('fails with CreateSbClientError when the client cannot be created', async () => {
         createDBServerClientMock.mockRejectedValue(new Error('no cookies'))
 
-        const exit = await Effect.runPromiseExit(getActivity(USER, ID))
+        const exit = await Effect.runPromiseExit(getActivity(USER, ID, {}, DEPS))
 
         expect(failureTag(exit)).toBe('CreateSbClientError')
     })
@@ -192,11 +239,11 @@ describe('getActivity', () => {
     it('fails with ActivityQueryError when the activity or the laps read fails', async () => {
         const activityFails = makeFakeDb([new Error('boom')])
         createDBServerClientMock.mockResolvedValue(activityFails.supabase)
-        const first = await Effect.runPromiseExit(getActivity(USER, ID))
+        const first = await Effect.runPromiseExit(getActivity(USER, ID, {}, DEPS))
 
         const lapsFail = makeFakeDb([{ data: DB_ROW, error: null }, new Error('boom')])
         createDBServerClientMock.mockResolvedValue(lapsFail.supabase)
-        const second = await Effect.runPromiseExit(getActivity(USER, ID))
+        const second = await Effect.runPromiseExit(getActivity(USER, ID, {}, DEPS))
 
         const setsFail = makeFakeDb([
             { data: DB_ROW, error: null },
@@ -204,7 +251,7 @@ describe('getActivity', () => {
             new Error('boom'),
         ])
         createDBServerClientMock.mockResolvedValue(setsFail.supabase)
-        const third = await Effect.runPromiseExit(getActivity(USER, ID))
+        const third = await Effect.runPromiseExit(getActivity(USER, ID, {}, DEPS))
 
         expect(failureTag(first)).toBe('ActivityQueryError')
         expect(failureTag(second)).toBe('ActivityQueryError')

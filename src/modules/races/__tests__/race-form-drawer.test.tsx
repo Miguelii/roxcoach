@@ -48,7 +48,7 @@ describe('RaceFormDrawer', () => {
             })
         ).not.toThrow()
         expect(screen.queryByTestId('race-form-distance')).not.toBeInTheDocument()
-        expect(screen.getByTestId('race-form-submit')).toHaveTextContent('Add race')
+        expect(screen.getByTestId('race-form-submit')).toHaveTextContent('Add event')
     })
 
     it('shows division only while the selected type is Hyrox', async () => {
@@ -99,7 +99,7 @@ describe('RaceFormDrawer', () => {
         expect(screen.getByTestId('race-form-distance')).toHaveValue('10')
         expect(screen.getByTestId('race-form-goal')).toHaveValue('40:00')
         expect(screen.queryByTestId('race-form-division')).not.toBeInTheDocument()
-        expect(screen.getByTestId('race-form-submit')).toHaveTextContent('Save race')
+        expect(screen.getByTestId('race-form-submit')).toHaveTextContent('Save event')
     })
 
     it('uses a bottom sheet on mobile', () => {

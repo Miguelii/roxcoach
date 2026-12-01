@@ -11,7 +11,6 @@ const input = {
     displayName: 'Ana Silva',
     email: 'ana.silva@example.com',
     password: 'secret-password',
-    accessCode: CODE,
 }
 
 const createUser = vi.fn()
@@ -68,10 +67,6 @@ describe('sbSignUp', () => {
         expect(deleteUser).not.toHaveBeenCalled()
     })
 
-    it('trims the access code the user typed', async () => {
-        expect(failureTag(await run({ accessCode: `  ${CODE} ` }))).toBeNull()
-    })
-
     it('trims the display name', async () => {
         await run({ displayName: '  Ana Silva  ' })
 
@@ -86,15 +81,6 @@ describe('sbSignUp', () => {
 
         expect(failureTag(exit)).toBe('SignUpClosedError')
         expect(createAdminClient).not.toHaveBeenCalled()
-        expect(createUser).not.toHaveBeenCalled()
-    })
-
-    it('fails with InvalidAccessCodeError and makes no Supabase call for a bad code', async () => {
-        const exit = await run({ accessCode: 'wrong-code-wrong-code' })
-
-        expect(failureTag(exit)).toBe('InvalidAccessCodeError')
-        expect(createAdminClient).not.toHaveBeenCalled()
-        expect(createServerClient).not.toHaveBeenCalled()
         expect(createUser).not.toHaveBeenCalled()
     })
 

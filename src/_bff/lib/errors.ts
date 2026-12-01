@@ -15,9 +15,10 @@ export class SignInWithPasswordError extends Data.TaggedError(
 export class AccessDeniedError extends Data.TaggedError('AccessDeniedError')<ServiceErrorFields> {}
 export class LogoutError extends Data.TaggedError('LogoutError')<ServiceErrorFields> {}
 export class SignUpClosedError extends Data.TaggedError('SignUpClosedError')<ServiceErrorFields> {}
-export class InvalidAccessCodeError extends Data.TaggedError(
-    'InvalidAccessCodeError'
-)<ServiceErrorFields> {}
+// Access code disabled: sign-up is open while NEXT_SIGNUP_ACCESS_CODE is set. Uncomment to require it.
+// export class InvalidAccessCodeError extends Data.TaggedError(
+//     'InvalidAccessCodeError'
+// )<ServiceErrorFields> {}
 export class CreateUserError extends Data.TaggedError('CreateUserError')<ServiceErrorFields> {}
 export class GrantAccessError extends Data.TaggedError('GrantAccessError')<ServiceErrorFields> {}
 

@@ -33,13 +33,12 @@ let queryClient: QueryClient
 const render = (ui: ReactElement) =>
     rtlRender(<QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>)
 
-const GENERIC_ERROR = 'Could not create your account. Check your details and access code.'
+const GENERIC_ERROR = 'Could not create your account. Check your details.'
 
-const fill = (email: string, password: string, accessCode: string) => {
+const fill = (email: string, password: string) => {
     fireEvent.change(screen.getByTestId('signup-name'), { target: { value: 'Ana Silva' } })
     fireEvent.change(screen.getByTestId('signup-email'), { target: { value: email } })
     fireEvent.change(screen.getByTestId('signup-password'), { target: { value: password } })
-    fireEvent.change(screen.getByTestId('signup-access-code'), { target: { value: accessCode } })
 }
 
 const submit = () => fireEvent.click(screen.getByTestId('signup-submit'))
@@ -50,7 +49,7 @@ describe('SignupCard', () => {
         queryClient = new QueryClient()
     })
 
-    it('renders the three fields with the right autocomplete and a link to sign in', () => {
+    it('renders name, email and password, no access code, and a link to sign in', () => {
         render(<SignupCard />)
 
         expect(screen.getByTestId('signup-card')).toBeInTheDocument()
@@ -58,9 +57,7 @@ describe('SignupCard', () => {
             'autocomplete',
             'new-password'
         )
-        expect(screen.getByTestId('signup-access-code')).toHaveAttribute('autocomplete', 'off')
-        // The access code is always visible; the password is hidden until the eye is toggled.
-        expect(screen.getByTestId('signup-access-code')).not.toHaveAttribute('type', 'password')
+        expect(screen.queryByTestId('signup-access-code')).toBeNull()
         expect(screen.getByTestId('signup-password')).toHaveAttribute('type', 'password')
         expect(screen.getByTestId('signup-login-link')).toHaveAttribute('href', '/login')
         expect(screen.queryByTestId('signup-error')).not.toBeInTheDocument()
@@ -85,13 +82,12 @@ describe('SignupCard', () => {
         })
         expect(screen.getByTestId('signup-email-error')).toBeInTheDocument()
         expect(screen.getByTestId('signup-password-error')).toBeInTheDocument()
-        expect(screen.getByTestId('signup-access-code-error')).toBeInTheDocument()
         expect(mocks.mutateAsync).not.toHaveBeenCalled()
     })
 
     it('rejects a password shorter than 8 characters', async () => {
         render(<SignupCard />)
-        fill('ana@example.com', '1234567', 'some-code')
+        fill('ana@example.com', '1234567')
         submit()
 
         await waitFor(() => {
@@ -107,7 +103,7 @@ describe('SignupCard', () => {
         const clearSpy = vi.spyOn(queryClient, 'clear')
         mocks.mutateAsync.mockRejectedValue(failure)
         render(<SignupCard />)
-        fill('ana@example.com', 'secret-password', 'some-code')
+        fill('ana@example.com', 'secret-password')
         submit()
 
         await waitFor(() => {
@@ -123,7 +119,7 @@ describe('SignupCard', () => {
         const clearSpy = vi.spyOn(queryClient, 'clear')
         mocks.mutateAsync.mockResolvedValue({ status: 200 })
         render(<SignupCard />)
-        fill('ana@example.com', 'secret-password', 'some-code')
+        fill('ana@example.com', 'secret-password')
         submit()
 
         await waitFor(() => {
@@ -133,7 +129,6 @@ describe('SignupCard', () => {
             displayName: 'Ana Silva',
             email: 'ana@example.com',
             password: 'secret-password',
-            accessCode: 'SOME-CODE',
         })
         expect(mocks.refresh).toHaveBeenCalledTimes(1)
         expect(clearSpy.mock.invocationCallOrder[0]).toBeLessThan(
@@ -141,27 +136,10 @@ describe('SignupCard', () => {
         )
     })
 
-    it('writes the access code in capitals', async () => {
-        mocks.mutateAsync.mockResolvedValue({ status: 200 })
-        render(<SignupCard />)
-        fill('ana@example.com', 'secret-password', 'miguelinr1')
-
-        expect(screen.getByTestId('signup-access-code')).toHaveValue('MIGUELINR1')
-        submit()
-        await waitFor(() => {
-            expect(mocks.mutateAsync).toHaveBeenCalledWith({
-                displayName: 'Ana Silva',
-                email: 'ana@example.com',
-                password: 'secret-password',
-                accessCode: 'MIGUELINR1',
-            })
-        })
-    })
-
     it('disables the submit button while the request is pending', async () => {
         mocks.mutateAsync.mockReturnValue(new Promise(() => {}))
         render(<SignupCard />)
-        fill('ana@example.com', 'secret-password', 'some-code')
+        fill('ana@example.com', 'secret-password')
         expect(screen.getByTestId('signup-submit')).toBeEnabled()
         submit()
 

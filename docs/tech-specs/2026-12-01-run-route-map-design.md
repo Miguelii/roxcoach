@@ -104,8 +104,8 @@ A new nullable `jsonb` column, same pattern as `activities.hr_series` (`0027`):
 - Written for every activity with category `run` (other categories store `null`). Empty `points`
   means computed with no usable samples. A run with fewer than two positioned points still gets a
   track (for the chart), and the page shows no map for it.
-- Not selected by any query except `getActivity` for a run (and the backfill, which only reads
-  whether it is null). The coach path (`withHeartRate: false`) does not read it.
+- Not selected by any query except `getActivity` (the detail row, `selectActivityDetail`, used for
+  runs and rides) and the backfill, which only reads whether it is null. The coach path (`withHeartRate: false`) does not read it.
 - RLS: the existing `activities` policies cover it. The column is never logged.
 
 ### Zepp route format

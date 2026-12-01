@@ -40,7 +40,7 @@ function RaceChip({ race, touch }: RaceProps) {
         >
             <IconFlag
                 className={cn('size-3 shrink-0', touch && 'max-md:size-4')}
-                aria-label="Race"
+                aria-label="Event"
             />
             <span className="truncate">{race.name}</span>
             <span

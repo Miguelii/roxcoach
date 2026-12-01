@@ -212,7 +212,7 @@ Database side: [database.md](database.md).
 | `NEXT_SUPABASE_PUBLISHABLE_KEY`  | server | session-bound client                                                                                   |
 | `NEXT_SUPABASE_SERVICE_ROLE_KEY` | server | admin work                                                                                             |
 | `NEXT_GEMINI_API_KEY`            | server | coach (Gemini)                                                                                         |
-| `NEXT_SIGNUP_ACCESS_CODE`        | server | `/signup` access code, optional (unset closes sign-up), any length                                     |
+| `NEXT_SIGNUP_ACCESS_CODE`        | server | `/signup` switch, optional (unset closes sign-up); the code itself is not checked for now              |
 | `NEXT_LYFTA_ENCRYPTION_KEY`      | server | Lyfta API key encryption                                                                               |
 | `NEXT_ZEPP_ENCRYPTION_KEY`       | server | Zepp app token encryption                                                                              |
 | `NEXT_BUILD_ID`                  | server | install prompt build check, optional (falls back to `VERCEL_GIT_COMMIT_SHA`)                           |

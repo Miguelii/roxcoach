@@ -21,8 +21,8 @@ import { useTRPC } from '@/lib/trpc'
 import { useSignupForm, type SignupValues } from '@/modules/auth/use-signup-form'
 
 // The only failure copy the UI ever shows. The server message is an internal code and is never
-// rendered, so a bad code, a taken email and a failed grant look identical.
-const SIGNUP_ERROR_COPY = 'Could not create your account. Check your details and access code.'
+// rendered, so a taken email and a failed grant look identical.
+const SIGNUP_ERROR_COPY = 'Could not create your account. Check your details.'
 
 export function SignupCard() {
     const trpc = useTRPC()
@@ -107,6 +107,7 @@ export function SignupCard() {
                             </FormItem>
                         )}
                     />
+                    {/* Access code disabled: sign-up is open while NEXT_SIGNUP_ACCESS_CODE is set. Uncomment to require it.
                     <FormField
                         control={form.control}
                         name="accessCode"
@@ -127,6 +128,7 @@ export function SignupCard() {
                             </FormItem>
                         )}
                     />
+                    */}
 
                     <Button
                         data-testid="signup-submit"

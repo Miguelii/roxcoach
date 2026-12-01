@@ -102,7 +102,7 @@ describe('AppShell navigation', () => {
         const desktopNav = screen.getByTestId('nav-desktop')
         expect(desktopNav).toHaveTextContent('Dashboard')
         expect(desktopNav).toHaveTextContent('Calendar')
-        expect(desktopNav).toHaveTextContent('Races')
+        expect(desktopNav).toHaveTextContent('Events')
         expect(desktopNav).toHaveTextContent('Settings')
 
         expect(screen.getByTestId('nav-logs')).toHaveAttribute('href', '/logs')
@@ -112,7 +112,7 @@ describe('AppShell navigation', () => {
         expect(mobileNav).not.toHaveTextContent('Logs')
         expect(mobileNav).toHaveTextContent('Dashboard')
         expect(mobileNav).toHaveTextContent('Calendar')
-        expect(mobileNav).toHaveTextContent('Races')
+        expect(mobileNav).toHaveTextContent('Events')
         expect(mobileNav).toHaveTextContent('Settings')
     })
 

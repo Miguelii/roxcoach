@@ -5,6 +5,14 @@ correct code creates the account and grants Roxcoach access automatically, so no
 `db/seed/grant-access.sql` by hand for new users. It is the same grant as that script, called from
 the app.
 
+> **Access code disabled (2026-12-01).** The code check and the "Access code" field are commented
+> out (search for "Access code disabled"). While `NEXT_SIGNUP_ACCESS_CODE` is set, anyone who
+> reaches `/signup` gets an account with Roxcoach access; its value is not compared. Unset still
+> closes sign-up (404). The form has three fields (name, email, password), the failure copy is
+> "Could not create your account. Check your details.", and the login link reads "New to
+> Roxcoach? Create an account". `InvalidAccessCodeError` is commented out with the check;
+> `isValidAccessCode` and its test stay so the check can be turned back on by uncommenting.
+
 ## Goals and non-goals
 
 - Goal: self-service onboarding for people the owner gave the access code to. One page, three

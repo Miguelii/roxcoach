@@ -44,7 +44,7 @@ function RacePanelItem({ race }: RaceProps) {
             className="block rounded-2xl bg-tone-soft p-4 text-tone-deep transition hover:brightness-95"
         >
             <div className="flex items-center gap-2 text-xs font-semibold uppercase">
-                <IconFlag className="size-4" /> Race
+                <IconFlag className="size-4" /> Event
                 <span data-testid={`day-panel-race-${race.id}-priority`}>
                     Priority {race.priority}
                 </span>
@@ -112,7 +112,7 @@ export function DayPanel({ date, items, onClose }: Props) {
                     ))}
                     {items.length === 0 && (
                         <p className="rounded-2xl border border-dashed border-hairline-strong p-4 text-sm text-muted-foreground">
-                            Rest day. Uploaded activities and races show up here.
+                            Rest day. Uploaded activities and events show up here.
                         </p>
                     )}
                 </div>

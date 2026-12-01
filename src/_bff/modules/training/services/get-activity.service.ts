@@ -1,7 +1,7 @@
 import 'server-only'
 
 import type { User } from '@supabase/supabase-js'
-import { Effect } from 'effect'
+import { Effect, Result } from 'effect'
 import { zoneBoundsBpm, type HrZoneBounds } from '@/_bff/core/constants/hr-zones.constants'
 import { createDBServerClient } from '@/_bff/core/db'
 import { ErrorCode } from '@/_bff/lib/error-codes'
@@ -12,10 +12,8 @@ import { STRENGTH_COMPARISON_HISTORY, storesTrack } from '@/_bff/core/constants/
 import { buildStrengthComparison } from '@/_bff/modules/training/helpers/build-strength-comparison.helper'
 import {
     selectActivityById,
-    selectHrHistogram,
-    selectHrSeries,
+    selectActivityDetail,
     selectStrengthWorkoutsBefore,
-    selectTrack,
 } from '@/_bff/modules/training/repositories/activities.repository'
 import { selectLaps } from '@/_bff/modules/training/repositories/activity-laps.repository'
 import {
@@ -35,9 +33,11 @@ const defaultDeps: GetActivityDeps = { getProfile }
 
 // Runs as the signed-in user (publishable key). Returns null when the activity does not exist, is
 // soft-deleted or belongs to someone else.
-// The activity, its laps and its sets are read in one parallel round-trip: laps and sets are
-// filtered by `user_id` too, so reading them before the activity is confirmed leaks nothing, and on
-// a miss they are simply discarded.
+// Everything the page needs is read in one parallel round-trip: the activity row with its heart rate
+// series, histogram and track, its laps, its sets and the profile (for the zones). Every read is
+// filtered by `user_id`, so reading before the activity is confirmed leaks nothing; on a miss, or
+// when the category does not use a value, it is simply discarded. A failed profile read only fails
+// the request when the activity has heart rate to put in zones.
 export const getActivity = Effect.fn('getActivity')(function* (
     user: User,
     id: string,
@@ -50,15 +50,26 @@ export const getActivity = Effect.fn('getActivity')(function* (
             new CreateSbClientError({ cause, error_hash: ErrorCode.TRAINING_SB_CLIENT }),
     })
 
-    const [activity, laps, strengthSets] = yield* Effect.all(
+    const withHeartRate = options.withHeartRate !== false
+    const [detail, laps, strengthSets, profile] = yield* Effect.all(
         [
-            selectActivityById(supabase, user.id, id),
+            withHeartRate
+                ? selectActivityDetail(supabase, user.id, id)
+                : selectActivityById(supabase, user.id, id).pipe(
+                      Effect.map((activity) =>
+                          activity === null
+                              ? null
+                              : { activity, hrSeries: null, hrHistogram: null, track: null }
+                      )
+                  ),
             selectLaps(supabase, user.id, id),
             selectStrengthSets(supabase, user.id, id),
+            withHeartRate ? Effect.result(deps.getProfile(user)) : Effect.succeed(null),
         ],
-        { concurrency: 3 }
+        { concurrency: 'unbounded' }
     )
-    if (activity === null) return null
+    if (detail === null) return null
+    const { activity } = detail
 
     // A strength workout is compared with the athlete's earlier ones, exercise by exercise.
     let strengthComparisons: ExerciseComparisonDTO[] = []
@@ -93,33 +104,27 @@ export const getActivity = Effect.fn('getActivity')(function* (
         })
     }
 
-    // A free activity reads its series (chart and zones, stationary time included); a run or a ride
-    // reads its histogram (zones from moving time, which Zepp imports have too). The rest read neither.
+    // A free activity uses its series (chart and zones, stationary time included); a run or a ride
+    // uses its histogram (zones from moving time, which Zepp imports have too) and its track (map and
+    // chart). The rest use none of them.
     let hrSeries: HrSeriesDTO | null = null
     let hrHistogram: HrHistogram | null = null
     let track: TrackDTO | null = null
     let hasHeartRate = false
-    if (options.withHeartRate !== false && activity.category === 'other') {
-        const stored = yield* selectHrSeries(supabase, user.id, id)
-        if (stored !== null) {
-            hrSeries = { stepS: stored.step_s, points: stored.points }
-            hasHeartRate = stored.points.length > 0
-        }
+    if (activity.category === 'other' && detail.hrSeries !== null) {
+        hrSeries = { stepS: detail.hrSeries.step_s, points: detail.hrSeries.points }
+        hasHeartRate = detail.hrSeries.points.length > 0
     }
-    // A run or a ride also reads its track (map and chart), in parallel with the histogram.
-    if (options.withHeartRate !== false && storesTrack(activity.category)) {
-        const [histogram, stored] = yield* Effect.all(
-            [selectHrHistogram(supabase, user.id, id), selectTrack(supabase, user.id, id)],
-            { concurrency: 2 }
-        )
-        hrHistogram = histogram
+    if (storesTrack(activity.category)) {
+        hrHistogram = detail.hrHistogram
         hasHeartRate = (hrHistogram?.bins.length ?? 0) > 0
-        if (stored !== null) track = { stepS: stored.step_s, points: stored.points }
+        if (detail.track !== null)
+            track = { stepS: detail.track.step_s, points: detail.track.points }
     }
     let hrZoneBounds: HrZoneBounds[] | null = null
-    if (hasHeartRate) {
-        const profile = yield* deps.getProfile(user)
-        hrZoneBounds = zoneBoundsBpm(profile)
+    if (hasHeartRate && profile !== null) {
+        if (Result.isFailure(profile)) return yield* Effect.fail(profile.failure)
+        hrZoneBounds = zoneBoundsBpm(profile.success)
     }
 
     return {

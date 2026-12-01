@@ -66,10 +66,9 @@ const HISTOGRAM = { v: 1, bins: [[150, 60, 200]] }
 
 const setupRun = (histogram: typeof HISTOGRAM | null) => {
     const db = makeFakeDb([
-        { data: { ...DB_ROW, category: 'run' }, error: null },
+        { data: { ...DB_ROW, category: 'run', hr_histogram: histogram }, error: null },
         { data: [], error: null },
         { data: [], error: null },
-        { data: { hr_histogram: histogram }, error: null },
     ])
     createDBServerClientMock.mockResolvedValue(db.supabase)
     const getProfile = vi.fn(() => Effect.succeed(PROFILE))
@@ -89,17 +88,17 @@ describe('getActivity run heart rate', () => {
         expect(result?.hrHistogram).toEqual(HISTOGRAM)
         expect(result?.hrSeries).toBeNull()
         expect(result?.hrZoneBounds).toEqual(zoneBoundsBpm({ maxHr: 190, restingHr: 50 }))
-        expect(db.chains[3]?.eq).toHaveBeenCalledWith('user_id', 'user-1')
+        expect(db.from).toHaveBeenCalledTimes(3)
+        expect(db.chains[0]?.eq).toHaveBeenCalledWith('user_id', 'user-1')
     })
 
-    it('does not read the profile for a histogram without bins', async () => {
+    it('returns no zone bounds for a histogram without bins', async () => {
         const { getProfile } = setupRun({ v: 1, bins: [] })
 
         const result = await Effect.runPromise(getActivity(USER, ID, {}, { getProfile }))
 
         expect(result?.hrHistogram).toEqual({ v: 1, bins: [] })
         expect(result?.hrZoneBounds).toBeNull()
-        expect(getProfile).not.toHaveBeenCalled()
     })
 
     it('returns a null histogram when none is stored', async () => {
@@ -135,10 +134,9 @@ describe('getActivity heart rate', () => {
         profile: ProfileDTO = PROFILE
     ) => {
         const db = makeFakeDb([
-            { data: { ...DB_ROW, category }, error: null },
+            { data: { ...DB_ROW, category, hr_series: series }, error: null },
             { data: [], error: null },
             { data: [], error: null },
-            { data: { hr_series: series }, error: null },
         ])
         createDBServerClientMock.mockResolvedValue(db.supabase)
         const getProfile = vi.fn(() => Effect.succeed(profile))
@@ -153,8 +151,9 @@ describe('getActivity heart rate', () => {
         expect(result?.hrSeries).toEqual({ stepS: 5, points: SERIES.points })
         expect(result?.hrHistogram).toBeNull()
         expect(result?.hrZoneBounds).toEqual(zoneBoundsBpm({ maxHr: 190, restingHr: 50 }))
-        expect(db.chains[3]?.eq).toHaveBeenCalledWith('user_id', 'user-1')
-        expect(db.chains[3]?.eq).toHaveBeenCalledWith('id', ID)
+        expect(db.from).toHaveBeenCalledTimes(3)
+        expect(db.chains[0]?.eq).toHaveBeenCalledWith('user_id', 'user-1')
+        expect(db.chains[0]?.eq).toHaveBeenCalledWith('id', ID)
     })
 
     it('returns null bounds when the profile lacks heart rates', async () => {
@@ -166,14 +165,13 @@ describe('getActivity heart rate', () => {
         expect(result?.hrZoneBounds).toBeNull()
     })
 
-    it('does not read the profile for an empty series', async () => {
+    it('returns no zone bounds for an empty series', async () => {
         const { getProfile } = setup('other', { v: 1, step_s: 5, points: [] })
 
         const result = await Effect.runPromise(getActivity(USER, ID, {}, { getProfile }))
 
         expect(result?.hrSeries?.points).toEqual([])
         expect(result?.hrZoneBounds).toBeNull()
-        expect(getProfile).not.toHaveBeenCalled()
     })
 
     it('returns a null series when none is stored', async () => {
@@ -185,7 +183,7 @@ describe('getActivity heart rate', () => {
         expect(result?.hrZoneBounds).toBeNull()
     })
 
-    it('returns nulls for a hyrox activity without reading heart rate or the profile', async () => {
+    it('returns no heart rate for a hyrox activity', async () => {
         const { db, getProfile } = setup('hyrox', SERIES)
 
         const result = await Effect.runPromise(getActivity(USER, ID, {}, { getProfile }))
@@ -194,7 +192,6 @@ describe('getActivity heart rate', () => {
         expect(result?.hrHistogram).toBeNull()
         expect(result?.hrZoneBounds).toBeNull()
         expect(db.from).toHaveBeenCalledTimes(3)
-        expect(getProfile).not.toHaveBeenCalled()
     })
 
     it('skips heart rate when withHeartRate is false', async () => {
@@ -222,19 +219,16 @@ describe('getActivity heart rate', () => {
         expect(failureTag(exit)).toBe('ProfileQueryError')
     })
 
-    it('fails with ActivityQueryError when the series read fails', async () => {
-        const db = makeFakeDb([
-            { data: { ...DB_ROW, category: 'other' }, error: null },
-            { data: [], error: null },
-            { data: [], error: null },
-            new Error('boom'),
-        ])
-        createDBServerClientMock.mockResolvedValue(db.supabase)
+    it('ignores a failed profile read when no heart rate needs zones', async () => {
+        setup('hyrox', SERIES)
+        const getProfile = () =>
+            Effect.fail(
+                new ProfileQueryError({ cause: 'x', error_hash: ErrorCode.ATHLETE_PROFILE_SELECT })
+            )
 
-        const exit = await Effect.runPromiseExit(
-            getActivity(USER, ID, {}, { getProfile: () => Effect.succeed(PROFILE) })
-        )
+        const result = await Effect.runPromise(getActivity(USER, ID, {}, { getProfile }))
 
-        expect(failureTag(exit)).toBe('ActivityQueryError')
+        expect(result?.activity.id).toBe(ID)
+        expect(result?.hrZoneBounds).toBeNull()
     })
 })

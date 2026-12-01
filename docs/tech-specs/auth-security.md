@@ -88,7 +88,8 @@ The login form follows BrewStock's form pattern and visual style (see
 `/signup` (email, password, access code) creates an account and grants access in one step. It is
 specified in [signup-access-code.md](signup-access-code.md): the code check, the admin
 `createUser`, `roxcoach.grant_access`, the cleanup on failure, the generic failure and the
-`NEXT_SIGNUP_ACCESS_CODE` env var (unset means closed).
+`NEXT_SIGNUP_ACCESS_CODE` env var (unset means closed). The access code check is disabled for now:
+while the variable is set, sign-up is open to anyone (see the note at the top of that spec).
 
 ## Session and proxy
 

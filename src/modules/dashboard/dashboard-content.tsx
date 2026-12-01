@@ -5,6 +5,7 @@ import type { DashboardMode } from '@/_bff/core/constants/athlete.constants'
 import type { ProgressRange } from '@/_bff/core/constants/progress.constants'
 import type { ProfileDTO } from '@/_bff/modules/athlete/types'
 import { ActivityActions } from '@/components/activity-actions'
+import { Skeleton } from '@/components/ui/skeleton'
 import { DashboardControls } from '@/modules/dashboard/dashboard-controls'
 import { LOADING_DASHBOARD_MODE } from '@/modules/dashboard/constants'
 import { RunProgress } from '@/modules/dashboard/progress/run-progress'
@@ -13,6 +14,7 @@ import { StrengthProgress } from '@/modules/dashboard/progress/strength-progress
 import { StrengthProgressLoading } from '@/modules/dashboard/progress/strength-progress-view'
 import { useDashboardMode } from '@/modules/dashboard/use-dashboard-mode'
 import { useProgressRange } from '@/modules/dashboard/use-progress-range'
+import { greetingFor, hourIn } from '@/modules/dashboard/utils'
 import { WeekStrip } from '@/modules/dashboard/week-strip'
 import { WeekStripLoading } from '@/modules/dashboard/week-strip-view'
 import { WeeklyGoalsCard } from '@/modules/dashboard/weekly-goals-card'
@@ -32,6 +34,8 @@ type BodyProps = {
 }
 
 type HeaderProps = {
+    profile: ProfileDTO | null | undefined
+    loading: boolean
     range: ProgressRange
     onRangeChange: (range: ProgressRange) => void
 }
@@ -44,7 +48,12 @@ export function DashboardContent({ initialProfile, loadingMode = LOADING_DASHBOA
 
     return (
         <div data-testid="dashboard-content" aria-busy={!data} className="space-y-6">
-            <DashboardHeader range={range} onRangeChange={(next) => void setRange(next)} />
+            <DashboardHeader
+                profile={data}
+                loading={!data && !failed}
+                range={range}
+                onRangeChange={(next) => void setRange(next)}
+            />
             {data ? (
                 <DashboardBody profile={data} range={range} />
             ) : failed ? null : (
@@ -58,13 +67,27 @@ export function DashboardContent({ initialProfile, loadingMode = LOADING_DASHBOA
     )
 }
 
-function DashboardHeader({ range, onRangeChange }: HeaderProps) {
+function DashboardHeader({ profile, loading, range, onRangeChange }: HeaderProps) {
     return (
         <header className="space-y-4">
             <div className="space-y-2">
-                <h1 data-testid="dashboard-title" className="display text-4xl">
-                    Progress
-                </h1>
+                {loading ? (
+                    <Skeleton
+                        data-testid="dashboard-title-loading"
+                        className="h-10 w-72 max-w-full"
+                    />
+                ) : (
+                    // The hour can roll over between the server render and hydration.
+                    <h1
+                        data-testid="dashboard-title"
+                        className="display text-4xl"
+                        suppressHydrationWarning
+                    >
+                        {profile
+                            ? greetingFor(profile.displayName, hourIn(profile.timezone))
+                            : 'Hello'}
+                    </h1>
+                )}
                 <p className="max-w-[65ch] text-sm text-muted-foreground">
                     A clear view of your recent training and how it is building over time.
                 </p>

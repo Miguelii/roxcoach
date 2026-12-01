@@ -126,10 +126,11 @@ in manual-upload.md and dashboard-progress.md is updated to say so.
   the athlete module's profile service (the way `getRunProgress` does it). Only read when
   `hrSeries` has points. Null when the profile lacks `max_hr` or `resting_hr`.
 
-The series is read by its own repository function (`selectHrSeries`) after the activity, only when
-it is an `other` activity, so runs and every other category pay no extra read and
-`selectActivityById` and the calendar rows keep their columns. A failure to read the profile is not swallowed: it fails the request like any other read in
-the service, and the controller maps `ProfileQueryError` to `INTERNAL_SERVER_ERROR`.
+The series comes with the activity row in the same query (`selectActivityDetail`, since 2026-12-01;
+it was a separate `selectHrSeries` read after the activity) and is used only for an `other`
+activity. `selectActivityById` and the calendar rows keep their columns. A failure to read the
+profile fails the request when the series has points (the controller maps `ProfileQueryError` to
+`INTERNAL_SERVER_ERROR`); the profile is read in parallel, so its failure is ignored otherwise.
 
 The coach's `getActivity` tool never sends the series to the model, so it calls the service with
 `withHeartRate: false` and skips both reads.
@@ -235,7 +236,7 @@ section, below the pace and heart rate charts.
   measure. Approaches considered: the series (rejected, Zepp runs have none and it counts stopped
   time) and the histogram (chosen).
 - `training.getActivity` also returns `hrHistogram: HrHistogram | null` for category `run` (null for
-  every other category), read by `selectHrHistogram` after the activity, and `hrZoneBounds` when the
+  every other category), read with the activity row (`selectActivityDetail`, it was `selectHrHistogram` after the activity), and `hrZoneBounds` when the
   histogram has bins. `withHeartRate: false` skips both, as for the series.
 - Time per zone from the histogram: each bin adds its `time_s` to the zone of its bpm
   (`timeInZonesFromHistogram`); shares are of the histogram's total time.

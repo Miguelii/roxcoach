@@ -21,7 +21,7 @@ export function RacesView() {
             {},
             {
                 staleTime: RACES_QUERY_STALE_TIME,
-                meta: { errorMessage: 'Could not load your races.' },
+                meta: { errorMessage: 'Could not load your events.' },
             }
         )
     )

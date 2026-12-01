@@ -70,9 +70,9 @@ function RaceFormBody({
                 noValidate
             >
                 <DrawerFormLayout
-                    title={mode === 'create' ? 'New race' : 'Edit race'}
-                    description="Set the race date, goal time and priority so your coach knows your goal."
-                    closeLabel="Close race form"
+                    title={mode === 'create' ? 'New event' : 'Edit event'}
+                    description="Set the event date, goal time and priority so your coach knows your goal."
+                    closeLabel="Close event form"
                     closeTestId="race-form-close"
                     cancelTestId="race-form-cancel"
                     closeDisabled={form.formState.isSubmitting}
@@ -86,7 +86,7 @@ function RaceFormBody({
                             {form.formState.isSubmitting ? (
                                 <Loader2Icon className="animate-spin" />
                             ) : null}
-                            {mode === 'create' ? 'Add race' : 'Save race'}
+                            {mode === 'create' ? 'Add event' : 'Save event'}
                         </Button>
                     }
                 >

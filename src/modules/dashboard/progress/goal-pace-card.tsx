@@ -32,7 +32,7 @@ export function GoalPaceCard({ goal, deltaSecPerKm }: Props) {
                 <p className="eyebrow text-muted-foreground">Goal pace</p>
                 {goal === null ? (
                     <Link data-testid="goal-pace-empty" href="/races" className="text-sm underline">
-                        Add a running race to see your goal pace
+                        Add a running event to see your goal pace
                     </Link>
                 ) : (
                     <>

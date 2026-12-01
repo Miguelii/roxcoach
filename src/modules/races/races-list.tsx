@@ -91,13 +91,13 @@ export function RacesList({
                     onClick={() => open({ kind: 'create' })}
                 >
                     <PlusIcon />
-                    New race
+                    New event
                 </Button>
             </div>
 
             {races.length === 0 ? (
                 <p data-testid="races-empty" className="text-sm text-muted-foreground">
-                    No races yet. Add one so your coach knows your goal.
+                    No events yet. Add one so your coach knows your goal.
                 </p>
             ) : null}
 

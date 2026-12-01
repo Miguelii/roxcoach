@@ -39,11 +39,11 @@ export function RaceConfirmationDialog({ race, action, open, onOpenChange, onCon
             title={deleting ? `Delete ${race.name}?` : `Cancel ${race.name}?`}
             description={
                 deleting
-                    ? 'This permanently removes the race. Your coach will no longer see it. This cannot be undone.'
-                    : 'This moves the race to your history. It will not be deleted.'
+                    ? 'This permanently removes the event. Your coach will no longer see it. This cannot be undone.'
+                    : 'This moves the event to your history. It will not be deleted.'
             }
             testId={`race-confirm-dialog-${race.id}`}
-            cancelLabel="Keep race"
+            cancelLabel="Keep event"
             cancelTestId={`race-confirm-no-${race.id}`}
             busy={submitting}
             primaryAction={
@@ -60,8 +60,8 @@ export function RaceConfirmationDialog({ race, action, open, onOpenChange, onCon
                             ? 'Deleting...'
                             : 'Canceling...'
                         : deleting
-                          ? 'Delete race'
-                          : 'Cancel race'}
+                          ? 'Delete event'
+                          : 'Cancel event'}
                 </Button>
             }
         />

@@ -1,6 +1,6 @@
 export const COACH_SUGGESTIONS = [
     'How is my training going?',
-    'Am I on track for my next race?',
+    'Am I on track for my next event?',
     'What should I do this week?',
 ] as const
 

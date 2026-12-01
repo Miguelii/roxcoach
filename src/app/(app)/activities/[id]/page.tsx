@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default function ActivityPage({ params }: Props) {
     return (
-        <main className="main-container">
+        <main className="main-container-lg">
             <Suspense fallback={<ActivitySkeleton />}>
                 <ActivityDetail params={params} load={loadActivity} />
             </Suspense>

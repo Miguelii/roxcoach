@@ -321,7 +321,7 @@ function PanelBody({
                 {empty ? (
                     <div data-testid="coach-empty" className="space-y-4">
                         <p data-testid="coach-greeting" className="text-sm text-muted-foreground">
-                            Hi, I am your coach. Ask me about your training, your races or what to
+                            Hi, I am your coach. Ask me about your training, your events or what to
                             do next.
                         </p>
                         <div className="flex flex-wrap gap-2">

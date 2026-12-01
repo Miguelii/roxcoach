@@ -219,14 +219,14 @@ describe('CoachChatView', () => {
         const chips = screen.getAllByTestId('coach-chip')
         expect(chips.map((c) => c.textContent)).toEqual([
             'How is my training going?',
-            'Am I on track for my next race?',
+            'Am I on track for my next event?',
             'What should I do this week?',
         ])
         fireEvent.click(chips[1]!)
         await waitFor(() =>
             expect(screen.getByTestId('coach-message-assistant')).toHaveTextContent('ok')
         )
-        expect(send.mock.calls[0]?.[0].message).toBe('Am I on track for my next race?')
+        expect(send.mock.calls[0]?.[0].message).toBe('Am I on track for my next event?')
         expect(screen.queryByTestId('coach-empty')).not.toBeInTheDocument()
     })
 

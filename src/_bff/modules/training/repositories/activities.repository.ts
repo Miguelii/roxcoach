@@ -210,34 +210,43 @@ export const selectActivityById = Effect.fn('selectActivityById')(function* (
     return toDTO(parsed.data)
 })
 
-// The stored track of one run; a malformed value reads as not computed.
-export const selectTrack = Effect.fn('selectTrack')(function* (
-    supabase: TrainingClient,
-    userId: string,
-    id: string
-) {
-    const { data, error } = yield* Effect.tryPromise({
-        try: () =>
-            supabase
-                .from(DbTables.ACTIVITIES)
-                .select(selectColumns(DbTables.ACTIVITIES, ['track']))
-                .eq('id', id)
-                .eq('user_id', userId)
-                .is('deleted_at', null)
-                .maybeSingle(),
-        catch: (cause) =>
-            new ActivityQueryError({
-                cause: String(cause),
-                error_hash: ErrorCode.TRAINING_TRACK_SELECT,
-            }),
-    })
+const DETAIL_COLUMNS = selectColumns(DbTables.ACTIVITIES, [
+    'id',
+    'source',
+    'category',
+    'name',
+    'started_at',
+    'local_date',
+    'distance_m',
+    'moving_time_s',
+    'elapsed_time_s',
+    'elevation_gain_m',
+    'avg_hr',
+    'max_hr',
+    'avg_speed_mps',
+    'calories',
+    'body_weight_kg',
+    'lyfta_total_volume_kg_reps',
+    'perceived_effort',
+    'notes',
+    'run_type',
+    'run_type_manual',
+    'hr_series',
+    'hr_histogram',
+    'track',
+])
 
-    if (error) return yield* queryError(error, ErrorCode.TRAINING_TRACK_SELECT_ERR)
-    return parseTrack(data?.track ?? null)
+// The jsonb columns are validated by their own parsers, so a corrupt value reads as not computed
+// instead of failing the whole activity.
+const activityDetailRowSchema = activityRowSchema.extend({
+    hr_series: z.unknown().optional(),
+    hr_histogram: z.unknown().optional(),
+    track: z.unknown().optional(),
 })
 
-// The stored heart rate series of one activity; a malformed value reads as not computed.
-export const selectHrSeries = Effect.fn('selectHrSeries')(function* (
+// The activity page reads the row with its heart rate series, histogram and track in one query, so
+// the page needs one database round. Null when the activity is missing, deleted or someone else's.
+export const selectActivityDetail = Effect.fn('selectActivityDetail')(function* (
     supabase: TrainingClient,
     userId: string,
     id: string
@@ -246,7 +255,7 @@ export const selectHrSeries = Effect.fn('selectHrSeries')(function* (
         try: () =>
             supabase
                 .from(DbTables.ACTIVITIES)
-                .select(selectColumns(DbTables.ACTIVITIES, ['hr_series']))
+                .select(DETAIL_COLUMNS)
                 .eq('id', id)
                 .eq('user_id', userId)
                 .is('deleted_at', null)
@@ -254,40 +263,23 @@ export const selectHrSeries = Effect.fn('selectHrSeries')(function* (
         catch: (cause) =>
             new ActivityQueryError({
                 cause: String(cause),
-                error_hash: ErrorCode.TRAINING_HR_SERIES_SELECT,
+                error_hash: ErrorCode.TRAINING_ACTIVITY_DETAIL,
             }),
     })
 
-    if (error) return yield* queryError(error, ErrorCode.TRAINING_HR_SERIES_SELECT_ERR)
+    if (error) return yield* queryError(error, ErrorCode.TRAINING_ACTIVITY_DETAIL_ERR)
+    if (data === null) return null
 
-    return parseHrSeries(data?.hr_series ?? null)
-})
+    const parsed = activityDetailRowSchema.safeParse(data)
+    if (!parsed.success)
+        return yield* parseError(parsed.error.issues, ErrorCode.TRAINING_ACTIVITY_DETAIL_PARSE)
 
-// The stored heart rate histogram of one activity; a malformed value reads as not computed.
-export const selectHrHistogram = Effect.fn('selectHrHistogram')(function* (
-    supabase: TrainingClient,
-    userId: string,
-    id: string
-) {
-    const { data, error } = yield* Effect.tryPromise({
-        try: () =>
-            supabase
-                .from(DbTables.ACTIVITIES)
-                .select(selectColumns(DbTables.ACTIVITIES, ['hr_histogram']))
-                .eq('id', id)
-                .eq('user_id', userId)
-                .is('deleted_at', null)
-                .maybeSingle(),
-        catch: (cause) =>
-            new ActivityQueryError({
-                cause: String(cause),
-                error_hash: ErrorCode.TRAINING_HR_HISTOGRAM_SELECT,
-            }),
-    })
-
-    if (error) return yield* queryError(error, ErrorCode.TRAINING_HR_HISTOGRAM_SELECT_ERR)
-
-    return parseHrHistogram(data?.hr_histogram ?? null)
+    return {
+        activity: toDTO(parsed.data),
+        hrSeries: parseHrSeries(parsed.data.hr_series),
+        hrHistogram: parseHrHistogram(parsed.data.hr_histogram),
+        track: parseTrack(parsed.data.track),
+    }
 })
 
 const writeError = (error: ReturnedError, error_hash: ErrorCode) =>

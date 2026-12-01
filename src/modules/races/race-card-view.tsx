@@ -132,7 +132,7 @@ export function RaceCardView({
 
                 <dl className="grid grid-cols-2 gap-x-6 gap-y-4 border-t border-hairline pt-4 sm:grid-cols-3">
                     <div className="min-w-0">
-                        <dt className="eyebrow text-muted-foreground">Race</dt>
+                        <dt className="eyebrow text-muted-foreground">Event</dt>
                         <dd data-testid={`race-type-${id}`} className="mt-1 text-sm font-medium">
                             {typeText(race)}
                         </dd>

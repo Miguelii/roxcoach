@@ -14,7 +14,7 @@ type Props = {
     defaultDivision: HyroxDivision | null
 }
 
-const BAD_REQUEST_COPY = 'Check the race details and try again'
+const BAD_REQUEST_COPY = 'Check the event details and try again'
 
 // The failure was already toasted; card actions have no dialog to keep open.
 const quiet = (promise: Promise<void>) =>
@@ -58,15 +58,15 @@ export function RacesManager({ races, today, defaultDivision }: Props) {
             onCreate={(input) =>
                 run(
                     () => create.mutateAsync(input),
-                    'Race added',
-                    'Could not add the race. Try again.'
+                    'Event added',
+                    'Could not add the event. Try again.'
                 )
             }
             onUpdate={(id, input) =>
                 run(
                     () => update.mutateAsync({ id, race: input }),
-                    'Race saved',
-                    'Could not save the race. Try again.'
+                    'Event saved',
+                    'Could not save the event. Try again.'
                 )
             }
             onComplete={(id, resultTimeS) =>
@@ -80,8 +80,8 @@ export function RacesManager({ races, today, defaultDivision }: Props) {
                 quiet(
                     run(
                         () => cancel.mutateAsync({ id }),
-                        'Race cancelled',
-                        'Could not cancel the race. Try again.'
+                        'Event cancelled',
+                        'Could not cancel the event. Try again.'
                     )
                 )
             }
@@ -89,8 +89,8 @@ export function RacesManager({ races, today, defaultDivision }: Props) {
                 quiet(
                     run(
                         () => restore.mutateAsync({ id }),
-                        'Race restored',
-                        'Could not restore the race. Try again.'
+                        'Event restored',
+                        'Could not restore the event. Try again.'
                     )
                 )
             }
@@ -98,8 +98,8 @@ export function RacesManager({ races, today, defaultDivision }: Props) {
                 quiet(
                     run(
                         () => remove.mutateAsync({ id }),
-                        'Race deleted',
-                        'Could not delete the race. Try again.'
+                        'Event deleted',
+                        'Could not delete the event. Try again.'
                     )
                 )
             }

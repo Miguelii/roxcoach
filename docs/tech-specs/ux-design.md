@@ -98,17 +98,17 @@ respected, screen-reader labels on every icon-only control and on every calendar
 
 ## Layout
 
-- App shell: a left sidebar with the logo and primary nav (Dashboard, Calendar, Races, Settings) and a Logs item after them for admins only (desktop only: the phone bar keeps its items and has no link to Logs),
+- App shell: a left sidebar with the logo and primary nav (Dashboard, Calendar, Events, Settings) and a Logs item after them for admins only (desktop only: the phone bar keeps its items and has no link to Logs),
 - App shell loading: the authenticated layout streams the real shell behind a `Suspense` whose fallback is `AppShellSkeleton` (logo and primary links, no active item, admin link or coach toggle), so the app chrome is part of the prerendered static shell and paints before the dynamic render finishes.
   plus a Log out button at its bottom (a direct button, not a dropdown). On a phone the top bar
   has a Log out icon button (no dropdown). On mobile use a compact top bar and a floating bottom
   navigation pill ("liquid glass": white at about 55% over a blurred, saturated backdrop, bright inset rim, lifted
   shadow, solid card fallback under `prefers-reduced-transparency`; a glass bubble marks the active route, springs between items and can be dragged across them, snapping to the nearest route on release; `MobileNav` in `src/components/mobile-nav.tsx`) with five items: Dashboard, Calendar, the coach button (centered,
-  filled, opens the coach panel), Races and Settings. It sits low, like Instagram's: its bottom edge is
+  filled, opens the coach panel), Events and Settings. It sits low, like Instagram's: its bottom edge is
   at the safe area (the home indicator) with at least 8 px to the screen edge. Page content reserves
   `pb-24` above it.
-- Page container: `main-container` (max-w-5xl) for reading pages, `main-container-lg` for the
-  dashboard and calendar.
+- Page container: every app page (dashboard, calendar, activity, events, settings, logs) uses
+  `main-container-lg`, so they all share one width.
 - Light only: there is no dark theme.
 - Mobile first: the athlete will mostly check this on a phone.
 - Installable app (PWA), following the Next.js PWA guide: `src/app/manifest.ts` (name Roxcoach,
@@ -201,13 +201,17 @@ Its test id is the input's plus `-toggle`.
 
 ### Sign-up
 
-The login card with four fields: name, email, password (8 to 72 characters) and access code, one primary
+The login card with three fields: name, email and password (8 to 72 characters; the access code field
+is disabled for now, see [signup-access-code.md](signup-access-code.md)), one primary
 button ("Create account") and a link back to sign in. One generic failure message for every
 refusal. The page is a 404 while sign-up is closed. See [signup-access-code.md](signup-access-code.md).
 
 ### Dashboard
 
-The dashboard is focused on training progress, not the calendar. It shows the real-data weekly
+The dashboard is focused on training progress, not the calendar. Its title greets the athlete by
+first name for the hour in their profile timezone ("Good morning, Miguel": morning from 5:00,
+afternoon from 12:00, evening from 18:00, `greetingFor` and `hourIn` in `modules/dashboard/utils.ts`),
+a skeleton while the profile loads and "Hello" when it fails. It shows the real-data weekly
 summary (time, sessions, run km and the acute:chronic load ratio from the last 35 days of
 activities, with zeros and "No history yet" when there is no history) and, below it, progress
 charts for the athlete's chosen mode. The **Running** or **Strength** choice is a segmented control at the bottom of the
@@ -367,10 +371,14 @@ merged and ordered by date. Every switch on `type` is exhaustive (`Match.exhaust
     - `training.getActivity` returns `strengthComparisons` (`ExerciseComparisonDTO[]`) for strength
       activities with sets: it reads the last `STRENGTH_COMPARISON_HISTORY` (150) earlier strength
       workouts of the user and their sets, as the signed-in user. Other categories get `[]`.
-    - `training.getActivity` reads the activity, its laps and its sets in one parallel round-trip
-      (laps and sets also filter by `user_id`, so nothing leaks before ownership is known; on a
-      miss they are discarded). Only the strength comparison waits on the activity, because it
-      needs `started_at`.
+    - `training.getActivity` reads everything in one parallel round-trip (measured on 2026-12-01:
+      three rounds in a row cost 110 to 160 ms more per load): the activity row with its
+      `hr_series`, `hr_histogram` and `track` columns in one query (`selectActivityDetail`), its
+      laps, its sets and the profile for the zones. Every read filters by `user_id`, so nothing
+      leaks before ownership is known; on a miss, or when the category does not use a value, it is
+      discarded. A failed profile read only fails the request when the activity has heart rate to
+      put in zones. `withHeartRate: false` reads the plain row (`selectActivityById`) and no profile.
+      Only the strength comparison waits on the activity, because it needs `started_at`.
 - Station results and other activity details when present, plus "Add details" (see
   [manual-logging.md](manual-logging.md)).
 
@@ -416,31 +424,36 @@ The one place the coach speaks. See [coach-chat.md](coach-chat.md). It is a clie
   an error toast, never a block in the panel; the failed text goes back to an empty box so the
   athlete can send it again (sending the same text reuses its user bubble).
 
-### Races
+### Events
+
+The feature is called "Events" everywhere the athlete reads it (navigation, page title, buttons,
+toasts, the calendar chip and day panel, the dashboard banner "Next event" and the "Ready for the
+event" card). The route stays `/races` and the code, test ids, tables and coach prompt keep the
+`race` names. "Race pace" keeps its name: it is the running term for the goal pace.
 
 `/races` loads the races, profile division and athlete timezone through tRPC client queries in
 `RacesView`. Their 30-second stale time lets the shared QueryClient keep data across navigation;
 cached results remain visible during background refetches. Initial loading has its own skeleton; a
-query error is toasted ("Could not load your races.") and the page renders nothing below its
-header. A server render error (`races/error.tsx`) toasts "Could not load your races. Please try
+query error is toasted ("Could not load your events.") and the page renders nothing below its
+header. A server render error (`races/error.tsx`) toasts "Could not load your events. Please try
 again." and renders nothing. Mutations in `RacesManager` invalidate `races.list` and
 `training.getCalendar` without refreshing the page. `RacesList` renders:
 
-- A "New race" button (`race-new`) opening `RaceFormDrawer` (create and edit), right-side on
+- A "New event" button (`race-new`) opening `RaceFormDrawer` (create and edit), right-side on
   desktop and a bottom sheet on mobile. Fields: name, type, date (must be after the athlete's
   today), location, distance in km (running only), division (Hyrox only, defaults to the profile
   division), goal time `h:mm:ss`, priority and notes. The form sends no distance unless the race is
   running and no division unless it is Hyrox. Blank location and notes are stored as NULL.
 - Upcoming races sorted by date as cards (`RaceCardView`): name, date, days to go (from the
-  athlete's today), type (with the division), location, goal time, priority chip (A: Target race,
-  B: Tune-up, C: Training race) and, for running races, the required pace (`requiredPaceMps` through
+  athlete's today), type (with the division), location, goal time, priority chip (A: Target event,
+  B: Tune-up, C: Training event) and, for running races, the required pace (`requiredPaceMps` through
   `formatPace`). Actions: Edit, Complete (`CompleteRaceDialog`: result time with the goal and the
   delta shown while typing), Cancel and Delete. Complete shows a result dialog; Cancel and Delete
   show accessible confirmation dialogs with the race name and consequence. Delete is hidden once a
   race has a result, and its confirmation explains that deletion is irreversible and the coach will no longer see the race.
 - A collapsed history (`<details>`) with completed races (result and delta in plain text, for
   example "1:42 slower than goal") and cancelled races (marked Cancelled, Delete only).
-- Empty state: "No races yet. Add one so your coach knows your goal."
+- Empty state: "No events yet. Add one so your coach knows your goal."
 
 ### Settings
 
@@ -520,7 +533,7 @@ layout.
 ## States every screen must handle
 
 Loading (skeletons shaped like the final content), empty (explains why and offers the next
-action, for example "No races yet. Add one so your coach knows your goal."), error (an error toast saying what
+action, for example "No events yet. Add one so your coach knows your goal."), error (an error toast saying what
 failed, never inline text, a `role="alert"` block or a retry button; a part whose data failed renders
 nothing or keeps its last data; query load errors are toasted once by the `QueryCache` `onError` in
 `src/providers/query-client.ts` with the query's `meta.errorMessage`, or "Could not load your data.",

@@ -59,11 +59,12 @@ const TRACK = {
 
 const setup = (category: string) => {
     const db = makeFakeDb([
-        { data: { ...DB_ROW, category }, error: null },
+        {
+            data: { ...DB_ROW, category, hr_histogram: { v: 1, bins: [] }, track: TRACK },
+            error: null,
+        },
         { data: [], error: null },
         { data: [], error: null },
-        { data: { hr_histogram: { v: 1, bins: [] } }, error: null },
-        { data: { track: TRACK }, error: null },
     ])
     createDBServerClientMock.mockResolvedValue(db.supabase)
     const getProfile = vi.fn(() => Effect.succeed(PROFILE))
@@ -87,8 +88,8 @@ describe('getActivity track', () => {
         const result = await Effect.runPromise(getActivity(USER, ID, {}, { getProfile }))
 
         expect(result?.track).toEqual({ stepS: 5, points: TRACK.points })
-        expect(selectedColumns(db)).toContain('track')
-        expect(db.chains.at(-1)?.eq).toHaveBeenCalledWith('user_id', 'user-1')
+        expect(selectedColumns(db)[0]).toContain('track')
+        expect(db.chains[0]?.eq).toHaveBeenCalledWith('user_id', 'user-1')
     })
 
     it('returns the stored track and the zones of a ride', async () => {
@@ -98,16 +99,16 @@ describe('getActivity track', () => {
 
         expect(result?.track).toEqual({ stepS: 5, points: TRACK.points })
         expect(result?.hrHistogram).toEqual({ v: 1, bins: [] })
-        expect(selectedColumns(db)).toContain('hr_histogram')
+        expect(selectedColumns(db)[0]).toContain('hr_histogram')
     })
 
-    it('never reads the track of an activity that is not a run', async () => {
-        const { db, getProfile } = setup('other')
+    it('returns no track for an activity that is neither a run nor a ride', async () => {
+        const { getProfile } = setup('other')
 
         const result = await Effect.runPromise(getActivity(USER, ID, {}, { getProfile }))
 
         expect(result?.track).toBeNull()
-        expect(selectedColumns(db)).not.toContain('track')
+        expect(result?.hrHistogram).toBeNull()
     })
 
     it('never reads the track when withHeartRate is false', async () => {
@@ -118,6 +119,6 @@ describe('getActivity track', () => {
         )
 
         expect(result?.track).toBeNull()
-        expect(selectedColumns(db)).not.toContain('track')
+        expect(selectedColumns(db).join(',')).not.toContain('track')
     })
 })

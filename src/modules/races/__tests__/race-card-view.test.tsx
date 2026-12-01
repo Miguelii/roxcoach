@@ -43,7 +43,7 @@ describe('RaceCardView', () => {
         expect(screen.getByTestId('race-days-r-hyrox')).toHaveTextContent('42 days to go')
         expect(screen.getByTestId('race-goal-r-hyrox')).toHaveTextContent('Goal 1:10:00')
         expect(screen.getByTestId('race-type-r-hyrox')).toHaveTextContent('Hyrox (Open Men)')
-        expect(screen.getByTestId('race-priority-r-hyrox')).toHaveTextContent('Target race')
+        expect(screen.getByTestId('race-priority-r-hyrox')).toHaveTextContent('Target event')
         expect(screen.getByTestId('race-location-r-hyrox')).toHaveTextContent('Lisbon')
         expect(screen.getByTestId('race-notes-r-hyrox')).toHaveTextContent('Bring grips')
     })
@@ -134,7 +134,7 @@ describe('RaceCardView', () => {
             'Cancel Hyrox Lisbon?'
         )
         expect(screen.getByTestId('race-confirm-dialog-r-hyrox')).toHaveTextContent(
-            'This moves the race to your history.'
+            'This moves the event to your history.'
         )
         expect(screen.getByTestId('race-confirm-dialog-r-hyrox')).toHaveAttribute(
             'role',
@@ -157,7 +157,7 @@ describe('RaceCardView', () => {
         fireEvent.click(screen.getByTestId('race-delete-r-hyrox'))
         expect(handlers.onDelete).not.toHaveBeenCalled()
         expect(screen.getByTestId('race-confirm-dialog-r-hyrox')).toHaveTextContent(
-            'This permanently removes the race.'
+            'This permanently removes the event.'
         )
         expect(screen.getByTestId('race-confirm-dialog-r-hyrox')).toHaveTextContent(
             'Your coach will no longer see it'

@@ -10,7 +10,7 @@ type Props = {
 // Fixed copy only: the error message is never shown.
 export default function RacesError(_props: Props) {
     useEffect(() => {
-        toast.error('Could not load your races. Please try again.', { id: 'races-error' })
+        toast.error('Could not load your events. Please try again.', { id: 'races-error' })
     }, [])
 
     return null

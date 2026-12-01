@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: 'Settings' }
 // navigations stay instant.
 export default function SettingsPage({ searchParams }: Props) {
     return (
-        <main className="main-container">
+        <main className="main-container-lg">
             <Suspense fallback={<SettingsView />}>
                 <SettingsWithTab searchParams={searchParams} />
             </Suspense>

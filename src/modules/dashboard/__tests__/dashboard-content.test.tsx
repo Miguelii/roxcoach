@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { withNuqsTestingAdapter } from 'nuqs/adapters/testing'
 import { DashboardContent } from '@/modules/dashboard/dashboard-content'
@@ -49,7 +49,7 @@ vi.mock('@/components/activity-actions', () => ({
 }))
 
 const profile = (dashboardMode: 'run' | 'strength') => ({
-    data: { timezone: 'UTC', dashboardMode },
+    data: { timezone: 'UTC', dashboardMode, displayName: 'Miguel Silva' },
     isPending: false,
     refetch: vi.fn(),
 })
@@ -58,6 +58,8 @@ const renderContent = () => render(<DashboardContent />, { wrapper: withNuqsTest
 
 describe('DashboardContent', () => {
     beforeEach(() => {
+        vi.useFakeTimers({ toFake: ['Date'] })
+        vi.setSystemTime(new Date('2026-12-01T09:00:00Z'))
         mocks.getProfileQuery.mockReturnValue(profile('run'))
         mocks.useMutation.mockReturnValue({ mutate: mocks.mutate })
         mocks.mutate.mockReset()
@@ -84,10 +86,19 @@ describe('DashboardContent', () => {
         })
     })
 
+    afterEach(() => {
+        vi.useRealTimers()
+    })
+
+    it('greets the athlete by first name for the time of day in their timezone', () => {
+        renderContent()
+
+        expect(screen.getByTestId('dashboard-title')).toHaveTextContent('Good morning, Miguel')
+    })
+
     it('keeps the progress summary and shared actions without calendar content', () => {
         renderContent()
 
-        expect(screen.getByTestId('dashboard-title')).toHaveTextContent('Progress')
         expect(screen.getByTestId('week-strip')).toBeInTheDocument()
         expect(screen.getByTestId('activity-actions')).toBeInTheDocument()
         expect(screen.queryByTestId('calendar')).toBeNull()
@@ -110,7 +121,8 @@ describe('DashboardContent', () => {
         })
         const { unmount } = renderContent()
         expect(screen.getByTestId('dashboard-content')).toHaveAttribute('aria-busy', 'true')
-        expect(screen.getByTestId('dashboard-title')).toHaveTextContent('Progress')
+        expect(screen.getByTestId('dashboard-title-loading')).toBeInTheDocument()
+        expect(screen.queryByTestId('dashboard-title')).toBeNull()
         expect(screen.getByTestId('range-tab-6m')).toBeInTheDocument()
         expect(screen.getByTestId('activity-actions')).toBeInTheDocument()
         expect(screen.getByTestId('week-strip')).toHaveAttribute('aria-busy', 'true')
@@ -125,7 +137,7 @@ describe('DashboardContent', () => {
             refetch: vi.fn(),
         })
         renderContent()
-        expect(screen.getByTestId('dashboard-title')).toHaveTextContent('Progress')
+        expect(screen.getByTestId('dashboard-title')).toHaveTextContent('Hello')
         expect(screen.queryByTestId('dashboard-profile-error')).toBeNull()
         expect(screen.queryByTestId('week-strip')).toBeNull()
         expect(screen.queryByTestId('run-progress-loading')).toBeNull()

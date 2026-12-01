@@ -2,9 +2,9 @@ import { formatClock } from '@/_bff/core/utils/formatters.utils'
 import type { RaceDTO } from '@/_bff/modules/races/types'
 
 export const PRIORITY_LABELS: Record<RaceDTO['priority'], string> = {
-    A: 'Target race',
+    A: 'Target event',
     B: 'Tune-up',
-    C: 'Training race',
+    C: 'Training event',
 }
 
 export const RACE_TYPE_LABELS: Record<RaceDTO['raceType'], string> = {

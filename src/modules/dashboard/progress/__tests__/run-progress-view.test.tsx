@@ -178,7 +178,7 @@ describe('GoalPaceCard', () => {
         render(<GoalPaceCard goal={null} deltaSecPerKm={null} />)
 
         expect(screen.getByTestId('goal-pace-empty')).toHaveTextContent(
-            'Add a running race to see your goal pace'
+            'Add a running event to see your goal pace'
         )
         expect(screen.getByTestId('goal-pace-empty')).toHaveAttribute('href', '/races')
     })

@@ -33,7 +33,7 @@ export function RaceBanner({ readiness }: Props) {
             <div className="flex flex-col gap-5 rounded-[var(--radius-surface)] bg-tone-soft p-5 text-tone-deep md:flex-row md:items-center md:gap-8 md:p-6 shadow-soft">
                 <div className="space-y-2">
                     <p className="eyebrow flex items-center gap-1.5 opacity-80">
-                        <IconFlag className="size-3.5" aria-hidden="true" /> Next race
+                        <IconFlag className="size-3.5" aria-hidden="true" /> Next event
                     </p>
                     <p data-testid="race-banner-days" className="display text-4xl md:text-5xl">
                         {formatDaysToGo(race.daysLeft)}
