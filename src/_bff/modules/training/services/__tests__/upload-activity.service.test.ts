@@ -38,6 +38,11 @@ const runTcx = () =>
         `<?xml version="1.0"?><TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2"><Activities><Activity Sport="Running"><Id>2026-11-20T12:00:00Z</Id><Lap StartTime="2026-11-20T12:00:00Z"><TotalTimeSeconds>1450</TotalTimeSeconds><DistanceMeters>5000</DistanceMeters></Lap></Activity></Activities></TrainingCenterDatabase>`
     )
 
+const rideTcx = () =>
+    new TextEncoder().encode(
+        `<?xml version="1.0"?><TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2"><Activities><Activity Sport="Biking"><Id>2026-11-20T12:00:00Z</Id><Lap StartTime="2026-11-20T12:00:00Z"><TotalTimeSeconds>1800</TotalTimeSeconds><DistanceMeters>15000</DistanceMeters></Lap></Activity></Activities></TrainingCenterDatabase>`
+    )
+
 // A Running file of 16 laps of 1000 m in 300 s: a long run under the default rules unless the laps
 // are labelled as Hyrox stations.
 const sixteenLapRunTcx = () => {
@@ -148,6 +153,15 @@ describe('uploadActivity', () => {
         const inserted = insertedActivity(db.chains[2])
         expect(inserted.track?.v).toBe(1)
         expect(inserted.track?.step_s).toBe(5)
+    })
+
+    it('an uploaded ride stores its track and gets no run type', async () => {
+        const { db, run } = setup(HAPPY)
+        await run(rideTcx(), false)
+        const inserted = insertedActivity(db.chains[2])
+        expect(inserted.category).toBe('ride')
+        expect(inserted.track?.v).toBe(1)
+        expect(inserted.run_type).toBeNull()
     })
 
     it('a failed goals read falls back to the default rules and still uploads', async () => {

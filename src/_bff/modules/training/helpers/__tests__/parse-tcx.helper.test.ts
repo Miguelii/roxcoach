@@ -55,6 +55,12 @@ describe('parseTcx synthetic', () => {
         expect(a.avgSpeedMps).toBeCloseTo(2000 / 610)
     })
 
+    it('maps a Biking activity to a ride', () => {
+        const result = run(enc(doc('Biking', lap('2026-01-01T10:00:00Z', 600, 5000, 80, 130, 150))))
+        if (Result.isFailure(result)) throw new Error('expected success')
+        expect(result.success.category).toBe('ride')
+    })
+
     it('fails without a Lap', () => {
         const result = run(enc(doc('Running', '<Id>2026-01-01T10:00:00Z</Id>')))
         expect(Result.isFailure(result)).toBe(true)

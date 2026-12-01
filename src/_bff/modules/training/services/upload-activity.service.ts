@@ -2,6 +2,7 @@ import 'server-only'
 
 import type { User } from '@supabase/supabase-js'
 import { Effect } from 'effect'
+import { storesTrack } from '@/_bff/core/constants/progress.constants'
 import {
     DEFAULT_RUN_TYPE_RULES,
     type RunTypeRules,
@@ -156,7 +157,7 @@ export const uploadActivity = Effect.fn('uploadActivity')(function* (
             hr_histogram: parsed.hrHistogram,
             pace_histogram: parsed.paceHistogram,
             hr_series: parsed.hrSeries,
-            track: category === 'run' ? parsed.track : null,
+            track: storesTrack(category) ? parsed.track : null,
             run_type: category === 'run' ? classifyRun(parsed, runTypeRules) : null,
         })
 

@@ -10,6 +10,7 @@ const SERIES: TrackSeriesPoint[] = Array.from({ length: 19 }, (_, index) => ({
     offsetS: index === 8 ? 1044 : index * 130,
     paceSPerKm: index === 8 ? 275 : 260 + (index % 3) * 10,
     hr: index === 8 ? 128 : 130 + index,
+    speedKmh: null,
 }))
 
 const renderChart = (overrides: Partial<Parameters<typeof RunTrackChart>[0]> = {}) => {

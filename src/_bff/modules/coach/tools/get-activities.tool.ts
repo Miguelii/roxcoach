@@ -15,7 +15,7 @@ const inputSchema = z
     .object({
         from: plainDate,
         to: plainDate,
-        category: z.enum(['run', 'hyrox', 'strength', 'cross', 'other']).optional(),
+        category: z.enum(['run', 'ride', 'hyrox', 'strength', 'cross', 'other']).optional(),
     })
     .refine(({ from, to }) => from <= to, { message: 'from must not be after to' })
     .refine(({ from, to }) => spanDays(from, to) <= MAX_RANGE_DAYS, {

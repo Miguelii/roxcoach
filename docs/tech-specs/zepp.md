@@ -2,7 +2,7 @@
 
 Zepp (the app of the Amazfit watches) is a read-only source for the athlete's outdoor runs. The
 athlete signs in once with the Zepp email and password in Settings, Integrations (the password field
-has an eye button to show what was typed, `PasswordInput`), and starts each sync manually. Imported runs become normal Roxcoach run activities, so they appear in the calendar,
+has an eye button to show what was typed, `PasswordInput`), and starts each sync manually. Imported runs and rides become normal Roxcoach run and ride activities, so they appear in the calendar,
 the activity detail, the run dashboard and the coach context. Each sync the athlete starts runs as a
 Trigger.dev background task (see
 [2026-11-23-background-sync-design.md](2026-11-23-background-sync-design.md)); there is no scheduled
@@ -13,14 +13,14 @@ them before touching the integration or reading a new field.
 ## Goals and scope
 
 - Sign in with email and password, keep only the encrypted `app_token`, never the password.
-- A manual `Sync` that imports new outdoor runs with their heart rate and pace histograms and their
-  kilometre splits.
+- A manual `Sync` that imports new outdoor runs (type 1) and outdoor rides (type 9) with their heart
+  rate and pace histograms, their kilometre splits and their track.
 - Repeated syncs are idempotent and safe to retry or to press twice at once.
 - Do not write, update or delete anything in Zepp.
 
 Out of scope: Xiaomi, Google and Apple sign-ins, scheduled sync, the laps the athlete marks by hand, and the
 workout types that have no mock yet: 6 (probably treadmill), 214 (Hyrox) and the rest. Type 52 looks
-like strength and stays with Lyfta. Type 9 (outdoor ride) has a mock but is not imported yet.
+like strength and stays with Lyfta. Indoor rides are not imported (no mock).
 
 ## The Zepp API
 
@@ -106,6 +106,12 @@ Anonymized in the mocks: the route in `longitude_latitude` is replaced by a loop
 count and step lengths starting at a fixed anchor, the geohashes in `location`, `kilo_pace` and
 `mile_pace` are zeroed, and `city`, `deviceid` and `sn` are blanked or zeroed.
 
+Imported since 2026-12-01 (`ZEPP_IMPORTED_SPORT_TYPES = [1, 9]`, `ZEPP_RIDE_SPORT_TYPE`): `adaptZeppActivity`
+gives a type 9 summary the category `ride`, the sport type `cycling` and the fallback name "Ride",
+and `run_type` stays null. Laps, histograms and the track are read exactly like a run. The card and
+its toasts say "activities" ("Sync activities", "No new activities.", "Cleared 2 Zepp activities.").
+See [2026-12-01-ride-activity-design.md](2026-12-01-ride-activity-design.md).
+
 ## Import
 
 `adaptZeppRun` (pure, `zepp/utils/adapter.utils.ts`) maps a summary and a detail to the normalized
@@ -187,10 +193,10 @@ Every `zepp.getConnectionStatus` query polls every 5 seconds (`pollWhileSyncing`
 `SYNC_POLL_INTERVAL_MS`) only while `sync.status` is `running`; the row and the card show a spinner
 and stay disabled while it is, so a reload keeps the spinner. `useSyncCompletion` remembers the
 `startedAt` the tab saw `running`; when that run turns `succeeded` or `failed`, the row shows the
-final toast once ("Zepp synced: Imported 2 runs." or "Updated 3 runs.", an info toast
+final toast once ("Zepp synced: Imported 2 activities." or "Updated 3 activities.", an info toast
 when `remaining` is above zero, or the mapped error) and the hook invalidates
 `training.getCalendar` and `training.getRunProgress`. A page that loads after the run ended shows
-no toast. The "More runs to sync" copy only appears when the 1000 detail ceiling is hit.
+no toast. The "More activities to sync." copy only appears when the 1000 detail ceiling is hit.
 
 The Settings card toasts that the sync started ("Syncing your activities. They will be available
 shortly."), that one is already running and any failure; the result is not toasted, it shows
@@ -232,5 +238,5 @@ to them is lost. Only the last 360 days come back with a Sync: older runs are go
 Same fixed order as Lyfta: take the sync lease (a running sync makes it fail with
 `ZeppSyncInProgressError`, "A Zepp sync is already running"), reset the checkpoint, delete through the
 `training` module (`clearSourceActivities`) with the athlete's own client, filtered by `user_id` and `source`. It
-returns `{ deleted }`. `zepp.getActivityCount` returns `{ count }`, the number of imported Zepp runs,
+returns `{ deleted }`. `zepp.getActivityCount` returns `{ count }`, the number of imported Zepp activities (runs and rides),
 for the confirmation dialog and the card. The UI is in [ux-design.md](ux-design.md).

@@ -15,11 +15,13 @@ const ERROR_MESSAGES: Partial<Record<ErrorCode, string>> = {
     [ErrorCode.ZEPP_CONFIGURATION]: 'Zepp is not configured on the server. Contact support.',
     [ErrorCode.ZEPP_CONNECTION_WRITE]: 'Could not save your Zepp connection. Try again.',
     [ErrorCode.ZEPP_CONNECTION_QUERY]: 'Could not load your Zepp connection. Try again.',
-    [ErrorCode.ZEPP_IMPORT]: 'Could not save imported runs. Try syncing again.',
-    [ErrorCode.TRAINING_SOURCE_ACTIVITIES_DELETE]: 'Could not clear your runs. Try again.',
-    [ErrorCode.TRAINING_SOURCE_ACTIVITIES_DELETE_ERR]: 'Could not clear your runs. Try again.',
+    [ErrorCode.ZEPP_IMPORT]: 'Could not save imported activities. Try syncing again.',
+    [ErrorCode.TRAINING_SOURCE_ACTIVITIES_DELETE]:
+        'Could not clear your Zepp activities. Try again.',
+    [ErrorCode.TRAINING_SOURCE_ACTIVITIES_DELETE_ERR]:
+        'Could not clear your Zepp activities. Try again.',
     [ErrorCode.TRAINING_ZEPP_ACTIVITY_INSERT_ERR]:
-        'Could not save imported runs. Try syncing again.',
+        'Could not save imported activities. Try syncing again.',
     [ErrorCode.TRAINING_ZEPP_ACTIVITY_SELECT_ERR]:
         'Could not load your training history. Try syncing again.',
     [ErrorCode.ZEPP_SYNC_ENQUEUE]: 'Could not start the Zepp sync. Try again.',
@@ -34,7 +36,7 @@ export const messageForZeppError = ({ message }: ZeppUiError): string => {
     return (errorCode && ERROR_MESSAGES[errorCode]) || GENERIC_ERROR_MESSAGE
 }
 
-const runs = (count: number) => `${count} ${count === 1 ? 'run' : 'runs'}`
+const activities = (count: number) => `${count} ${count === 1 ? 'activity' : 'activities'}`
 
 export const zeppSyncMessage = ({
     imported,
@@ -42,11 +44,12 @@ export const zeppSyncMessage = ({
     updated,
     remaining,
 }: ZeppSyncResult): string => {
-    if (imported === 0 && skipped === 0 && updated === 0 && remaining === 0) return 'No new runs.'
+    if (imported === 0 && skipped === 0 && updated === 0 && remaining === 0)
+        return 'No new activities.'
     const parts: string[] = []
-    if (imported > 0 || updated === 0) parts.push(`Imported ${runs(imported)}.`)
-    if (updated > 0) parts.push(`Updated ${runs(updated)}.`)
+    if (imported > 0 || updated === 0) parts.push(`Imported ${activities(imported)}.`)
+    if (updated > 0) parts.push(`Updated ${activities(updated)}.`)
     if (skipped > 0) parts.push(`${skipped} already in Roxcoach.`)
-    if (remaining > 0) parts.push('More runs to sync. Press Sync again to continue.')
+    if (remaining > 0) parts.push('More activities to sync. Press Sync again to continue.')
     return parts.join(' ')
 }

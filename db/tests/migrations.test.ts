@@ -6,10 +6,13 @@ type MigrationFile = { filename: string; sql: string }
 
 const MIGRATIONS_DIR = new URL('../migrations/', import.meta.url)
 
+const ADDED_ENUM_VALUE = /add\s+value\s+(?:if\s+not\s+exists\s+)?'([^']+)'/giu
+
 // Statements Postgres refuses inside a transaction block, which would break the begin/commit wrap.
+// `alter type ... add value` is allowed in one since Postgres 12 (the project needs 15 or later); what
+// is refused is using the new value before the commit, which the test below checks.
 const NOT_TRANSACTIONAL = [
     /create\s+(unique\s+)?index\s+concurrently/iu,
-    /alter\s+type\s+[^;]*add\s+value/iu,
     /\bvacuum\b/iu,
     /create\s+database/iu,
 ]
@@ -59,6 +62,14 @@ describe('migration files', () => {
         for (const { filename, sql } of await readMigrations()) {
             for (const pattern of NOT_TRANSACTIONAL) {
                 expect(sql, `${filename} ${pattern}`).not.toMatch(pattern)
+            }
+        }
+    })
+
+    it('never use an enum value in the migration that adds it', async () => {
+        for (const { filename, sql } of await readMigrations()) {
+            for (const [, value] of sql.matchAll(ADDED_ENUM_VALUE)) {
+                expect(sql.split(`'${value}'`), `${filename} uses '${value}'`).toHaveLength(2)
             }
         }
     })

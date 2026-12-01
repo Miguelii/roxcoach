@@ -19,7 +19,7 @@ export function useClearZeppActivities() {
         try {
             const { deleted } = await mutation.mutateAsync()
             setOpen(false)
-            toast.success(`Cleared ${deleted} Zepp ${deleted === 1 ? 'run' : 'runs'}.`)
+            toast.success(`Cleared ${deleted} Zepp ${deleted === 1 ? 'activity' : 'activities'}.`)
             await Promise.all([
                 queryClient.invalidateQueries(trpc.zepp.getActivityCount.queryFilter()),
                 queryClient.invalidateQueries(trpc.zepp.getConnectionStatus.queryFilter()),

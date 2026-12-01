@@ -52,6 +52,24 @@ describe('toTrackSeries', () => {
         expect(series[0]?.paceSPerKm).toBeNull()
         expect(series[1]?.paceSPerKm).toBeNull()
     })
+
+    it('gives the smoothed speed in km/h for a ride', () => {
+        const series = toTrackSeries(track([[0, 0, null, null, 120, 8]]))
+
+        expect(series[0]?.speedKmh).toBeCloseTo(28.8, 5)
+    })
+
+    it('leaves speed null outside 1..25 m/s and without speed', () => {
+        const series = toTrackSeries(
+            track([
+                [0, 0, null, null, null, 30],
+                [60, 10, null, null, null, 0.5],
+                [120, 20, null, null, null, null],
+            ])
+        )
+
+        expect(series.map((point) => point.speedKmh)).toEqual([null, null, null])
+    })
 })
 
 describe('hasSeries', () => {

@@ -35,7 +35,7 @@ import {
     type ZeppConnectionDependencies,
 } from '@/_bff/modules/zepp/services/zepp-connection.service'
 import type { ZeppRunSummary } from '@/_bff/modules/zepp/types'
-import { adaptZeppRun } from '@/_bff/modules/zepp/utils/adapter.utils'
+import { adaptZeppActivity } from '@/_bff/modules/zepp/utils/adapter.utils'
 
 type SyncDependencies = ZeppConnectionDependencies & {
     createImportContext: typeof createImportContext
@@ -168,7 +168,7 @@ export const syncZeppActivities = Effect.fn('syncZeppActivities')(function* (
         const result = yield* dependencies.importActivity(
             userId,
             summary,
-            adaptZeppRun(summary, detail),
+            adaptZeppActivity(summary, detail),
             context
         )
         if (result.created) imported += 1
@@ -185,7 +185,7 @@ export const syncZeppActivities = Effect.fn('syncZeppActivities')(function* (
             userId,
             missing.activityId,
             { laps: missing.laps, track: missing.track },
-            adaptZeppRun(summary, detail),
+            adaptZeppActivity(summary, detail),
             context
         )
         updated += 1

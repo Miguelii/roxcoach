@@ -54,13 +54,13 @@ describe('ClearActivitiesDialog', () => {
     it('uses the singular for one activity and the provider items for Zepp', () => {
         renderDialog({
             provider: 'Zepp',
-            items: 'runs',
+            items: 'activities',
             extra: 'laps',
             count: 1,
             testIdPrefix: 'zepp',
         })
 
-        expect(screen.getByTestId('zepp-clear-dialog')).toHaveTextContent('Clear 1 Zepp run?')
+        expect(screen.getByTestId('zepp-clear-dialog')).toHaveTextContent('Clear 1 Zepp activity?')
         expect(screen.getByTestId('zepp-clear-description')).toHaveTextContent('with their laps')
     })
 

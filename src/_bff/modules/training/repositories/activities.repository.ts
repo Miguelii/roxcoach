@@ -4,6 +4,11 @@ import 'server-only'
 import type { PostgrestError } from '@supabase/supabase-js'
 import { Effect } from 'effect'
 import { z } from 'zod'
+import {
+    RIDE_SPORT_NAMES,
+    storesTrack,
+    TRACK_CATEGORIES,
+} from '@/_bff/core/constants/progress.constants'
 import { ErrorCode } from '@/_bff/lib/error-codes'
 import { ActivityQueryError, ActivityWriteError } from '@/_bff/lib/errors'
 import type {
@@ -36,7 +41,16 @@ type DerivedColumnsUpdate = {
     pace_histogram?: PaceHistogram
     hr_series?: HrSeries
     track?: Track
+    category?: 'ride'
 }
+
+const RIDE_SPORT_FILTER = RIDE_SPORT_NAMES.map((name) => `sport_type.ilike.${name}`).join(',')
+
+// A cycling file uploaded before rides existed: stored as `other` without a track.
+const isStoredRide = (category: string, sportType: string | null, hasTrack: boolean) =>
+    category === 'other' &&
+    !hasTrack &&
+    RIDE_SPORT_NAMES.some((name) => name === sportType?.toLowerCase())
 
 // Ids per `in` filter when looking for activities without a track.
 const TRACK_ID_CHUNK_SIZE = 200
@@ -78,7 +92,7 @@ const numeric = z
 const activityRowSchema = z.object({
     id: z.string(),
     source: z.enum(['strava', 'manual', 'lyfta', 'zepp']),
-    category: z.enum(['run', 'hyrox', 'strength', 'cross', 'other']),
+    category: z.enum(['run', 'ride', 'hyrox', 'strength', 'cross', 'other']),
     name: z.string(),
     started_at: z.string(),
     local_date: z.string(),
@@ -312,6 +326,7 @@ export const insertActivity = Effect.fn('insertActivity')(function* (
 const backfillTargetSchema = z.object({
     id: z.string(),
     category: z.string(),
+    sport_type: z.string().nullable(),
     hr_histogram: z.unknown(),
     pace_histogram: z.unknown(),
     hr_series: z.unknown(),
@@ -320,9 +335,9 @@ const backfillTargetSchema = z.object({
     activity_files: z.array(z.object({ storage_path: z.string() })),
 })
 
-// Activities of the user missing a histogram or the heart rate series, or runs missing the track,
-// that still have a parsed file, with which of them is missing. Only runs get a track, so another
-// category with a null track is never a target for it.
+// Activities of the user missing a histogram or the heart rate series, runs and rides missing the
+// track, and cycling files stored as `other` before rides existed (their file is parsed again to
+// become a ride), that still have a parsed file, with which of them is missing.
 export const selectBackfillTargets = Effect.fn('selectBackfillTargets')(function* (
     supabase: TrainingClient,
     userId: string
@@ -332,11 +347,11 @@ export const selectBackfillTargets = Effect.fn('selectBackfillTargets')(function
             supabase
                 .from(DbTables.ACTIVITIES)
                 .select(
-                    `${selectColumns(DbTables.ACTIVITIES, ['id', 'category', 'hr_histogram', 'pace_histogram', 'hr_series', 'track'])}, activity_files!inner(storage_path)`
+                    `${selectColumns(DbTables.ACTIVITIES, ['id', 'category', 'sport_type', 'hr_histogram', 'pace_histogram', 'hr_series', 'track'])}, activity_files!inner(storage_path)`
                 )
                 .eq('user_id', userId)
                 .or(
-                    'hr_histogram.is.null,pace_histogram.is.null,hr_series.is.null,and(category.eq.run,track.is.null)'
+                    `hr_histogram.is.null,pace_histogram.is.null,hr_series.is.null,and(category.in.(${TRACK_CATEGORIES.join(',')}),track.is.null),and(category.eq.other,track.is.null,or(${RIDE_SPORT_FILTER}))`
                 )
                 .is('deleted_at', null)
                 .eq('activity_files.status', 'parsed')
@@ -357,11 +372,13 @@ export const selectBackfillTargets = Effect.fn('selectBackfillTargets')(function
     return parsed.data.flatMap((row) => {
         const file = row.activity_files[0]
         if (file === undefined) return []
+        const category = isStoredRide(row.category, row.sport_type, row.track !== null)
         const missing = {
             hrHistogram: row.hr_histogram === null,
             paceHistogram: row.pace_histogram === null,
             hrSeries: row.hr_series === null,
-            track: row.category === 'run' && row.track === null,
+            track: (storesTrack(row.category) && row.track === null) || category,
+            category,
         }
         return [{ activityId: row.id, storagePath: file.storage_path, missing }]
     })
@@ -376,9 +393,11 @@ export const updateHistograms = Effect.fn('updateHistograms')(function* (
         paceHistogram: PaceHistogram | null
         hrSeries: HrSeries | null
         track: Track | null
+        category: 'ride' | null
     }
 ) {
     const update: DerivedColumnsUpdate = {}
+    if (values.category !== null) update.category = values.category
     if (values.hrHistogram !== null) update.hr_histogram = values.hrHistogram
     if (values.paceHistogram !== null) update.pace_histogram = values.paceHistogram
     if (values.hrSeries !== null) update.hr_series = values.hrSeries

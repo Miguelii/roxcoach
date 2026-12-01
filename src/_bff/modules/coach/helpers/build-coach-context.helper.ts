@@ -6,6 +6,7 @@ import {
     formatKm,
     formatKmNumber,
     formatPace,
+    formatSpeed,
 } from '@/_bff/core/utils/formatters.utils'
 import {
     computeWeeklyGoalProgress,
@@ -152,10 +153,16 @@ const weeksSection = (input: CoachContextInput, shown: number): Section => {
     return { title: 'Last 4 weeks', lines: [...lines, ...omittedNote(WEEKS_SHOWN - shown)] }
 }
 
+// A run reads as a pace, a ride as a speed; the other categories show no speed.
+const SPEED_FORMATS = new Map([
+    ['run', formatPace],
+    ['ride', formatSpeed],
+])
+
 const activityLine = (activity: ActivityDTO) => {
     const parts = [activity.localDate, activity.name, activity.category]
     const distance = formatKm(activity.distanceM)
-    const pace = activity.category === 'run' ? formatPace(activity.avgSpeedMps) : null
+    const pace = SPEED_FORMATS.get(activity.category)?.(activity.avgSpeedMps) ?? null
     if (distance && pace) parts.push(`${distance} at ${pace}`)
     else if (distance) parts.push(distance)
     const duration = formatDuration(activityDurationS(activity))

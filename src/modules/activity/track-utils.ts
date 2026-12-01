@@ -13,18 +13,22 @@ export type TrackSeriesPoint = {
     offsetS: number
     paceSPerKm: number | null
     hr: number | null
+    speedKmh: number | null
 }
 
-type SeriesKey = 'paceSPerKm' | 'hr'
+type SeriesKey = 'paceSPerKm' | 'speedKmh' | 'hr'
 
 export type RouteCoordinate = { index: number; lngLat: [number, number] }
 
 export type LapRange = { lapIndex: number; fromM: number; toM: number }
 
 const PACE_WINDOW_S = 30
+// A ride's speed outside this range (m/s) is a GPS spike or a stop, so the line breaks there.
+const MIN_RIDE_SPEED_MPS = 1
+const MAX_RIDE_SPEED_MPS = 25
 
-// Pace from the mean speed of the points within half the window on each side, so a single noisy GPS
-// second does not spike the line. Null without speed at the point or outside the pace clamp.
+// Pace and speed from the mean speed of the points within half the window on each side, so a single
+// noisy GPS second does not spike the line. Null without speed at the point or outside the clamps.
 export function toTrackSeries(track: TrackDTO): TrackSeriesPoint[] {
     const { points } = track
     const half = PACE_WINDOW_S / 2
@@ -50,11 +54,15 @@ export function toTrackSeries(track: TrackDTO): TrackSeriesPoint[] {
             from += 1
         }
         let paceSPerKm: number | null = null
+        let speedKmh: number | null = null
         if (speedMps !== null && count > 0 && sum > 0) {
-            const pace = 1000 / (sum / count)
+            const meanMps = sum / count
+            const pace = 1000 / meanMps
             if (pace >= MIN_PACE_S_PER_KM && pace <= MAX_PACE_S_PER_KM) paceSPerKm = pace
+            if (meanMps >= MIN_RIDE_SPEED_MPS && meanMps <= MAX_RIDE_SPEED_MPS)
+                speedKmh = meanMps * 3.6
         }
-        return { index, km: distanceM / 1000, offsetS, paceSPerKm, hr }
+        return { index, km: distanceM / 1000, offsetS, paceSPerKm, hr, speedKmh }
     })
 }
 

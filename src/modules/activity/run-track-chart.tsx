@@ -2,41 +2,37 @@
 
 import { useState } from 'react'
 import type { KeyboardEvent, PointerEvent } from 'react'
-import { formatClock, formatPaceSeconds } from '@/_bff/core/utils/formatters.utils'
+import { formatClock, formatPaceSeconds, formatSpeed } from '@/_bff/core/utils/formatters.utils'
 import { Switch } from '@/components/ui/switch'
 import { kmTicks, niceTicks, smoothPath } from '@/modules/activity/run-chart-utils'
+import {
+    DASH,
+    formatHr,
+    SERIES_CONFIG as CONFIG,
+    type Measure,
+    type SeriesConfig,
+    type SeriesId,
+} from '@/modules/activity/track-chart-config'
 import { hasSeries, nearestIndexAtKm, type TrackSeriesPoint } from '@/modules/activity/track-utils'
 
 type Props = {
     series: TrackSeriesPoint[]
+    measure?: Measure
     avgPaceSPerKm: number | null
+    avgSpeedMps?: number | null
     avgHr: number | null
     cursorIndex: number | null
     onCursorChange: (index: number | null) => void
 }
 
-type SeriesId = 'pace' | 'hr'
-
-type SeriesConfig = {
-    key: 'paceSPerKm' | 'hr'
-    label: string
-    color: string
-    step: number
-    // Pace is read "faster is higher": the axis grows downward.
-    invert: boolean
-    axis: (value: number) => string
-}
-
 type Axis = { ticks: number[]; sy: (value: number) => number }
 
-const DASH = '-'
 const WIDTH = 640
 const HEIGHT = 250
 const PAD = { top: 12, right: 52, bottom: 30, left: 52 }
 const PLOT_W = WIDTH - PAD.left - PAD.right
 const PLOT_H = HEIGHT - PAD.top - PAD.bottom
 const BASELINE = PAD.top + PLOT_H
-const SERIES_IDS: SeriesId[] = ['pace', 'hr']
 const KEY_STEPS = new Map([
     ['ArrowRight', 1],
     ['ArrowLeft', -1],
@@ -45,27 +41,6 @@ const KM_FORMATTER = new Intl.NumberFormat('en-US', {
     minimumFractionDigits: 1,
     maximumFractionDigits: 1,
 })
-
-const CONFIG: Record<SeriesId, SeriesConfig> = {
-    pace: {
-        key: 'paceSPerKm',
-        label: 'Pace',
-        color: 'var(--color-blue)',
-        step: 15,
-        invert: true,
-        axis: (value) => formatClock(value) ?? DASH,
-    },
-    hr: {
-        key: 'hr',
-        label: 'Heart rate',
-        color: 'var(--color-destructive)',
-        step: 10,
-        invert: false,
-        axis: (value) => String(Math.round(value)),
-    },
-}
-
-const formatHr = (bpm: number | null) => (bpm === null ? DASH : `${Math.round(bpm)} bpm`)
 
 function buildAxis(values: number[], config: SeriesConfig): Axis {
     const ticks = niceTicks(
@@ -108,20 +83,28 @@ function segmentPaths(
 // links it to the map dot.
 export function RunTrackChart({
     series,
+    measure = 'pace',
     avgPaceSPerKm,
+    avgSpeedMps = null,
     avgHr,
     cursorIndex,
     onCursorChange,
 }: Props) {
+    const seriesIds: SeriesId[] = [measure, 'hr']
     const available: Record<SeriesId, boolean> = {
-        pace: hasSeries(series, 'paceSPerKm'),
+        pace: measure === 'pace' && hasSeries(series, 'paceSPerKm'),
+        speed: measure === 'speed' && hasSeries(series, 'speedKmh'),
         hr: hasSeries(series, 'hr'),
     }
-    const [visible, setVisible] = useState<Record<SeriesId, boolean>>({ pace: true, hr: true })
+    const [visible, setVisible] = useState<Record<SeriesId, boolean>>({
+        pace: true,
+        speed: true,
+        hr: true,
+    })
 
-    if (!available.pace && !available.hr) return null
+    if (!available[measure] && !available.hr) return null
 
-    const shown = SERIES_IDS.filter((id) => available[id] && visible[id])
+    const shown = seriesIds.filter((id) => available[id] && visible[id])
     const totalKm = Math.max(series.at(-1)?.km ?? 0, 0.01)
     const sx = (km: number) => PAD.left + (km / totalKm) * PLOT_W
     const axes: Partial<Record<SeriesId, Axis>> = {}
@@ -129,10 +112,11 @@ export function RunTrackChart({
         const values = series.flatMap((point) => point[CONFIG[id].key] ?? [])
         axes[id] = buildAxis(values, CONFIG[id])
     }
-    const gridAxis = axes.pace ?? axes.hr
+    const gridAxis = axes[measure] ?? axes.hr
     const cursor = cursorIndex === null ? null : (series[cursorIndex] ?? null)
     const averages: Record<SeriesId, string> = {
         pace: formatPaceSeconds(avgPaceSPerKm) ?? DASH,
+        speed: formatSpeed(avgSpeedMps) ?? DASH,
         hr: formatHr(avgHr),
     }
 
@@ -161,7 +145,7 @@ export function RunTrackChart({
     return (
         <section
             data-testid="run-track-chart"
-            aria-label="Pace and heart rate"
+            aria-label={`${CONFIG[measure].label} and heart rate`}
             className="space-y-4"
         >
             <div className="relative">
@@ -169,7 +153,7 @@ export function RunTrackChart({
                     data-testid="run-track-chart-plot"
                     role="img"
                     tabIndex={0}
-                    aria-label={`Pace and heart rate over the distance. Average pace ${averages.pace}, average heart rate ${averages.hr}.`}
+                    aria-label={`${CONFIG[measure].label} and heart rate over the distance. Average ${CONFIG[measure].label.toLowerCase()} ${averages[measure]}, average heart rate ${averages.hr}.`}
                     viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
                     className="h-auto w-full cursor-crosshair touch-pan-y select-none overflow-visible rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
                     onPointerDown={(event) => {
@@ -197,9 +181,9 @@ export function RunTrackChart({
                         axes[id]!.ticks.map((tick) => (
                             <text
                                 key={`${id}-${tick}`}
-                                x={id === 'pace' ? PAD.left - 10 : WIDTH - PAD.right + 10}
+                                x={id === measure ? PAD.left - 10 : WIDTH - PAD.right + 10}
                                 y={axes[id]!.sy(tick)}
-                                textAnchor={id === 'pace' ? 'end' : 'start'}
+                                textAnchor={id === measure ? 'end' : 'start'}
                                 dominantBaseline="central"
                                 className="fill-muted-foreground font-mono text-[11px]"
                             >
@@ -284,15 +268,12 @@ export function RunTrackChart({
                         <p data-testid="run-track-chart-tooltip-distance">
                             {KM_FORMATTER.format(cursor.km)} km
                         </p>
-                        {available.pace && (
-                            <p data-testid="run-track-chart-tooltip-pace">
-                                Pace {formatPaceSeconds(cursor.paceSPerKm) ?? DASH}
-                            </p>
-                        )}
-                        {available.hr && (
-                            <p data-testid="run-track-chart-tooltip-hr">
-                                Heart rate {formatHr(cursor.hr)}
-                            </p>
+                        {seriesIds.map((id) =>
+                            available[id] ? (
+                                <p key={id} data-testid={`run-track-chart-tooltip-${id}`}>
+                                    {CONFIG[id].label} {CONFIG[id].format(cursor[CONFIG[id].key])}
+                                </p>
+                            ) : null
                         )}
                     </div>
                 )}
@@ -300,7 +281,7 @@ export function RunTrackChart({
 
             <div className="grid grid-cols-[auto_repeat(2,minmax(0,1fr))] items-center gap-x-6 gap-y-2 text-sm">
                 <span />
-                {SERIES_IDS.map((id) =>
+                {seriesIds.map((id) =>
                     available[id] ? (
                         <label key={id} className="flex items-center gap-2">
                             <Switch
@@ -323,7 +304,7 @@ export function RunTrackChart({
                     )
                 )}
                 <span className="text-muted-foreground">Avg</span>
-                {SERIES_IDS.map((id) =>
+                {seriesIds.map((id) =>
                     available[id] ? (
                         <span
                             key={id}

@@ -105,7 +105,9 @@ describe('ZeppCard clear activities', () => {
         render(<ZeppCard />)
 
         expect(screen.getByTestId('zepp-status-pill')).toHaveTextContent('Connected')
-        expect(screen.getByTestId('zepp-imported-count')).toHaveTextContent('142 runs imported')
+        expect(screen.getByTestId('zepp-imported-count')).toHaveTextContent(
+            '142 activities imported'
+        )
     })
 
     it('asks before clearing and then clears, toasts and refreshes the training views', async () => {
@@ -113,13 +115,15 @@ describe('ZeppCard clear activities', () => {
         render(<ZeppCard />)
 
         fireEvent.click(screen.getByTestId('zepp-clear'))
-        expect(screen.getByTestId('zepp-clear-dialog')).toHaveTextContent('Clear 142 Zepp runs?')
+        expect(screen.getByTestId('zepp-clear-dialog')).toHaveTextContent(
+            'Clear 142 Zepp activities?'
+        )
         expect(mocks.clear.mutateAsync).not.toHaveBeenCalled()
 
         fireEvent.click(screen.getByTestId('zepp-clear-confirm'))
 
         await waitFor(() => {
-            expect(mocks.success).toHaveBeenCalledWith('Cleared 3 Zepp runs.')
+            expect(mocks.success).toHaveBeenCalledWith('Cleared 3 Zepp activities.')
         })
         expect(mocks.clear.mutateAsync).toHaveBeenCalledTimes(1)
         expect(screen.queryByTestId('zepp-clear-dialog')).toBeNull()

@@ -178,7 +178,7 @@ describe('useSyncZepp', () => {
         })
         expect(mocks.invalidateRunProgress).toHaveBeenCalledTimes(1)
         expect(mocks.success).toHaveBeenCalledTimes(1)
-        expect(mocks.success).toHaveBeenCalledWith('Zepp synced: Imported 2 runs.')
+        expect(mocks.success).toHaveBeenCalledWith('Zepp synced: Imported 2 activities.')
     })
 
     it('asks to press Sync again while there is more to import', () => {
@@ -193,7 +193,7 @@ describe('useSyncZepp', () => {
         rerender()
 
         expect(mocks.info).toHaveBeenCalledWith(
-            'Imported 50 runs. More runs to sync. Press Sync again to continue.'
+            'Imported 50 activities. More activities to sync. Press Sync again to continue.'
         )
     })
 

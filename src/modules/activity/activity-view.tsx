@@ -1,4 +1,4 @@
-/* oxlint-disable max-lines -- the activity page composes all its sections in one view */
+/* oxlint-disable max-lines, import/max-dependencies -- the activity page composes all its sections in one view */
 // oxlint-disable max-lines-per-function
 import Link from 'next/link'
 import type { ReactNode } from 'react'
@@ -10,6 +10,7 @@ import {
     formatKm,
     formatPace,
     formatPaceSeconds,
+    formatSpeed,
 } from '@/_bff/core/utils/formatters.utils'
 import type {
     ActivityDTO,
@@ -27,6 +28,7 @@ import { cn } from '@/lib/utils'
 import { FreeActivityHeartRate } from '@/modules/activity/free-activity-heart-rate'
 import { HistogramZones } from '@/modules/activity/hr-zones'
 import { toRunSplits } from '@/modules/activity/run-chart-utils'
+import { RideRouteSection } from '@/modules/activity/ride-route-section'
 import { RunRouteSection } from '@/modules/activity/run-route-section'
 import { StrengthExercises } from '@/modules/activity/strength-exercises'
 import { StrengthSummary } from '@/modules/activity/strength-summary'
@@ -63,8 +65,21 @@ const DASH = '-'
 const FREE_ACTIVITY_MIN_DISTANCE_M = 100
 
 // Prefers the stored speed, else derives it from distance and time.
+const speedOf = (speed: number | null, distanceM: number | null, timeS: number | null) =>
+    speed ?? (distanceM && timeS ? distanceM / timeS : null)
+
 const paceOf = (speed: number | null, distanceM: number | null, timeS: number | null) =>
-    formatPace(speed ?? (distanceM && timeS ? distanceM / timeS : null))
+    formatPace(speedOf(speed, distanceM, timeS))
+
+// The top speed of a stored track (m/s at index 5 of each point), null without a track.
+function trackMaxSpeedMps(track: TrackDTO | null): number | null {
+    let max: number | null = null
+    for (const point of track?.points ?? []) {
+        const speed = point[5]
+        if (speed !== null && (max === null || speed > max)) max = speed
+    }
+    return max
+}
 
 function calculateTotalVolumeKgReps(sets: StrengthSetDTO[]): number | null {
     if (sets.length === 0) return null
@@ -93,8 +108,10 @@ export function ActivityView({
     const isStrengthActivity = activity.category === 'strength'
     const isRun = activity.category === 'run'
     const isFree = activity.category === 'other'
+    const isRide = activity.category === 'ride'
+    const avgSpeedMps = speedOf(activity.avgSpeedMps, activity.distanceM, timeS)
     const showsDistance = !isFree || (activity.distanceM ?? 0) >= FREE_ACTIVITY_MIN_DISTANCE_M
-    const showsLaps = !isRun && laps.length > 0 && !(isFree && laps.length === 1)
+    const showsLaps = !isRun && !isRide && laps.length > 0 && !(isFree && laps.length === 1)
     const lapsHaveDistance = !isFree || laps.some((lap) => (lap.distanceM ?? 0) > 0)
     const totalVolumeKgReps =
         activity.lyftaTotalVolumeKgReps ?? calculateTotalVolumeKgReps(strengthSets)
@@ -149,13 +166,34 @@ export function ActivityView({
                       label: 'Distance',
                       value: showsDistance ? formatKm(activity.distanceM) : null,
                   },
-                  {
-                      id: 'pace',
-                      label: 'Avg pace',
-                      value: isFree
-                          ? null
-                          : paceOf(activity.avgSpeedMps, activity.distanceM, timeS),
-                  },
+                  ...(isRide
+                      ? [
+                            {
+                                id: 'avg-speed',
+                                label: 'Avg speed',
+                                value: formatSpeed(avgSpeedMps),
+                            },
+                            {
+                                id: 'max-speed',
+                                label: 'Max speed',
+                                value: formatSpeed(trackMaxSpeedMps(track)),
+                            },
+                            {
+                                id: 'elevation-gain',
+                                label: 'Elevation gain',
+                                value:
+                                    activity.elevationGainM === null
+                                        ? null
+                                        : `${Math.round(activity.elevationGainM)} m`,
+                            },
+                        ]
+                      : [
+                            {
+                                id: 'pace',
+                                label: 'Avg pace',
+                                value: isFree ? null : formatPace(avgSpeedMps),
+                            },
+                        ]),
               ]),
         ...(fastestSplit
             ? [
@@ -266,15 +304,18 @@ export function ActivityView({
                 <RunRouteSection
                     track={track}
                     laps={laps}
-                    avgSpeedMps={
-                        activity.avgSpeedMps ??
-                        (activity.distanceM && timeS ? activity.distanceM / timeS : null)
-                    }
+                    avgSpeedMps={avgSpeedMps}
                     avgHr={activity.avgHr}
                 />
             )}
 
-            {isRun && <HistogramZones histogram={hrHistogram} zoneBounds={hrZoneBounds} />}
+            {isRide && (
+                <RideRouteSection track={track} avgSpeedMps={avgSpeedMps} avgHr={activity.avgHr} />
+            )}
+
+            {(isRun || isRide) && (
+                <HistogramZones histogram={hrHistogram} zoneBounds={hrZoneBounds} />
+            )}
 
             {isFree && (
                 <FreeActivityHeartRate

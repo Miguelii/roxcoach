@@ -300,6 +300,12 @@ merged and ordered by date. Every switch on `type` is exhaustive (`Match.exhaust
     - No positioned points (indoor run) or the map fails to load (one toast "Could not load the map."):
       no map, the splits take the full width. No track (not backfilled yet): the older per kilometre
       Pace and Heart rate area charts at lap resolution.
+- Rides (`category = ride`, `ride-route-section.tsx`, see
+  [2026-12-01-ride-activity-design.md](2026-12-01-ride-activity-design.md)): key numbers in km/h
+  (average speed, max speed from the track, elevation gain when stored) instead of pace, no splits
+  and no laps table. The same route map across the full width (16:9 from `md`, 4:3 on a phone, no
+  split highlight), then one chart of speed (left axis in km/h, not inverted) and heart rate over the
+  distance with the same cursor and replay. No track: no map and no chart. Time in zones below.
 - Runs also show Time in zones below the charts (the same section as free activities), from the
   run's heart rate histogram, so moving time only and Zepp runs included. No histogram (not
   backfilled) or no heart rate: the section is not shown. No max or resting heart rate: the

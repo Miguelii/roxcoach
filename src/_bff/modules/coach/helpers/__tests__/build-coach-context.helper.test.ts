@@ -204,6 +204,21 @@ Recent
         expect(buildCoachContext(FULL)).toBe(expected)
     })
 
+    it('describes a ride with its speed instead of a pace', () => {
+        const ride = activity({
+            id: 'r1',
+            category: 'ride',
+            name: 'Morning ride',
+            distanceM: 24900,
+            movingTimeS: 4500,
+            avgSpeedMps: 5.53,
+        })
+
+        expect(buildCoachContext({ ...FULL, activities: [ride] })).toContain(
+            '- 2026-11-19 | Morning ride | ride | 24.9 km at 19.9 km/h | 1h 15m'
+        )
+    })
+
     it('states plainly that there are no races', () => {
         expect(buildCoachContext({ ...FULL, races: [] })).toContain(
             'Goals\nNo upcoming races.\n\nWeekly goals'

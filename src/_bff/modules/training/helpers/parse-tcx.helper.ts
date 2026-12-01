@@ -7,13 +7,18 @@ import { buildHrHistogram } from '@/_bff/modules/training/helpers/build-hr-histo
 import { buildHrSeries } from '@/_bff/modules/training/helpers/build-hr-series.helper'
 import { buildPaceHistogram } from '@/_bff/modules/training/helpers/build-pace-histogram.helper'
 import { buildTrack, toPosition } from '@/_bff/modules/training/helpers/build-track.helper'
-import type { ParsedActivity, ParsedLap } from '@/_bff/modules/training/types'
+import type { ActivityCategory, ParsedActivity, ParsedLap } from '@/_bff/modules/training/types'
 import type { HrSample } from '@/_bff/modules/training/types/progress'
 
 type Maybe<T> = T | undefined
 type LapWithMax = { lap: ParsedLap; maxHr: number | null }
 
 // parseTagValue is off, so every leaf is a string.
+const TCX_CATEGORIES = new Map<string, ActivityCategory>([
+    ['Running', 'run'],
+    ['Biking', 'ride'],
+])
+
 const leaf = z.string().optional()
 // oxlint-disable-next-line unicorn/no-useless-undefined -- zod needs the fallback value spelled out
 const hrSchema = z.object({ Value: leaf }).optional().catch(undefined)
@@ -135,7 +140,7 @@ function build(root: XmlTree): ParsedActivity | null {
         format: 'tcx',
         startedAt: first.startedAt,
         sportType: sport,
-        category: sport === 'Running' ? 'run' : 'other',
+        category: TCX_CATEGORIES.get(sport ?? '') ?? 'other',
         name: note ?? sport ?? 'Activity',
         distanceM: distance,
         movingTimeS: null,

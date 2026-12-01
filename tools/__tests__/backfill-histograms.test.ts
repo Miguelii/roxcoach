@@ -21,15 +21,16 @@ describe('formatBackfillOutput', () => {
         expect(
             formatBackfillOutput({
                 updated: 3,
+                skipped: 2,
                 failed: 1,
                 failures: [{ activityId: 'a1', errorCode: 'p9k3w6ze' }],
             })
-        ).toEqual(['updated: 3, failed: 1', 'failed a1: p9k3w6ze'])
+        ).toEqual(['updated: 3, skipped: 2, failed: 1', 'failed a1: p9k3w6ze'])
     })
 
     it('prints only the counts line when nothing failed', () => {
-        expect(formatBackfillOutput({ updated: 2, failed: 0, failures: [] })).toEqual([
-            'updated: 2, failed: 0',
+        expect(formatBackfillOutput({ updated: 2, skipped: 0, failed: 0, failures: [] })).toEqual([
+            'updated: 2, skipped: 0, failed: 0',
         ])
     })
 })

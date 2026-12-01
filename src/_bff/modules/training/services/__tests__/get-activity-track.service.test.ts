@@ -91,6 +91,16 @@ describe('getActivity track', () => {
         expect(db.chains.at(-1)?.eq).toHaveBeenCalledWith('user_id', 'user-1')
     })
 
+    it('returns the stored track and the zones of a ride', async () => {
+        const { db, getProfile } = setup('ride')
+
+        const result = await Effect.runPromise(getActivity(USER, ID, {}, { getProfile }))
+
+        expect(result?.track).toEqual({ stepS: 5, points: TRACK.points })
+        expect(result?.hrHistogram).toEqual({ v: 1, bins: [] })
+        expect(selectedColumns(db)).toContain('hr_histogram')
+    })
+
     it('never reads the track of an activity that is not a run', async () => {
         const { db, getProfile } = setup('other')
 

@@ -51,6 +51,25 @@ describe('parseGpx', () => {
         if (Result.isFailure(result)) throw new Error('expected success')
         expect(result.success.avgHr).toBeNull()
         expect(result.success.maxHr).toBeNull()
+    })
+
+    it.each(['Cycling', 'biking', 'ride', 'road_biking'])('maps the type %s to a ride', (type) => {
+        const result = run(
+            gpx(type, pt(0, 0, 1, '2026-01-01T10:00:00Z') + pt(0, 0.01, 1, '2026-01-01T10:01:00Z'))
+        )
+        if (Result.isFailure(result)) throw new Error('expected success')
+        expect(result.success.category).toBe('ride')
+        expect(result.success.track.points.length).toBeGreaterThan(0)
+    })
+
+    it('keeps another type as other', () => {
+        const result = run(
+            gpx(
+                'hiking',
+                pt(0, 0, 1, '2026-01-01T10:00:00Z') + pt(0, 0.01, 1, '2026-01-01T10:01:00Z')
+            )
+        )
+        if (Result.isFailure(result)) throw new Error('expected success')
         expect(result.success.category).toBe('other')
     })
 

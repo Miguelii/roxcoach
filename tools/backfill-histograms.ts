@@ -13,6 +13,7 @@ type UserIdArg = { ok: true; userId: string } | { ok: false }
 
 type BackfillSummary = {
     updated: number
+    skipped: number
     failed: number
     failures: { activityId: string; errorCode: string }[]
 }
@@ -26,7 +27,7 @@ export function parseUserIdArg(arg: string | undefined): UserIdArg {
 
 export function formatBackfillOutput(summary: BackfillSummary): string[] {
     return [
-        `updated: ${summary.updated}, failed: ${summary.failed}`,
+        `updated: ${summary.updated}, skipped: ${summary.skipped}, failed: ${summary.failed}`,
         ...summary.failures.map((failure) => `failed ${failure.activityId}: ${failure.errorCode}`),
     ]
 }

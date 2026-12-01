@@ -2,7 +2,7 @@ import { Button } from '@/components/ui/button'
 
 type Props = {
     provider: 'Lyfta' | 'Zepp'
-    items: 'workouts' | 'runs'
+    items: 'workouts' | 'activities'
     // The imported activities; undefined while it is not known (loading or failed).
     count: number | undefined
     // True while a sync, a reconnect or another action runs.

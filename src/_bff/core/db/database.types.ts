@@ -10,7 +10,7 @@ export type Database = {
                     id: string
                     user_id: string
                     source: 'strava' | 'manual' | 'lyfta' | 'zepp'
-                    category: 'run' | 'hyrox' | 'strength' | 'cross' | 'other'
+                    category: 'run' | 'hyrox' | 'strength' | 'cross' | 'other' | 'ride'
                     sport_type: string | null
                     name: string
                     started_at: string
@@ -42,7 +42,7 @@ export type Database = {
                     id?: string
                     user_id?: string
                     source: 'strava' | 'manual' | 'lyfta' | 'zepp'
-                    category: 'run' | 'hyrox' | 'strength' | 'cross' | 'other'
+                    category: 'run' | 'hyrox' | 'strength' | 'cross' | 'other' | 'ride'
                     sport_type?: string | null
                     name: string
                     started_at: string
@@ -74,7 +74,7 @@ export type Database = {
                     id?: string
                     user_id?: string
                     source?: 'strava' | 'manual' | 'lyfta' | 'zepp'
-                    category?: 'run' | 'hyrox' | 'strength' | 'cross' | 'other'
+                    category?: 'run' | 'hyrox' | 'strength' | 'cross' | 'other' | 'ride'
                     sport_type?: string | null
                     name?: string
                     started_at?: string
@@ -627,7 +627,7 @@ export type Database = {
             }
         }
         Enums: {
-            activity_category: 'run' | 'hyrox' | 'strength' | 'cross' | 'other'
+            activity_category: 'run' | 'hyrox' | 'strength' | 'cross' | 'other' | 'ride'
             activity_source: 'strava' | 'manual' | 'lyfta' | 'zepp'
             hyrox_station:
                 | 'ski_erg'

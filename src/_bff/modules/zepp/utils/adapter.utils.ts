@@ -1,4 +1,5 @@
 import type { HrSample } from '@/_bff/modules/training/types/progress'
+import { ZEPP_RIDE_SPORT_TYPE } from '@/_bff/modules/zepp/constants'
 import type { AdaptedActivity, ZeppRunDetail, ZeppRunSummary } from '@/_bff/modules/zepp/types'
 import { buildZeppLaps } from '@/_bff/modules/zepp/utils/laps.utils'
 import { decodeZeppRoute } from '@/_bff/modules/zepp/utils/route.utils'
@@ -43,13 +44,14 @@ function buildSamples(summary: ZeppRunSummary, detail: ZeppRunDetail): HrSample[
     }))
 }
 
-export function adaptZeppRun(summary: ZeppRunSummary, detail: ZeppRunDetail): AdaptedActivity {
+export function adaptZeppActivity(summary: ZeppRunSummary, detail: ZeppRunDetail): AdaptedActivity {
     const trackS = Number(summary.trackId)
+    const isRide = summary.sportType === ZEPP_RIDE_SPORT_TYPE
     return {
         startedAt: new Date(trackS * 1000).toISOString(),
-        sportType: 'running',
-        category: 'run',
-        name: summary.sportTitle ?? 'Run',
+        sportType: isRide ? 'cycling' : 'running',
+        category: isRide ? 'ride' : 'run',
+        name: summary.sportTitle ?? (isRide ? 'Ride' : 'Run'),
         distanceM: summary.distanceM,
         movingTimeS: summary.movingTimeS,
         // Includes the pauses and the lead-in the watch counts before the first sample.

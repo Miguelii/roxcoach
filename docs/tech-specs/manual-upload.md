@@ -57,13 +57,13 @@ series in `activities.hr_series` (migration `0027`): the mean heart rate of ever
 the start (`{"v":1,"step_s":5,"points":[[offset_s,bpm]]}`), stationary time included, read by the
 heart rate chart of the free activity page (see
 [2026-11-28-free-activity-heart-rate-design.md](2026-11-28-free-activity-heart-rate-design.md)).
-The fourth one, for runs only, is the track in `activities.track` (migration `0028`): one point per
+The fourth one, for runs and rides, is the track in `activities.track` (migration `0028`): one point per
 5 s bucket with the cumulative distance, the GPS position (GPX `lat`/`lon`, TCX
 `Position/LatitudeDegrees` and `LongitudeDegrees`, FIT `positionLat`/`positionLong` converted from
 semicircles), the mean heart rate and the speed
-(`{"v":1,"step_s":5,"points":[[offset_s,distance_m,lat,lon,hr,speed_mps]]}`), read by the run page
-map and chart (see [2026-12-01-run-route-map-design.md](2026-12-01-run-route-map-design.md)). Other
-categories store `null`.
+(`{"v":1,"step_s":5,"points":[[offset_s,distance_m,lat,lon,hr,speed_mps]]}`), read by the run and ride page
+maps and charts (see [2026-12-01-run-route-map-design.md](2026-12-01-run-route-map-design.md) and
+[2026-12-01-ride-activity-design.md](2026-12-01-ride-activity-design.md)). Other categories store `null`.
 Anything else a later feature needs is re-parsed from the stored file.
 
 An uploaded `run` gets `activities.run_type` (long, fast or null) from `classifyRun` with the athlete's
@@ -82,8 +82,11 @@ pnpm dlx tsx --conditions=react-server tools/backfill-histograms.ts <user_id>
 ```
 
 It reads every parsed file of that user whose activity lacks a histogram or the series (or, for a
-run, the track), parses it again and writes only the missing ones. It is safe to rerun (only rows still missing one are touched), a failing file does
-not stop it, and it prints `updated: N, failed: M` plus one `failed <activity id>: <error code>`
+run or a ride, the track), parses it again and writes only the missing ones. A free activity
+(`other`) whose stored file is a ride (FIT `cycling`, TCX `Biking`, GPX ride type, or a stored
+`sport_type` of `cycling`, `biking`, `ride` or `road_biking`) is reparsed too: when the parser now
+says `ride`, its category becomes `ride` and its track is written. It is safe to rerun (only rows still missing one are touched), a failing file does
+not stop it, and it prints `updated: N, skipped: S, failed: M` (skipped: reparsed with nothing to write) plus one `failed <activity id>: <error code>`
 line per failure (never a path or file content). `--conditions=react-server` lets the
 server-only modules load outside Next.
 
@@ -250,7 +253,10 @@ One type shared by all parsers, in `src/_bff/modules/training/types`:
 | `laps`                                     | lap messages            | TCX laps, GPX empty                   |
 | `name`                                     | file name, then sport   | `name` element, then sport            |
 
-The mapping to `category` is a pure helper with tests. Hyrox is recognised from the laps, not from
+The mapping to `category` is a pure helper with tests: FIT `running` is `run`, `cycling` is `ride`
+except the `indoor_cycling` and `spin` sub sports (`other`); TCX `Running` is `run` and `Biking` is
+`ride`; a GPX `type` of `running` or `run` is `run` and `cycling`, `biking`, `ride` or `road_biking`
+is `ride` (case insensitive); everything else is `other`. Hyrox is recognised from the laps, not from
 the sport alone (see below).
 
 ### Station detection

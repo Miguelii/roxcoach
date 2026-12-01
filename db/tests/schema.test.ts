@@ -114,6 +114,7 @@ describe('schema layout', () => {
             '0026_remove_availability.sql',
             '0027_activity_hr_series.sql',
             '0028_activity_track.sql',
+            '0029_ride_category.sql',
         ])
     })
 

@@ -1,4 +1,6 @@
-export const ZEPP_IMPORTED_SPORT_TYPES = [1] as const
+// Zepp workout types imported: 1 is an outdoor run, 9 an outdoor ride.
+export const ZEPP_IMPORTED_SPORT_TYPES = [1, 9] as const
+export const ZEPP_RIDE_SPORT_TYPE = 9
 
 // Safety ceiling of details one sync run fetches (about 8 minutes at the request spacing), not a
 // working limit.

@@ -8,7 +8,7 @@ import { ErrorCode } from '@/_bff/lib/error-codes'
 import { CreateSbClientError, type ProfileQueryError } from '@/_bff/lib/errors'
 import { getProfile } from '@/_bff/modules/athlete/services/get-profile.service'
 import type { ProfileDTO } from '@/_bff/modules/athlete/types'
-import { STRENGTH_COMPARISON_HISTORY } from '@/_bff/core/constants/progress.constants'
+import { STRENGTH_COMPARISON_HISTORY, storesTrack } from '@/_bff/core/constants/progress.constants'
 import { buildStrengthComparison } from '@/_bff/modules/training/helpers/build-strength-comparison.helper'
 import {
     selectActivityById,
@@ -93,8 +93,8 @@ export const getActivity = Effect.fn('getActivity')(function* (
         })
     }
 
-    // A free activity reads its series (chart and zones, stationary time included); a run reads its
-    // histogram (zones from moving time, which Zepp imports have too). The rest read neither.
+    // A free activity reads its series (chart and zones, stationary time included); a run or a ride
+    // reads its histogram (zones from moving time, which Zepp imports have too). The rest read neither.
     let hrSeries: HrSeriesDTO | null = null
     let hrHistogram: HrHistogram | null = null
     let track: TrackDTO | null = null
@@ -106,8 +106,8 @@ export const getActivity = Effect.fn('getActivity')(function* (
             hasHeartRate = stored.points.length > 0
         }
     }
-    // A run also reads its track (map and chart), in parallel with the histogram.
-    if (options.withHeartRate !== false && activity.category === 'run') {
+    // A run or a ride also reads its track (map and chart), in parallel with the histogram.
+    if (options.withHeartRate !== false && storesTrack(activity.category)) {
         const [histogram, stored] = yield* Effect.all(
             [selectHrHistogram(supabase, user.id, id), selectTrack(supabase, user.id, id)],
             { concurrency: 2 }

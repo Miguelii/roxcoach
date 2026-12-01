@@ -10,14 +10,16 @@ type Props = {
     onConfirm: () => void
     clearing: boolean
     provider: 'Lyfta' | 'Zepp'
-    items: 'workouts' | 'runs'
+    items: 'workouts' | 'activities'
     // What goes with each activity: its sets or its laps.
     extra: 'sets' | 'laps'
     count: number
     testIdPrefix: string
 }
 
-const singular = (items: Props['items']) => items.slice(0, -1)
+const SINGULAR: Record<Props['items'], string> = { workouts: 'workout', activities: 'activity' }
+
+const singular = (items: Props['items']) => SINGULAR[items]
 
 // Asks before deleting every activity an integration imported: a popup on desktop and a sheet from
 // the bottom on a phone.

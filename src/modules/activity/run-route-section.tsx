@@ -1,11 +1,10 @@
 'use client'
 
-import dynamic from 'next/dynamic'
 import { useMemo, useState, type ComponentType } from 'react'
 import { toast } from 'sonner'
 import type { LapDTO } from '@/_bff/modules/training/types'
 import type { TrackDTO } from '@/_bff/modules/training/types/progress'
-import { Skeleton } from '@/components/ui/skeleton'
+import { DynamicRouteMap } from '@/modules/activity/dynamic-route-map'
 import type { RunRouteMapProps } from '@/modules/activity/run-route-map'
 import { RunSplits, SplitsTable } from '@/modules/activity/run-splits'
 import { RunTrackChart } from '@/modules/activity/run-track-chart'
@@ -32,11 +31,6 @@ type LayoutProps = Omit<Props, 'track' | 'MapComponent'> & {
     track: TrackDTO
     MapComponent: MapComponentProp
 }
-
-const DynamicRunRouteMap = dynamic(
-    () => import('@/modules/activity/run-route-map').then((module) => module.RunRouteMap),
-    { ssr: false, loading: () => <Skeleton className="size-full" /> }
-)
 
 function RunRouteLayout({ track, laps, avgSpeedMps, avgHr, MapComponent }: LayoutProps) {
     const [cursorIndex, setCursorIndex] = useState<number | null>(null)
@@ -114,7 +108,7 @@ function RunRouteLayout({ track, laps, avgSpeedMps, avgHr, MapComponent }: Layou
 
 // The run page section with the route map, the splits beside it and the pace and heart rate chart
 // below. Without a stored track (not computed yet) it keeps the per kilometre splits and charts.
-export function RunRouteSection({ track, MapComponent = DynamicRunRouteMap, ...rest }: Props) {
+export function RunRouteSection({ track, MapComponent = DynamicRouteMap, ...rest }: Props) {
     if (track === null) return <RunSplits laps={rest.laps} />
     return <RunRouteLayout track={track} MapComponent={MapComponent} {...rest} />
 }

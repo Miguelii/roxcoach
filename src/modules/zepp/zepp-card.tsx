@@ -48,8 +48,9 @@ export function ZeppCard() {
                     <IntegrationStatusPill connected={connected} testId="zepp-status-pill" />
                 </div>
                 <p className="max-w-prose text-sm text-muted-foreground">
-                    Import your outdoor runs from your Zepp account (Amazfit). Your password is used
-                    once to sign in and is never stored. Sync starts only when you choose it.
+                    Import your outdoor runs and rides from your Zepp account (Amazfit). Your
+                    password is used once to sign in and is never stored. Sync starts only when you
+                    choose it.
                 </p>
             </div>
 
@@ -67,8 +68,8 @@ export function ZeppCard() {
                                 data-testid="zepp-imported-count"
                                 className="text-sm text-muted-foreground"
                             >
-                                {zepp.activityCount} {zepp.activityCount === 1 ? 'run' : 'runs'}{' '}
-                                imported
+                                {zepp.activityCount}{' '}
+                                {zepp.activityCount === 1 ? 'activity' : 'activities'} imported
                             </p>
                         )}
                     </div>
@@ -86,7 +87,7 @@ export function ZeppCard() {
                                     className="animate-spin"
                                 />
                             ) : null}
-                            Sync runs
+                            Sync activities
                         </Button>
                         {zepp.showForm ? null : (
                             <Button
@@ -104,7 +105,7 @@ export function ZeppCard() {
                     {zepp.showForm ? null : (
                         <IntegrationDangerZone
                             provider="Zepp"
-                            items="runs"
+                            items="activities"
                             count={zepp.activityCount}
                             disabled={busy}
                             onClear={() => {
@@ -204,7 +205,7 @@ export function ZeppCard() {
                 onConfirm={() => void zepp.clearActivities.clear()}
                 clearing={zepp.clearActivities.clearing}
                 provider="Zepp"
-                items="runs"
+                items="activities"
                 extra="laps"
                 count={zepp.activityCount ?? 0}
                 testIdPrefix="zepp"
@@ -214,7 +215,7 @@ export function ZeppCard() {
                 open={zepp.confirmDisconnect}
                 onOpenChange={zepp.setConfirmDisconnect}
                 title="Disconnect Zepp?"
-                description="Imported runs will stay in your training history. You can connect again with your email and password."
+                description="Imported activities will stay in your training history. You can connect again with your email and password."
                 testId="zepp-disconnect-dialog"
                 cancelLabel="Keep connected"
                 cancelTestId="zepp-disconnect-cancel"

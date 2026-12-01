@@ -77,7 +77,7 @@ describe('syncZeppActivities lease ownership', () => {
         const exit = await sync()
 
         expect(Exit.isSuccess(exit) && exit.value).toEqual({
-            imported: 1,
+            imported: 2,
             skipped: 0,
             updated: 0,
             remaining: 0,

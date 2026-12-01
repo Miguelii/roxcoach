@@ -149,8 +149,15 @@ describe('categoryFromSport', () => {
         expect(categoryFromSport('cross_training')).toBe('cross')
         expect(categoryFromSport('training', 'strength_training')).toBe('strength')
         expect(categoryFromSport('training', 'exercise')).toBe('other')
-        expect(categoryFromSport('cycling')).toBe('other')
         expect(categoryFromSport(null)).toBe('other')
+    })
+
+    it('maps outdoor cycling to a ride and keeps indoor cycling as other', () => {
+        expect(categoryFromSport('cycling')).toBe('ride')
+        expect(categoryFromSport('cycling', 'road')).toBe('ride')
+        expect(categoryFromSport('cycling', null)).toBe('ride')
+        expect(categoryFromSport('cycling', 'indoor_cycling')).toBe('other')
+        expect(categoryFromSport('cycling', 'spin')).toBe('other')
     })
 })
 

@@ -24,7 +24,13 @@ const HR: HrHistogram = { v: 1, bins: [[150, 10, 30]] }
 const PACE: PaceHistogram = { v: 1, bins: [[250, 10, 40]] }
 const SERIES: HrSeries = { v: 1, step_s: 5, points: [[0, 150]] }
 const TRACK: Track = { v: 1, step_s: 5, points: [[0, 0, 38.7, -9.1, 150, 2.5]] }
-const HISTOGRAMS = { hrHistogram: HR, paceHistogram: PACE, hrSeries: SERIES, track: TRACK }
+const HISTOGRAMS = {
+    hrHistogram: HR,
+    paceHistogram: PACE,
+    hrSeries: SERIES,
+    track: TRACK,
+    category: null,
+}
 const STORED = { hr_histogram: HR, pace_histogram: PACE, hr_series: SERIES, track: TRACK }
 
 describe('selectBackfillTargets', () => {
@@ -35,6 +41,7 @@ describe('selectBackfillTargets', () => {
                     id: 'a1',
                     category: 'run',
                     ...STORED,
+                    sport_type: null,
                     hr_histogram: null,
                     activity_files: [{ storage_path: 'user-1/f1.fit' }],
                 },
@@ -42,6 +49,7 @@ describe('selectBackfillTargets', () => {
                     id: 'a2',
                     category: 'run',
                     ...STORED,
+                    sport_type: null,
                     hr_series: null,
                     track: null,
                     activity_files: [{ storage_path: 'user-1/f2.tcx' }],
@@ -50,9 +58,26 @@ describe('selectBackfillTargets', () => {
                     id: 'a3',
                     category: 'other',
                     ...STORED,
+                    sport_type: null,
                     hr_series: null,
                     track: null,
                     activity_files: [{ storage_path: 'user-1/f3.fit' }],
+                },
+                {
+                    id: 'a4',
+                    category: 'ride',
+                    ...STORED,
+                    sport_type: null,
+                    track: null,
+                    activity_files: [{ storage_path: 'user-1/f4.fit' }],
+                },
+                {
+                    id: 'a5',
+                    category: 'other',
+                    ...STORED,
+                    sport_type: 'Biking',
+                    track: null,
+                    activity_files: [{ storage_path: 'user-1/f5.tcx' }],
                 },
             ]),
         ])
@@ -61,7 +86,7 @@ describe('selectBackfillTargets', () => {
         expect(from).toHaveBeenCalledWith('activities')
         expect(chains[0]?.eq).toHaveBeenCalledWith('user_id', USER_ID)
         expect(chains[0]?.or).toHaveBeenCalledWith(
-            'hr_histogram.is.null,pace_histogram.is.null,hr_series.is.null,and(category.eq.run,track.is.null)'
+            'hr_histogram.is.null,pace_histogram.is.null,hr_series.is.null,and(category.in.(run,ride),track.is.null),and(category.eq.other,track.is.null,or(sport_type.ilike.cycling,sport_type.ilike.biking,sport_type.ilike.ride,sport_type.ilike.road_biking))'
         )
         expect(chains[0]?.is).toHaveBeenCalledWith('deleted_at', null)
         expect(chains[0]?.eq).toHaveBeenCalledWith('activity_files.status', 'parsed')
@@ -69,17 +94,57 @@ describe('selectBackfillTargets', () => {
             {
                 activityId: 'a1',
                 storagePath: 'user-1/f1.fit',
-                missing: { hrHistogram: true, paceHistogram: false, hrSeries: false, track: false },
+                missing: {
+                    hrHistogram: true,
+                    paceHistogram: false,
+                    hrSeries: false,
+                    track: false,
+                    category: false,
+                },
             },
             {
                 activityId: 'a2',
                 storagePath: 'user-1/f2.tcx',
-                missing: { hrHistogram: false, paceHistogram: false, hrSeries: true, track: true },
+                missing: {
+                    hrHistogram: false,
+                    paceHistogram: false,
+                    hrSeries: true,
+                    track: true,
+                    category: false,
+                },
             },
             {
                 activityId: 'a3',
                 storagePath: 'user-1/f3.fit',
-                missing: { hrHistogram: false, paceHistogram: false, hrSeries: true, track: false },
+                missing: {
+                    hrHistogram: false,
+                    paceHistogram: false,
+                    hrSeries: true,
+                    track: false,
+                    category: false,
+                },
+            },
+            {
+                activityId: 'a4',
+                storagePath: 'user-1/f4.fit',
+                missing: {
+                    hrHistogram: false,
+                    paceHistogram: false,
+                    hrSeries: false,
+                    track: true,
+                    category: false,
+                },
+            },
+            {
+                activityId: 'a5',
+                storagePath: 'user-1/f5.tcx',
+                missing: {
+                    hrHistogram: false,
+                    paceHistogram: false,
+                    hrSeries: false,
+                    track: true,
+                    category: true,
+                },
             },
         ])
     })
@@ -114,10 +179,26 @@ describe('updateHistograms', () => {
                 paceHistogram: null,
                 hrSeries: SERIES,
                 track: null,
+                category: null,
             })
         )
 
         expect(chains[0]?.update).toHaveBeenCalledWith({ hr_series: SERIES })
+    })
+
+    it('writes the ride category with the track', async () => {
+        const { chains, supabase } = makeFakeDb([ok()])
+        await Effect.runPromise(
+            updateHistograms(supabase, USER_ID, 'a1', {
+                hrHistogram: null,
+                paceHistogram: null,
+                hrSeries: null,
+                track: TRACK,
+                category: 'ride',
+            })
+        )
+
+        expect(chains[0]?.update).toHaveBeenCalledWith({ category: 'ride', track: TRACK })
     })
 
     it('tags thrown and returned errors as ActivityWriteError', async () => {

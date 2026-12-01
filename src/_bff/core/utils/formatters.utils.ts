@@ -1,3 +1,8 @@
+const SPEED_FORMATTER = new Intl.NumberFormat('en-US', {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+})
+
 /** Formats seconds as `1h 05m`, `45m` or `38s`. Returns null for missing values. */
 export const formatDuration = (seconds: number | null | undefined) => {
     if (seconds == null) return null
@@ -27,6 +32,12 @@ export const formatClock = (seconds: number | null | undefined) => {
 export const formatPace = (metersPerSecond: number | null | undefined) => {
     if (!metersPerSecond || metersPerSecond <= 0) return null
     return `${formatClock(1000 / metersPerSecond)} /km`
+}
+
+/** Formats meters per second as a riding speed, `28.4 km/h`. */
+export const formatSpeed = (metersPerSecond: number | null | undefined) => {
+    if (!metersPerSecond || metersPerSecond <= 0) return null
+    return `${SPEED_FORMATTER.format(metersPerSecond * 3.6)} km/h`
 }
 
 /** Formats seconds per kilometer as a running pace, `4:55 /km`. */

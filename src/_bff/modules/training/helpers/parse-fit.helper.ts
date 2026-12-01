@@ -55,12 +55,15 @@ const degrees = (v: Maybe<number>): number | null => {
     return Math.abs(n) > 180 ? (n * 180) / 2 ** 31 : n
 }
 
+const INDOOR_CYCLING = new Set(['indoor_cycling', 'spin'])
+
 // Pure mapping from FIT sport and sub_sport to the app category.
 export function categoryFromSport(
     sport: string | null,
     subSport?: string | null
 ): ActivityCategory {
     if (sport === 'running') return 'run'
+    if (sport === 'cycling') return INDOOR_CYCLING.has(subSport ?? '') ? 'other' : 'ride'
     if (sport === 'cross_training') return 'cross'
     if (sport === 'training' && subSport === 'strength_training') return 'strength'
     return 'other'

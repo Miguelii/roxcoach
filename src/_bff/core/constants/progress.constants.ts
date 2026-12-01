@@ -23,3 +23,12 @@ export const MIN_ZONE_SAMPLE_S = 300
 export const MAX_EXERCISES = 12
 // How many earlier strength workouts an activity page looks back through to compare exercises.
 export const STRENGTH_COMPARISON_HISTORY = 150
+
+// Categories whose page shows a route map and a track chart, so their track is stored.
+export const TRACK_CATEGORIES = ['run', 'ride'] as const
+
+export const storesTrack = (category: string) =>
+    TRACK_CATEGORIES.some((trackCategory) => trackCategory === category)
+
+// Sport names (any case) that a GPX `<type>` or a stored `sport_type` uses for an outdoor ride.
+export const RIDE_SPORT_NAMES = ['cycling', 'biking', 'ride', 'road_biking'] as const

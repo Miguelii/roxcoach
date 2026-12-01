@@ -76,6 +76,20 @@ describe('importZeppActivity', () => {
         ])
     })
 
+    it('stores a ride with its track and no run type', async () => {
+        const { chains, supabase } = makeFakeDb([ok(null), ok({ id: 'activity-1' })])
+        const activity = { ...ACTIVITY('2026-11-17T19:18:00.000Z'), category: 'ride' as const }
+
+        await Effect.runPromise(
+            importZeppActivity(USER, SUMMARY, activity, context(supabase, 'Europe/Lisbon'))
+        )
+
+        const row = insertedRow(chains[1])
+        expect(row.category).toBe('ride')
+        expect(row.run_type).toBeNull()
+        expect(row.track).toEqual(buildTrack(activity.samples, activity.startedAt))
+    })
+
     it('a Zepp run gets its type from context.runTypeRules', async () => {
         const { chains, supabase } = makeFakeDb([ok(null), ok({ id: 'activity-1' })])
         const rules = { shortRunMaxM: 50, longRunMinM: 80, fastPaceSPerKm: 300 }

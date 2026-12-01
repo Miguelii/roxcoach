@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
-import { adaptZeppRun } from '@/_bff/modules/zepp/utils/adapter.utils'
+import { adaptZeppActivity } from '@/_bff/modules/zepp/utils/adapter.utils'
 import { parseZeppDetail, parseZeppHistory } from '@/_bff/modules/zepp/utils/schemas.utils'
 import { readMock } from '@/_bff/modules/zepp/utils/__tests__/mocks'
 
@@ -11,10 +11,10 @@ const run = () => {
     return { summary, detail: parseZeppDetail(readMock('zepp_detail_mock.json')) }
 }
 
-describe('adaptZeppRun', () => {
+describe('adaptZeppActivity', () => {
     it('maps the summary of the real run to the Roxcoach activity', () => {
         const { summary, detail } = run()
-        const activity = adaptZeppRun(summary, detail)
+        const activity = adaptZeppActivity(summary, detail)
 
         expect(activity).toMatchObject({
             startedAt: '2026-11-17T19:18:00.000Z',
@@ -35,7 +35,7 @@ describe('adaptZeppRun', () => {
 
     it('gives every sample from the first fix on a position', () => {
         const { summary, detail } = run()
-        const { samples } = adaptZeppRun(summary, detail)
+        const { samples } = adaptZeppActivity(summary, detail)
         const trackMs = Number(summary.trackId) * 1000
         const afterFirstFix = samples.filter((sample) => sample.t >= trackMs + 142_000)
 
@@ -46,7 +46,7 @@ describe('adaptZeppRun', () => {
 
     it('still adapts a run without a route, with no positions', () => {
         const { summary, detail } = run()
-        const { samples } = adaptZeppRun(summary, { ...detail, route: '', routeTime: '' })
+        const { samples } = adaptZeppActivity(summary, { ...detail, route: '', routeTime: '' })
 
         expect(samples.length).toBeGreaterThan(0)
         expect(samples.every((sample) => sample.position === null)).toBe(true)
@@ -55,14 +55,14 @@ describe('adaptZeppRun', () => {
     it('uses the Zepp title as the name when there is one', () => {
         const { summary, detail } = run()
 
-        expect(adaptZeppRun({ ...summary, sportTitle: 'Morning loop' }, detail).name).toBe(
+        expect(adaptZeppActivity({ ...summary, sportTitle: 'Morning loop' }, detail).name).toBe(
             'Morning loop'
         )
     })
 
     it('builds one sample per distance point with the heart rate and speed carried forward', () => {
         const { summary, detail } = run()
-        const { samples } = adaptZeppRun(summary, detail)
+        const { samples } = adaptZeppActivity(summary, detail)
         const trackMs = 1794943080 * 1000
 
         expect(samples).toHaveLength(723)
@@ -88,7 +88,10 @@ describe('adaptZeppRun', () => {
 
     it('has no heart rate samples when the detail has no heart rate', () => {
         const { summary, detail } = run()
-        const activity = adaptZeppRun({ ...summary, avgHrBpm: null }, { ...detail, heartRate: '' })
+        const activity = adaptZeppActivity(
+            { ...summary, avgHrBpm: null },
+            { ...detail, heartRate: '' }
+        )
 
         expect(activity.avgHr).toBeNull()
         expect(activity.samples.every((sample) => sample.hr === null)).toBe(true)
@@ -96,7 +99,7 @@ describe('adaptZeppRun', () => {
 
     it('makes one lap per full kilometre from kilo_pace, with the moving time and heart rate', () => {
         const { summary, detail } = run()
-        const { laps } = adaptZeppRun(summary, detail)
+        const { laps } = adaptZeppActivity(summary, detail)
 
         expect(laps.slice(0, 3)).toEqual([
             {
@@ -137,7 +140,7 @@ describe('adaptZeppRun', () => {
 
     it('ends with the partial last kilometre from the summary and the samples', () => {
         const { summary, detail } = run()
-        const last = adaptZeppRun(summary, detail).laps.at(-1)
+        const last = adaptZeppActivity(summary, detail).laps.at(-1)
 
         expect(last).toMatchObject({
             lapIndex: 4,
@@ -154,7 +157,7 @@ describe('adaptZeppRun', () => {
 
     it('keeps the whole run as one lap when Zepp gives no kilometre splits', () => {
         const { summary, detail } = run()
-        const { laps } = adaptZeppRun(summary, { ...detail, kiloPace: '' })
+        const { laps } = adaptZeppActivity(summary, { ...detail, kiloPace: '' })
 
         expect(laps).toHaveLength(1)
         expect(laps[0]).toMatchObject({
@@ -171,6 +174,6 @@ describe('adaptZeppRun', () => {
         const { summary, detail } = run()
         const kiloPace = `garbage;${detail.kiloPace}`
 
-        expect(adaptZeppRun(summary, { ...detail, kiloPace }).laps).toHaveLength(4)
+        expect(adaptZeppActivity(summary, { ...detail, kiloPace }).laps).toHaveLength(4)
     })
 })

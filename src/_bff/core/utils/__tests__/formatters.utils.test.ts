@@ -3,6 +3,7 @@ import {
     formatClock,
     formatDuration,
     formatKm,
+    formatSpeed,
     formatKmNumber,
     formatCompact,
     formatKg,
@@ -111,5 +112,16 @@ describe('formatCompact', () => {
     it('shortens large values for axes', () => {
         expect(formatCompact(12_480)).toBe('12.5k')
         expect(formatCompact(950)).toBe('950')
+    })
+})
+
+describe('formatSpeed', () => {
+    it('formats a speed in km/h with one decimal', () => {
+        expect(formatSpeed(7.9)).toBe('28.4 km/h')
+    })
+
+    it('returns null without a positive speed', () => {
+        expect(formatSpeed(null)).toBeNull()
+        expect(formatSpeed(0)).toBeNull()
     })
 })

@@ -9,7 +9,7 @@ import type {
     Track,
 } from '@/_bff/modules/training/types/progress'
 
-export type ActivityCategory = 'run' | 'hyrox' | 'strength' | 'cross' | 'other'
+export type ActivityCategory = 'run' | 'ride' | 'hyrox' | 'strength' | 'cross' | 'other'
 export type ActivitySource = 'strava' | 'manual' | 'lyfta' | 'zepp'
 
 // The sources an integration imports: the only ones an athlete can clear in one go.

@@ -267,7 +267,7 @@ describe('ZeppCard', () => {
         rerender(<ZeppCard />)
 
         expect(screen.getByTestId('zepp-sync-result')).toHaveTextContent(
-            'Imported 2 runs. 1 already in Roxcoach. More runs to sync. Press Sync again to continue.'
+            'Imported 2 activities. 1 already in Roxcoach. More activities to sync. Press Sync again to continue.'
         )
         await waitFor(() => {
             expect(mocks.invalidateCalendar).toHaveBeenCalledTimes(1)

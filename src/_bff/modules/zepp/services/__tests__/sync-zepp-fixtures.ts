@@ -13,6 +13,8 @@ export const DAY_S = 86_400
 export const NEWEST_RUN_S = Math.floor(NOW.getTime() / 1000) - 10 * DAY_S
 const KEY = Buffer.alloc(32, 9).toString('base64')
 export const TOKEN = 'zepp-token'
+// The outdoor ride of the real history, marked as known where a test is about the run only.
+export const REAL_RIDE_TRACK_ID = '1796053286'
 // The run's lease as the task payload carries it and as the database returns it.
 export const RUN_STARTED_AT = '2026-11-21T09:59:00.000Z'
 const DB_STARTED_AT = '2026-11-21T09:59:00+00:00'
@@ -81,10 +83,12 @@ export const setup = (
             : json(options.detailBody ?? readMock('zepp_detail_mock.json'))
     )
     const importedTrackIds: string[] = []
-    const importActivity = vi.fn((_user: string, summary: ZeppRunSummary) => {
-        importedTrackIds.push(summary.trackId)
-        return Effect.succeed({ created: options.created ?? true })
-    })
+    const importActivity = vi.fn(
+        (_user: string, summary: ZeppRunSummary, _activity?: { category: string }) => {
+            importedTrackIds.push(summary.trackId)
+            return Effect.succeed({ created: options.created ?? true })
+        }
+    )
     const findKnownTrackIds = vi.fn(() => Effect.succeed(new Set(options.known ?? [])))
     const findDuplicateTrackIds = vi.fn(() => Effect.succeed(new Set(options.duplicates ?? [])))
     const findRunsToBackfill = vi.fn(() => {

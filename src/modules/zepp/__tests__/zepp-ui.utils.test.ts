@@ -38,31 +38,31 @@ describe('messageForZeppError', () => {
 describe('zeppSyncMessage', () => {
     it('counts the imported runs, in the singular too', () => {
         expect(zeppSyncMessage({ imported: 2, skipped: 0, updated: 0, remaining: 0 })).toBe(
-            'Imported 2 runs.'
+            'Imported 2 activities.'
         )
         expect(zeppSyncMessage({ imported: 1, skipped: 0, updated: 0, remaining: 0 })).toBe(
-            'Imported 1 run.'
+            'Imported 1 activity.'
         )
     })
 
     it('adds the runs that were already there and the call to press Sync again', () => {
         expect(zeppSyncMessage({ imported: 2, skipped: 1, updated: 0, remaining: 3 })).toBe(
-            'Imported 2 runs. 1 already in Roxcoach. More runs to sync. Press Sync again to continue.'
+            'Imported 2 activities. 1 already in Roxcoach. More activities to sync. Press Sync again to continue.'
         )
     })
 
     it('counts the updated runs, alone or after the imported ones', () => {
         expect(zeppSyncMessage({ imported: 0, skipped: 0, updated: 3, remaining: 0 })).toBe(
-            'Updated 3 runs.'
+            'Updated 3 activities.'
         )
         expect(zeppSyncMessage({ imported: 1, skipped: 0, updated: 1, remaining: 0 })).toBe(
-            'Imported 1 run. Updated 1 run.'
+            'Imported 1 activity. Updated 1 activity.'
         )
     })
 
     it('says so when there is nothing new', () => {
         expect(zeppSyncMessage({ imported: 0, skipped: 0, updated: 0, remaining: 0 })).toBe(
-            'No new runs.'
+            'No new activities.'
         )
     })
 })

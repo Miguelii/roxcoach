@@ -6,8 +6,9 @@ import { isoOf, numOf, parseXml, type XmlTree } from '@/_bff/modules/training/he
 import { buildHrHistogram } from '@/_bff/modules/training/helpers/build-hr-histogram.helper'
 import { buildHrSeries } from '@/_bff/modules/training/helpers/build-hr-series.helper'
 import { buildPaceHistogram } from '@/_bff/modules/training/helpers/build-pace-histogram.helper'
+import { RIDE_SPORT_NAMES } from '@/_bff/core/constants/progress.constants'
 import { buildTrack } from '@/_bff/modules/training/helpers/build-track.helper'
-import type { ParsedActivity } from '@/_bff/modules/training/types'
+import type { ActivityCategory, ParsedActivity } from '@/_bff/modules/training/types'
 import type { HrSample } from '@/_bff/modules/training/types/progress'
 
 type Point = {
@@ -44,7 +45,16 @@ const gpxSchema = z.object({ gpx: z.object({ trk: z.array(trkSchema).default([])
 type GpxPoint = z.infer<typeof pointSchema>
 
 const EARTH_RADIUS_M = 6371000
+const RUN_TYPES = new Set(['running', 'run'])
+const RIDE_TYPES = new Set<string>(RIDE_SPORT_NAMES)
 const rad = (d: number) => (d * Math.PI) / 180
+
+// GPX writers name the sport freely in `<type>`, so the match ignores case.
+function gpxCategory(type: string): ActivityCategory {
+    const name = type.toLowerCase()
+    if (RUN_TYPES.has(name)) return 'run'
+    return RIDE_TYPES.has(name) ? 'ride' : 'other'
+}
 
 function haversine(a: { lat: number; lon: number }, b: { lat: number; lon: number }): number {
     const dLat = rad(b.lat - a.lat)
@@ -128,7 +138,7 @@ function build(root: XmlTree): ParsedActivity | null {
         format: 'gpx',
         startedAt: first,
         sportType: type || null,
-        category: ['running', 'run'].includes(type.toLowerCase()) ? 'run' : 'other',
+        category: gpxCategory(type),
         name,
         distanceM: distance,
         // GPX has no moving time: it equals the elapsed time.
