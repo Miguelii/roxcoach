@@ -60,7 +60,7 @@ export const computeLoadRatio = (
         categories === undefined || categories.includes(item.activity.category)
     const minutesIn = (from: string, to: string) =>
         activitiesIn(items, from, to)
-            .filter(counted)
+            .filter((item) => counted(item))
             .reduce((sum, item) => sum + minutesOf(item), 0)
 
     const acute = minutesIn(addDays(today, -6), today)

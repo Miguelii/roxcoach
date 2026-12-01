@@ -11,12 +11,16 @@ import {
 } from '@/_bff/lib/errors'
 import { ErrorCode } from '@/_bff/lib/error-codes'
 
-const { runMock, strengthMock, getSessionMock } = vi.hoisted(() => ({
+const { ironmanMock, runMock, strengthMock, getSessionMock } = vi.hoisted(() => ({
+    ironmanMock: vi.fn(),
     runMock: vi.fn(),
     strengthMock: vi.fn(),
     getSessionMock: vi.fn(),
 }))
 
+vi.mock('@/_bff/modules/training/services/get-ironman-progress.service', () => ({
+    getIronmanProgress: ironmanMock,
+}))
 vi.mock('@/_bff/modules/training/services/get-run-progress.service', () => ({
     getRunProgress: runMock,
 }))
@@ -49,8 +53,12 @@ const ERRORS = [
     new RaceQueryError({ cause: 'x', error_hash: ErrorCode.RACES_SELECT_ERR }),
 ]
 
+// The ironman service reads no races, so it never fails with RaceQueryError.
+const IRONMAN_ERRORS = ERRORS.slice(0, 3)
+
 describe('progress controllers', () => {
     beforeEach(() => {
+        ironmanMock.mockReset()
         runMock.mockReset()
         strengthMock.mockReset()
         getSessionMock.mockReset().mockReturnValue(Effect.succeed(USER))
@@ -77,6 +85,34 @@ describe('progress controllers', () => {
             range: '12m',
         })
         expect(strengthMock).toHaveBeenCalledWith(USER, '12m')
+    })
+
+    it('passes the user and range to the ironman service and returns its result', async () => {
+        ironmanMock.mockReturnValue(Effect.succeed({ buckets: [] }))
+
+        await expect(caller.training.getIronmanProgress({ range: '6m' })).resolves.toEqual({
+            buckets: [],
+        })
+        expect(ironmanMock).toHaveBeenCalledWith(USER, '6m')
+    })
+
+    it.each(IRONMAN_ERRORS.map((error) => [error._tag, error] as const))(
+        'maps %s to INTERNAL_SERVER_ERROR on the ironman query',
+        async (_tag, error) => {
+            ironmanMock.mockReturnValue(Effect.fail(error))
+
+            const failure = await caught(caller.training.getIronmanProgress({ range: '3m' }))
+
+            expect(failure.code).toBe('INTERNAL_SERVER_ERROR')
+            expect(failure.message).toBe(error.error_hash)
+        }
+    )
+
+    it('rejects an invalid range before the ironman service', async () => {
+        // SAFETY: deliberately invalid input to exercise the zod enum.
+        const input = { range: '1m' } as never
+        expect((await caught(caller.training.getIronmanProgress(input))).code).toBe('BAD_REQUEST')
+        expect(ironmanMock).not.toHaveBeenCalled()
     })
 
     it('requires a signed-in user', async () => {

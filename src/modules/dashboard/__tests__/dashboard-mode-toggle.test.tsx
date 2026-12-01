@@ -40,11 +40,18 @@ describe('DashboardModeSwitch', () => {
         expect(onChange).toHaveBeenCalledWith('run')
     })
 
-    it('labels the modes Running and Strength', () => {
+    it('labels the modes Running, Strength and Ironman', () => {
         render(<DashboardModeSwitch mode="run" onChange={vi.fn()} testIdPrefix="m" compact />)
 
         expect(screen.getByTestId('m-run')).toHaveTextContent('Running')
         expect(screen.getByTestId('m-strength')).toHaveTextContent('Strength')
+        expect(screen.getByTestId('m-ironman')).toHaveTextContent('Ironman')
+    })
+
+    it('lays the three modes out in one row', () => {
+        render(<DashboardModeSwitch mode="run" onChange={vi.fn()} testIdPrefix="m" />)
+
+        expect(screen.getByTestId('m-list')).toHaveClass('grid-cols-3')
     })
 })
 
@@ -86,6 +93,18 @@ describe('DashboardModeToggle', () => {
         expect(screen.getByTestId('t-run')).toHaveAttribute('aria-selected', 'true')
         fireEvent.click(screen.getByTestId('t-strength'))
         expect(mocks.mutate).toHaveBeenCalledWith({ mode: 'strength' })
+    })
+
+    it('saves the ironman mode and remembers it in the cookie', () => {
+        mocks.getProfileQuery.mockReturnValue({ data: { dashboardMode: 'run' } })
+        const { rerender } = render(<DashboardModeToggle testIdPrefix="t" />)
+
+        fireEvent.click(screen.getByTestId('t-ironman'))
+        expect(mocks.mutate).toHaveBeenCalledWith({ mode: 'ironman' })
+
+        mocks.getProfileQuery.mockReturnValue({ data: { dashboardMode: 'ironman' } })
+        rerender(<DashboardModeToggle testIdPrefix="t" />)
+        expect(document.cookie).toContain(`${DASHBOARD_MODE_COOKIE}=ironman`)
     })
 
     it('shows a placeholder while the profile loads', () => {

@@ -553,6 +553,13 @@ const runRowSchema = z.object({
     hr_histogram: z.unknown(),
 })
 
+const ironmanRowSchema = z.object({
+    local_date: z.string(),
+    category: z.enum(['run', 'ride', 'strength']),
+    distance_m: numeric,
+    moving_time_s: numeric,
+})
+
 const paceRowSchema = z.object({
     id: z.string(),
     // Validated by parsePaceHistogram: a corrupt value must not fail the whole request.
@@ -714,6 +721,50 @@ export const selectStrengthWorkoutsBefore = Effect.fn('selectStrengthWorkoutsBef
 // Strength workouts bounded by `from` and `to` (plain YYYY-MM-DD), oldest first, each with its sets.
 // The sets are embedded: PostgREST's max rows counts only the workouts of the top level, so a long
 // range cannot be cut short the way a separate read of thousands of set rows would be.
+export const selectIronmanActivitiesInRange = Effect.fn('selectIronmanActivitiesInRange')(
+    function* (supabase: TrainingClient, userId: string, from: string, to: string) {
+        const { data, error } = yield* Effect.tryPromise({
+            try: () =>
+                supabase
+                    .from(DbTables.ACTIVITIES)
+                    .select(
+                        selectColumns(DbTables.ACTIVITIES, [
+                            'local_date',
+                            'category',
+                            'distance_m',
+                            'moving_time_s',
+                        ])
+                    )
+                    .eq('user_id', userId)
+                    .in('category', ['run', 'ride', 'strength'])
+                    .is('deleted_at', null)
+                    .gte('local_date', from)
+                    .lte('local_date', to),
+            catch: (cause) =>
+                new ActivityQueryError({
+                    cause: String(cause),
+                    error_hash: ErrorCode.TRAINING_IRONMAN_PROGRESS_SELECT,
+                }),
+        })
+
+        if (error) return yield* queryError(error, ErrorCode.TRAINING_IRONMAN_PROGRESS_SELECT_ERR)
+
+        const parsed = z.array(ironmanRowSchema).safeParse(data)
+        if (!parsed.success)
+            return yield* parseError(
+                parsed.error.issues,
+                ErrorCode.TRAINING_IRONMAN_PROGRESS_SELECT_PARSE
+            )
+
+        return parsed.data.map((row) => ({
+            localDate: row.local_date,
+            category: row.category,
+            distanceM: row.distance_m,
+            movingTimeS: row.moving_time_s,
+        }))
+    }
+)
+
 export const selectStrengthWorkoutsInRange = Effect.fn('selectStrengthWorkoutsInRange')(function* (
     supabase: TrainingClient,
     userId: string,

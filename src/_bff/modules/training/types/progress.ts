@@ -14,6 +14,21 @@ export type RunBucketDTO = {
     zones: RunZonePointDTO[]
 }
 
+export type IronmanCategory = 'run' | 'ride' | 'strength'
+
+export type IronmanBucketDTO = {
+    start: string
+    runDistanceM: number
+    runMovingTimeS: number
+    runs: number
+    rideDistanceM: number
+    rideMovingTimeS: number
+    rides: number
+    strengthSessions: number
+}
+
+export type IronmanProgressDTO = { buckets: IronmanBucketDTO[] }
+
 export type RunGoalDTO = {
     raceId: string
     name: string

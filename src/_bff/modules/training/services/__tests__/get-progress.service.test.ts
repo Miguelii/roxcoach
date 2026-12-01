@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { Effect } from 'effect'
 import type { User } from '@supabase/supabase-js'
 import { makeFakeDb, ok } from '@/_bff/lib/fake-bd'
+import { getIronmanProgress } from '@/_bff/modules/training/services/get-ironman-progress.service'
 import { getRunProgress } from '@/_bff/modules/training/services/get-run-progress.service'
 import { getStrengthProgress } from '@/_bff/modules/training/services/get-strength-progress.service'
 import type { RaceDTO, RaceFilter } from '@/_bff/modules/races/types'
@@ -192,5 +193,32 @@ describe('getStrengthProgress', () => {
 
         expect(from).toHaveBeenCalledTimes(1)
         expect(dto.exercises).toEqual([])
+    })
+})
+
+describe('getIronmanProgress', () => {
+    it('ends the range on the local day of the athlete, Sunday night included', async () => {
+        const { chains, supabase } = makeFakeDb([
+            okRows([
+                {
+                    id: 'a1',
+                    local_date: '2026-12-06',
+                    category: 'run',
+                    distance_m: 10000,
+                    moving_time_s: 3000,
+                },
+            ]),
+        ])
+        const dto = await Effect.runPromise(
+            getIronmanProgress(USER, '3m', {
+                createClient: () => Effect.succeed(supabase),
+                getProfile: () => Effect.succeed({ ...PROFILE, timezone: 'Europe/Lisbon' }),
+                now: () => new Date('2026-12-06T23:30:00Z'),
+            })
+        )
+
+        expect(chains[0]?.lte).toHaveBeenCalledWith('local_date', '2026-12-06')
+        expect(chains[0]?.eq).toHaveBeenCalledWith('user_id', 'user-1')
+        expect(dto.buckets.at(-1)).toMatchObject({ start: '2026-11-30', runDistanceM: 10000 })
     })
 })
