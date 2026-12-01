@@ -26,6 +26,14 @@ const MARGIN = { top: 8, right: 4, bottom: 0, left: 0 }
 const SELECTED_COLOR = 'var(--color-ink)'
 const MUTED_COLOR = 'color-mix(in srgb, var(--color-ink) 22%, transparent)'
 
+export const goalAxisTop = (dataMax: number, goal: number) => Math.max(dataMax, goal)
+
+// Without a goal the axis keeps its rounded automatic top; with one it stretches to show the line.
+export const valueAxisDomain = (
+    goal: number | null
+): [number, 'auto' | ((dataMax: number) => number)] =>
+    goal === null ? [0, 'auto'] : [0, (dataMax: number) => goalAxisTop(dataMax, goal)]
+
 // A bar per week or month; tapping a bar selects it and the selected one takes the accent color.
 export function SelectableBarChart({ data, selected, onSelect, formatAxis, goal = null }: Props) {
     const reduceMotion = usePrefersReducedMotion()
@@ -43,7 +51,7 @@ export function SelectableBarChart({ data, selected, onSelect, formatAxis, goal 
                 />
                 <YAxis
                     orientation="right"
-                    domain={[0, (dataMax: number) => Math.max(dataMax, goal ?? 0)]}
+                    domain={valueAxisDomain(goal)}
                     width={34}
                     tickLine={false}
                     axisLine={false}

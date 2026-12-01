@@ -77,6 +77,10 @@ const goalOf = (goals: WeeklyGoals | undefined, sport: Sport) => {
     return goals.strengthSessionsPerWeek
 }
 
+// Km compared at the one decimal shown, so a week that reads as the goal counts as reached.
+const shownValue = (sport: Sport, value: number) =>
+    sport === 'strength' ? value : Math.round(value * 10) / 10
+
 const formatValue = (sport: Sport, value: number) =>
     sport === 'strength' ? String(value) : `${value.toFixed(1)} km`
 
@@ -114,7 +118,11 @@ export function IronmanHero({ buckets, goals }: Props) {
     const goal = goalOf(goals, sport)
     const current = valueOf(bucket, sport)
     const delta = previous === undefined ? null : current - valueOf(previous, sport)
-    const atGoal = weeksAtGoal(values, goal, last)
+    const atGoal = weeksAtGoal(
+        values.map((value) => shownValue(sport, value)),
+        goal,
+        last
+    )
     const eyebrow = index === last ? 'This week' : bucketRangeLabel(bucket.start, 'week')
 
     return (
@@ -159,7 +167,7 @@ export function IronmanHero({ buckets, goals }: Props) {
             </div>
 
             <div className="space-y-2">
-                {goal === null ? (
+                {goals === undefined ? null : goal === null ? (
                     <p className="text-xs text-muted-foreground">
                         <Link data-testid="ironman-set-goal-link" href="/goals" className={LINK}>
                             Set a weekly goal

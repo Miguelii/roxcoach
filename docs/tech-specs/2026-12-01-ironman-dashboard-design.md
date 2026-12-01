@@ -164,9 +164,9 @@ Progress                                          [ 3M  6M  1Y ]   [Upload] [Syn
   nothing more for strength.
 - **Goal line**: a dashed reference line at the weekly goal of the selected sport, labelled "Goal 40 km" (or "Goal
   3 sessions"), in `--tangerine` like the goal pace. No goal set: no line and a small link "Set a weekly goal"
-  to `/goals`.
+  to `/goals`. While the goals load neither the line nor the link shows.
 - **Weeks at goal**: one line under the chart, "8 of 13 weeks at goal", counting the weeks of the range whose value
-  reaches the goal. The current week counts only once it reaches the goal (it is not over yet). Hidden without a
+  reaches the goal, compared at the one decimal shown (39.96 km reads 40.0 km and counts for a 40 km goal). The current week counts only once it reaches the goal (it is not over yet). Hidden without a
   goal. This is the direct answer to "am I training enough" over the range (my call).
 - **Current goal for every week** (decided by the athlete): there is one set of goals and no history, so the goal
   line and the weeks at goal compare every past week with today's goal. The card says so in its footnote,

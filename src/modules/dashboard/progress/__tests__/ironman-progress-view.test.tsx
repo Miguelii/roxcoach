@@ -113,11 +113,24 @@ describe('IronmanProgressView', () => {
         expect(screen.getByTestId('ironman-set-goal-link')).toHaveAttribute('href', '/goals')
     })
 
-    it('treats goals that have not loaded as no goals', () => {
+    it('shows neither a goal nor the set goal link while the goals load', () => {
         render(<IronmanProgressView data={{ buckets: BUCKETS }} goals={undefined} items={[]} />)
 
         expect(screen.queryByTestId('ironman-goal-label')).toBeNull()
-        expect(screen.getByTestId('ironman-set-goal-link')).toBeInTheDocument()
+        expect(screen.queryByTestId('ironman-set-goal-link')).toBeNull()
+    })
+
+    it('counts a week that reads as the goal as a week at goal', () => {
+        renderView({ ...GOALS, weeklyRunDistanceM: 40000 }, [
+            bucket('2026-11-23', { runDistanceM: 39960, runs: 3 }),
+            bucket('2026-11-30', { runDistanceM: 5000, runs: 1 }),
+        ])
+        fireEvent.click(screen.getByTestId('hero-previous'))
+
+        expect(screen.getByTestId('ironman-hero-value')).toHaveTextContent('40.0 km')
+        expect(screen.getByTestId('ironman-weeks-at-goal')).toHaveTextContent(
+            '1 of 1 weeks at goal'
+        )
     })
 
     it('asks for a run or a ride when the range has neither', () => {
@@ -153,6 +166,8 @@ describe('IronmanProgressView', () => {
         )
 
         expect(screen.getByTestId('recent-activity-b1')).toHaveTextContent('28.8 km/h')
+        expect(screen.getByTestId('recent-activity-b1-kind')).toHaveTextContent('Ride')
+        expect(screen.getByTestId('recent-activity-b1-kind')).toHaveAttribute('data-tone', 'green')
         expect(screen.queryByTestId('recent-activity-s1')).toBeNull()
     })
 })
@@ -164,5 +179,8 @@ describe('IronmanProgressLoading', () => {
         expect(screen.getByTestId('ironman-progress-loading')).toHaveAttribute('aria-busy', 'true')
         expect(screen.getByTestId('ironman-sport-run')).toBeInTheDocument()
         expect(screen.queryByTestId('ironman-hero-value')).toBeNull()
+        expect(screen.getByTestId('recent-activities-loading')).toHaveTextContent(
+            'Recent activities'
+        )
     })
 })
