@@ -13,7 +13,7 @@ Strength keep their endpoints.
 **Tech Stack:** Next.js (read `node_modules/next/dist/docs/` before touching pages), tRPC, Effect v4, Supabase
 (`roxcoach` schema), zod, TanStack Query, nuqs, Recharts, shadcn on base-ui, vite-plus tests (`pnpm test`).
 
-**Spec:** `docs/tech-specs/2026-12-01-ironman-dashboard-design.md`
+**Spec:** `docs/tech-specs/initiatives/2026-12-01-ironman-dashboard-design.md`
 
 ## Global Constraints
 
@@ -53,7 +53,7 @@ Strength keep their endpoints.
 - Modify: `src/_bff/core/db/database.types.ts` (generated with `pnpm db:types`, never by hand)
 - Modify: `src/_bff/core/constants/athlete.constants.ts`
 - Test: `db/tests/schema.test.ts`
-- Docs: `docs/tech-specs/database.md`
+- Docs: `docs/tech-specs/core/database.md`
 
 **Interfaces:**
 
@@ -92,8 +92,8 @@ Strength keep their endpoints.
 - Modify: `src/_bff/core/utils/weekly-goals.utils.ts`
 - Modify: `src/_bff/modules/coach/helpers/build-coach-context.helper.ts`
 - Test: the `__tests__` next to each of these files
-- Docs: `docs/tech-specs/2026-11-27-weekly-goals-design.md`, `docs/tech-specs/athlete-races.md`,
-  `docs/tech-specs/coach-chat.md`
+- Docs: `docs/tech-specs/initiatives/2026-11-27-weekly-goals-design.md`, `docs/tech-specs/core/athlete-races.md`,
+  `docs/tech-specs/core/coach-chat.md`
 
 **Interfaces:**
 
@@ -151,7 +151,7 @@ Strength keep their endpoints.
 - Modify: `src/_bff/core/utils/week-stats.utils.ts`
 - Modify: `src/modules/dashboard/week-strip-view.tsx`
 - Test: `src/_bff/core/utils/__tests__/week-stats.utils.test.ts`, `src/modules/dashboard/__tests__/week-strip-view.test.tsx`
-- Docs: `docs/tech-specs/dashboard-progress.md` (replace "The load ratio always uses every activity")
+- Docs: `docs/tech-specs/core/dashboard-progress.md` (replace "The load ratio always uses every activity")
 
 **Interfaces:**
 
@@ -287,8 +287,8 @@ Strength keep their endpoints.
   `src/app/(app)/dashboard/page.tsx`
 - Test: `src/modules/dashboard/progress/__tests__/ironman-progress-view.test.tsx`, `progress-utils.test.ts`,
   `run-progress-view.test.tsx`, `src/modules/dashboard/__tests__/dashboard-content.test.tsx`
-- Docs: `docs/tech-specs/dashboard-progress.md`, `docs/tech-specs/ux-design.md`, `docs/tech-specs/README.md`,
-  `docs/tech-specs/2026-12-01-ride-activity-design.md` (non-goal note now points to this spec)
+- Docs: `docs/tech-specs/core/dashboard-progress.md`, `docs/tech-specs/core/ux-design.md`, `docs/tech-specs/README.md`,
+  `docs/tech-specs/initiatives/2026-12-01-ride-activity-design.md` (non-goal note now points to this spec)
 
 **Interfaces:**
 

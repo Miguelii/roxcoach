@@ -1,6 +1,6 @@
 # Coach voice input
 
-A microphone button in the coach chat composer ([coach-chat.md](coach-chat.md)). The athlete taps
+A microphone button in the coach chat composer ([coach-chat.md](../core/coach-chat.md)). The athlete taps
 it, speaks, taps again, and what they said is transcribed and written into the message box. The
 message is not sent: the athlete reviews or edits it and sends it as usual.
 

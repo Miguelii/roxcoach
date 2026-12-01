@@ -1,7 +1,7 @@
 # Ride activities
 
-Status: implemented on 2026-12-01. Amends: [zepp.md](zepp.md),
-[manual-upload.md](manual-upload.md), [database.md](database.md), [ux-design.md](ux-design.md) and
+Status: implemented on 2026-12-01. Amends: [zepp.md](../core/zepp.md),
+[manual-upload.md](../core/manual-upload.md), [database.md](../core/database.md), [ux-design.md](../core/ux-design.md) and
 [2026-12-01-run-route-map-design.md](2026-12-01-run-route-map-design.md).
 
 ## Intent

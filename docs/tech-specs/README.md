@@ -5,28 +5,51 @@ upload, manual logging and manual Lyfta sync, and has an AI coach: a chat on the
 (Google Gemini) that answers from the profile, the weekly goals, the races and the recent
 activities. There is no weekly report and no stored plan.
 
-This folder is the source of truth for what gets built. One file per module. Read the module spec
-before touching its code, and update it in the same change.
+This folder is the source of truth for what gets built. It has two parts:
 
-## Module index
+- [`core/`](core): one spec per module, always kept current. Read the module spec before touching
+  its code, and update it in the same change.
+- [`initiatives/`](initiatives): the dated design doc of one initiative
+  (`YYYY-MM-DD-<topic>-design.md`). An implemented initiative stays binding together with the core
+  specs it amends. Every new design doc gets a row in the initiatives table below.
 
-| Spec                                                                             | Covers                                                                                                                 |
-| -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| [architecture.md](architecture.md)                                               | `_bff` layering, module map, tRPC, Effect, env, code placement                                                         |
-| [database.md](database.md)                                                       | Supabase schema, enums, RLS, migrations                                                                                |
-| [auth-security.md](auth-security.md)                                             | Login page, Supabase session, proxy, CSP, key usage                                                                    |
-| [signup-access-code.md](signup-access-code.md)                                   | `/signup` page: shared access code, automatic access grant with `roxcoach.grant_access`                                |
-| [athlete-races.md](athlete-races.md)                                             | Starting point (profile, weekly goals) and races with goals                                                            |
-| [manual-logging.md](manual-logging.md)                                           | Station times, loads and strength sets entered by hand                                                                 |
-| [manual-upload.md](manual-upload.md)                                             | FIT, TCX and GPX upload from the dashboard, parsing, file storage                                                      |
-| [lyfta.md](lyfta.md)                                                             | Manual Lyfta workout sync, credentials, import and storage                                                             |
-| [zepp.md](zepp.md)                                                               | Manual Zepp (Amazfit) run sync, token handling, adapter and import                                                     |
-| [logs.md](logs.md)                                                               | Persistent logs in the shared `public.logs` table, capture points, `logs.getAll` and the `/logs` page                  |
-| [coach-chat.md](coach-chat.md)                                                   | Dashboard chat with the AI coach: context, tools, route, storage                                                       |
-| [coach-model-fallback.md](coach-model-fallback.md)                               | Ordered list of Gemini models, automatic retry on the next one when a model is rate limited, model caption in the chat |
-| [dashboard-progress.md](dashboard-progress.md)                                   | Running, Strength and Ironman dashboard modes, progress charts, HR zones from per-run histograms (implemented)         |
-| [2026-12-01-ironman-dashboard-design.md](2026-12-01-ironman-dashboard-design.md) | Ironman dashboard mode (run, bike and strength volume against the weekly goals), weekly bike goal, load per mode       |
-| [ux-design.md](ux-design.md)                                                     | Design system (Soft Studio), screens, calendar, states                                                                 |
+## Core specs
+
+| Spec                                                    | Covers                                                                                                                 |
+| ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| [architecture.md](core/architecture.md)                 | `_bff` layering, module map, tRPC, Effect, env, code placement                                                         |
+| [database.md](core/database.md)                         | Supabase schema, enums, RLS, migrations                                                                                |
+| [auth-security.md](core/auth-security.md)               | Login page, Supabase session, proxy, CSP, key usage                                                                    |
+| [signup-access-code.md](core/signup-access-code.md)     | `/signup` page: shared access code, automatic access grant with `roxcoach.grant_access`                                |
+| [athlete-races.md](core/athlete-races.md)               | Starting point (profile, weekly goals) and races with goals                                                            |
+| [manual-logging.md](core/manual-logging.md)             | Station times, loads and strength sets entered by hand                                                                 |
+| [manual-upload.md](core/manual-upload.md)               | FIT, TCX and GPX upload from the dashboard, parsing, file storage                                                      |
+| [lyfta.md](core/lyfta.md)                               | Manual Lyfta workout sync, credentials, import and storage                                                             |
+| [zepp.md](core/zepp.md)                                 | Manual Zepp (Amazfit) run sync, token handling, adapter and import                                                     |
+| [logs.md](core/logs.md)                                 | Persistent logs in the shared `public.logs` table, capture points, `logs.getAll` and the `/logs` page                  |
+| [coach-chat.md](core/coach-chat.md)                     | Dashboard chat with the AI coach: context, tools, route, storage                                                       |
+| [coach-model-fallback.md](core/coach-model-fallback.md) | Ordered list of Gemini models, automatic retry on the next one when a model is rate limited, model caption in the chat |
+| [dashboard-progress.md](core/dashboard-progress.md)     | Running, Strength and Ironman dashboard modes, progress charts, HR zones from per-run histograms (implemented)         |
+| [ux-design.md](core/ux-design.md)                       | Design system (Soft Studio), screens, calendar, states                                                                 |
+
+## Initiatives
+
+| Design doc                                                                                               | Covers                                                                         | Status                                          |
+| -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ----------------------------------------------- |
+| [2026-11-21 design system](initiatives/2026-11-21-design-system-design.md)                               | Design system (Soft Studio): tokens, fonts, type scale, buttons, radii, motion | Implemented                                     |
+| [2026-11-21 race readiness](initiatives/2026-11-21-race-readiness-design.md)                             | Race readiness on the Running dashboard                                        | Implemented                                     |
+| [2026-11-21 zepp integration](initiatives/2026-11-21-zepp-integration-design.md)                         | Zepp integration and the Settings Integrations tab                             | Implemented, sync superseded by background sync |
+| [2026-11-23 background sync](initiatives/2026-11-23-background-sync-design.md)                           | Background sync for Lyfta and Zepp on Trigger.dev                              | Implemented                                     |
+| [2026-11-23 clear integration activities](initiatives/2026-11-23-clear-integration-activities-design.md) | Clear the activities of an integration                                         | Implemented                                     |
+| [2026-11-23 logs page](initiatives/2026-11-23-logs-page-design.md)                                       | Logs page and persistent logs                                                  | Implemented                                     |
+| [2026-11-26 coach voice input](initiatives/2026-11-26-coach-voice-input-design.md)                       | Coach voice input                                                              | Implemented                                     |
+| [2026-11-26 coach voice panel](initiatives/2026-11-26-coach-voice-panel-design.md)                       | Coach voice panel on mobile                                                    | Implemented                                     |
+| [2026-11-27 weekly goals](initiatives/2026-11-27-weekly-goals-design.md)                                 | Weekly goals and run types                                                     | Implemented                                     |
+| [2026-11-28 free activity heart rate](initiatives/2026-11-28-free-activity-heart-rate-design.md)         | Free activity heart rate page                                                  | Implemented                                     |
+| [2026-12-01 run route map](initiatives/2026-12-01-run-route-map-design.md)                               | Run route map                                                                  | Implemented                                     |
+| [2026-12-01 ride activity](initiatives/2026-12-01-ride-activity-design.md)                               | Ride activities                                                                | Implemented                                     |
+| [2026-12-01 settings pages nav](initiatives/2026-12-01-settings-pages-nav-design.md)                     | Goals and Integrations pages, mobile "More" navigation                         | Implemented                                     |
+| [2026-12-01 ironman dashboard](initiatives/2026-12-01-ironman-dashboard-design.md)                       | Ironman dashboard mode, weekly bike goal, load per mode                        | Implemented                                     |
 
 ## Decisions log
 
@@ -57,8 +80,8 @@ before touching its code, and update it in the same change.
 
 1. Hyrox station loads per division. Store them in one constants file and verify against the
    official HYROX rules for the division you race in before first use.
-2. Manual upload: see [manual-upload.md](manual-upload.md) for the open questions.
-3. Coach chat: see [coach-chat.md](coach-chat.md) (Gemini free tier in the athlete's region, model id).
+2. Manual upload: see [manual-upload.md](core/manual-upload.md) for the open questions.
+3. Coach chat: see [coach-chat.md](core/coach-chat.md) (Gemini free tier in the athlete's region, model id).
 
 ## Suggested build order
 

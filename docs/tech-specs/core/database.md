@@ -261,7 +261,7 @@ smallint null (1..7), `strength_sessions_per_week` smallint null (1..14), `short
 `long_run_min_m` int default 6000 (check `short_run_max_m > 0 and short_run_max_m < long_run_min_m and long_run_min_m
 <= 100000`), `fast_pace_s_per_km` smallint default 300 (120..600), `created_at`, `updated_at` (`set_updated_at`
 trigger). RLS with the owner policy for `select`, `insert` and `update` and no `delete` policy (the row goes with the
-user). See [2026-11-27-weekly-goals-design.md](2026-11-27-weekly-goals-design.md).
+user). See [2026-11-27-weekly-goals-design.md](../initiatives/2026-11-27-weekly-goals-design.md).
 
 ### `lyfta_connections`
 

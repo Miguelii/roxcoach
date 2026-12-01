@@ -8,7 +8,7 @@
 
 **Tech Stack:** Next.js, tRPC 11, Effect v4, Supabase (schema `roxcoach`), Trigger.dev SDK 4.8.8, TanStack Query, vite-plus tests.
 
-**Spec:** `docs/tech-specs/2026-11-23-background-sync-design.md`
+**Spec:** `docs/tech-specs/initiatives/2026-11-23-background-sync-design.md`
 
 ## Global Constraints
 
@@ -39,7 +39,7 @@
 **Files:**
 
 - Create: `db/migrations/0021_background_sync.sql`
-- Modify: `db/tests/schema.test.ts`, `docs/tech-specs/database.md`
+- Modify: `db/tests/schema.test.ts`, `docs/tech-specs/core/database.md`
 
 **Interfaces:**
 
@@ -108,7 +108,7 @@
 
 - Modify: `src/_bff/modules/lyfta/repositories/lyfta-connections.repository.ts`, `src/_bff/modules/lyfta/types/index.ts`, `src/_bff/modules/lyfta/constants/index.ts`, `src/_bff/modules/lyfta/services/sync-lyfta-workouts.service.ts`, `src/_bff/modules/lyfta/services/__tests__/sync-lyfta-workouts.service.test.ts`
 - Create: `src/_bff/modules/lyfta/repositories/__tests__/lyfta-connections.repository.test.ts` (or extend the existing repository test if present), `src/_bff/modules/lyfta/utils/sync-errors.utils.ts`, `src/_bff/modules/lyfta/utils/__tests__/sync-errors.utils.test.ts`
-- Modify: `docs/tech-specs/lyfta.md`
+- Modify: `docs/tech-specs/core/lyfta.md`
 
 **Interfaces:**
 
@@ -139,7 +139,7 @@
 
 - Modify: `src/_bff/modules/zepp/repositories/zepp-connections.repository.ts`, `src/_bff/modules/zepp/types/index.ts`, `src/_bff/modules/zepp/constants/index.ts`, `src/_bff/modules/zepp/services/sync-zepp-activities.service.ts`, its test
 - Create: `src/_bff/modules/zepp/utils/sync-errors.utils.ts` and test
-- Modify: `docs/tech-specs/zepp.md`
+- Modify: `docs/tech-specs/core/zepp.md`
 
 **Interfaces:**
 
@@ -165,7 +165,7 @@
 
 **Files:**
 
-- Modify: `trigger.config.ts`, `src/env/server.ts`, `.env.example`, `package.json`, `knip.json`, `docs/tech-specs/architecture.md`
+- Modify: `trigger.config.ts`, `src/env/server.ts`, `.env.example`, `package.json`, `knip.json`, `docs/tech-specs/core/architecture.md`
 - Delete: `src/trigger/example.ts`
 - Create: `src/_bff/lib/trigger-client.ts`, `src/trigger/run-sync-task.ts`, `src/trigger/__tests__/run-sync-task.test.ts`, `src/trigger/sync-lyfta-workouts.task.ts`, `src/trigger/sync-zepp-activities.task.ts`, `src/_bff/modules/lyfta/services/finish-lyfta-sync.service.ts`, `src/_bff/modules/zepp/services/finish-zepp-sync.service.ts`
 
@@ -220,7 +220,7 @@ Mirror of Task 7 for Zepp: `startZeppSync(userId, dependencies?)` in `src/_bff/m
 
 - Create: `src/lib/sync-state.ts`, `src/lib/__tests__/sync-state.test.ts`, `src/hooks/use-sync-completion.ts`
 - Modify: `src/lib/constants.ts`, `src/modules/lyfta/use-lyfta-sync.ts`, `use-sync-lyfta.ts`, `use-lyfta-connection.ts`, `lyfta-card.tsx`, `lyfta-ui.utils.ts`, `src/modules/zepp/use-zepp-sync.ts`, `use-sync-zepp.ts`, `use-zepp-connection.ts`, `zepp-card.tsx`, `zepp-ui.utils.ts`, and their tests in `__tests__/`
-- Modify: `docs/tech-specs/ux-design.md` (if it describes sync states), `docs/tech-specs/README.md`
+- Modify: `docs/tech-specs/core/ux-design.md` (if it describes sync states), `docs/tech-specs/README.md`
 
 **Interfaces:**
 

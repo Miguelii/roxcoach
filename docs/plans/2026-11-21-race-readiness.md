@@ -8,7 +8,7 @@
 
 **Tech Stack:** Effect v4, tRPC 11, Supabase (schema `roxcoach`), zod 4, React 19, `pnpm test`.
 
-**Spec:** `docs/tech-specs/2026-11-21-race-readiness-design.md` (approved). Also read `docs/tech-specs/dashboard-progress.md`, `docs/tech-specs/architecture.md` and `CLAUDE.md`.
+**Spec:** `docs/tech-specs/initiatives/2026-11-21-race-readiness-design.md` (approved). Also read `docs/tech-specs/core/dashboard-progress.md`, `docs/tech-specs/core/architecture.md` and `CLAUDE.md`.
 
 ## Global Constraints
 
@@ -82,7 +82,7 @@
 **Files:**
 
 - Create: `db/migrations/0016_race_readiness.sql`
-- Modify: `parse-fit.helper.ts`, `parse-tcx.helper.ts`, `parse-gpx.helper.ts`, `types/index.ts` (`ParsedActivity`), `activities.repository.ts`, `upload-activity.service.ts`, `docs/tech-specs/database.md`
+- Modify: `parse-fit.helper.ts`, `parse-tcx.helper.ts`, `parse-gpx.helper.ts`, `types/index.ts` (`ParsedActivity`), `activities.repository.ts`, `upload-activity.service.ts`, `docs/tech-specs/core/database.md`
 - Test: the existing parser, upload service and `activities-write` / `progress-queries` repository tests, plus `db/tests/schema.test.ts`.
 
 **Interfaces:**
@@ -173,7 +173,7 @@
 
 **Files:**
 
-- Modify: `docs/tech-specs/dashboard-progress.md`, `docs/tech-specs/manual-upload.md`, `docs/tech-specs/ux-design.md`, `docs/tech-specs/database.md` (if not done in Task 3), `docs/tech-specs/architecture.md` if the file list there changes.
+- Modify: `docs/tech-specs/core/dashboard-progress.md`, `docs/tech-specs/core/manual-upload.md`, `docs/tech-specs/core/ux-design.md`, `docs/tech-specs/core/database.md` (if not done in Task 3), `docs/tech-specs/core/architecture.md` if the file list there changes.
 
 - [ ] **Step 1:** In `dashboard-progress.md` remove the "Hyrox specific charts" non-goal wording that conflicts, add the readiness section (race pace table, pace histogram, rules, taper, payload field) and the new backfill step. In `manual-upload.md` document the pace histogram next to the HR one. In `ux-design.md` describe the banner and card. Keep no em-dashes.
 - [ ] **Step 2: Run** `pnpm fmt`, `pnpm check`, `pnpm typecheck`, `pnpm knip` and `pnpm test`. Expected: all pass except failures that already existed before this work (list them in the report).

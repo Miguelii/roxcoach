@@ -8,12 +8,12 @@
 
 **Tech Stack:** Next.js 16, React 19, Effect v4, Supabase (`roxcoach` schema), zod, `maplibre-gl` (new), OpenFreeMap tiles, vite-plus tests.
 
-**Spec:** `docs/tech-specs/2026-12-01-run-route-map-design.md`
+**Spec:** `docs/tech-specs/initiatives/2026-12-01-run-route-map-design.md`
 
 ## Global Constraints
 
 - Read `CLAUDE.md` and `AGENTS.md` first. Read `node_modules/next/dist/docs/` for `next/dynamic` before Task 7.
-- The working tree has uncommitted changes that are not part of this plan (`CLAUDE.md`, `docs/tech-specs/zepp.md`, `mocks/zepp_history_mock.json`, `mocks/zepp_ride_detail_mock.json`). Before Task 1, ask the user how to handle them. Never stage them as part of a task without asking.
+- The working tree has uncommitted changes that are not part of this plan (`CLAUDE.md`, `docs/tech-specs/core/zepp.md`, `mocks/zepp_history_mock.json`, `mocks/zepp_ride_detail_mock.json`). Before Task 1, ask the user how to handle them. Never stage them as part of a task without asking.
 - Stage only the files each task names. Do not push.
 - No em-dashes anywhere. English for all code, copy and docs.
 - `@/` imports only. Types at the top of the file. `type Props` for components. `cn()` for classes. Semantic tokens only.
@@ -49,7 +49,7 @@
 - Modify: `src/_bff/modules/training/types/progress.ts` (types below, and `position` on `HrSample`)
 - Create: `src/_bff/modules/training/helpers/build-track.helper.ts`
 - Test: `src/_bff/modules/training/helpers/__tests__/build-track.helper.test.ts`
-- Modify: `docs/tech-specs/database.md` (the new column, same wording style as `hr_series`)
+- Modify: `docs/tech-specs/core/database.md` (the new column, same wording style as `hr_series`)
 
 **Interfaces:**
 
@@ -76,7 +76,7 @@
 - [ ] **Step 4: Run `pnpm test build-track`.** Expected: FAIL, module not found.
 - [ ] **Step 5: Implement `buildTrack` and `parseTrack`.** Same bucket loop as `buildHrSeries` (offset from `startedAt`, skip negative offsets). A point's distance carries forward the last non-null distance seen so far (0 before any). A bucket with no sample has no point.
 - [ ] **Step 6: Run `pnpm test build-track`.** Expected: PASS.
-- [ ] **Step 7: Update `docs/tech-specs/database.md`** with the `track` column (format, null means not computed, empty `points` means computed with no usable samples, read only by the run page).
+- [ ] **Step 7: Update `docs/tech-specs/core/database.md`** with the `track` column (format, null means not computed, empty `points` means computed with no usable samples, read only by the run page).
 - [ ] **Step 8: Commit** the files above: `feat(training): add the activity track column and builder`.
 
 ### Task 2: Track from uploaded files and the upload backfill
@@ -93,7 +93,7 @@
 - Modify: `src/_bff/modules/training/repositories/activities.repository.ts` (`selectBackfillTargets`, `updateHistograms`, the insert row type)
 - Modify: `src/_bff/modules/training/services/backfill-histograms.service.ts`
 - Test: `parse-fit.helper.test.ts`, `parse-tcx.helper.test.ts`, `parse-gpx.helper.test.ts`, the upload and backfill service tests under `services/__tests__/`
-- Modify: `docs/tech-specs/manual-upload.md` (the stored track and the backfill)
+- Modify: `docs/tech-specs/core/manual-upload.md` (the stored track and the backfill)
 
 **Interfaces:**
 
@@ -114,7 +114,7 @@
 - [ ] **Step 6: Run `pnpm test upload-activity backfill-histograms`.** Expected: FAIL.
 - [ ] **Step 7: Implement** the repository and service changes. The backfill builds the track only for runs.
 - [ ] **Step 8: Run `pnpm test`.** Expected: PASS.
-- [ ] **Step 9: Update `docs/tech-specs/manual-upload.md`:** the fourth stored series (`activities.track`, migration `0028`, runs only) and that the backfill also fills it.
+- [ ] **Step 9: Update `docs/tech-specs/core/manual-upload.md`:** the fourth stored series (`activities.track`, migration `0028`, runs only) and that the backfill also fills it.
 - [ ] **Step 10: Commit:** `feat(training): store the run track from uploaded files`.
 
 ### Task 3: Track from Zepp, import and sync backfill
@@ -130,7 +130,7 @@
 - Modify: `src/_bff/modules/zepp/services/sync-zepp-activities.service.ts`
 - Modify: `src/modules/zepp/zepp-ui.utils.ts` (the "Added splits to" copy) and its test `src/modules/zepp/__tests__/zepp-ui.utils.test.ts`
 - Test: `zepp/utils/__tests__/route.utils.test.ts`, `adapter.utils.test.ts`, `schemas.utils.test.ts`, the sync and import service tests, the toast copy test
-- Modify: `docs/tech-specs/zepp.md`
+- Modify: `docs/tech-specs/core/zepp.md`
 
 **Interfaces:**
 
@@ -161,7 +161,7 @@
 - [ ] **Step 8: Run, implement, run.** `selectZeppActivityIdsWithoutTrack(supabase, userId, activityIds)` filters `track is null` by `user_id`, chunked like `selectActivityIdsWithLaps`. `updateTrack(supabase, userId, activityId, track)` updates by `id` and `user_id` and checks both the catch and the returned `error`. Expected: FAIL, then PASS.
 - [ ] **Step 9: Change the final toast copy** from "Added splits to N runs." to "Updated N runs." (keep the singular form the current code uses for 1). Update its test.
 - [ ] **Step 10: Run `pnpm test`.** Expected: PASS.
-- [ ] **Step 11: Update `docs/tech-specs/zepp.md`.** Remove "GPS coordinates" from the out of scope list. Document `longitude_latitude` and `time` (units, absolute first entry, latitude first, checked against the anonymized mock, still to be confirmed with a real run), the track in the import, and the backfill of runs without laps or without a track.
+- [ ] **Step 11: Update `docs/tech-specs/core/zepp.md`.** Remove "GPS coordinates" from the out of scope list. Document `longitude_latitude` and `time` (units, absolute first entry, latitude first, checked against the anonymized mock, still to be confirmed with a real run), the track in the import, and the backfill of runs without laps or without a track.
 - [ ] **Step 12: Commit:** `feat(zepp): import the run route and backfill it`.
 
 ### Task 4: Return the track with the activity
@@ -257,7 +257,7 @@ Test ids: `run-track-chart`, `run-track-chart-pace-line`, `run-track-chart-hr-li
 - Modify: `src/modules/activity/run-splits.tsx` (export the table as `SplitsTable` with `highlightedLap` and `onHighlightLap`. The per kilometre charts render only when no track chart is shown.)
 - Modify: `src/modules/activity/activity-view.tsx` (render `RunRouteSection` where `RunSplits` renders today)
 - Test: `src/modules/activity/__tests__/run-route-section.test.tsx`, `use-replay.test.ts`
-- Modify: `docs/tech-specs/ux-design.md` (the run page layout), `docs/tech-specs/2026-12-01-run-route-map-design.md` (status to implemented, the dark style finding)
+- Modify: `docs/tech-specs/core/ux-design.md` (the run page layout), `docs/tech-specs/initiatives/2026-12-01-run-route-map-design.md` (status to implemented, the dark style finding)
 
 **Interfaces:**
 
@@ -293,14 +293,14 @@ Test ids: `run-route-section`, `run-route-map` (the map container, also on the f
 - [ ] **Step 7: Layout in `RunRouteSection`:** on `lg` and up, a card with the splits in one third and the map in two thirds, about 420 px tall, with the splits scrolling inside their column. Below `lg`: the map (aspect 4:3), then the splits, then the chart. Without a map, the splits take the full width.
 - [ ] **Step 8: Run `pnpm test`.** Expected: PASS.
 - [ ] **Step 9: Check in the browser** (ask the user before starting the dev server, `CLAUDE.md` forbids starting it unasked): a Zepp run and an uploaded run show the route. The replay runs in 12 s. The chart and the map are linked. Dark mode. Mobile width 375 px: a one finger swipe scrolls the page. Note whether OpenFreeMap has a dark style and set `MAP_STYLE_URLS.dark` accordingly.
-- [ ] **Step 10: Update** `docs/tech-specs/ux-design.md` (run page layout) and the design doc (status implemented, the dark style finding).
+- [ ] **Step 10: Update** `docs/tech-specs/core/ux-design.md` (run page layout) and the design doc (status implemented, the dark style finding).
 - [ ] **Step 11: Commit:** `feat(activity): show the run route map with replay and the linked chart`.
 
 ### Task 8: Confirm the Zepp route with a real run
 
 **Files:**
 
-- Modify: `docs/tech-specs/zepp.md`, `docs/tech-specs/2026-12-01-run-route-map-design.md` (open questions)
+- Modify: `docs/tech-specs/core/zepp.md`, `docs/tech-specs/initiatives/2026-12-01-run-route-map-design.md` (open questions)
 
 - [ ] **Step 1: Ask the user to run a Zepp sync** (or the backfill) on their account and open one real run. The route must sit on the real streets where they ran. If it lands in the sea or mirrored, the order of latitude and longitude is swapped. Fix `decodeZeppRoute` and its anchor test, and rerun `pnpm test`.
 - [ ] **Step 2: Record the result** in `zepp.md` ("confirmed with a real run on <date>") and remove the open question from the design doc.

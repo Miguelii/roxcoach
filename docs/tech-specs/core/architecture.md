@@ -156,7 +156,7 @@ These are plain route handlers because tRPC carries neither multipart bodies nor
 ## Background tasks
 
 The Lyfta and Zepp syncs run as Trigger.dev v4 tasks (see
-[2026-11-23-background-sync-design.md](2026-11-23-background-sync-design.md)). There is still no
+[2026-11-23-background-sync-design.md](../initiatives/2026-11-23-background-sync-design.md)). There is still no
 cron or scheduled job: a task only runs when a sync mutation enqueues it.
 
 - `src/_bff/modules/lyfta/tasks/sync-lyfta-workouts.task.ts` (`sync-lyfta-workouts`) and

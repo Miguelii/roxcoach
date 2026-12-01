@@ -8,7 +8,7 @@
 
 **Tech Stack:** Next.js (read `node_modules/next/dist/docs/` before touching routing), tRPC, Effect v4, Supabase (`roxcoach` schema), zod, PGlite migration tests, vite-plus tests (`pnpm test`), Tailwind with semantic tokens.
 
-**Spec:** `docs/tech-specs/2026-11-28-free-activity-heart-rate-design.md` (read it first; also `docs/tech-specs/manual-upload.md`, `docs/tech-specs/dashboard-progress.md` "Heart rate zones", `docs/tech-specs/architecture.md`).
+**Spec:** `docs/tech-specs/initiatives/2026-11-28-free-activity-heart-rate-design.md` (read it first; also `docs/tech-specs/core/manual-upload.md`, `docs/tech-specs/core/dashboard-progress.md` "Heart rate zones", `docs/tech-specs/core/architecture.md`).
 
 ## Global Constraints
 
@@ -97,7 +97,7 @@ git commit -m "feat(training): build a 5 s heart rate series from track points"
 - Modify: `src/_bff/modules/training/services/upload-activity.service.ts:156` (write `hr_series: parsed.hrSeries`)
 - Modify: `src/_bff/modules/training/repositories/activities.repository.ts:227-277` (`selectBackfillTargets` filter, `updateHistograms`)
 - Modify: `src/_bff/modules/training/services/backfill-histograms.service.ts`
-- Modify specs: `docs/tech-specs/database.md` (column row and migration table row for `0027`), `docs/tech-specs/manual-upload.md` (Storage section and Backfill), `docs/tech-specs/dashboard-progress.md` (backfill paragraph)
+- Modify specs: `docs/tech-specs/core/database.md` (column row and migration table row for `0027`), `docs/tech-specs/core/manual-upload.md` (Storage section and Backfill), `docs/tech-specs/core/dashboard-progress.md` (backfill paragraph)
 - Test: `db/tests/schema.test.ts`, `src/_bff/modules/training/helpers/__tests__/parse-activity-file.helper.test.ts`, `src/_bff/modules/training/services/__tests__/upload-activity.service.test.ts`, `src/_bff/modules/training/services/__tests__/backfill-histograms.service.test.ts`, `src/_bff/modules/training/repositories/__tests__/` (the file that covers `selectBackfillTargets`)
 
 **Interfaces:**
@@ -140,7 +140,7 @@ Expected: PASS.
 - [ ] **Step 7: Commit**
 
 ```bash
-git add db/migrations/0027_activity_hr_series.sql db/tests/schema.test.ts src/_bff docs/tech-specs/database.md docs/tech-specs/manual-upload.md docs/tech-specs/dashboard-progress.md
+git add db/migrations/0027_activity_hr_series.sql db/tests/schema.test.ts src/_bff docs/tech-specs/core/database.md docs/tech-specs/core/manual-upload.md docs/tech-specs/core/dashboard-progress.md
 git commit -m "feat(training): store a heart rate series for every uploaded activity"
 ```
 
@@ -296,7 +296,7 @@ git commit -m "feat(activity): add a heart rate over time chart with zone bands"
 - Create: `src/modules/activity/hr-zones.tsx` (time in zones section)
 - Modify: `src/modules/activity/activity-view.tsx` (props, metrics, sections, laps rules)
 - Modify: `src/modules/activity/activity-detail.tsx` (`Loaded` gains the two fields, passed through)
-- Modify spec: `docs/tech-specs/ux-design.md` (activity detail: the `other` layout, the empty state copy, the single lap rule)
+- Modify spec: `docs/tech-specs/core/ux-design.md` (activity detail: the `other` layout, the empty state copy, the single lap rule)
 - Test: `src/modules/activity/__tests__/activity-view.test.tsx`, `src/modules/activity/__tests__/hr-zones.test.tsx`, `src/modules/activity/__tests__/activity-detail.test.tsx`
 
 **Interfaces:**
@@ -345,7 +345,7 @@ Expected: PASS.
 - [ ] **Step 6: Commit**
 
 ```bash
-git add src/modules/activity docs/tech-specs/ux-design.md
+git add src/modules/activity docs/tech-specs/core/ux-design.md
 git commit -m "feat(activity): build the free activity page around heart rate"
 ```
 
@@ -360,7 +360,7 @@ Expected: all pass, no em-dash in the diff (`git diff main --unified=0 | rg '\x{
 
 - [ ] **Step 2: Mark the spec implemented**
 
-In `docs/tech-specs/2026-11-28-free-activity-heart-rate-design.md` set the status line to implemented and add the spec to `docs/tech-specs/README.md` if that index lists the dated designs.
+In `docs/tech-specs/initiatives/2026-11-28-free-activity-heart-rate-design.md` set the status line to implemented and add the spec to `docs/tech-specs/README.md` if that index lists the dated designs.
 
 - [ ] **Step 3: Commit**
 

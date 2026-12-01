@@ -8,7 +8,7 @@
 
 **Tech Stack:** Next.js, tRPC, Effect v4, Supabase, TanStack Query, shadcn base-ui, vite-plus tests.
 
-**Spec:** `docs/tech-specs/2026-11-23-clear-integration-activities-design.md`
+**Spec:** `docs/tech-specs/initiatives/2026-11-23-clear-integration-activities-design.md`
 
 ## Global Constraints
 
@@ -52,7 +52,7 @@
 
 **Files:**
 
-- Modify: `src/_bff/modules/lyfta/repositories/lyfta-connections.repository.ts`, `src/_bff/modules/lyfta/lyfta.router.ts`, `src/_bff/modules/lyfta/helpers/controller-errors.ts` (only if a tag is missing), `docs/tech-specs/lyfta.md`
+- Modify: `src/_bff/modules/lyfta/repositories/lyfta-connections.repository.ts`, `src/_bff/modules/lyfta/lyfta.router.ts`, `src/_bff/modules/lyfta/helpers/controller-errors.ts` (only if a tag is missing), `docs/tech-specs/core/lyfta.md`
 - Create: `src/_bff/modules/lyfta/services/clear-lyfta-activities.service.ts`, `controllers/clear-activities.controller.ts`, `controllers/get-activity-count.controller.ts`, tests
 
 **Interfaces:**
@@ -93,7 +93,7 @@ Mirror of Task 2 for Zepp: `resetZeppCheckpoint(supabase, userId)` (error code `
 
 **Files:**
 
-- Modify: `src/modules/lyfta/lyfta-card.tsx`, `use-lyfta-connection.ts`, `lyfta-ui.utils.ts`, `src/modules/lyfta/__tests__/lyfta-card.test.tsx`, `docs/tech-specs/ux-design.md`
+- Modify: `src/modules/lyfta/lyfta-card.tsx`, `use-lyfta-connection.ts`, `lyfta-ui.utils.ts`, `src/modules/lyfta/__tests__/lyfta-card.test.tsx`, `docs/tech-specs/core/ux-design.md`
 - Create: `src/modules/lyfta/use-clear-lyfta-activities.ts`
 
 **Interfaces:**

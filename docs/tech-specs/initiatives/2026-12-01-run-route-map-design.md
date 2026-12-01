@@ -1,7 +1,7 @@
 # Run route map
 
-Status: implemented (2026-12-01). Amends: [zepp.md](zepp.md),
-[manual-upload.md](manual-upload.md), [database.md](database.md) and [ux-design.md](ux-design.md).
+Status: implemented (2026-12-01). Amends: [zepp.md](../core/zepp.md),
+[manual-upload.md](../core/manual-upload.md), [database.md](../core/database.md) and [ux-design.md](../core/ux-design.md).
 
 ## Intent
 

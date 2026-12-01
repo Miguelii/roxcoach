@@ -8,7 +8,7 @@
 
 **Tech Stack:** Next.js 16 route handler, Effect v4, tRPC 11 (conversation list, messages, delete), Supabase with RLS (`0009`), Vercel AI SDK (`ai` and `@ai-sdk/google`) server side only, zod 4, react-hook-form, vaul drawer, PGlite for SQL tests, `pnpm test`.
 
-**Spec:** `docs/tech-specs/coach-chat.md` (binding). Also read `docs/tech-specs/athlete-races.md`, `database.md`, `architecture.md`, `ux-design.md`, `manual-upload.md` (the upload route is the pattern for a self-authenticating route handler) and `CLAUDE.md`.
+**Spec:** `docs/tech-specs/core/coach-chat.md` (binding). Also read `docs/tech-specs/core/athlete-races.md`, `database.md`, `architecture.md`, `ux-design.md`, `manual-upload.md` (the upload route is the pattern for a self-authenticating route handler) and `CLAUDE.md`.
 
 ## Global Constraints
 
@@ -53,7 +53,7 @@ Inputs and failure modes the spec implies but no single task would pin; each is 
 
 **Files:**
 
-- Modify: `package.json` (add `ai`, `@ai-sdk/google`; remove `@trigger.dev/sdk` and the `trigger:dev` and `trigger:deploy` scripts), `src/env/server.ts`, `knip.json`, `docs/tech-specs/architecture.md` (env table, jobs section)
+- Modify: `package.json` (add `ai`, `@ai-sdk/google`; remove `@trigger.dev/sdk` and the `trigger:dev` and `trigger:deploy` scripts), `src/env/server.ts`, `knip.json`, `docs/tech-specs/core/architecture.md` (env table, jobs section)
 - Create: `tools/gemini-smoke.ts`, `tools/__tests__/gemini-smoke.test.ts`
 - Delete: `trigger.config.ts`, `src/app/api/cron` if it exists
 
@@ -95,7 +95,7 @@ Inputs and failure modes the spec implies but no single task would pin; each is 
 **Files:**
 
 - Create: `db/migrations/0009_coach_chat.sql`
-- Modify: `db/tests/schema.test.ts`, `db/tests/rls.test.ts`, `db/tests/tenant-isolation.test.ts`, `db/tests/helpers/fixtures.ts`, `db/README.md`, `docs/tech-specs/database.md`
+- Modify: `db/tests/schema.test.ts`, `db/tests/rls.test.ts`, `db/tests/tenant-isolation.test.ts`, `db/tests/helpers/fixtures.ts`, `db/README.md`, `docs/tech-specs/core/database.md`
 
 **Interfaces:**
 
@@ -200,7 +200,7 @@ Inputs and failure modes the spec implies but no single task would pin; each is 
 **Files:**
 
 - Create: `src/modules/coach/{coach-chat.tsx,coach-chat-view.tsx,use-coach-chat.ts,coach-history-menu.tsx,coach-message.tsx,suggestions.ts}`
-- Modify: `src/modules/dashboard/dashboard-content.tsx` (mount the chat), `src/components/app-shell.tsx` (remove the `/coach` and `/plan` entries), `docs/tech-specs/ux-design.md`; add `react-markdown` (check version, license; no raw HTML rendering)
+- Modify: `src/modules/dashboard/dashboard-content.tsx` (mount the chat), `src/components/app-shell.tsx` (remove the `/coach` and `/plan` entries), `docs/tech-specs/core/ux-design.md`; add `react-markdown` (check version, license; no raw HTML rendering)
 - Delete: `src/app/(app)/coach/`, `src/app/(app)/plan/`
 - Test: beside each new file
 
@@ -219,7 +219,7 @@ Inputs and failure modes the spec implies but no single task would pin; each is 
 
 **Files:**
 
-- Modify: `docs/tech-specs/coach-chat.md` (status: implemented; align every statement with the code), `docs/tech-specs/README.md` (index and build order), `architecture.md` (module table, tRPC namespaces `auth`, `athlete`, `races`, `training`, `coach`, non-tRPC entry points with `/api/coach/chat`, env table), `ux-design.md`, `database.md`, `README.md` (a short "Coach chat" setup note: set `NEXT_GEMINI_API_KEY` and `NEXT_COACH_MODEL`, run the smoke script, apply `0009`)
+- Modify: `docs/tech-specs/core/coach-chat.md` (status: implemented; align every statement with the code), `docs/tech-specs/README.md` (index and build order), `architecture.md` (module table, tRPC namespaces `auth`, `athlete`, `races`, `training`, `coach`, non-tRPC entry points with `/api/coach/chat`, env table), `ux-design.md`, `database.md`, `README.md` (a short "Coach chat" setup note: set `NEXT_GEMINI_API_KEY` and `NEXT_COACH_MODEL`, run the smoke script, apply `0009`)
 - Delete: `docs/tech-specs/coach.md`, `docs/tech-specs/plan.md`
 
 - [ ] **Step 1: Update and delete** as listed; every statement is checked against the code on disk (route statuses and messages, constants, wire format, tool names and limits, table columns, env variables). Fix any remaining reference to the weekly report, the cron job, the stored plan, Anthropic or Trigger.dev in docs.

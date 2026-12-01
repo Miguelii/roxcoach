@@ -1,6 +1,6 @@
 # Race readiness on the Running dashboard (design)
 
-Status: proposed, waiting for approval. Scope: the Running dashboard only. Strength mode is out.
+Status: implemented. Scope: the Running dashboard only. Strength mode is out.
 
 ## Intent and why
 

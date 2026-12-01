@@ -8,6 +8,6 @@ Built with Next.js, tRPC, Effect and Supabase.
 
 ## Docs
 
-- Specs: `docs/tech-specs/`
+- Specs: `docs/tech-specs/` (`core/` per module, `initiatives/` dated design docs)
 - Plans: `docs/plans/`
 - Project rules: `CLAUDE.md`

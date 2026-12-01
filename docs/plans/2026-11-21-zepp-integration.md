@@ -8,7 +8,7 @@
 
 **Tech Stack:** Next.js (custom, see AGENTS.md), tRPC, Effect v4, Supabase (`roxcoach` schema), zod, react-hook-form, shadcn on base-ui, vitest via `pnpm test`.
 
-**Spec:** `docs/tech-specs/2026-11-21-zepp-integration-design.md`. Real payloads: `mocks/zepp_history_mock.json`, `mocks/zepp_detail_mock.json`. This plan narrows the spec in three places, each also edited in the spec: only sport type `1` (outdoor run) is imported (types 6 and 214 have no mock yet), only `app_token` is stored (no `user_id`), and no GPS coordinates or laps are decoded (the normalized activity has no coordinates and GPX gives no laps either).
+**Spec:** `docs/tech-specs/initiatives/2026-11-21-zepp-integration-design.md`. Real payloads: `mocks/zepp_history_mock.json`, `mocks/zepp_detail_mock.json`. This plan narrows the spec in three places, each also edited in the spec: only sport type `1` (outdoor run) is imported (types 6 and 214 have no mock yet), only `app_token` is stored (no `user_id`), and no GPS coordinates or laps are decoded (the normalized activity has no coordinates and GPX gives no laps either).
 
 ## Global Constraints
 
@@ -22,7 +22,7 @@
 - `_bff` never imports from `src/lib`, `src/modules`, `src/components`, `src/hooks` or `src/app`. Cross-module imports only through `services/`.
 - Every Supabase client uses `db: { schema: 'roxcoach' }`; nothing in `public`.
 - Tests: every element used carries a `data-testid` and is located by test id only; copy is checked with `toHaveText` or `toContainText`; no module mocks when a fake dependency can be passed in. The fake DB is `src/_bff/modules/training/repositories/__tests__/fake-db.ts`.
-- Zepp payload shape is only what `mocks/zepp_*.json` shows. Never assume another field; if a real response shows something new, update the mock and `docs/tech-specs/zepp.md` in the same change.
+- Zepp payload shape is only what `mocks/zepp_*.json` shows. Never assume another field; if a real response shows something new, update the mock and `docs/tech-specs/core/zepp.md` in the same change.
 - Do not commit or push unless the athlete asks. Each task ends with `pnpm fmt`, `pnpm check`, `pnpm knip`, `pnpm typecheck` and `pnpm test` green.
 
 ## Review Focus
@@ -40,7 +40,7 @@
 **Files:**
 
 - Create: `db/migrations/0020_zepp.sql`
-- Modify: `db/tests/schema.test.ts` (register the migration like `0019`), `docs/tech-specs/database.md`
+- Modify: `db/tests/schema.test.ts` (register the migration like `0019`), `docs/tech-specs/core/database.md`
 
 **Interfaces:**
 
@@ -50,7 +50,7 @@
 - [ ] **Step 2: Run** `pnpm test db/tests/schema.test.ts`. Expected: FAIL (migration missing).
 - [ ] **Step 3: Write `0020_zepp.sql`.** Adding an enum value cannot run inside the transaction, so reuse the exact rebuild pattern of `0010_lyfta.sql` (`activity_source_with_zepp`, column to text, drop, rename, back to enum) with values `('strava','manual','lyfta','zepp')`; the `(user_id, source, source_id)` unique index already exists and is reused.
 - [ ] **Step 4: Run** the same test. Expected: PASS (these db tests are flaky under the full suite; rerun alone if needed).
-- [ ] **Step 5: Document** the table, the new enum value and "Zepp activities have no `activity_files` row" in `docs/tech-specs/database.md`.
+- [ ] **Step 5: Document** the table, the new enum value and "Zepp activities have no `activity_files` row" in `docs/tech-specs/core/database.md`.
 
 ---
 
@@ -59,7 +59,7 @@
 **Files:**
 
 - Create: `src/_bff/lib/secret-crypto.ts`, `src/_bff/lib/__tests__/secret-crypto.test.ts`, `src/_bff/modules/zepp/utils/credentials.utils.ts`, `src/_bff/modules/zepp/utils/__tests__/credentials.utils.test.ts`
-- Modify: `src/_bff/modules/lyfta/utils/credentials.utils.ts` (delegate to the generic functions, behavior and messages unchanged), `src/env/server.ts`, `src/_bff/lib/error-codes.ts`, `src/_bff/lib/errors.ts`, `docs/tech-specs/architecture.md` (env table), `.env.example` if it exists
+- Modify: `src/_bff/modules/lyfta/utils/credentials.utils.ts` (delegate to the generic functions, behavior and messages unchanged), `src/env/server.ts`, `src/_bff/lib/error-codes.ts`, `src/_bff/lib/errors.ts`, `docs/tech-specs/core/architecture.md` (env table), `.env.example` if it exists
 
 **Interfaces:**
 
@@ -80,7 +80,7 @@
 **Files:**
 
 - Create: `src/_bff/modules/zepp/types/index.ts`, `src/_bff/modules/zepp/utils/schemas.utils.ts`, `src/_bff/modules/zepp/utils/series.utils.ts`, tests under `src/_bff/modules/zepp/utils/__tests__/`
-- Modify: `CLAUDE.md` (add a short "Zepp" section after "Lyfta": consult `mocks/zepp_*.json` before touching the integration or reading a new field, never invent fields, ask the user for a real sample, update the mock and `docs/tech-specs/zepp.md` together)
+- Modify: `CLAUDE.md` (add a short "Zepp" section after "Lyfta": consult `mocks/zepp_*.json` before touching the integration or reading a new field, never invent fields, ask the user for a real sample, update the mock and `docs/tech-specs/core/zepp.md` together)
 
 **Interfaces:**
 
@@ -187,7 +187,7 @@ Port of the `huami-token` login (MIT, Kirill Snezhko; keep a one line comment cr
 
 **Files:**
 
-- Create: `src/_bff/modules/zepp/constants/index.ts` additions, `src/_bff/modules/zepp/services/sync-zepp-activities.service.ts` and test, `src/_bff/modules/zepp/helpers/controller-errors.ts`, controllers `connect`, `disconnect`, `get-connection-status`, `sync-activities` (each `<NAME>_ZEPP_..._PROTECTED_CONTROLLER`, mirroring `lyfta/controllers/`) with a test per controller like `lyfta/controllers/__tests__`, `src/_bff/modules/zepp/zepp.router.ts`, `docs/tech-specs/zepp.md`
+- Create: `src/_bff/modules/zepp/constants/index.ts` additions, `src/_bff/modules/zepp/services/sync-zepp-activities.service.ts` and test, `src/_bff/modules/zepp/helpers/controller-errors.ts`, controllers `connect`, `disconnect`, `get-connection-status`, `sync-activities` (each `<NAME>_ZEPP_..._PROTECTED_CONTROLLER`, mirroring `lyfta/controllers/`) with a test per controller like `lyfta/controllers/__tests__`, `src/_bff/modules/zepp/zepp.router.ts`, `docs/tech-specs/core/zepp.md`
 - Modify: `src/_bff/trpc/router.ts` (add `zepp: ZEPP_ROUTER`), `docs/tech-specs/README.md` (index row for `zepp.md`, data sources line no longer says Lyfta is the only integration)
 
 **Interfaces:**
@@ -200,7 +200,7 @@ Sync algorithm: load the connection (none: `ZeppConnectionNotFoundError`), decry
 - [ ] **Step 1: Write failing tests** with fakes (fake API deps, fake DB, fake sleep): with the mock history and detail one run is imported (`imported 1`, `skipped 0`, `remaining 0`), one `zepp` activity exists with `source_id '1794943080'`, and the strength, treadmill and Hyrox rows are never fetched (the fake detail records its calls: exactly one); a run with `dis 0.0` is skipped and never fetched; running it twice imports once; with an activity already in the DB 142 s from the start, `skipped 1` and no new row; 53 distinct new runs give `imported 50`, `remaining 3`, and the fake sleep was called 49 times; an expired token propagates `ZeppSessionExpiredError` and does not update `last_synced_at`; no connection fails with `ZeppConnectionNotFoundError`. Controller tests follow the Lyfta ones (error mapped to the message above, unauthenticated untouched).
 - [ ] **Step 2: Run** `pnpm test src/_bff/modules/zepp`. Expected: FAIL.
 - [ ] **Step 3: Implement** the service, helper, controllers and router; register the router.
-- [ ] **Step 4: Write `docs/tech-specs/zepp.md`** (goals, endpoints and headers, decoding rules from Task 3, sentinels, what is imported and what is deliberately not, token handling, errors and copy, the open questions: token lifetime, paging when `next` is not `-1`, types 6 and 214 awaiting mocks) and update `README.md`.
+- [ ] **Step 4: Write `docs/tech-specs/core/zepp.md`** (goals, endpoints and headers, decoding rules from Task 3, sentinels, what is imported and what is deliberately not, token handling, errors and copy, the open questions: token lifetime, paging when `next` is not `-1`, types 6 and 214 awaiting mocks) and update `README.md`.
 - [ ] **Step 5: Run** `pnpm test`, `pnpm typecheck`, `pnpm check`, `pnpm knip`. Expected: all green.
 
 ---
@@ -211,7 +211,7 @@ Sync algorithm: load the connection (none: `ZeppConnectionNotFoundError`), decry
 
 - Create: `src/modules/settings/integrations-tab.tsx`
 - Rename: `src/modules/settings/lyfta-tab.tsx` to `lyfta-card.tsx` (component `LyftaCard`, behavior and every `data-testid` unchanged) and `__tests__/lyfta-tab.test.tsx` to `lyfta-card.test.tsx`
-- Modify: `src/modules/settings/settings-tabs.tsx`, `src/modules/settings/settings-view.tsx`, `src/modules/settings/__tests__/settings-tabs.test.tsx`, any other reference found with `grep -rn "settings-tab-lyfta\|lyfta-tab\|LyftaTab" src`, `docs/tech-specs/lyfta.md` (Settings UX section)
+- Modify: `src/modules/settings/settings-tabs.tsx`, `src/modules/settings/settings-view.tsx`, `src/modules/settings/__tests__/settings-tabs.test.tsx`, any other reference found with `grep -rn "settings-tab-lyfta\|lyfta-tab\|LyftaTab" src`, `docs/tech-specs/core/lyfta.md` (Settings UX section)
 
 **Interfaces:**
 

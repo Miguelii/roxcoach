@@ -108,7 +108,7 @@ The rule is one pure function, `classifyRun({ distanceM, movingTimeS, elapsedTim
 Two migrations: `0025_weekly_goals.sql` adds the goals and run types, and `0026` drops availability once nothing
 uses it (a later task). Both follow the conventions of the latest migrations (one transaction, RLS policies in
 the `(select auth.uid())` initplan form of `0023`, grants as in `0001`, ends with the `schema_migrations` insert).
-Run `pnpm db:types` in the same change. Update [database.md](database.md).
+Run `pnpm db:types` in the same change. Update [database.md](../core/database.md).
 
 ### Remove availability (`0026`)
 
@@ -307,9 +307,9 @@ on failure, and invalidates `training.getActivity` and `training.getCalendar`.
 
 ## Docs to update in the same change
 
-[database.md](database.md), [athlete-races.md](athlete-races.md) (availability section replaced by goals),
-[coach-chat.md](coach-chat.md), [dashboard-progress.md](dashboard-progress.md), [ux-design.md](ux-design.md) (the
-`/settings` row), [architecture.md](architecture.md) and [README.md](README.md) (module descriptions), and the account
+[database.md](../core/database.md), [athlete-races.md](../core/athlete-races.md) (availability section replaced by goals),
+[coach-chat.md](../core/coach-chat.md), [dashboard-progress.md](../core/dashboard-progress.md), [ux-design.md](../core/ux-design.md) (the
+`/settings` row), [architecture.md](../core/architecture.md) and [README.md](../README.md) (module descriptions), and the account
 deletion copy in `delete-profile-section.tsx` and `account-data.repository.ts` ("availability" becomes "goals").
 
 ## Left to the builder

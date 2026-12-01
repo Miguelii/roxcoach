@@ -8,7 +8,7 @@
 
 **Tech Stack:** tRPC, Effect v4, Supabase, React, vite-plus tests.
 
-**Spec:** `docs/tech-specs/2026-11-28-free-activity-heart-rate-design.md` ("Addendum: time in zones on runs").
+**Spec:** `docs/tech-specs/initiatives/2026-11-28-free-activity-heart-rate-design.md` ("Addendum: time in zones on runs").
 
 ## Global Constraints
 
@@ -42,7 +42,7 @@ Same as `docs/plans/2026-11-28-free-activity-heart-rate.md`: English, no em-dash
 
 ### Task 3: Run page
 
-**Files:** `src/modules/activity/activity-view.tsx`, `src/modules/activity/activity-detail.tsx`, `docs/tech-specs/ux-design.md`; test `src/modules/activity/__tests__/run-time-in-zones.test.tsx`.
+**Files:** `src/modules/activity/activity-view.tsx`, `src/modules/activity/activity-detail.tsx`, `docs/tech-specs/core/ux-design.md`; test `src/modules/activity/__tests__/run-time-in-zones.test.tsx`.
 
 - [ ] Tests: a run with a histogram with bins and bounds shows `hr-zones` with `hr-zone-3-time`; null bounds shows `hr-zones-empty`; null histogram or empty bins shows no `hr-zones`; a hyrox activity with a histogram shows no `hr-zones`; `ActivityDetail` passes `hrHistogram` through.
 - [ ] Run, fail, implement, pass, update ux-design.md, run `pnpm test`, commit.

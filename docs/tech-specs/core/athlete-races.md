@@ -40,7 +40,7 @@ input and upserts the row for the signed-in user.
 ## Weekly goals
 
 One optional row per athlete in `weekly_goals` (see [database.md](database.md) and the design in
-[2026-11-27-weekly-goals-design.md](2026-11-27-weekly-goals-design.md)). The type `WeeklyGoals`,
+[2026-11-27-weekly-goals-design.md](../initiatives/2026-11-27-weekly-goals-design.md)). The type `WeeklyGoals`,
 `DEFAULT_WEEKLY_GOALS`, `DEFAULT_RUN_TYPE_RULES` and `WEEKLY_GOAL_LIMITS` live in
 `src/_bff/core/constants/weekly-goals.constants.ts` so the client can use them.
 

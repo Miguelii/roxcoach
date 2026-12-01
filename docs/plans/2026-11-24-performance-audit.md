@@ -96,7 +96,7 @@ Effort: S is under half a day, M is about a day.
     - `resolveUser` is wrapped in React `cache()`, but `cache()` only dedupes inside an RSC render. In the react-server build it falls through when there is no dispatcher (`node_modules/next/dist/compiled/react/cjs/react.react-server.production.js:311`: `if (!dispatcher) return fn.apply(null, arguments)`), and the Next docs confirm memoization does not apply to Route Handlers.
     - `/api/trpc` is a Route Handler. `httpBatchLink` sends N procedures in one request, tRPC runs them concurrently, and each passes `isAuthed`: N `createDBServerClient()` and **N parallel Supabase Auth network calls**. Settings sends 4, dashboard and calendar 3. While a sync runs, status polling adds 2 every 5 s per tab.
     - Since the proxy matcher excludes `api/`, token refresh happens inside the tRPC route, so N parallel clients can race to refresh the same refresh token.
-    - `docs/tech-specs/auth-security.md:171` says "once per request", which is only true for RSC.
+    - `docs/tech-specs/core/auth-security.md:171` says "once per request", which is only true for RSC.
 - **Fix:** resolve the session once per HTTP request in the context (tRPC builds one context per request, the whole batch shares it). `getServerTrpc` builds the same context, and RSC keeps the `cache()` dedupe.
     ```ts
     // src/_bff/trpc/context.ts

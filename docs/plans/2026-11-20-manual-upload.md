@@ -8,7 +8,7 @@
 
 **Tech Stack:** Next.js 16 route handler, Effect v4, Supabase Storage, `@garmin/fitsdk` (FIT), `fast-xml-parser` (TCX, GPX), vaul drawer (`src/components/ui/drawer.tsx`), react-hook-form + zod, PGlite for SQL tests, `pnpm test`.
 
-**Spec:** `docs/tech-specs/manual-upload.md` (binding). Also read `docs/tech-specs/database.md`, `docs/tech-specs/manual-logging.md` and `CLAUDE.md`.
+**Spec:** `docs/tech-specs/core/manual-upload.md` (binding). Also read `docs/tech-specs/core/database.md`, `docs/tech-specs/core/manual-logging.md` and `CLAUDE.md`.
 
 ## Global Constraints
 
@@ -59,7 +59,7 @@ Inputs the spec implies but no task would otherwise pin, most likely first. Each
 **Files:**
 
 - Create: `db/migrations/0008_activity_files.sql`
-- Modify: `db/tests/schema.test.ts`, `db/tests/rls.test.ts`, `db/tests/tenant-isolation.test.ts`, `db/tests/helpers/fixtures.ts`, `db/README.md`, `docs/tech-specs/database.md`, `src/_bff/lib/error-codes.ts`, `package.json`
+- Modify: `db/tests/schema.test.ts`, `db/tests/rls.test.ts`, `db/tests/tenant-isolation.test.ts`, `db/tests/helpers/fixtures.ts`, `db/README.md`, `docs/tech-specs/core/database.md`, `src/_bff/lib/error-codes.ts`, `package.json`
 
 **Interfaces:**
 
@@ -70,7 +70,7 @@ Inputs the spec implies but no task would otherwise pin, most likely first. Each
 - [ ] **Step 3: Write `0008_activity_files.sql`** in the migration house style (`begin;` first, `insert into roxcoach.schema_migrations` last, `commit;`): the table with the spec columns (`activity_id` nullable, composite foreign key `(activity_id, user_id)` to `activities`, `format` and `status` checks, `unique (user_id, sha256)`, `set_updated_at` trigger, RLS enabled, owner policy per operation using `roxcoach.has_access()` exactly as `0006` does). Insert the bucket into `storage.objects`' parent `storage.buckets` (`public = false`, `file_size_limit = 10485760`, `allowed_mime_types` null since extensions are checked in code). Add storage policies on `storage.objects` for select, insert, delete scoped to `bucket_id = 'activity-files' and (storage.foldername(name))[1] = auth.uid()::text and roxcoach.has_access()`. PGlite has no `storage` schema: wrap the bucket and policy statements so the file still applies in tests (the test helper creates a minimal `storage.buckets` and `storage.objects` stub, see Step 4), and keep them clearly separated at the bottom of the file.
 - [ ] **Step 4: Add the `storage` stub to the PGlite helper** (`db/tests/helpers/pglite.ts`): minimal `storage.buckets` and `storage.objects` tables plus `storage.foldername(text) returns text[]`, created before migrations run, with a comment that the real schema is managed by Supabase.
 - [ ] **Step 5: Run `pnpm test`.** Expected: PASS. Add one storage-policy test in `rls.test.ts`: `a user cannot insert an object under another user's folder` and `an authenticated user without the access flag cannot insert at all`.
-- [ ] **Step 6: Housekeeping.** Delete the unused `TRAINING_ACTIVITY_FIND*`, `TRAINING_ACTIVITY_UPDATE*`, `TRAINING_ACTIVITY_SOFT_DELETE*`, `TRAINING_ACTIVITY_COUNT*` and `TRAINING_ACTIVITY_EXISTING_IDS*` codes from `error-codes.ts` (a leftover of the Strava removal). Keep `TRAINING_ACTIVITY_INSERT*`, which Task 5 uses. Update `db/README.md` (migration list) and `docs/tech-specs/database.md` (table `activity_files`, migration row, bucket). Install dependencies: `pnpm add @garmin/fitsdk fast-xml-parser` (check each package's current version, license and that it imports under Node in a Next.js route; record the versions in the commit message).
+- [ ] **Step 6: Housekeeping.** Delete the unused `TRAINING_ACTIVITY_FIND*`, `TRAINING_ACTIVITY_UPDATE*`, `TRAINING_ACTIVITY_SOFT_DELETE*`, `TRAINING_ACTIVITY_COUNT*` and `TRAINING_ACTIVITY_EXISTING_IDS*` codes from `error-codes.ts` (a leftover of the Strava removal). Keep `TRAINING_ACTIVITY_INSERT*`, which Task 5 uses. Update `db/README.md` (migration list) and `docs/tech-specs/core/database.md` (table `activity_files`, migration row, bucket). Install dependencies: `pnpm add @garmin/fitsdk fast-xml-parser` (check each package's current version, license and that it imports under Node in a Next.js route; record the versions in the commit message).
 - [ ] **Step 7: Run `pnpm test && pnpm check && pnpm knip`.** `knip` will flag the new deps as unused until Task 2: add them in the task that first imports them if the hook fails. Commit `feat: add activity_files table and bucket`.
 
 ---
@@ -205,7 +205,7 @@ Inputs the spec implies but no task would otherwise pin, most likely first. Each
 
 **Files:**
 
-- Modify: `docs/tech-specs/architecture.md` (non-tRPC table gets `src/app/api/activities/upload/route.ts`), `docs/tech-specs/manual-upload.md` (cross-format duplicate rule, size check order, final component names), `docs/tech-specs/ux-design.md` (dashboard upload button), `README.md` (Supabase bucket setup note: the migration creates the bucket, confirm it in the dashboard)
+- Modify: `docs/tech-specs/core/architecture.md` (non-tRPC table gets `src/app/api/activities/upload/route.ts`), `docs/tech-specs/core/manual-upload.md` (cross-format duplicate rule, size check order, final component names), `docs/tech-specs/core/ux-design.md` (dashboard upload button), `README.md` (Supabase bucket setup note: the migration creates the bucket, confirm it in the dashboard)
 
 - [ ] **Step 1: Update the docs** to match what was built, including the Review Focus 1 rule (same `started_at` is a duplicate across formats).
 - [ ] **Step 2: Run `pnpm fmt && pnpm check && pnpm knip && pnpm test`.** Expected: all pass.

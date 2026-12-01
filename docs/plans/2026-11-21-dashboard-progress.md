@@ -8,7 +8,7 @@
 
 **Tech Stack:** Effect v4, tRPC 11, Supabase (schema `roxcoach`), zod 4, React 19, nuqs, Recharts, `pnpm test`.
 
-**Spec:** `docs/tech-specs/dashboard-progress.md` (binding). Also read `docs/tech-specs/architecture.md`, `docs/tech-specs/manual-upload.md`, `docs/tech-specs/ux-design.md` and `CLAUDE.md`.
+**Spec:** `docs/tech-specs/core/dashboard-progress.md` (binding). Also read `docs/tech-specs/core/architecture.md`, `docs/tech-specs/core/manual-upload.md`, `docs/tech-specs/core/ux-design.md` and `CLAUDE.md`.
 
 ## Global Constraints
 
@@ -60,7 +60,7 @@ Inputs and failure modes the spec implies but no single task would pin; each is 
 **Files:**
 
 - Create: `db/migrations/0015_dashboard_progress.sql`
-- Modify: `db/tests/schema.test.ts` (migration list and two tests), `db/README.md` (the `0001` to `0014` mentions), `docs/tech-specs/database.md` (columns and the migrations table row)
+- Modify: `db/tests/schema.test.ts` (migration list and two tests), `db/README.md` (the `0001` to `0014` mentions), `docs/tech-specs/core/database.md` (columns and the migrations table row)
 
 **Interfaces:**
 

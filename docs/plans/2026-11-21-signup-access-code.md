@@ -8,7 +8,7 @@
 
 **Tech Stack:** Effect v4 services, Supabase (admin client, rpc), tRPC v11 with `@trpc/tanstack-react-query`, zod 4, react-hook-form, PGlite for the DB tests, `pnpm test`.
 
-**Spec:** `docs/tech-specs/signup-access-code.md` (binding). Also read `docs/tech-specs/auth-security.md`, `docs/tech-specs/database.md`, `db/README.md`, `CLAUDE.md`.
+**Spec:** `docs/tech-specs/core/signup-access-code.md` (binding). Also read `docs/tech-specs/core/auth-security.md`, `docs/tech-specs/core/database.md`, `db/README.md`, `CLAUDE.md`.
 
 ## Global Constraints
 
@@ -56,7 +56,7 @@ Failure modes the spec implies but no single task would pin; each is tested in t
 **Files:**
 
 - Create: `db/migrations/0017_grant_access_fn.sql`, `db/tests/grant-access-fn.test.ts`
-- Modify: `db/seed/grant-access.sql`, `db/tests/seed.test.ts` (only if an assertion needs the new shape), `db/tests/migrations.test.ts` (if it lists files), `docs/tech-specs/database.md`, `db/README.md`
+- Modify: `db/seed/grant-access.sql`, `db/tests/seed.test.ts` (only if an assertion needs the new shape), `db/tests/migrations.test.ts` (if it lists files), `docs/tech-specs/core/database.md`, `db/README.md`
 
 **Interfaces:**
 
@@ -94,7 +94,7 @@ Failure modes the spec implies but no single task would pin; each is tested in t
 **Files:**
 
 - Create: `src/_bff/modules/auth/controllers/sb-sign-up.controller.ts`, `controllers/__tests__/sb-sign-up.controller.test.ts`
-- Modify: `src/_bff/modules/auth/auth.router.ts`, the router test if there is one, `docs/tech-specs/architecture.md` (auth module table)
+- Modify: `src/_bff/modules/auth/auth.router.ts`, the router test if there is one, `docs/tech-specs/core/architecture.md` (auth module table)
 
 **Interfaces:**
 
@@ -112,7 +112,7 @@ Failure modes the spec implies but no single task would pin; each is tested in t
 
 **Files:**
 
-- Modify: `src/_bff/core/constants/auth.constants.ts`, `src/_bff/core/helpers/auth-redirect.helper.ts`, `src/_bff/core/helpers/__tests__/auth-redirect.helper.test.ts` (path may differ), `docs/tech-specs/auth-security.md` (redirect table)
+- Modify: `src/_bff/core/constants/auth.constants.ts`, `src/_bff/core/helpers/auth-redirect.helper.ts`, `src/_bff/core/helpers/__tests__/auth-redirect.helper.test.ts` (path may differ), `docs/tech-specs/core/auth-security.md` (redirect table)
 
 **Interfaces:**
 

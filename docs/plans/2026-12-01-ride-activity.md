@@ -8,7 +8,7 @@
 
 **Tech Stack:** Next.js 16, React 19, Effect v4, Supabase (`roxcoach` schema), zod, `maplibre-gl` 6.18.0, vite-plus tests.
 
-**Spec:** `docs/tech-specs/2026-12-01-ride-activity-design.md`
+**Spec:** `docs/tech-specs/initiatives/2026-12-01-ride-activity-design.md`
 
 ## Global Constraints
 
@@ -273,7 +273,7 @@ Expected: PASS.
 **Files:**
 
 - Create: `src/modules/activity/ride-route-section.tsx`
-- Modify: `src/modules/activity/activity-view.tsx`, `docs/tech-specs/ux-design.md`, `docs/tech-specs/zepp.md`, `docs/tech-specs/manual-upload.md`, `docs/tech-specs/database.md`, the spec (status implemented)
+- Modify: `src/modules/activity/activity-view.tsx`, `docs/tech-specs/core/ux-design.md`, `docs/tech-specs/core/zepp.md`, `docs/tech-specs/core/manual-upload.md`, `docs/tech-specs/core/database.md`, the spec (status implemented)
 - Test: `src/modules/activity/__tests__/ride-route-section.test.tsx`, `__tests__/activity-view.test.tsx`
 
 **Interfaces:**

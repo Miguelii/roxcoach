@@ -8,7 +8,7 @@
 
 **Tech Stack:** Effect v4 services, Vercel AI SDK (server side, already installed), zod 4, React 19, react-hook-form, `pnpm test`.
 
-**Spec:** `docs/tech-specs/coach-model-fallback.md` (binding). Also read `docs/tech-specs/coach-chat.md` (the chat it extends: wire format, handler, service, panel) and `CLAUDE.md`.
+**Spec:** `docs/tech-specs/core/coach-model-fallback.md` (binding). Also read `docs/tech-specs/core/coach-chat.md` (the chat it extends: wire format, handler, service, panel) and `CLAUDE.md`.
 
 ## Global Constraints
 
@@ -89,7 +89,7 @@ Inputs and failure modes the spec implies but no single task would pin; each is 
 
 **Files:**
 
-- Modify: `src/_bff/modules/coach/services/send-coach-message.service.ts`, `src/_bff/modules/coach/types/index.ts`, `src/_bff/modules/coach/repositories/coach-messages.repository.ts` (and the services that build `MessageDTO`), the matching tests, `docs/tech-specs/coach-chat.md` (wire format and `MessageDTO`)
+- Modify: `src/_bff/modules/coach/services/send-coach-message.service.ts`, `src/_bff/modules/coach/types/index.ts`, `src/_bff/modules/coach/repositories/coach-messages.repository.ts` (and the services that build `MessageDTO`), the matching tests, `docs/tech-specs/core/coach-chat.md` (wire format and `MessageDTO`)
 
 **Interfaces:**
 
@@ -107,7 +107,7 @@ Inputs and failure modes the spec implies but no single task would pin; each is 
 
 **Files:**
 
-- Modify: `src/app/api/coach/chat/route.ts`, `src/env/server.ts`, `src/_bff/modules/coach/constants/index.ts` (remove `DEFAULT_COACH_MODEL`), `docs/tech-specs/architecture.md`, `README.md`, `docs/tech-specs/coach-chat.md`, `docs/tech-specs/coach-model-fallback.md` (status), tests that reference `NEXT_COACH_MODEL`
+- Modify: `src/app/api/coach/chat/route.ts`, `src/env/server.ts`, `src/_bff/modules/coach/constants/index.ts` (remove `DEFAULT_COACH_MODEL`), `docs/tech-specs/core/architecture.md`, `README.md`, `docs/tech-specs/core/coach-chat.md`, `docs/tech-specs/core/coach-model-fallback.md` (status), tests that reference `NEXT_COACH_MODEL`
 
 **Interfaces:**
 
@@ -125,7 +125,7 @@ Inputs and failure modes the spec implies but no single task would pin; each is 
 
 **Files:**
 
-- Modify: `src/modules/coach/use-coach-chat.ts`, `coach-chat-view.tsx`, `coach-chat.tsx` (if the wrapper maps history DTOs), `coach-message.tsx` if needed, `src/modules/coach/__tests__/*`, `docs/tech-specs/ux-design.md`
+- Modify: `src/modules/coach/use-coach-chat.ts`, `coach-chat-view.tsx`, `coach-chat.tsx` (if the wrapper maps history DTOs), `coach-message.tsx` if needed, `src/modules/coach/__tests__/*`, `docs/tech-specs/core/ux-design.md`
 - Create (if it keeps files small): `src/modules/coach/coach-model-caption.tsx`, `coach-model-switch-note.tsx` and their tests
 
 **Interfaces:**
@@ -145,7 +145,7 @@ Inputs and failure modes the spec implies but no single task would pin; each is 
 
 **Files:**
 
-- Modify: `docs/tech-specs/coach-model-fallback.md`, `docs/tech-specs/coach-chat.md`, `docs/tech-specs/README.md`, `docs/tech-specs/architecture.md`
+- Modify: `docs/tech-specs/core/coach-model-fallback.md`, `docs/tech-specs/core/coach-chat.md`, `docs/tech-specs/README.md`, `docs/tech-specs/core/architecture.md`
 
 - [ ] **Step 1: Update and verify.** Set `coach-model-fallback.md` to implemented and make every statement match the code on disk (list, ids, labels, event shape, which cases switch, the single terminal event rule, saved model, what the UI shows, removed variable, smoke script behavior); move resolved items out of Open questions and keep the genuinely open ones (per-model free-tier limits in AI Studio, tool reliability per model, region check, order revisited after the manual check). Grep docs (excluding `docs/plans`) and `README.md` for `NEXT_COACH_MODEL`, `DEFAULT_COACH_MODEL` and `gemini-2.5-flash` and fix each remaining mention.
 - [ ] **Step 2: Run `pnpm fmt && pnpm test && pnpm check && pnpm knip`.**

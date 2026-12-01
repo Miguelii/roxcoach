@@ -8,7 +8,7 @@
 
 **Tech Stack:** Next.js App Router, React, Tailwind, shadcn on base-ui, vite-plus tests (`pnpm test`).
 
-**Spec:** `docs/tech-specs/2026-12-01-settings-pages-nav-design.md`
+**Spec:** `docs/tech-specs/initiatives/2026-12-01-settings-pages-nav-design.md`
 
 ## Global Constraints
 
@@ -126,7 +126,7 @@
 
 **Files:**
 
-- Modify: `docs/tech-specs/ux-design.md`, `docs/tech-specs/dashboard-progress.md`, `docs/tech-specs/2026-11-27-weekly-goals-design.md`, `docs/tech-specs/auth-security.md` (only if it lists protected paths)
+- Modify: `docs/tech-specs/core/ux-design.md`, `docs/tech-specs/core/dashboard-progress.md`, `docs/tech-specs/initiatives/2026-11-27-weekly-goals-design.md`, `docs/tech-specs/core/auth-security.md` (only if it lists protected paths)
 
 - [ ] **Step 1:** Replace every mention of the Goals or Integrations settings tab and of the old phone bar with the new pages and the bar described in the spec. Check with `grep -rn "tab=goals\|tab=integrations\|Integrations tab\|Goals tab" docs/tech-specs` returning only the new design doc.
 - [ ] **Step 2:** Run `pnpm fmt && pnpm check && pnpm knip && pnpm test`, all green.

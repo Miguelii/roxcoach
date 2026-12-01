@@ -5,7 +5,7 @@
 - **Severity**: MEDIUM
 - **Category**: Missed opportunity (with interruptibility and accessibility constraints)
 - **Estimated scope**: 1 component file, 1 test file, 1 spec paragraph (about 60 changed lines)
-- **Spec**: `docs/tech-specs/coach-chat.md` (panel paragraph near line 299)
+- **Spec**: `docs/tech-specs/core/coach-chat.md` (panel paragraph near line 299)
 
 ## Problem
 
@@ -214,7 +214,7 @@ the panel is instead of jumping.
 
     Add a third test with `vi.useFakeTimers()`: close, call `vi.advanceTimersByTime(600)`, then assert `coach-panel` is gone. Restore with `vi.useRealTimers()`. Every existing test in the file must keep passing unchanged. If one fails, the step is wrong: STOP and report instead of editing the test.
 
-8. **Update the spec.** In `docs/tech-specs/coach-chat.md` (the panel paragraph near line 299), add one sentence:
+8. **Update the spec.** In `docs/tech-specs/core/coach-chat.md` (the panel paragraph near line 299), add one sentence:
 
     > The panel slides up when it opens (from the bottom edge on a phone, 2.5rem with a fade on desktop) and slides back down when it closes, with CSS transitions on `ease-spring`, so closing mid-way reverses smoothly.
 

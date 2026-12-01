@@ -56,19 +56,19 @@ race readiness card uses it to find work faster than race pace. The third one is
 series in `activities.hr_series` (migration `0027`): the mean heart rate of every 5 s bucket from
 the start (`{"v":1,"step_s":5,"points":[[offset_s,bpm]]}`), stationary time included, read by the
 heart rate chart of the free activity page (see
-[2026-11-28-free-activity-heart-rate-design.md](2026-11-28-free-activity-heart-rate-design.md)).
+[2026-11-28-free-activity-heart-rate-design.md](../initiatives/2026-11-28-free-activity-heart-rate-design.md)).
 The fourth one, for runs and rides, is the track in `activities.track` (migration `0028`): one point per
 5 s bucket with the cumulative distance, the GPS position (GPX `lat`/`lon`, TCX
 `Position/LatitudeDegrees` and `LongitudeDegrees`, FIT `positionLat`/`positionLong` converted from
 semicircles), the mean heart rate and the speed
 (`{"v":1,"step_s":5,"points":[[offset_s,distance_m,lat,lon,hr,speed_mps]]}`), read by the run and ride page
-maps and charts (see [2026-12-01-run-route-map-design.md](2026-12-01-run-route-map-design.md) and
-[2026-12-01-ride-activity-design.md](2026-12-01-ride-activity-design.md)). Other categories store `null`.
+maps and charts (see [2026-12-01-run-route-map-design.md](../initiatives/2026-12-01-run-route-map-design.md) and
+[2026-12-01-ride-activity-design.md](../initiatives/2026-12-01-ride-activity-design.md)). Other categories store `null`.
 Anything else a later feature needs is re-parsed from the stored file.
 
 An uploaded `run` gets `activities.run_type` (long, fast or null) from `classifyRun` with the athlete's
 rules, loaded with the timezone; an upload labelled as Hyrox gets no type (see
-[2026-11-27-weekly-goals-design.md](2026-11-27-weekly-goals-design.md)).
+[2026-11-27-weekly-goals-design.md](../initiatives/2026-11-27-weekly-goals-design.md)).
 
 ### Backfill of the histograms and the heart rate series
 

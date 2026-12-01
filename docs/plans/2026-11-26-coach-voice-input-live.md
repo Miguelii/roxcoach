@@ -8,7 +8,7 @@
 
 **Tech Stack:** Next.js route handlers, React 19 + react-hook-form, Web Audio (`AudioContext`, `AudioWorklet`), browser `WebSocket`, Gemini Live API, vitest via `pnpm test`.
 
-**Spec:** `docs/tech-specs/2026-11-26-coach-voice-input-design.md`, section "Live transcription (v2)".
+**Spec:** `docs/tech-specs/initiatives/2026-11-26-coach-voice-input-design.md`, section "Live transcription (v2)".
 
 ## Global Constraints
 
@@ -64,7 +64,7 @@ export function liveSocketUrl(token: string): string // LIVE_SOCKET_URL + '?acce
 **Files:**
 
 - Create: `src/_bff/modules/coach/providers/gemini-live-token.ts`, `src/_bff/modules/coach/helpers/transcribe-token-handler.helper.ts`, `src/app/api/coach/transcribe/token/route.ts`
-- Modify: `src/_bff/modules/coach/providers/transcriber.ts`, `src/_bff/modules/coach/providers/gemini-transcriber.ts`, `src/_bff/modules/coach/helpers/transcribe-handler.helper.ts`, `docs/tech-specs/architecture.md` (route table), `docs/tech-specs/coach-chat.md` (route paragraph)
+- Modify: `src/_bff/modules/coach/providers/transcriber.ts`, `src/_bff/modules/coach/providers/gemini-transcriber.ts`, `src/_bff/modules/coach/helpers/transcribe-handler.helper.ts`, `docs/tech-specs/core/architecture.md` (route table), `docs/tech-specs/core/coach-chat.md` (route paragraph)
 - Test: `src/_bff/modules/coach/providers/__tests__/gemini-live-token.test.ts`, `src/_bff/modules/coach/helpers/__tests__/transcribe-token-handler.helper.test.ts`, the existing transcriber and handler tests
 
 **Interfaces:**
@@ -230,7 +230,7 @@ export function useVoiceRecorder(options: { deps?: VoiceDeps; target: VoiceTarge
 
 **Files:**
 
-- Modify: `src/modules/coach/use-coach-composer.ts` (replace `appendText` with a `voiceTarget`), `src/modules/coach/coach-chat-view.tsx`, `src/modules/coach/coach-voice-button.tsx`, `src/modules/coach/__tests__/coach-chat-view.test.tsx`, `docs/tech-specs/coach-chat.md` (voice bullet), the spec (v2 Status: implemented)
+- Modify: `src/modules/coach/use-coach-composer.ts` (replace `appendText` with a `voiceTarget`), `src/modules/coach/coach-chat-view.tsx`, `src/modules/coach/coach-voice-button.tsx`, `src/modules/coach/__tests__/coach-chat-view.test.tsx`, `docs/tech-specs/core/coach-chat.md` (voice bullet), the spec (v2 Status: implemented)
 
 **Interfaces:**
 

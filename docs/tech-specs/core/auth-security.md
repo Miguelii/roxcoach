@@ -197,14 +197,14 @@ Gemini calls are server-side, with one exception: the coach voice input streams 
 browser to Gemini Live, authenticated by a one-use ephemeral token (never the API key), so
 `connect-src` is `'self' wss://generativelanguage.googleapis.com` and nothing broader. Its
 AudioWorklet is a static file, `public/assets/coach-pcm-worklet.js`, so `script-src` needs no
-`blob:` (see [2026-11-26-coach-voice-input-design.md](2026-11-26-coach-voice-input-design.md)).
+`blob:` (see [2026-11-26-coach-voice-input-design.md](../initiatives/2026-11-26-coach-voice-input-design.md)).
 
 The run route map loads its style, vector tiles, glyphs and sprites from OpenFreeMap, so
 `connect-src` also allows `https://tiles.openfreemap.org` (that host only). MapLibre's worker is a
 copy of `maplibre-gl/dist/maplibre-gl-worker.mjs` served from `public/assets/` and set with
 `setWorkerUrl`, so `worker-src` stays `'self'` with no `blob:`. The copy must be refreshed when
 `maplibre-gl` is upgraded (`map-worker.test.ts` fails while it is stale), see
-[2026-12-01-run-route-map-design.md](2026-12-01-run-route-map-design.md).
+[2026-12-01-run-route-map-design.md](../initiatives/2026-12-01-run-route-map-design.md).
 
 ## Security headers
 
@@ -212,7 +212,7 @@ Add the same static headers BrewStock sets in `next.config.ts` `headers()`: `X-C
 `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Strict-Transport-Security`,
 `X-Xss-Protection: 0`, `Permissions-Policy` with camera, geolocation and browsing-topics denied
 and the microphone allowed on our own origin only (`microphone=(self)`, for the coach voice input,
-see [2026-11-26-coach-voice-input-design.md](2026-11-26-coach-voice-input-design.md)).
+see [2026-11-26-coach-voice-input-design.md](../initiatives/2026-11-26-coach-voice-input-design.md)).
 
 ## Secrets
 

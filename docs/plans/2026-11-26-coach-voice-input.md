@@ -8,7 +8,7 @@
 
 **Tech Stack:** Next.js route handler, React 19 + react-hook-form, `MediaRecorder` / `getUserMedia`, Gemini Interactions API (`fetch`), `@ai-sdk/google` (plan B only), vitest via `pnpm test`.
 
-**Spec:** `docs/tech-specs/2026-11-26-coach-voice-input-design.md`
+**Spec:** `docs/tech-specs/initiatives/2026-11-26-coach-voice-input-design.md`
 
 ## Global Constraints
 
@@ -41,7 +41,7 @@ Decides the request and response shape for Task 2, or switches to plan B. Needs 
 
 - Create: `tools/gemini-transcribe-smoke.ts`
 - Test: `tools/__tests__/gemini-transcribe-smoke.test.ts`
-- Modify: `docs/tech-specs/2026-11-26-coach-voice-input-design.md` (section "What is not verified yet")
+- Modify: `docs/tech-specs/initiatives/2026-11-26-coach-voice-input-design.md` (section "What is not verified yet")
 
 **Interfaces:**
 
@@ -68,7 +68,7 @@ Decides the request and response shape for Task 2, or switches to plan B. Needs 
 - [ ] **Step 7: Commit**
 
 ```bash
-git add tools/gemini-transcribe-smoke.ts tools/__tests__/gemini-transcribe-smoke.test.ts docs/tech-specs/2026-11-26-coach-voice-input-design.md
+git add tools/gemini-transcribe-smoke.ts tools/__tests__/gemini-transcribe-smoke.test.ts docs/tech-specs/initiatives/2026-11-26-coach-voice-input-design.md
 git commit -m "feat(coach): add the transcription smoke script and record its verdict"
 ```
 
@@ -129,7 +129,7 @@ export const AUDIO_MIME_TYPES = ['audio/webm', 'audio/mp4', 'audio/ogg', 'audio/
 
 - Create: `src/_bff/modules/coach/helpers/transcribe-handler.helper.ts`, `src/app/api/coach/transcribe/route.ts`
 - Test: `src/_bff/modules/coach/helpers/__tests__/transcribe-handler.helper.test.ts`
-- Modify: `docs/tech-specs/architecture.md` (route table near line 150), `docs/tech-specs/coach-chat.md` ("Route and security": add the transcribe route)
+- Modify: `docs/tech-specs/core/architecture.md` (route table near line 150), `docs/tech-specs/core/coach-chat.md` ("Route and security": add the transcribe route)
 
 **Interfaces:**
 
@@ -237,7 +237,7 @@ export const VOICE_MAX_SECONDS = 60
 **Files:**
 
 - Create: `src/modules/coach/coach-voice-button.tsx`
-- Modify: `src/modules/coach/coach-chat-view.tsx` (composer, around lines 220 and 355 to 420), `src/modules/coach/use-coach-composer.ts`, `src/modules/coach/coach-chat.tsx` (nothing to pass if the view defaults to `browserVoiceDeps`), `docs/tech-specs/coach-chat.md` (drop "No voice input" from non-goals, add a "Voice input" subsection under "UI" pointing to the design doc), `docs/tech-specs/2026-11-26-coach-voice-input-design.md` (Status: implemented)
+- Modify: `src/modules/coach/coach-chat-view.tsx` (composer, around lines 220 and 355 to 420), `src/modules/coach/use-coach-composer.ts`, `src/modules/coach/coach-chat.tsx` (nothing to pass if the view defaults to `browserVoiceDeps`), `docs/tech-specs/core/coach-chat.md` (drop "No voice input" from non-goals, add a "Voice input" subsection under "UI" pointing to the design doc), `docs/tech-specs/initiatives/2026-11-26-coach-voice-input-design.md` (Status: implemented)
 - Test: `src/modules/coach/__tests__/coach-chat-view.test.tsx`
 
 **Interfaces:**

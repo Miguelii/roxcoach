@@ -1,8 +1,8 @@
 # Free activity heart rate page
 
 Status: implemented (migration `0027`). Binding, together with the specs it amends:
-[manual-upload.md](manual-upload.md), [database.md](database.md),
-[dashboard-progress.md](dashboard-progress.md) (backfill) and [ux-design.md](ux-design.md).
+[manual-upload.md](../core/manual-upload.md), [database.md](../core/database.md),
+[dashboard-progress.md](../core/dashboard-progress.md) (backfill) and [ux-design.md](../core/ux-design.md).
 
 ## Intent
 
@@ -38,7 +38,7 @@ sense.
 
 - A page that loads slower because it reads the stored file. The series is read with the activity
   row, never from Storage on a page view.
-- Storing every track point. [manual-upload.md](manual-upload.md) already rejects it.
+- Storing every track point. [manual-upload.md](../core/manual-upload.md) already rejects it.
 - An error block when the series is missing. A section without data renders nothing, as everywhere
   else.
 
@@ -49,7 +49,7 @@ sense.
 - `hr_histogram` only counts **moving** intervals (`MIN_MOVING_SPEED_MPS`). A SkiErg or row session
   on a wrist watch has no distance, so its histogram is empty. Time in zones therefore cannot come
   from the histogram. It comes from the new series.
-- Zones are the Karvonen zones of [dashboard-progress.md](dashboard-progress.md)
+- Zones are the Karvonen zones of [dashboard-progress.md](../core/dashboard-progress.md)
   (`zoneBoundsBpm`, `zoneOfHeartRate`). They need `max_hr` and `resting_hr` in the profile.
 - Layering, `selectColumns`, `DbTables` and the generated types (`pnpm db:types` with the migration)
   follow CLAUDE.md. Errors are toasts only.

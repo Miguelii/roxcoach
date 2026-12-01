@@ -12,7 +12,7 @@ orange for alerts. Mobile is the priority: the app is mostly used installed on a
 liquid glass navbar stays and is tuned to the new look.
 
 This replaces the BrewStock design system. Roxcoach stops mirroring BrewStock and owns its own
-system from here on; `docs/tech-specs/ux-design.md` changes in the same change to say so.
+system from here on; `docs/tech-specs/core/ux-design.md` changes in the same change to say so.
 
 ## Goals
 
@@ -229,7 +229,7 @@ search of `src/` and `pnpm knip` before it goes.
 
 ### Docs
 
-`docs/tech-specs/ux-design.md` is rewritten for Soft Studio: drop the BrewStock source-of-truth
+`docs/tech-specs/core/ux-design.md` is rewritten for Soft Studio: drop the BrewStock source-of-truth
 section, replace the tokens and activity colour tables, add the type scale, buttons, radii,
 elevation and motion. This design doc stays as the record of the decision.
 

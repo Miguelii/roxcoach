@@ -104,6 +104,6 @@ skipped. Exact columns follow `database.md` conventions.
 
 ## Specs to update with the change
 
-`docs/tech-specs/README.md` (data sources), a new `docs/tech-specs/zepp.md`, `lyfta.md` (Settings
+`docs/tech-specs/README.md` (data sources), a new `docs/tech-specs/core/zepp.md`, `lyfta.md` (Settings
 tab move), `database.md`, `manual-upload.md` (shared import path), and `CLAUDE.md` (Zepp mock rule
 like the Lyfta one).

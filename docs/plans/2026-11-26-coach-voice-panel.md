@@ -8,7 +8,7 @@
 
 **Tech Stack:** React 19 (React Compiler), react-hook-form, Tailwind with semantic tokens, lucide-react icons, vitest via `pnpm test`.
 
-**Spec:** `docs/tech-specs/2026-11-26-coach-voice-panel-design.md` (builds on `docs/tech-specs/2026-11-26-coach-voice-input-design.md`).
+**Spec:** `docs/tech-specs/initiatives/2026-11-26-coach-voice-panel-design.md` (builds on `docs/tech-specs/initiatives/2026-11-26-coach-voice-input-design.md`).
 
 ## Global Constraints
 
@@ -20,7 +20,7 @@
 - The 60 second cap (`VOICE_MAX_SECONDS`) counts recorded time only.
 - Live token `expireTime` is now + 10 minutes; `newSessionExpireTime` stays now + 1 minute.
 - Nothing is sent when the transcription fails or while the coach is answering; the text stays in the box.
-- `pnpm test`, `pnpm check`, `pnpm knip` green before each commit; update `docs/tech-specs/coach-chat.md` in the change that changes the UI.
+- `pnpm test`, `pnpm check`, `pnpm knip` green before each commit; update `docs/tech-specs/core/coach-chat.md` in the change that changes the UI.
 
 ## Review Focus
 
@@ -94,7 +94,7 @@
 
 - Create: `src/modules/coach/coach-voice-panel.tsx`
 - Modify: `src/modules/coach/coach-chat-view.tsx`, `src/modules/coach/coach-voice-button.tsx` (move `formatElapsed` to `src/modules/coach/utils.ts` if both files use it; check the module for an existing `utils.ts` first)
-- Modify: `docs/tech-specs/coach-chat.md` (UI bullet), `docs/tech-specs/2026-11-26-coach-voice-panel-design.md` (status: implemented)
+- Modify: `docs/tech-specs/core/coach-chat.md` (UI bullet), `docs/tech-specs/initiatives/2026-11-26-coach-voice-panel-design.md` (status: implemented)
 - Test: `src/modules/coach/__tests__/coach-chat-view.test.tsx`
 
 **Interfaces:**

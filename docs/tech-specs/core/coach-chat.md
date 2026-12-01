@@ -31,7 +31,7 @@ notes the athlete entered by hand. The chat is how that knowledge is used.
   stays in the screens that exist for that.
 - No file uploads in the chat, no image input. Voice input fills the message box, and the phone
   panel can send it (see
-  [2026-11-26-coach-voice-input-design.md](2026-11-26-coach-voice-input-design.md)).
+  [2026-11-26-coach-voice-input-design.md](../initiatives/2026-11-26-coach-voice-input-design.md)).
 - Not a medical tool. Anti-goal: an answer that invents numbers or goals the data does not
   contain. When data is missing the coach says so.
 - No identity sent to the model: no user id, name or email.
@@ -260,7 +260,7 @@ written.
 Voice input has two routes with the same session and access checks: `POST
 /api/coach/transcribe/token` (a one-use Gemini Live token for live transcription, `{ token }` out)
 and `POST /api/coach/transcribe` (multipart clip in, `{ text }` out, the fallback). Its checks and statuses are in
-[2026-11-26-coach-voice-input-design.md](2026-11-26-coach-voice-input-design.md).
+[2026-11-26-coach-voice-input-design.md](../initiatives/2026-11-26-coach-voice-input-design.md).
 
 ## Known limitations
 
@@ -361,8 +361,8 @@ A client island, `CoachChat` (`src/modules/coach/`), mounted in the authenticate
   recording. If the live path fails, the same audio is uploaded as WAV to
   `POST /api/coach/transcribe`. Hidden when the browser cannot stream audio, usable while a reply
   streams, cancelled (typed text restored) when the panel closes. Design and copy in
-  [2026-11-26-coach-voice-input-design.md](2026-11-26-coach-voice-input-design.md) and
-  [2026-11-26-coach-voice-panel-design.md](2026-11-26-coach-voice-panel-design.md).
+  [2026-11-26-coach-voice-input-design.md](../initiatives/2026-11-26-coach-voice-input-design.md) and
+  [2026-11-26-coach-voice-panel-design.md](../initiatives/2026-11-26-coach-voice-panel-design.md).
 - States: empty, loading history, streaming, busy, conversation not found, blocked, limit reached,
   sign in again (401 or 403), not set up (503), incomplete reply. Every error is an error toast
   (`ERROR_COPY`, id `coach-error`), never a block in the panel, and there is no Retry button: the

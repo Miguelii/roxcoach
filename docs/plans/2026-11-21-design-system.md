@@ -8,7 +8,7 @@
 
 **Tech Stack:** Next.js 16 (`next/font/google`), Tailwind CSS v4 (`@theme inline`), shadcn on base-ui, `class-variance-authority`, vite-plus tests (`pnpm test`).
 
-**Spec:** `docs/tech-specs/2026-11-21-design-system-design.md`
+**Spec:** `docs/tech-specs/initiatives/2026-11-21-design-system-design.md`
 
 ## Global Constraints
 
@@ -355,8 +355,8 @@ git commit -m "feat(design): soft cards and tuned liquid glass nav"
 
 **Files:**
 
-- Modify: `docs/tech-specs/ux-design.md` (rewrite the design system parts for Soft Studio)
-- Modify: `docs/tech-specs/2026-11-21-design-system-design.md` (status line to `Status: implemented.`)
+- Modify: `docs/tech-specs/core/ux-design.md` (rewrite the design system parts for Soft Studio)
+- Modify: `docs/tech-specs/initiatives/2026-11-21-design-system-design.md` (status line to `Status: implemented.`)
 
 - [ ] **Step 1: Rewrite `ux-design.md`**
 
@@ -364,7 +364,7 @@ Remove the "follows BrewStock exactly" intro and the "Source of truth in BrewSto
 
 - [ ] **Step 2: Whole-repo checks**
 
-Run: `grep -rnE "tangerine|navy|accent-blue|\bdark:|font-anton|display-section|f7f4ee" src docs/tech-specs/ux-design.md`
+Run: `grep -rnE "tangerine|navy|accent-blue|\bdark:|font-anton|display-section|f7f4ee" src docs/tech-specs/core/ux-design.md`
 Expected: no output (except historical mentions inside the design doc, which is not searched).
 Run: `pnpm fmt && pnpm check && pnpm knip && pnpm test && pnpm build`
 Expected: all green.
@@ -376,6 +376,6 @@ Ask the athlete before starting the dev server. With their yes: open dashboard, 
 - [ ] **Step 4: Commit**
 
 ```bash
-git add docs/tech-specs/ux-design.md docs/tech-specs/2026-11-21-design-system-design.md
+git add docs/tech-specs/core/ux-design.md docs/tech-specs/initiatives/2026-11-21-design-system-design.md
 git commit -m "docs(design): ux-design spec now describes Soft Studio"
 ```

@@ -1,9 +1,9 @@
 # Ironman dashboard
 
-Status: implemented on 2026-12-01 (migration `0030`, branch `feat/ironman-dashboard`). Amends: [dashboard-progress.md](dashboard-progress.md),
+Status: implemented on 2026-12-01 (migration `0030`, branch `feat/ironman-dashboard`). Amends: [dashboard-progress.md](../core/dashboard-progress.md),
 [2026-11-27-weekly-goals-design.md](2026-11-27-weekly-goals-design.md),
 [2026-12-01-ride-activity-design.md](2026-12-01-ride-activity-design.md) (which ruled out a ride dashboard
-mode), [database.md](database.md) and [coach-chat.md](coach-chat.md).
+mode), [database.md](../core/database.md) and [coach-chat.md](../core/coach-chat.md).
 
 ## Intent
 
@@ -63,7 +63,7 @@ The athlete picked A.
 ## Data model
 
 Migration `0030_ironman_dashboard.sql` (one transaction, same conventions as `0025` and later, ends with the
-`schema_migrations` insert). `pnpm db:types` in the same change. Update [database.md](database.md).
+`schema_migrations` insert). `pnpm db:types` in the same change. Update [database.md](../core/database.md).
 
 | Table              | Change                                                                                                            |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------- |
@@ -96,7 +96,7 @@ repository zod enum, the `setDashboardMode` controller input, `modeFromCookie` a
 
 ## Backend
 
-New protected procedure in the training module, per the layering in [architecture.md](architecture.md):
+New protected procedure in the training module, per the layering in [architecture.md](../core/architecture.md):
 
 | Procedure                     | Input                              | Output               |
 | ----------------------------- | ---------------------------------- | -------------------- |
@@ -182,7 +182,7 @@ Progress                                          [ 3M  6M  1Y ]   [Upload] [Syn
   Ironman: `run`, `ride` and `strength`. Today it counts every activity, so Strength mode shows "Too high" after a
   week of runs with no strength at all. `computeLoadRatio` takes the categories to count (the week strip passes the
   mode's list); with no chronic history in those categories it returns null and the tile shows what it shows today
-  for null. This amends [dashboard-progress.md](dashboard-progress.md) ("The load ratio always uses every
+  for null. This amends [dashboard-progress.md](../core/dashboard-progress.md) ("The load ratio always uses every
   activity").
 - Sport tab and range are local UI: the range is the shared nuqs `range`; the sport tab is component state,
   default Run (my call: not worth a URL param or a saved setting).
@@ -196,7 +196,7 @@ and the `dashboard_mode` cookie behave exactly as today.
 
 ### Loading, errors, empty states
 
-Same rules as [dashboard-progress.md](dashboard-progress.md):
+Same rules as [dashboard-progress.md](../core/dashboard-progress.md):
 
 - The page prefetches `training.getIronmanProgress` on the server when the mode is `ironman`, next to the calendar
   window, into the `HydrationBoundary`.
@@ -240,10 +240,10 @@ kind tone (`green`) from `KINDS.ride`.
 
 ## Docs to update in the same change
 
-[dashboard-progress.md](dashboard-progress.md) (third mode), the weekly goals design (bike goal, and the amended
+[dashboard-progress.md](../core/dashboard-progress.md) (third mode), the weekly goals design (bike goal, and the amended
 non-goal on streaks) and
-[athlete-races.md](athlete-races.md) (bike goal), [database.md](database.md), [coach-chat.md](coach-chat.md),
-[ux-design.md](ux-design.md), the ride design's non-goal note, and [README.md](README.md) (module index row for
+[athlete-races.md](../core/athlete-races.md) (bike goal), [database.md](../core/database.md), [coach-chat.md](../core/coach-chat.md),
+[ux-design.md](../core/ux-design.md), the ride design's non-goal note, and [README.md](../README.md) (module index row for
 this spec and the dashboard description).
 
 ## Left to the builder
