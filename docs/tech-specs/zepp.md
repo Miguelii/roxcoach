@@ -1,7 +1,7 @@
 # Zepp integration
 
 Zepp (the app of the Amazfit watches) is a read-only source for the athlete's outdoor runs. The
-athlete signs in once with the Zepp email and password in Settings, Integrations (the password field
+athlete signs in once with the Zepp email and password on the Integrations page (the password field
 has an eye button to show what was typed, `PasswordInput`), and starts each sync manually. Imported runs and rides become normal Roxcoach run and ride activities, so they appear in the calendar,
 the activity detail, the run dashboard and the coach context. Each sync the athlete starts runs as a
 Trigger.dev background task (see

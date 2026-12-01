@@ -98,16 +98,21 @@ respected, screen-reader labels on every icon-only control and on every calendar
 
 ## Layout
 
-- App shell: a left sidebar with the logo and primary nav (Dashboard, Calendar, Events, Settings) and a Logs item after them for admins only (desktop only: the phone bar keeps its items and has no link to Logs),
+- App shell: a left sidebar with the logo and primary nav (Dashboard, Calendar, Events, Goals, Integrations) and a Logs item after them for admins only (desktop only: the phone has no link to Logs), with Settings in the sidebar footer above Log out,
 - App shell loading: the authenticated layout streams the real shell behind a `Suspense` whose fallback is `AppShellSkeleton` (logo and primary links, no active item, admin link or coach toggle), so the app chrome is part of the prerendered static shell and paints before the dynamic render finishes.
   plus a Log out button at its bottom (a direct button, not a dropdown). On a phone the top bar
-  has a Log out icon button (no dropdown). On mobile use a compact top bar and a floating bottom
+  shows only the logo. On mobile use a compact top bar and a floating bottom
   navigation pill ("liquid glass": white at about 55% over a blurred, saturated backdrop, bright inset rim, lifted
-  shadow, solid card fallback under `prefers-reduced-transparency`; a glass bubble marks the active route, springs between items and can be dragged across them, snapping to the nearest route on release; `MobileNav` in `src/components/mobile-nav.tsx`) with five items: Dashboard, Calendar, the coach button (centered,
-  filled, opens the coach panel), Events and Settings. It sits low, like Instagram's: its bottom edge is
+  shadow, solid card fallback under `prefers-reduced-transparency`; a glass bubble marks the active route, springs between items and can be dragged across them, snapping to the nearest route on release; `MobileNav` in `src/components/mobile-nav.tsx`) with five slots: Dashboard, Calendar, the coach button (centered,
+  filled, opens the coach panel), Integrations and More. More is an action, not a route: it opens
+  `MoreNavDrawer` (`src/components/more-nav-drawer.tsx`, a bottom `DrawerFormLayout` without a footer) with
+  links to Events, Goals and Settings and a Log out button; choosing a link closes it. The bubble rests on
+  More while the route is one of those destinations (`/races/...` included), and a drag snaps only to
+  Dashboard, Calendar or Integrations (a drop on More goes to Integrations, a drop on Coach to its nearer
+  neighbour). See [2026-12-01-settings-pages-nav-design.md](2026-12-01-settings-pages-nav-design.md). It sits low, like Instagram's: its bottom edge is
   at the safe area (the home indicator) with at least 8 px to the screen edge. Page content reserves
   `pb-24` above it.
-- Page container: every app page (dashboard, calendar, activity, events, settings, logs) uses
+- Page container: every app page (dashboard, calendar, activity, events, goals, integrations, settings, logs) uses
   `main-container-lg`, so they all share one width.
 - Light only: there is no dark theme.
 - Mobile first: the athlete will mostly check this on a phone.
@@ -160,15 +165,17 @@ session (the proxy sends crawlers to `/login`) and `/signup` stays `noindex` (ac
 
 ## Screens
 
-| Route              | Access    | Job                                                                                  |
-| ------------------ | --------- | ------------------------------------------------------------------------------------ |
-| `/login`           | public    | sign in                                                                              |
-| `/signup`          | public    | create an account with an access code (404 while closed)                             |
-| `/dashboard`       | protected | training progress overview                                                           |
-| `/calendar`        | protected | activity and race calendar, activity upload                                          |
-| `/activities/[id]` | protected | one workout: numbers, laps, station results                                          |
-| `/races`           | protected | list, create, edit races and goals                                                   |
-| `/settings`        | protected | profile, dashboard, weekly goals and run types (`?tab=goals` opens it), integrations |
+| Route              | Access    | Job                                                                                   |
+| ------------------ | --------- | ------------------------------------------------------------------------------------- |
+| `/login`           | public    | sign in                                                                               |
+| `/signup`          | public    | create an account with an access code (404 while closed)                              |
+| `/dashboard`       | protected | training progress overview                                                            |
+| `/calendar`        | protected | activity and race calendar, activity upload                                           |
+| `/activities/[id]` | protected | one workout: numbers, laps, station results                                           |
+| `/races`           | protected | list, create, edit races and goals                                                    |
+| `/goals`           | protected | weekly goals and run types                                                            |
+| `/integrations`    | protected | one card per integration (Lyfta, Zepp)                                                |
+| `/settings`        | protected | profile, dashboard (`?tab=goals` and `?tab=integrations` redirect to the pages above) |
 
 `/` redirects to `/dashboard` when signed in, to `/login` otherwise.
 
@@ -474,7 +481,7 @@ states are specified in [lyfta.md](lyfta.md) and [zepp.md](zepp.md).
   [athlete-races.md](athlete-races.md), "Delete profile"), clears the query cache and goes to
   `/login`; a failure keeps the dialog open with one fixed message.
 - **Goals** (`GoalsForm`, hook `use-goals-form`): see
-  [2026-11-27-weekly-goals-design.md](2026-11-27-weekly-goals-design.md), "Settings: Goals tab".
+  [2026-11-27-weekly-goals-design.md](2026-11-27-weekly-goals-design.md), "Settings: Goals tab" (now its own `/goals` page).
   Weekly goals (running km, long runs, fast runs, strength sessions; empty means no goal) and run
   type rules (short run under km, long run over km, fast pace `m:ss`) with a live summary of the
   rule. Save toasts "Goals saved" or "Goals saved. N runs reclassified.".
@@ -494,7 +501,7 @@ the filters match nothing.
 
 ### Integration cards
 
-Settings > Integrations has one card per integration (Lyfta, Zepp). Each starts with the name and a
+The `/integrations` page has one card per integration (Lyfta, Zepp). Each starts with the name and a
 state pill ("Connected" or "Not connected", the state is in the text), then the last sync and, once
 known, how many activities were imported ("142 workouts imported", "38 runs imported"). The primary
 action is `Sync`; `Replace API key` (Lyfta) or `Reconnect` (Zepp) is the secondary one. Below a

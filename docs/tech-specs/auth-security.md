@@ -123,7 +123,7 @@ those headers, so a response that sets a session cookie is never cacheable.
 Constants in `src/_bff/core/constants/auth.constants.ts` (importable from client code):
 `AUTH_PAGE_PATH = '/login'`, `SIGNUP_PAGE_PATH = '/signup'`,
 `PUBLIC_AUTH_PATHS = [AUTH_PAGE_PATH, SIGNUP_PAGE_PATH]`, `DEFAULT_POST_AUTH_PATH = '/dashboard'`,
-`PROTECTED_PATHS = ['/dashboard', '/calendar', '/activities', '/races', '/settings']`,
+`PROTECTED_PATHS = ['/dashboard', '/calendar', '/activities', '/races', '/settings', '/goals', '/integrations']`,
 `ADMIN_PATHS = ['/logs']` (protected too, and also need the admin flag).
 
 The proxy matcher excludes `_next`, `api/` (route handlers there authenticate themselves),

@@ -9,7 +9,7 @@ or automatic sync.
 
 ## Goals and scope
 
-- Add a Lyfta card to the `Integrations` tab of `/settings`.
+- Add a Lyfta card to the `/integrations` page.
 - Let the athlete save, replace and disconnect a Lyfta personal API key.
 - Validate the key before saving it, then keep it encrypted at rest and server-only.
 - Add a manual `Sync workouts` action that imports completed workouts and their sets.
@@ -56,8 +56,7 @@ workout before writing it. Do not log request headers, keys or raw workout paylo
 
 ## Settings UX
 
-Lyfta is a card of the `Integrations` tab of `/settings` (alongside Profile, Dashboard and Goals), above the other integrations (see [zepp.md](zepp.md)). Keep all tab panels
-mounted, following the existing Settings tabs behavior.
+Lyfta is a card of the `/integrations` page, above the other integrations (see [zepp.md](zepp.md)).
 Disconnect asks first in a confirmation dialog, like deleting a race: a popup on desktop and a
 sheet from the bottom on a phone (the shared `Dialog`). "Keep connected" closes it; while the
 request runs both buttons are disabled; a failure keeps the dialog open and shows its reason there.
@@ -103,7 +102,7 @@ Show distinct states for invalid/expired credentials, rate limiting, network/API
 database errors. For HTTP 429, tell the athlete to wait before retrying. Do not expose upstream
 response bodies or implementation details in the UI.
 
-All UI copy remains English. Use existing Settings tab, form, toast, loading and error patterns.
+All UI copy remains English. Use existing form, toast, loading and error patterns.
 The API key is sent to a protected server mutation only; it is never placed in a URL, browser
 storage, analytics, client query cache, logs or error payloads. Clear the input after successful
 connection.
@@ -339,7 +338,7 @@ Add optional server environment variable `NEXT_LYFTA_ENCRYPTION_KEY` to `src/env
 - Verify that authenticated clients cannot access `lyfta_connections`, that its service-role
   repository filters by tenant, and that `source_id` uniqueness is scoped per user.
 - Verify disconnect removes credentials but leaves imported activities and sets.
-- Verify the Settings tab connects, syncs, reports errors and disables repeated submissions using
+- Verify the Integrations card connects, syncs, reports errors and disables repeated submissions using
   `data-testid` selectors.
 - Verify the client: the start toast from the Sync button, polling only while `running`, the final
   toast only after the tab saw the same run `running`, no toast on a page loaded after the run
@@ -351,7 +350,7 @@ Add optional server environment variable `NEXT_LYFTA_ENCRYPTION_KEY` to `src/env
 1. Add the migration, environment validation and server-side encryption/API response helpers.
 2. Add the Lyfta module and the training-service operation for Lyfta activity upserts and set
    replacement.
-3. Add protected tRPC procedures and connect them to the Lyfta Settings tab.
+3. Add protected tRPC procedures and connect them to the Lyfta card on the Integrations page.
 4. Add focused parser, service, repository, tenant-isolation and Settings tests.
 
 ## Clear activities
