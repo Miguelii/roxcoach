@@ -33,7 +33,11 @@ export function DashboardModeSwitch({ mode, onChange, testIdPrefix, compact = fa
             }}
             className="w-full"
         >
-            <TabsList aria-label="Dashboard mode" className="grid h-auto w-full grid-cols-2">
+            <TabsList
+                aria-label="Dashboard mode"
+                data-testid={`${testIdPrefix}-list`}
+                className="grid h-auto w-full grid-cols-3"
+            >
                 {DASHBOARD_MODES.map((value) => {
                     const Icon = MODE_ICONS[value]
                     return (
@@ -41,7 +45,11 @@ export function DashboardModeSwitch({ mode, onChange, testIdPrefix, compact = fa
                             key={value}
                             value={value}
                             data-testid={`${testIdPrefix}-${value}`}
-                            className={cn('gap-1.5', compact ? 'h-9 px-2 text-xs' : 'h-11 sm:h-9')}
+                            className={cn(
+                                compact
+                                    ? 'h-auto flex-col gap-0.5 px-1 py-1.5 text-[11px]'
+                                    : 'h-11 gap-1.5 sm:h-9'
+                            )}
                         >
                             <Icon className="size-4" aria-hidden="true" />
                             {MODE_LABELS[value]}
