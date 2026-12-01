@@ -52,6 +52,14 @@ The user picked approach 2.
 - Primary list: Dashboard, Calendar, Events, Goals, Integrations (plus Logs for admins).
 - Settings moves to the sidebar footer, next to the Coach toggle and Log out.
 
+### Integrations tabs
+
+- `/integrations` shows one tab per integration (Lyfta, Zepp) instead of stacked cards, so the athlete
+  sees what exists and goes straight to one. Each trigger has a status dot (connected or not, from the
+  same `getConnectionStatus` queries as the cards, hidden while loading).
+- `?tab=zepp` opens Zepp; an unknown or missing value opens Lyfta. Panels mount on first open and stay
+  mounted, like the Settings tabs.
+
 ### Links
 
 - Sync popover empty state ("Connect one in Settings") and strength progress empty state

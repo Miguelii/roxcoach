@@ -174,7 +174,7 @@ session (the proxy sends crawlers to `/login`) and `/signup` stays `noindex` (ac
 | `/activities/[id]` | protected | one workout: numbers, laps, station results                                           |
 | `/races`           | protected | list, create, edit races and goals                                                    |
 | `/goals`           | protected | weekly goals and run types                                                            |
-| `/integrations`    | protected | one card per integration (Lyfta, Zepp)                                                |
+| `/integrations`    | protected | one tab per integration (Lyfta, Zepp; `?tab=zepp` opens Zepp)                         |
 | `/settings`        | protected | profile, dashboard (`?tab=goals` and `?tab=integrations` redirect to the pages above) |
 
 `/` redirects to `/dashboard` when signed in, to `/login` otherwise.
@@ -501,7 +501,7 @@ the filters match nothing.
 
 ### Integration cards
 
-The `/integrations` page has one card per integration (Lyfta, Zepp). Each starts with the name and a
+The `/integrations` page has one tab per integration (Lyfta first; `?tab=<name>` opens another, an unknown value falls back to Lyfta). Each tab trigger carries a dot with the connection state (green when connected, muted when not, with the state as screen reader text; nothing while the status loads), read from the same `getConnectionStatus` queries as the cards. A panel mounts when its tab is first opened and stays mounted. Each tab holds one card (Lyfta, Zepp). Each starts with the name and a
 state pill ("Connected" or "Not connected", the state is in the text), then the last sync and, once
 known, how many activities were imported ("142 workouts imported", "38 runs imported"). The primary
 action is `Sync`; `Replace API key` (Lyfta) or `Reconnect` (Zepp) is the secondary one. Below a
