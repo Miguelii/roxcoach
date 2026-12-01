@@ -3,9 +3,10 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { IconHome } from '@tabler/icons-react'
 import { MobileNav } from '@/components/mobile-nav'
 
-const mocks = vi.hoisted(() => ({ push: vi.fn() }))
+const mocks = vi.hoisted(() => ({ push: vi.fn(), pathname: '/dashboard' }))
 
 vi.mock('next/navigation', () => ({
+    usePathname: () => mocks.pathname,
     useRouter: () => ({ push: mocks.push, replace: vi.fn(), prefetch: vi.fn() }),
 }))
 
@@ -92,6 +93,30 @@ describe('MobileNav', () => {
         fireEvent.pointerUp(track, { clientX: 450, pointerId: 1 })
         expect(mocks.push).toHaveBeenCalledWith('/integrations')
         expect(onMore).not.toHaveBeenCalled()
+    })
+
+    it('keeps the bubble on More after leaving a More page from the bar and coming back', () => {
+        const navAt = (pathname: string, active: string | undefined, moreActive: boolean) => {
+            mocks.pathname = pathname
+            return (
+                <MobileNav
+                    items={ITEMS}
+                    isActive={(href) => href === active}
+                    onCoach={() => {}}
+                    onMore={() => {}}
+                    moreActive={moreActive}
+                />
+            )
+        }
+        const { rerender } = render(navAt('/goals', undefined, true))
+        fireEvent.click(screen.getByTestId('nav-mobile-link-dashboard'))
+        rerender(navAt('/dashboard', '/dashboard', false))
+        rerender(navAt('/goals', undefined, true))
+        expect(screen.getByTestId('nav-mobile-bubble').style.transform).toBe(
+            'translate3d(400%, 0px, 0px)'
+        )
+        expect(screen.getByTestId('nav-mobile-link-dashboard')).not.toHaveClass('text-ink')
+        mocks.pathname = '/dashboard'
     })
 
     it('can drag the bubble away from the More slot', () => {

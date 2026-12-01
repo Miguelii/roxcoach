@@ -464,11 +464,11 @@ again." and renders nothing. Mutations in `RacesManager` invalidate `races.list`
 
 ### Settings
 
-Four tabs (`SettingsTabs`: Profile, Dashboard, Goals, Integrations; default Profile, `?tab=<name>`
-opens another one): Profile and Goals use `trpc.athlete.*` through thin wrappers (`ProfileTab`,
-`GoalsTab`); Lyfta uses
-`trpc.lyfta.*` for credential management and manual workout sync. All tabs have loading and
-error states; profile and goals show toasts on save. Lyfta and Zepp connection and sync
+Two tabs (`SettingsTabs`: Profile, Dashboard; default Profile, `?tab=dashboard` opens the other;
+`?tab=goals` and `?tab=integrations` redirect to `/goals` and `/integrations`). Profile uses
+`trpc.athlete.*` through `ProfileTab`. The `/goals` page renders `GoalsTab` (`trpc.athlete.*`) and the
+`/integrations` page renders `IntegrationsTab`, where Lyfta uses `trpc.lyfta.*` for credential
+management and manual workout sync. All of them have loading and error states; profile and goals show toasts on save. Lyfta and Zepp connection and sync
 states are specified in [lyfta.md](lyfta.md) and [zepp.md](zepp.md).
 
 - **Profile** (`ProfileForm`, hook `use-profile-form`): name, timezone (select of common IANA zones,

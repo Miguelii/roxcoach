@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { IconDots, IconSparkles, type Icon } from '@tabler/icons-react'
 import { cn } from '@/lib/utils'
 
@@ -46,11 +46,20 @@ const clamp = (value: number, min: number, max: number) => Math.min(Math.max(val
 
 export function MobileNav({ items, isActive, onCoach, onMore, moreActive }: Props) {
     const router = useRouter()
+    const pathname = usePathname()
     const trackRef = useRef<HTMLDivElement>(null)
     const drag = useRef<DragState | null>(null)
     const suppressClick = useRef(false)
     const [dragX, setDragX] = useState<number | null>(null)
     const [pending, setPending] = useState<{ href: string; from: number } | null>(null)
+    const [pendingPath, setPendingPath] = useState(pathname)
+
+    // Every More destination has no bar index (-1), so a pending target set on one of them would
+    // match the next one too. Dropping it on any route change keeps it to the tap it came from.
+    if (pathname !== pendingPath) {
+        setPendingPath(pathname)
+        setPending(null)
+    }
 
     const activeIndex = items.findIndex((item) => isActive(item.href))
     // A pending target only holds while the route it was set from is still the active one.
@@ -217,6 +226,7 @@ function MobileNavLink({ item: { href, label, Icon }, active, current, onSelect 
             href={href}
             prefetch={true}
             draggable={false}
+            data-testid={`nav-mobile-link-${href.slice(1)}`}
             onClick={onSelect}
             aria-current={current ? 'page' : undefined}
             className={cn(
