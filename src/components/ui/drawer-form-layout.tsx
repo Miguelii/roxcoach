@@ -11,11 +11,11 @@ type Props = {
     descriptionTestId?: string
     closeLabel: string
     closeTestId: string
-    cancelTestId: string
+    cancelTestId?: string
     cancelLabel?: string
     closeDisabled: boolean
     onDismiss: () => void
-    primaryAction: ReactNode
+    primaryAction?: ReactNode
     children?: ReactNode
 }
 
@@ -65,27 +65,29 @@ export function DrawerFormLayout({
                     {children}
                 </div>
             ) : null}
-            <div
-                data-testid="drawer-form-footer"
-                className="mt-0 flex w-full shrink-0 flex-col gap-2 border-t border-hairline bg-paper p-4 md:flex-row md:items-center sm:p-6"
-            >
-                <Button
-                    type="button"
-                    variant="outline"
-                    className="w-full md:flex-1"
-                    data-testid={cancelTestId}
-                    disabled={closeDisabled}
-                    onClick={onDismiss}
-                >
-                    {cancelLabel}
-                </Button>
+            {primaryAction === undefined ? null : (
                 <div
-                    data-testid="drawer-form-primary-action"
-                    className="w-full md:flex-1 [&>button]:w-full"
+                    data-testid="drawer-form-footer"
+                    className="mt-0 flex w-full shrink-0 flex-col gap-2 border-t border-hairline bg-paper p-4 md:flex-row md:items-center sm:p-6"
                 >
-                    {primaryAction}
+                    <Button
+                        type="button"
+                        variant="outline"
+                        className="w-full md:flex-1"
+                        data-testid={cancelTestId}
+                        disabled={closeDisabled}
+                        onClick={onDismiss}
+                    >
+                        {cancelLabel}
+                    </Button>
+                    <div
+                        data-testid="drawer-form-primary-action"
+                        className="w-full md:flex-1 [&>button]:w-full"
+                    >
+                        {primaryAction}
+                    </div>
                 </div>
-            </div>
+            )}
         </>
     )
 }
