@@ -2,7 +2,7 @@
 
 Roxcoach's schema lives in `db/migrations/` as numbered SQL files. Everything is created in the
 `roxcoach` schema because the Supabase project is shared with another app (see
-`docs/tech-specs/core/database.md`, "Shared project rules"). Nothing is created in `public`.
+`tech-specs/core/database.md`, "Shared project rules"). Nothing is created in `public`.
 
 ## Applying the migrations to the shared project
 
@@ -182,7 +182,7 @@ hour by default). `protectedProcedure` checks the live user and refuses at once.
 
 ## Making a user an admin
 
-Admins see the Logs page (see `docs/tech-specs/core/auth-security.md`, "Admin flag"). Do this once per
+Admins see the Logs page (see `tech-specs/core/auth-security.md`, "Admin flag"). Do this once per
 admin, after granting access:
 
 1. Open `db/seed/grant-admin.sql`, replace the `<EMAIL>` placeholders and run it in the SQL editor
