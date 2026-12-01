@@ -5,7 +5,7 @@ import { zoneBoundsBpm } from '@/_bff/core/constants/hr-zones.constants'
 import type { RunBucketDTO, RunProgressDTO } from '@/_bff/modules/training/types/progress'
 import { makeItem } from '@/modules/calendar/__tests__/fixtures'
 import { GoalPaceCard } from '@/modules/dashboard/progress/goal-pace-card'
-import { RecentRuns } from '@/modules/dashboard/progress/recent-runs'
+import { RecentActivities } from '@/modules/dashboard/progress/recent-activities'
 import { RunProgressView } from '@/modules/dashboard/progress/run-progress-view'
 import { WeekDots } from '@/modules/dashboard/progress/week-dots'
 
@@ -135,9 +135,9 @@ describe('WeekDots', () => {
     })
 })
 
-describe('RecentRuns', () => {
+describe('RecentActivities', () => {
     it('lists runs newest first, links to each, and leaves out other workouts', () => {
-        render(<RecentRuns items={ITEMS} />)
+        render(<RecentActivities items={ITEMS} categories={['run']} />)
 
         const links = screen.getAllByRole('link')
         expect(links.map((link) => link.getAttribute('href'))).toEqual([
@@ -151,8 +151,49 @@ describe('RecentRuns', () => {
         expect(screen.queryByTestId('recent-run-s1')).toBeNull()
     })
 
+    it('never lists a ride in the runs feed', () => {
+        render(
+            <RecentActivities
+                items={[
+                    ...ITEMS,
+                    makeItem({ id: 'b1', category: 'ride', localDate: '2026-11-19' }),
+                ]}
+                categories={['run']}
+            />
+        )
+
+        expect(screen.getByTestId('recent-runs')).toHaveTextContent('Recent runs')
+        expect(screen.queryByTestId('recent-run-b1')).toBeNull()
+    })
+
+    it('lists rides with their speed in the activities feed', () => {
+        render(
+            <RecentActivities
+                items={[
+                    ...ITEMS,
+                    makeItem({
+                        id: 'b1',
+                        name: 'Morning ride',
+                        category: 'ride',
+                        startedAt: '2026-11-19T07:00:00+00:00',
+                        localDate: '2026-11-19',
+                        distanceM: 62400,
+                        movingTimeS: 7800,
+                        avgSpeedMps: 8,
+                    }),
+                ]}
+                categories={['run', 'ride']}
+            />
+        )
+
+        expect(screen.getByTestId('recent-activities')).toHaveTextContent('Recent activities')
+        expect(screen.getByTestId('recent-activity-b1')).toHaveTextContent('62.4')
+        expect(screen.getByTestId('recent-activity-b1')).toHaveTextContent('28.8 km/h')
+        expect(screen.getByTestId('recent-activity-r2')).toHaveTextContent('/km')
+    })
+
     it('renders nothing without runs', () => {
-        render(<RecentRuns items={[]} />)
+        render(<RecentActivities items={[]} categories={['run']} />)
 
         expect(screen.queryByTestId('recent-runs')).toBeNull()
     })

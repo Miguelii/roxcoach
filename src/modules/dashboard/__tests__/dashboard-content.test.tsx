@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => ({
     getWeeklyGoalsQuery: vi.fn(),
     getRunProgressQuery: vi.fn(),
     getStrengthProgressQuery: vi.fn(),
+    getIronmanProgressQuery: vi.fn(),
     mutate: vi.fn(),
     useMutation: vi.fn(),
     queryMeta: new Map<string, unknown>(),
@@ -29,6 +30,7 @@ vi.mock('@tanstack/react-query', async (importOriginal) => {
                     'athlete.getWeeklyGoals': mocks.getWeeklyGoalsQuery,
                     'training.getRunProgress': mocks.getRunProgressQuery,
                     'training.getStrengthProgress': mocks.getStrengthProgressQuery,
+                    'training.getIronmanProgress': mocks.getIronmanProgressQuery,
                 },
                 options
             )
@@ -48,7 +50,7 @@ vi.mock('@/components/activity-actions', () => ({
     ActivityActions: () => <div data-testid="activity-actions" />,
 }))
 
-const profile = (dashboardMode: 'run' | 'strength') => ({
+const profile = (dashboardMode: 'run' | 'strength' | 'ironman') => ({
     data: { timezone: 'UTC', dashboardMode, displayName: 'Miguel Silva' },
     isPending: false,
     refetch: vi.fn(),
@@ -64,6 +66,11 @@ describe('DashboardContent', () => {
         mocks.useMutation.mockReturnValue({ mutate: mocks.mutate })
         mocks.mutate.mockReset()
         mocks.getStrengthProgressQuery.mockReturnValue({
+            data: undefined,
+            isPending: true,
+            refetch: vi.fn(),
+        })
+        mocks.getIronmanProgressQuery.mockReturnValue({
             data: undefined,
             isPending: true,
             refetch: vi.fn(),
@@ -157,6 +164,34 @@ describe('DashboardContent', () => {
         expect(screen.getByTestId('strength-progress-loading')).toBeInTheDocument()
         expect(screen.queryByTestId('run-progress-loading')).toBeNull()
         expect(screen.queryByTestId('week-tile-run')).toBeNull()
+    })
+
+    it('draws the ironman loading layout when the remembered mode is ironman', () => {
+        mocks.getProfileQuery.mockReturnValue({
+            data: undefined,
+            isPending: true,
+            refetch: vi.fn(),
+        })
+        render(<DashboardContent loadingMode="ironman" />, { wrapper: withNuqsTestingAdapter() })
+
+        expect(screen.getByTestId('ironman-progress-loading')).toBeInTheDocument()
+        expect(screen.getByTestId('week-tile-ride')).toBeInTheDocument()
+    })
+
+    it('shows the ironman view in ironman mode, with the training error copy', () => {
+        mocks.getProfileQuery.mockReturnValue(profile('ironman'))
+        mocks.getIronmanProgressQuery.mockReturnValue({
+            data: { buckets: [] },
+            isPending: false,
+            refetch: vi.fn(),
+        })
+        renderContent()
+
+        expect(screen.getByTestId('ironman-progress')).toBeInTheDocument()
+        expect(screen.queryByTestId('run-progress-loading')).toBeNull()
+        expect(mocks.queryMeta.get(JSON.stringify(['training', 'getIronmanProgress']))).toEqual({
+            errorMessage: 'Could not load your training progress.',
+        })
     })
 
     it('renders from the server profile while the client query has no data yet', () => {

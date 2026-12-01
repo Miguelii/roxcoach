@@ -221,7 +221,7 @@ afternoon from 12:00, evening from 18:00, `greetingFor` and `hourIn` in `modules
 a skeleton while the profile loads and "Hello" when it fails. It shows the real-data weekly
 summary (time, sessions, run km and the acute:chronic load ratio from the last 35 days of
 activities, with zeros and "No history yet" when there is no history) and, below it, progress
-charts for the athlete's chosen mode. The **Running** or **Strength** choice is a segmented control at the bottom of the
+charts for the athlete's chosen mode. The **Running**, **Strength** or **Ironman** choice is a segmented control at the bottom of the
 desktop sidebar and in its own Settings tab, Dashboard (so a phone user, who has no sidebar, can change it); it is
 saved in `athlete_profiles.dashboard_mode` (applied at once, reverted with a toast if the save
 fails) and is not on the dashboard page. A control on the page sets the range (3M, 6M, 1Y), kept in the URL
@@ -230,7 +230,11 @@ with a bar per week (distance, time or runs, tap a bar or step with the arrows),
 latest runs, the pace trend with the goal pace line, pace by heart rate zone and average heart rate; Strength shows training volume and workouts per week as bars, then one card per top exercise (the top 4 by default, one below the other, or one exercise chosen from a
 dropdown on desktop and a bottom drawer on a phone), each with its
 picture, the latest top set and an area chart of its top set over time. In strength mode the week strip has no run distance
-tile and its time and sessions count strength workouts only. Every chart has a text summary for screen readers; there are no data tables, only charts. Full behavior, data and design
+tile and its time and sessions count strength workouts only. Ironman mode (see
+[2026-12-01-ironman-dashboard-design.md](2026-12-01-ironman-dashboard-design.md)) shows run km, bike km and
+strength sessions per week against the weekly goals (Run, Bike and Strength tabs, a dashed goal line, "X of Y
+weeks at goal"), then the latest runs and rides; its week strip adds a bike distance tile. The load ratio counts
+the workouts of the mode only. Every chart has a text summary for screen readers; there are no data tables, only charts. Full behavior, data and design
 rules are in [dashboard-progress.md](dashboard-progress.md). "Today" comes from the athlete
 timezone in `athlete.getProfile` (`todayIn(timezone)`), never from the browser clock. Upcoming races remain on `/races`. A shared action group offers activity upload
 and manual Lyfta sync.

@@ -190,7 +190,13 @@ function MetricTabs({ value, onChange }: MetricTabsProps) {
     )
 }
 
-function StepButtons({ period, canGoBack, canGoForward, onBack, onForward }: StepButtonsProps) {
+export function StepButtons({
+    period,
+    canGoBack,
+    canGoForward,
+    onBack,
+    onForward,
+}: StepButtonsProps) {
     return (
         <div className="flex shrink-0 gap-1">
             <button

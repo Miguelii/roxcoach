@@ -10,22 +10,23 @@ before touching its code, and update it in the same change.
 
 ## Module index
 
-| Spec                                               | Covers                                                                                                                 |
-| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| [architecture.md](architecture.md)                 | `_bff` layering, module map, tRPC, Effect, env, code placement                                                         |
-| [database.md](database.md)                         | Supabase schema, enums, RLS, migrations                                                                                |
-| [auth-security.md](auth-security.md)               | Login page, Supabase session, proxy, CSP, key usage                                                                    |
-| [signup-access-code.md](signup-access-code.md)     | `/signup` page: shared access code, automatic access grant with `roxcoach.grant_access`                                |
-| [athlete-races.md](athlete-races.md)               | Starting point (profile, weekly goals) and races with goals                                                            |
-| [manual-logging.md](manual-logging.md)             | Station times, loads and strength sets entered by hand                                                                 |
-| [manual-upload.md](manual-upload.md)               | FIT, TCX and GPX upload from the dashboard, parsing, file storage                                                      |
-| [lyfta.md](lyfta.md)                               | Manual Lyfta workout sync, credentials, import and storage                                                             |
-| [zepp.md](zepp.md)                                 | Manual Zepp (Amazfit) run sync, token handling, adapter and import                                                     |
-| [logs.md](logs.md)                                 | Persistent logs in the shared `public.logs` table, capture points, `logs.getAll` and the `/logs` page                  |
-| [coach-chat.md](coach-chat.md)                     | Dashboard chat with the AI coach: context, tools, route, storage                                                       |
-| [coach-model-fallback.md](coach-model-fallback.md) | Ordered list of Gemini models, automatic retry on the next one when a model is rate limited, model caption in the chat |
-| [dashboard-progress.md](dashboard-progress.md)     | Running and Strength dashboard modes, progress charts, HR zones from per-run histograms (implemented)                  |
-| [ux-design.md](ux-design.md)                       | Design system (Soft Studio), screens, calendar, states                                                                 |
+| Spec                                                                             | Covers                                                                                                                 |
+| -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| [architecture.md](architecture.md)                                               | `_bff` layering, module map, tRPC, Effect, env, code placement                                                         |
+| [database.md](database.md)                                                       | Supabase schema, enums, RLS, migrations                                                                                |
+| [auth-security.md](auth-security.md)                                             | Login page, Supabase session, proxy, CSP, key usage                                                                    |
+| [signup-access-code.md](signup-access-code.md)                                   | `/signup` page: shared access code, automatic access grant with `roxcoach.grant_access`                                |
+| [athlete-races.md](athlete-races.md)                                             | Starting point (profile, weekly goals) and races with goals                                                            |
+| [manual-logging.md](manual-logging.md)                                           | Station times, loads and strength sets entered by hand                                                                 |
+| [manual-upload.md](manual-upload.md)                                             | FIT, TCX and GPX upload from the dashboard, parsing, file storage                                                      |
+| [lyfta.md](lyfta.md)                                                             | Manual Lyfta workout sync, credentials, import and storage                                                             |
+| [zepp.md](zepp.md)                                                               | Manual Zepp (Amazfit) run sync, token handling, adapter and import                                                     |
+| [logs.md](logs.md)                                                               | Persistent logs in the shared `public.logs` table, capture points, `logs.getAll` and the `/logs` page                  |
+| [coach-chat.md](coach-chat.md)                                                   | Dashboard chat with the AI coach: context, tools, route, storage                                                       |
+| [coach-model-fallback.md](coach-model-fallback.md)                               | Ordered list of Gemini models, automatic retry on the next one when a model is rate limited, model caption in the chat |
+| [dashboard-progress.md](dashboard-progress.md)                                   | Running, Strength and Ironman dashboard modes, progress charts, HR zones from per-run histograms (implemented)         |
+| [2026-12-01-ironman-dashboard-design.md](2026-12-01-ironman-dashboard-design.md) | Ironman dashboard mode (run, bike and strength volume against the weekly goals), weekly bike goal, load per mode       |
+| [ux-design.md](ux-design.md)                                                     | Design system (Soft Studio), screens, calendar, states                                                                 |
 
 ## Decisions log
 

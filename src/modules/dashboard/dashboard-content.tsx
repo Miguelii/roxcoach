@@ -8,10 +8,7 @@ import { ActivityActions } from '@/components/activity-actions'
 import { Skeleton } from '@/components/ui/skeleton'
 import { DashboardControls } from '@/modules/dashboard/dashboard-controls'
 import { LOADING_DASHBOARD_MODE } from '@/modules/dashboard/constants'
-import { RunProgress } from '@/modules/dashboard/progress/run-progress'
-import { RunProgressLoading } from '@/modules/dashboard/progress/run-progress-view'
-import { StrengthProgress } from '@/modules/dashboard/progress/strength-progress'
-import { StrengthProgressLoading } from '@/modules/dashboard/progress/strength-progress-view'
+import { ModeProgress, ModeProgressLoading } from '@/modules/dashboard/progress/mode-progress'
 import { useDashboardMode } from '@/modules/dashboard/use-dashboard-mode'
 import { useProgressRange } from '@/modules/dashboard/use-progress-range'
 import { greetingFor, hourIn } from '@/modules/dashboard/utils'
@@ -60,7 +57,7 @@ export function DashboardContent({ initialProfile, loadingMode = LOADING_DASHBOA
                 <>
                     <WeekStripLoading mode={loadingMode} />
                     <WeeklyGoalsCardLoading />
-                    {loadingMode === 'run' ? <RunProgressLoading /> : <StrengthProgressLoading />}
+                    <ModeProgressLoading mode={loadingMode} />
                 </>
             )}
         </div>
@@ -111,11 +108,7 @@ function DashboardBody({ profile, range }: BodyProps) {
         <>
             <WeekStrip today={today} mode={profile.dashboardMode} />
             <WeeklyGoalsCard today={today} mode={profile.dashboardMode} />
-            {profile.dashboardMode === 'run' ? (
-                <RunProgress range={range} today={today} />
-            ) : (
-                <StrengthProgress range={range} />
-            )}
+            <ModeProgress mode={profile.dashboardMode} range={range} today={today} />
         </>
     )
 }

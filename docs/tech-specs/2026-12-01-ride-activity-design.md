@@ -28,7 +28,8 @@ runs.
 - No indoor rides (trainer, spin): only types with a mock, so Zepp type 9 only.
 - Rides do not count in any run figure: weekly goals, week km, run progress, race readiness and run
   types stay run only, as they already filter on `run`.
-- No ride goals, ride progress or ride dashboard mode.
+- No ride goals, ride progress or ride dashboard mode. (Superseded: the weekly bike goal and the Ironman mode
+  came in [2026-12-01-ironman-dashboard-design.md](2026-12-01-ironman-dashboard-design.md).)
 
 ## Anti-goals
 

@@ -1,7 +1,8 @@
 # Dashboard progress
 
-The dashboard becomes mode based: the athlete picks **Running** or **Strength**, the choice is saved
-in the athlete profile, and the page shows progress charts for that mode. Status: implemented (migration `0015`, branch `feat/dashboard-progress`).
+The dashboard becomes mode based: the athlete picks **Running** or **Strength** (and, since `0030`,
+**Ironman**, see [2026-12-01-ironman-dashboard-design.md](2026-12-01-ironman-dashboard-design.md)), the choice
+is saved in the athlete profile, and the page shows progress charts for that mode. Status: implemented (migration `0015`, branch `feat/dashboard-progress`).
 
 ## Why
 
@@ -323,8 +324,9 @@ long and fast runs in running mode, strength sessions in strength mode), or a li
 
 ### Mode switch and range
 
-- The mode switch is the existing `Tabs` (base-ui) as a segmented control, labels "Running" and
-  "Strength", each at least 44 px tall on touch (smaller, with icons, in the sidebar). It lives in
+- The mode switch is the existing `Tabs` (base-ui) as a segmented control, labels "Running",
+  "Strength" and "Ironman", each at least 44 px tall on touch (in the sidebar, smaller, with the icon above
+  the label so three fit). It lives in
   two places, both built from the same `DashboardModeSwitch` and wired by `DashboardModeToggle`:
   the bottom of the desktop sidebar (above the Log out button, under a "Dashboard" label), and a
   "Dashboard" section in its own Settings tab, apart from Profile so it is not mistaken for a

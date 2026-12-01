@@ -310,3 +310,20 @@ export function strengthSummary(exercises: TopExerciseDTO[]): StrengthSummary {
     if (summary.rated > 0) summary.avgRepsDelta = repsDeltaSum / summary.rated
     return summary
 }
+
+/**
+ * How many weeks reached the goal. The current week, still under way, only counts once it reaches
+ * it. Null without a goal.
+ */
+export const weeksAtGoal = (values: number[], goal: number | null, currentIndex: number) => {
+    if (goal === null) return null
+    let met = 0
+    let total = 0
+    for (const [index, value] of values.entries()) {
+        const reached = value >= goal
+        if (index === currentIndex && !reached) continue
+        total += 1
+        if (reached) met += 1
+    }
+    return { met, total }
+}

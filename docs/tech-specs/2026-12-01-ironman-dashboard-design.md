@@ -1,6 +1,6 @@
 # Ironman dashboard
 
-Status: approved on 2026-12-01. Amends: [dashboard-progress.md](dashboard-progress.md),
+Status: implemented on 2026-12-01 (migration `0030`, branch `feat/ironman-dashboard`). Amends: [dashboard-progress.md](dashboard-progress.md),
 [2026-11-27-weekly-goals-design.md](2026-11-27-weekly-goals-design.md),
 [2026-12-01-ride-activity-design.md](2026-12-01-ride-activity-design.md) (which ruled out a ride dashboard
 mode), [database.md](database.md) and [coach-chat.md](coach-chat.md).

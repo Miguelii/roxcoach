@@ -1,0 +1,35 @@
+'use client'
+
+import type { WeeklyGoals } from '@/_bff/core/constants/weekly-goals.constants'
+import type { CalendarItem } from '@/_bff/modules/training/types'
+import type { IronmanProgressDTO } from '@/_bff/modules/training/types/progress'
+import { IronmanHero, IronmanHeroLoading } from '@/modules/dashboard/progress/ironman-hero'
+import { RecentActivities } from '@/modules/dashboard/progress/recent-activities'
+
+type Props = {
+    data: IronmanProgressDTO
+    // Undefined while the goals load: the charts then have no goal line.
+    goals: WeeklyGoals | undefined
+    // The last weeks of activities, for the feed.
+    items: CalendarItem[]
+}
+
+// The Ironman mode of the dashboard: run, bike and strength volume per week against the weekly
+// goals, then the latest runs and rides.
+export function IronmanProgressView({ data, goals, items }: Props) {
+    return (
+        <div data-testid="ironman-progress" className="space-y-4">
+            <IronmanHero buckets={data.buckets} goals={goals} />
+            <RecentActivities items={items} categories={['run', 'ride']} />
+        </div>
+    )
+}
+
+/** The Ironman layout while the series loads: the headline with its tabs and stat labels. */
+export function IronmanProgressLoading() {
+    return (
+        <div data-testid="ironman-progress-loading" aria-busy className="space-y-4">
+            <IronmanHeroLoading />
+        </div>
+    )
+}
