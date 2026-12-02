@@ -36,7 +36,7 @@ export function DrawerFormLayout({
         <>
             <DrawerHeader className="border-b border-hairline bg-paper p-5 sm:p-6">
                 <div className="flex items-start justify-between gap-4">
-                    <div className="space-y-2">
+                    <div className="min-w-0 flex-1 space-y-2">
                         <DrawerTitle
                             className="display text-3xl font-bold"
                             data-testid="drawer-form-title"
