@@ -10,6 +10,7 @@ import {
     LyftaResponseError,
 } from '@/_bff/lib/errors'
 import type { LyftaWorkoutRange } from '@/_bff/modules/lyfta/types'
+import { formatLyftaParseIssues } from '@/_bff/modules/lyfta/utils/parse-issues.utils'
 import { parseLyftaWorkoutPage } from '@/_bff/modules/lyfta/utils/workouts.utils'
 
 type LyftaApiFailure =
@@ -114,7 +115,7 @@ export const fetchLyftaWorkoutPage = Effect.fn('fetchLyftaWorkoutPage')(function
 
     if (!parsed.success) {
         return yield* new LyftaResponseError({
-            cause: `Lyfta response failed validation: ${parsed.issues.join(', ')}`,
+            cause: `Lyfta response failed validation: ${formatLyftaParseIssues(parsed.issues)}`,
             error_hash: ErrorCode.LYFTA_API_RESPONSE,
         })
     }

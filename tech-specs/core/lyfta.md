@@ -54,6 +54,19 @@ missing values, `is_completed` always false for some athletes and comma separate
 Treat the API response as untrusted input. Validate the response envelope and every imported
 workout before writing it. Do not log request headers, keys or raw workout payloads.
 
+A failed validation is a `LyftaResponseError` whose cause lists, for each failing field, its path,
+the Lyfta workout it belongs to (`id` and `workout_perform_date`, because `workouts.N` is only an
+index in one page), the value received and the value expected, for example
+`workouts.0.weight_unit (workout 37742077 on "2026-11-20 19:14:52") received null, expected "kg",
+"lb" or "lbs" (any case), required because body_weight is 100`. Only that one field's value is
+shown, bounded: scalars as JSON, strings cut to 60 characters, objects by their first 5 keys and
+arrays by their length. One issue per path, at most 10 listed, then "and N more issues". The cause
+reaches the server logs only; the client receives the error code (`lyfta007`).
+
+`weight_unit` is not part of Lyfta's published OpenAPI schema (`https://my.lyfta.app/openapi.json`)
+and the sandbox does not return it; only the live API sends it (`"kg"` in the mock). Its other
+possible values are undocumented.
+
 ## Settings UX
 
 Lyfta is a card of the `/integrations` page, above the other integrations (see [zepp.md](zepp.md)).

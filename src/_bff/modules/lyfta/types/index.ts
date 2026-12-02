@@ -1,6 +1,14 @@
 import type { LyftaSyncResult } from '@/_bff/core/constants/lyfta.constants'
 import type { SyncState, SyncStateRow } from '@/_bff/core/helpers/sync-state.helper'
 
+export type LyftaJsonValue =
+    | null
+    | boolean
+    | number
+    | string
+    | LyftaJsonValue[]
+    | { [key: string]: LyftaJsonValue }
+
 export type LyftaConnectionRecord = {
     encryptedApiKey: string
     lastSyncedAt: string | null
@@ -57,4 +65,15 @@ export type LyftaWorkoutRange = {
     to?: string
 }
 
-export type ParseResult<T> = { success: true; data: T } | { success: false; issues: string[] }
+// `received` is a bounded rendering of the raw value at `path`; `workout` names the Lyfta workout
+// (id and date) the path points into, since `workouts.N` is only an index within one page.
+export type LyftaParseIssue = {
+    path: string
+    workout?: string
+    received: string
+    expected: string
+}
+
+export type ParseResult<T> =
+    | { success: true; data: T }
+    | { success: false; issues: LyftaParseIssue[] }

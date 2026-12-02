@@ -1,28 +1,37 @@
 import { z } from 'zod'
+import { LYFTA_EXPECTED_VALUES, LYFTA_WEIGHT_UNITS } from '@/_bff/modules/lyfta/constants'
 import type {
     LyftaCompletedSet,
     LyftaExercise,
-    LyftaSetRecord,
+    LyftaJsonValue,
+    LyftaParseIssue,
     LyftaWorkout,
     LyftaWorkoutPage,
     ParseResult,
 } from '@/_bff/modules/lyfta/types'
-
-type LyftaJsonValue =
-    | null
-    | boolean
-    | number
-    | string
-    | LyftaJsonValue[]
-    | { [key: string]: LyftaJsonValue }
+import {
+    describeReceived,
+    fieldName,
+    issueAt,
+    uniqueByPath,
+} from '@/_bff/modules/lyfta/utils/parse-issues.utils'
+import { parseSetRecords } from '@/_bff/modules/lyfta/utils/set-records.utils'
 
 type RawExercise = z.output<typeof rawExerciseSchema>
+type RawPage = z.output<typeof rawPageSchema>
 type RawSet = z.output<typeof rawSetSchema>
 type RawWorkout = z.output<typeof rawWorkoutSchema>
 type WeightUnit = z.output<typeof weightUnitSchema>
+type ValidatedField = Exclude<
+    keyof RawPage | keyof RawWorkout | keyof RawExercise | keyof RawSet,
+    'record_type' | 'record_level' | 'record_value'
+>
 
 const numericId = z.union([z.number().int().positive(), z.string().regex(/^[1-9]\d*$/u)])
 const POUNDS_TO_KILOGRAMS = 0.45359237
+const EXPECTED_BY_FIELD = new Map<PropertyKey, string>(
+    Object.entries(LYFTA_EXPECTED_VALUES satisfies Record<ValidatedField, string>)
+)
 
 const optionalIntegerSchema = z
     .union([
@@ -131,10 +140,7 @@ const rawWorkoutSchema = z.object({
     workout_duration: z
         .union([z.string().regex(/^\d{2,}:[0-5]\d:[0-5]\d$/u), z.literal(''), z.null()])
         .optional(),
-    weight_unit: weightUnitSchema
-        .nullable()
-        .optional()
-        .transform((value) => value ?? undefined),
+    weight_unit: weightUnitSchema.nullable().optional(),
     body_weight: z.custom<LyftaJsonValue>().optional(),
     total_volume: z.custom<LyftaJsonValue>().optional(),
     exercises: z.array(rawExerciseSchema),
@@ -147,51 +153,32 @@ const rawPageSchema = z.object({
     workouts: z.array(rawWorkoutSchema),
 })
 
-// "1,3" or 1 -> ['1', '3'] / ['1']; anything else (null, missing, an object) -> [].
-const recordListSchema = z
-    .union([z.string(), z.number().transform(String)])
-    .transform((text) =>
-        text
-            .split(',')
-            .map((part) => part.trim())
-            .filter((part) => part.length > 0)
+function missingWeightUnitIssue(
+    input: LyftaJsonValue,
+    workoutIndex: number,
+    reason: string
+): LyftaParseIssue {
+    return issueAt(
+        input,
+        ['workouts', workoutIndex, 'weight_unit'],
+        `${LYFTA_WEIGHT_UNITS}, required because ${reason}`
     )
-    .catch([])
-
-const splitList = (value: LyftaJsonValue | undefined): string[] => recordListSchema.parse(value)
-
-const toNonNegativeNumber = (text: string | undefined): number | null => {
-    if (text === undefined) return null
-    const number = Number(text)
-    return Number.isFinite(number) && number >= 0 ? number : null
 }
 
-// Records are extra information, never a reason to reject a workout: a malformed or unknown entry is
-// dropped instead of failing validation.
-function parseSetRecords(set: RawSet): LyftaSetRecord[] {
-    const types = splitList(set.record_type)
-    const levels = splitList(set.record_level)
-    const values = splitList(set.record_value)
-    const records: LyftaSetRecord[] = []
-
-    for (const [index, rawType] of types.entries()) {
-        const type = Number(rawType)
-        if (!Number.isInteger(type) || type < 1) continue
-        records.push({
-            type,
-            level: toNonNegativeNumber(levels[index]),
-            value: toNonNegativeNumber(values[index]),
-        })
-    }
-    return records
+// An issue on an array element or on the whole body (no field name) means it was not an object.
+function expectedForSchemaIssue(path: readonly PropertyKey[], zodMessage: string): string {
+    const field = fieldName(path)
+    if (field === undefined) return 'an object'
+    return EXPECTED_BY_FIELD.get(field) ?? zodMessage
 }
 
 function parseCompletedSets(
+    input: LyftaJsonValue,
     exercise: RawExercise,
     workoutIndex: number,
     exerciseIndex: number,
-    weightUnit: WeightUnit | undefined,
-    issues: string[]
+    weightUnit: WeightUnit | null | undefined,
+    issues: LyftaParseIssue[]
 ): LyftaCompletedSet[] {
     const result: LyftaCompletedSet[] = []
 
@@ -199,7 +186,7 @@ function parseCompletedSets(
         const reps = optionalIntegerSchema.safeParse(set.reps)
         const weight = optionalWeightSchema.safeParse(set.weight)
         const rir = optionalRirSchema.safeParse(set.rir)
-        const basePath = `workouts.${workoutIndex}.exercises.${exerciseIndex}.sets.${setIndex}`
+        const setPath = ['workouts', workoutIndex, 'exercises', exerciseIndex, 'sets', setIndex]
 
         // Some accounts log sets with reps and weight but Lyfta never marks them completed, so a
         // set is kept when it is completed or carries reps or weight. An incomplete set that is
@@ -210,15 +197,20 @@ function parseCompletedSets(
             if (!reps.success || !weight.success || !rir.success || !hasValues) continue
         }
 
-        if (!reps.success) issues.push(`${basePath}.reps`)
-        if (!weight.success) issues.push(`${basePath}.weight`)
-        if (!rir.success) issues.push(`${basePath}.rir`)
+        if (!reps.success)
+            issues.push(issueAt(input, [...setPath, 'reps'], LYFTA_EXPECTED_VALUES.reps))
+        if (!weight.success) {
+            issues.push(issueAt(input, [...setPath, 'weight'], LYFTA_EXPECTED_VALUES.weight))
+        }
+        if (!rir.success)
+            issues.push(issueAt(input, [...setPath, 'rir'], LYFTA_EXPECTED_VALUES.rir))
         if (!reps.success || !weight.success || !rir.success) continue
 
         let loadKg: number | null = null
         if (weight.data !== null) {
-            if (weightUnit === undefined) {
-                issues.push(`workouts.${workoutIndex}.weight_unit`)
+            if (weightUnit === null || weightUnit === undefined) {
+                const reason = `exercises.${exerciseIndex}.sets.${setIndex}.weight is ${describeReceived(set.weight)}`
+                issues.push(missingWeightUnitIssue(input, workoutIndex, reason))
                 continue
             }
             loadKg = toKilograms(weight.data, weightUnit)
@@ -237,25 +229,41 @@ function parseCompletedSets(
     return result
 }
 
-function parseWorkout(raw: RawWorkout, index: number, issues: string[]): LyftaWorkout {
+function parseWorkout(
+    input: LyftaJsonValue,
+    raw: RawWorkout,
+    index: number,
+    issues: LyftaParseIssue[]
+): LyftaWorkout {
     const bodyWeight = optionalWeightSchema.safeParse(raw.body_weight)
     const totalVolume = optionalWeightSchema.safeParse(raw.total_volume)
-    if (!bodyWeight.success) issues.push(`workouts.${index}.body_weight`)
-    if (!totalVolume.success) issues.push(`workouts.${index}.total_volume`)
+    const weightUnit = raw.weight_unit ?? undefined
+    if (!bodyWeight.success) {
+        issues.push(
+            issueAt(input, ['workouts', index, 'body_weight'], LYFTA_EXPECTED_VALUES.body_weight)
+        )
+    }
+    if (!totalVolume.success) {
+        issues.push(
+            issueAt(input, ['workouts', index, 'total_volume'], LYFTA_EXPECTED_VALUES.total_volume)
+        )
+    }
 
-    if (
-        raw.weight_unit === undefined &&
-        ((bodyWeight.success && bodyWeight.data !== null) ||
-            (totalVolume.success && totalVolume.data !== null))
-    ) {
-        issues.push(`workouts.${index}.weight_unit`)
+    if (weightUnit === undefined) {
+        if (bodyWeight.success && bodyWeight.data !== null) {
+            const reason = `body_weight is ${describeReceived(raw.body_weight)}`
+            issues.push(missingWeightUnitIssue(input, index, reason))
+        } else if (totalVolume.success && totalVolume.data !== null) {
+            const reason = `total_volume is ${describeReceived(raw.total_volume)}`
+            issues.push(missingWeightUnitIssue(input, index, reason))
+        }
     }
 
     const exercises: LyftaExercise[] = raw.exercises.map((exercise, exerciseIndex) => ({
         exerciseId: String(exercise.exercise_id),
         name: exercise.excercise_name,
         imageUrl: exercise.exercise_image,
-        sets: parseCompletedSets(exercise, index, exerciseIndex, raw.weight_unit, issues),
+        sets: parseCompletedSets(input, exercise, index, exerciseIndex, weightUnit, issues),
     }))
 
     return {
@@ -264,12 +272,12 @@ function parseWorkout(raw: RawWorkout, index: number, issues: string[]): LyftaWo
         startedAt: new Date(raw.workout_perform_date).toISOString(),
         durationSeconds: parseWorkoutDuration(raw.workout_duration),
         bodyWeightKg:
-            bodyWeight.success && bodyWeight.data !== null && raw.weight_unit !== undefined
-                ? toKilograms(bodyWeight.data, raw.weight_unit)
+            bodyWeight.success && bodyWeight.data !== null && weightUnit !== undefined
+                ? toKilograms(bodyWeight.data, weightUnit)
                 : null,
         totalVolumeKgReps:
-            totalVolume.success && totalVolume.data !== null && raw.weight_unit !== undefined
-                ? toKilograms(totalVolume.data, raw.weight_unit)
+            totalVolume.success && totalVolume.data !== null && weightUnit !== undefined
+                ? toKilograms(totalVolume.data, weightUnit)
                 : null,
         exercises,
     }
@@ -294,37 +302,47 @@ export function parseLyftaWorkoutPage(
     if (!parsed.success) {
         return {
             success: false,
-            issues: parsed.error.issues.map((issue) => issue.path.join('.')),
+            issues: uniqueByPath(
+                parsed.error.issues.map((issue) =>
+                    issueAt(input, issue.path, expectedForSchemaIssue(issue.path, issue.message))
+                )
+            ),
         }
     }
+
+    const {
+        current_page: currentPage,
+        total_pages: totalPages,
+        workouts: rawWorkouts,
+    } = parsed.data
 
     if (
         !Number.isSafeInteger(requestedPage) ||
         requestedPage < 1 ||
-        parsed.data.current_page !== requestedPage ||
-        (parsed.data.total_pages > 0 && requestedPage > parsed.data.total_pages) ||
-        (parsed.data.total_pages === 0 && parsed.data.workouts.length > 0)
+        currentPage !== requestedPage ||
+        (totalPages > 0 && requestedPage > totalPages) ||
+        (totalPages === 0 && rawWorkouts.length > 0)
     ) {
-        return { success: false, issues: ['pagination'] }
+        const received = `current_page ${currentPage}, total_pages ${totalPages}, ${rawWorkouts.length} workouts`
+        const expected = `current_page ${requestedPage} (the requested page), at most total_pages, and no workouts when total_pages is 0`
+        return { success: false, issues: [{ path: 'pagination', received, expected }] }
     }
 
-    const issues: string[] = []
-    const workouts = parsed.data.workouts.map((workout, index) =>
-        parseWorkout(workout, index, issues)
+    const issues: LyftaParseIssue[] = []
+    const workouts = rawWorkouts.map((workout, index) =>
+        parseWorkout(input, workout, index, issues)
     )
-    const sourceIds = new Set<string>()
+    const indexBySourceId = new Map<string, number>()
     for (const [index, workout] of workouts.entries()) {
-        if (sourceIds.has(workout.sourceId)) issues.push(`workouts.${index}.id`)
-        sourceIds.add(workout.sourceId)
+        const firstIndex = indexBySourceId.get(workout.sourceId)
+        if (firstIndex === undefined) {
+            indexBySourceId.set(workout.sourceId, index)
+            continue
+        }
+        const expected = `an id no other workout of the page has (workouts.${firstIndex} has it too)`
+        issues.push(issueAt(input, ['workouts', index, 'id'], expected))
     }
-    if (issues.length > 0) return { success: false, issues: [...new Set(issues)] }
+    if (issues.length > 0) return { success: false, issues: uniqueByPath(issues) }
 
-    return {
-        success: true,
-        data: {
-            currentPage: parsed.data.current_page,
-            totalPages: parsed.data.total_pages,
-            workouts,
-        },
-    }
+    return { success: true, data: { currentPage, totalPages, workouts } }
 }

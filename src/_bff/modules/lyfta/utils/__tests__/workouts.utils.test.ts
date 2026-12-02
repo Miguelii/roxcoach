@@ -300,15 +300,46 @@ describe('parseLyftaWorkoutPage', () => {
 
         expect(result.success).toBe(false)
         if (result.success) return
-        expect(result.issues).toContain(
+        expect(result.issues.map((issue) => issue.path)).toContain(
             'rir' in set && set.rir === '-1'
                 ? 'workouts.0.exercises.0.sets.0.rir'
                 : set.reps === '5.5' || set.reps === 'five'
                   ? 'workouts.0.exercises.0.sets.0.reps'
                   : 'workouts.0.exercises.0.sets.0.weight'
         )
-        expect(result.issues.join(' ')).not.toContain('five')
-        expect(result.issues.join(' ')).not.toContain('eighty')
+    })
+
+    it('reports the received value, the expected value and the workout of a failing set', () => {
+        const result = parseLyftaWorkoutPage(
+            {
+                ...SANDBOX_PAGE,
+                workouts: [
+                    {
+                        ...SANDBOX_PAGE.workouts[0],
+                        exercises: [
+                            {
+                                exercise_id: 501,
+                                excercise_name: 'Bench Press',
+                                sets: [{ is_completed: true, reps: 'five', weight: '80' }],
+                            },
+                        ],
+                    },
+                ],
+            },
+            1
+        )
+
+        expect(result).toEqual({
+            success: false,
+            issues: [
+                {
+                    path: 'workouts.0.exercises.0.sets.0.reps',
+                    workout: 'workout 1001 on "2026-08-20T17:05:00.000Z"',
+                    received: '"five"',
+                    expected: 'a whole number >= 0, a string of digits, an empty string or null',
+                },
+            ],
+        })
     })
 
     it.each([
@@ -364,10 +395,12 @@ describe('parseLyftaWorkoutPage', () => {
             1
         )
 
-        expect(result).toEqual({
+        expect(result).toMatchObject({
             success: false,
-            issues: ['workouts.0.exercises.0.exercise_image'],
+            issues: [{ path: 'workouts.0.exercises.0.exercise_image' }],
         })
+        if (result.success) return
+        expect(result.issues).toHaveLength(1)
     })
 
     it('accepts a normal Lyfta catalog image URL, with the default https port spelled out', () => {
@@ -463,15 +496,111 @@ describe('parseLyftaWorkoutPage', () => {
 
         expect(missingUnit).toEqual({
             success: false,
-            issues: ['workouts.0.weight_unit'],
+            issues: [
+                {
+                    path: 'workouts.0.weight_unit',
+                    workout: 'workout 1001 on "2026-08-20T17:05:00.000Z"',
+                    received: 'nothing (field absent)',
+                    expected:
+                        '"kg", "lb" or "lbs" (any case), required because exercises.0.sets.0.weight is "80"',
+                },
+            ],
         })
-        expect(unsupportedUnit.success).toBe(false)
+        expect(unsupportedUnit).toEqual({
+            success: false,
+            issues: [
+                {
+                    path: 'workouts.0.weight_unit',
+                    workout: 'workout 1001 on "2026-08-20T17:05:00.000Z"',
+                    received: '"stone"',
+                    expected:
+                        '"kg", "lb" or "lbs" (any case), or null when the workout has no weights',
+                },
+            ],
+        })
+    })
+
+    it('reports a null weight unit with the body weight that requires it', () => {
+        const result = parseLyftaWorkoutPage(
+            {
+                ...SANDBOX_PAGE,
+                workouts: [{ ...SANDBOX_PAGE.workouts[0], weight_unit: null }],
+            },
+            1
+        )
+
+        expect(result).toEqual({
+            success: false,
+            issues: [
+                {
+                    path: 'workouts.0.weight_unit',
+                    workout: 'workout 1001 on "2026-08-20T17:05:00.000Z"',
+                    received: 'null',
+                    expected:
+                        '"kg", "lb" or "lbs" (any case), required because body_weight is 72.5',
+                },
+            ],
+        })
+    })
+
+    it('accepts a null weight unit on a workout without any weight', () => {
+        const workout = {
+            ...SANDBOX_PAGE.workouts[0],
+            weight_unit: null,
+            body_weight: null,
+            total_volume: '',
+            exercises: [
+                {
+                    exercise_id: 900,
+                    excercise_name: 'Pull Up',
+                    sets: [{ is_completed: false, reps: '10', weight: '' }],
+                },
+            ],
+        }
+
+        expect(parseLyftaWorkoutPage({ ...SANDBOX_PAGE, workouts: [workout] }, 1)).toMatchObject({
+            success: true,
+            data: { workouts: [{ bodyWeightKg: null, exercises: [{ sets: [{ loadKg: null }] }] }] },
+        })
+    })
+
+    it('renders objects, arrays and long strings without copying them whole', () => {
+        const longTitle = 'x'.repeat(80)
+        const result = parseLyftaWorkoutPage(
+            {
+                ...SANDBOX_PAGE,
+                workouts: [
+                    { ...SANDBOX_PAGE.workouts[0], weight_unit: { unit: 'kg', id: 1 } },
+                    { ...SANDBOX_PAGE.workouts[0], id: 1002, weight_unit: ['kg'] },
+                    { ...SANDBOX_PAGE.workouts[0], id: 1003, workout_perform_date: longTitle },
+                ],
+            },
+            1
+        )
+
+        expect(result.success).toBe(false)
+        if (result.success) return
+        expect(result.issues.map((issue) => issue.received)).toEqual([
+            'an object with keys "unit", "id"',
+            'an array of 1 item',
+            `"${'x'.repeat(60)}"... (80 characters)`,
+        ])
+        expect(result.issues[2]?.workout).toBe(
+            `workout 1003 on "${'x'.repeat(60)}"... (80 characters)`
+        )
     })
 
     it('rejects a response page that does not match the requested page', () => {
         expect(parseLyftaWorkoutPage(SANDBOX_PAGE, 2)).toEqual({
             success: false,
-            issues: ['pagination'],
+            issues: [
+                {
+                    path: 'pagination',
+                    received: 'current_page 1, total_pages 1, 1 workouts',
+                    expected:
+                        'current_page 2 (the requested page), at most total_pages, and no workouts when total_pages is 0',
+                },
+            ],
         })
     })
 
@@ -479,6 +608,16 @@ describe('parseLyftaWorkoutPage', () => {
         const workout = SANDBOX_PAGE.workouts[0]
         const result = parseLyftaWorkoutPage({ ...SANDBOX_PAGE, workouts: [workout, workout] }, 1)
 
-        expect(result).toEqual({ success: false, issues: ['workouts.1.id'] })
+        expect(result).toEqual({
+            success: false,
+            issues: [
+                {
+                    path: 'workouts.1.id',
+                    workout: 'workout 1001 on "2026-08-20T17:05:00.000Z"',
+                    received: '1001',
+                    expected: 'an id no other workout of the page has (workouts.0 has it too)',
+                },
+            ],
+        })
     })
 })

@@ -72,11 +72,12 @@ describe('fetchLyftaWorkoutPage', () => {
         expect(JSON.stringify(exit)).not.toContain('private upstream body')
     })
 
-    it('rejects invalid JSON and malformed page data without exposing the payload', async () => {
+    it('rejects invalid JSON and malformed page data without copying the payload whole', async () => {
+        const longValue = `${'a'.repeat(60)}secret`
         const invalidJson = vi.fn<typeof fetch>().mockResolvedValue(rawResponse('{invalid'))
         const malformedPage = vi
             .fn<typeof fetch>()
-            .mockResolvedValue(jsonResponse({ workouts: 'secret' }))
+            .mockResolvedValue(jsonResponse({ workouts: longValue }))
 
         const invalidJsonExit = await Effect.runPromiseExit(
             fetchLyftaWorkoutPage({ apiKey: API_KEY, page: 1, fetcher: invalidJson })
@@ -88,6 +89,32 @@ describe('fetchLyftaWorkoutPage', () => {
         expect(failureTag(invalidJsonExit)).toBe('LyftaResponseError')
         expect(failureTag(malformedPageExit)).toBe('LyftaResponseError')
         expect(JSON.stringify(malformedPageExit)).not.toContain('secret')
+    })
+
+    it('names the received and expected value of a field that fails validation', async () => {
+        const fetcher = vi.fn<typeof fetch>().mockResolvedValue(
+            jsonResponse({
+                ...PAGE,
+                workouts: [
+                    {
+                        id: 37742077,
+                        title: 'Shoulder day',
+                        workout_perform_date: '2026-11-20 19:14:52',
+                        weight_unit: 'kgs',
+                        body_weight: 100,
+                        exercises: [],
+                    },
+                ],
+            })
+        )
+        const exit = await Effect.runPromiseExit(
+            fetchLyftaWorkoutPage({ apiKey: API_KEY, page: 1, fetcher })
+        )
+
+        expect(failureTag(exit)).toBe('LyftaResponseError')
+        expect(JSON.stringify(exit)).toContain(
+            'Lyfta response failed validation: workouts.0.weight_unit (workout 37742077 on \\"2026-11-20 19:14:52\\") received \\"kgs\\", expected \\"kg\\", \\"lb\\" or \\"lbs\\" (any case), or null when the workout has no weights'
+        )
     })
 
     it('maps transport failures to a sanitized request error', async () => {
