@@ -18,7 +18,7 @@ import {
 } from '@/_bff/modules/training/repositories/activities.repository'
 import type { TrainingClient } from '@/_bff/modules/training/types'
 
-type SetRunTypeInput = { activityId: string; runType: 'long' | 'fast' | 'none' | 'auto' }
+type SetRunTypeInput = { activityId: string; runType: RunType | 'none' | 'auto' }
 
 type SetRunTypeDeps = {
     createClient: () => Effect.Effect<TrainingClient, CreateSbClientError>

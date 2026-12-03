@@ -21,7 +21,7 @@ describe('reclassifyRuns', () => {
             ok([
                 row('a', 5100, 1708, 'fast'),
                 row('b', 5000, 1450, 'fast'),
-                row('c', 2500, 900, 'long'),
+                row('c', 800, 288, 'long'),
             ]),
             ok(),
             ok(),
@@ -38,7 +38,7 @@ describe('reclassifyRuns', () => {
             return [update[0]?.[0], ids[0]?.[1]]
         })
         expect(updates).toEqual([
-            [{ run_type: 'long' }, ['a']],
+            [{ run_type: 'chill' }, ['a']],
             [{ run_type: null }, ['c']],
         ])
         expect(chains).toHaveLength(3)

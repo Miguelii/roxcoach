@@ -1,5 +1,6 @@
 'use client'
 
+import type { RunType } from '@/_bff/core/constants/weekly-goals.constants'
 import type { ActivityDTO } from '@/_bff/modules/training/types'
 import { Button } from '@/components/ui/button'
 import {
@@ -10,7 +11,7 @@ import {
     SelectValue,
 } from '@/components/ui/select'
 
-type RunTypeChoice = 'long' | 'fast' | 'none'
+type RunTypeChoice = RunType | 'none'
 
 type Props = {
     activityId: string
@@ -23,6 +24,7 @@ type Props = {
 const OPTIONS: { value: RunTypeChoice; label: string }[] = [
     { value: 'long', label: 'Long run' },
     { value: 'fast', label: 'Fast run' },
+    { value: 'chill', label: 'Chill run' },
     { value: 'none', label: 'None' },
 ]
 

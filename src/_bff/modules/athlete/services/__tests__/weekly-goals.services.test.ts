@@ -28,9 +28,10 @@ const ROW = {
     weekly_ride_distance_m: null,
     long_runs_per_week: 1,
     fast_runs_per_week: null,
+    chill_runs_per_week: null,
     strength_sessions_per_week: 3,
-    short_run_max_m: 3000,
-    long_run_min_m: 6000,
+    short_run_max_m: 1000,
+    long_run_min_m: 7000,
     fast_pace_s_per_km: 300,
 }
 
@@ -141,7 +142,7 @@ describe('saveWeeklyGoals', () => {
     })
 
     it('fails with WeeklyGoalsValidationError before creating a client', async () => {
-        const goals = { ...GOALS, runTypeRules: { ...GOALS.runTypeRules, shortRunMaxM: 6000 } }
+        const goals = { ...GOALS, runTypeRules: { ...GOALS.runTypeRules, shortRunMaxM: 7000 } }
 
         expect(
             failureTag(

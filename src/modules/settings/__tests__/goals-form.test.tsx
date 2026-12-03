@@ -10,9 +10,10 @@ const DEFAULTS: GoalsFormValues = {
     weeklyRideKm: '',
     longRunsPerWeek: '',
     fastRunsPerWeek: '',
+    chillRunsPerWeek: '',
     strengthSessionsPerWeek: '',
-    shortRunMaxKm: '3',
-    longRunMinKm: '6',
+    shortRunMaxKm: '1',
+    longRunMinKm: '7',
     fastPace: '5:00',
 }
 
@@ -36,6 +37,7 @@ describe('GoalsForm', () => {
         fireEvent.change(screen.getByTestId('goals-weekly-km'), { target: { value: '20' } })
         fireEvent.change(screen.getByTestId('goals-ride-distance'), { target: { value: '120' } })
         fireEvent.change(screen.getByTestId('goals-long-runs'), { target: { value: '1' } })
+        fireEvent.change(screen.getByTestId('goals-chill-runs'), { target: { value: '3' } })
         fireEvent.change(screen.getByTestId('goals-fast-pace'), { target: { value: '4:30' } })
         fireEvent.click(screen.getByTestId('goals-save'))
         await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
@@ -44,8 +46,9 @@ describe('GoalsForm', () => {
             weeklyRideDistanceM: 120000,
             longRunsPerWeek: 1,
             fastRunsPerWeek: null,
+            chillRunsPerWeek: 3,
             strengthSessionsPerWeek: null,
-            runTypeRules: { shortRunMaxM: 3000, longRunMinM: 6000, fastPaceSPerKm: 270 },
+            runTypeRules: { shortRunMaxM: 1000, longRunMinM: 7000, fastPaceSPerKm: 270 },
         })
     })
 

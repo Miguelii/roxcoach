@@ -4,11 +4,11 @@ import { classifyRun } from '@/_bff/modules/training/helpers/classify-run.helper
 
 describe('classifyRun', () => {
     it.each([
-        [5100, 1708, null, 'long'],
+        [5100, 1708, null, 'chill'],
         [5000, 1450, null, 'fast'],
         [6000, 1770, null, 'fast'],
-        [6010, 1500, null, 'long'],
-        [2500, 675, null, null],
+        [7010, 2100, null, 'long'],
+        [900, 243, null, null],
         [3000, 870, null, 'fast'],
         [5000, null, 1450, 'fast'],
         [5000, null, null, null],
@@ -21,13 +21,13 @@ describe('classifyRun', () => {
             ).toBe(expected)
     )
 
-    it('treats a pace of exactly 5:00/km as long', () =>
+    it('treats a pace of exactly 5:00/km as chill', () =>
         expect(
             classifyRun(
                 { distanceM: 5000, movingTimeS: 1500, elapsedTimeS: null },
                 DEFAULT_RUN_TYPE_RULES
             )
-        ).toBe('long'))
+        ).toBe('chill'))
 
     it('returns null for a zero distance or a zero time', () => {
         expect(
@@ -43,6 +43,14 @@ describe('classifyRun', () => {
             )
         ).toBeNull()
     })
+
+    it('keeps a slow run over the long run threshold long', () =>
+        expect(
+            classifyRun(
+                { distanceM: 7010, movingTimeS: 2800, elapsedTimeS: null },
+                DEFAULT_RUN_TYPE_RULES
+            )
+        ).toBe('long'))
 
     it('uses custom rules', () =>
         expect(

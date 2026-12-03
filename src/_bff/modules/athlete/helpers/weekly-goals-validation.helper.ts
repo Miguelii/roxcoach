@@ -42,6 +42,10 @@ export const validateWeeklyGoals = (goals: WeeklyGoals): ValidationResult => {
             optionalInRange(goals.fastRunsPerWeek, LIMITS.runsPerWeekMin, LIMITS.runsPerWeekMax),
         ],
         [
+            'chillRunsPerWeek',
+            optionalInRange(goals.chillRunsPerWeek, LIMITS.runsPerWeekMin, LIMITS.runsPerWeekMax),
+        ],
+        [
             'strengthSessionsPerWeek',
             optionalInRange(
                 goals.strengthSessionsPerWeek,

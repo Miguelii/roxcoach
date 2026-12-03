@@ -11,7 +11,7 @@ type Props = {
     mode: DashboardMode
 }
 
-type GoalId = 'distance' | 'ride' | 'long' | 'fast' | 'strength'
+type GoalId = 'distance' | 'ride' | 'long' | 'fast' | 'chill' | 'strength'
 
 type GoalProgress = NonNullable<WeeklyGoalProgress['distanceM']>
 
@@ -121,7 +121,7 @@ const distanceRow = (id: GoalId, label: string, progress: GoalProgress): GoalRow
 
 /** What is left of this week's goals for the current mode, or a link to set them. */
 export function WeeklyGoalsCardView({ progress, mode }: Props) {
-    const { distanceM, rideDistanceM, longRuns, fastRuns, strengthSessions } = progress
+    const { distanceM, rideDistanceM, longRuns, fastRuns, chillRuns, strengthSessions } = progress
     const rows: GoalRowProps[] = []
 
     if (mode === 'run' && distanceM)
@@ -148,6 +148,15 @@ export function WeeklyGoalsCardView({ progress, mode }: Props) {
                 remaining:
                     fastRuns.remaining === 0 ? 'Done' : stillNeed(fastRuns.remaining, 'fast'),
                 met: fastRuns.remaining === 0,
+            })
+        if (chillRuns)
+            rows.push({
+                id: 'chill',
+                label: 'Chill runs',
+                value: `${chillRuns.done} / ${chillRuns.goal}`,
+                remaining:
+                    chillRuns.remaining === 0 ? 'Done' : stillNeed(chillRuns.remaining, 'chill'),
+                met: chillRuns.remaining === 0,
             })
     }
     if (mode !== 'run' && strengthSessions) {

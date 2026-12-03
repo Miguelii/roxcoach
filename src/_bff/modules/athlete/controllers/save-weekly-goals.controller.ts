@@ -16,6 +16,7 @@ const SAVE_WEEKLY_GOALS_INPUT = z.object({
     ).nullable(),
     longRunsPerWeek: int(LIMITS.runsPerWeekMin, LIMITS.runsPerWeekMax).nullable(),
     fastRunsPerWeek: int(LIMITS.runsPerWeekMin, LIMITS.runsPerWeekMax).nullable(),
+    chillRunsPerWeek: int(LIMITS.runsPerWeekMin, LIMITS.runsPerWeekMax).nullable(),
     strengthSessionsPerWeek: int(
         LIMITS.strengthSessionsPerWeekMin,
         LIMITS.strengthSessionsPerWeekMax

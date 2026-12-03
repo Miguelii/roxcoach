@@ -518,7 +518,7 @@ states are specified in [lyfta.md](lyfta.md) and [zepp.md](zepp.md).
   `/login`; a failure keeps the dialog open with one fixed message.
 - **Goals** (`GoalsForm`, hook `use-goals-form`): see
   [2026-11-27-weekly-goals-design.md](../initiatives/2026-11-27-weekly-goals/tech-spec.md), "Settings: Goals tab" (now its own `/goals` page).
-  Weekly goals (running km, long runs, fast runs, strength sessions; empty means no goal) and run
+  Weekly goals (running km, long runs, fast runs, chill runs, strength sessions; empty means no goal) and run
   type rules (short run under km, long run over km, fast pace `m:ss`) with a live summary of the
   rule. Save toasts "Goals saved" or "Goals saved. N runs reclassified.".
 

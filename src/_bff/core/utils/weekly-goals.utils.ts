@@ -14,6 +14,7 @@ export type WeeklyGoalProgress = {
     rideDistanceM: GoalProgress | null
     longRuns: GoalProgress | null
     fastRuns: GoalProgress | null
+    chillRuns: GoalProgress | null
     strengthSessions: GoalProgress | null
 }
 
@@ -40,6 +41,7 @@ export const computeWeeklyGoalProgress = ({
     let rideDistanceM = 0
     let longRuns = 0
     let fastRuns = 0
+    let chillRuns = 0
     let strengthSessions = 0
 
     for (const item of items) {
@@ -51,6 +53,7 @@ export const computeWeeklyGoalProgress = ({
         distanceM += activity.distanceM ?? 0
         if (activity.runType === 'long') longRuns += 1
         if (activity.runType === 'fast') fastRuns += 1
+        if (activity.runType === 'chill') chillRuns += 1
     }
 
     return {
@@ -59,6 +62,7 @@ export const computeWeeklyGoalProgress = ({
         rideDistanceM: progressOf(goals.weeklyRideDistanceM, rideDistanceM),
         longRuns: progressOf(goals.longRunsPerWeek, longRuns),
         fastRuns: progressOf(goals.fastRunsPerWeek, fastRuns),
+        chillRuns: progressOf(goals.chillRunsPerWeek, chillRuns),
         strengthSessions: progressOf(goals.strengthSessionsPerWeek, strengthSessions),
     }
 }
@@ -72,7 +76,7 @@ export const describeRunTypeRules = ({
     const longKm = formatKmNumber(longRunMinM, 2)
     return (
         `Runs over ${longKm} km are always long. ` +
-        `From ${shortKm} to ${longKm} km, a run faster than ${formatClock(fastPaceSPerKm)}/km is fast, otherwise long. ` +
+        `From ${shortKm} to ${longKm} km, a run faster than ${formatClock(fastPaceSPerKm)}/km is fast, otherwise chill. ` +
         `Runs under ${shortKm} km get no type.`
     )
 }

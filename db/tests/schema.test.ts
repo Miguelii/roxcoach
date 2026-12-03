@@ -1,6 +1,7 @@
 // @vitest-environment node
 /* oxlint-disable unicorn/consistent-function-scoping -- test helpers stay next to the cases that use them */
 /* oxlint-disable max-lines -- one suite per module, one case per behavior */
+import { readFile } from 'node:fs/promises'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import {
     countRows,
@@ -117,6 +118,9 @@ describe('schema layout', () => {
             '0029_ride_category.sql',
             '0030_ironman_dashboard.sql',
             '0031_multisport_race_types.sql',
+            '0032_chill_run_type.sql',
+            '0033_classify_chill_runs.sql',
+            '0034_chill_runs_goal.sql',
         ])
     })
 
@@ -784,6 +788,20 @@ describe('weekly goals', () => {
         )
     })
 
+    it('weekly_goals: chill_runs_per_week accepts null and 1..7 only', async () => {
+        const userId = await createUser(testDb)
+        const other = await createUser(testDb)
+
+        await expect(insertGoals(userId, ', chill_runs_per_week', ', 0')).rejects.toThrow(
+            CHECK_ERROR
+        )
+        await expect(insertGoals(userId, ', chill_runs_per_week', ', 8')).rejects.toThrow(
+            CHECK_ERROR
+        )
+        await expect(insertGoals(userId, ', chill_runs_per_week', ', 7')).resolves.toBeUndefined()
+        await expect(insertGoals(other, ', chill_runs_per_week', ', null')).resolves.toBeUndefined()
+    })
+
     it('weekly_goals: weekly_ride_distance_m accepts null and 1000..1000000 only', async () => {
         const userId = await createUser(testDb)
         const other = await createUser(testDb)
@@ -820,12 +838,12 @@ describe('weekly goals', () => {
     })
 
     it.each([
-        [5100, 1708, null, 'long'],
-        [5000, 1500, null, 'long'],
+        [5100, 1708, null, 'chill'],
+        [5000, 1500, null, 'chill'],
         [5000, 1450, null, 'fast'],
         [6000, 1770, null, 'fast'],
-        [6010, 1500, null, 'long'],
-        [2500, 675, null, null],
+        [7010, 2100, null, 'long'],
+        [900, 243, null, null],
         [3000, 870, null, 'fast'],
         [5000, null, 1450, 'fast'],
         [5000, null, null, null],
@@ -842,6 +860,76 @@ describe('weekly goals', () => {
             expect(result.rows[0].run_type).toBe(expected)
         }
     )
+
+    it('0033 classifies every run typed by the rules again, with the new default rules', async () => {
+        await testDb.asSuperuser()
+        const migration = await readFile(
+            new URL('../migrations/0033_classify_chill_runs.sql', import.meta.url),
+            'utf8'
+        )
+        const backfill = /update roxcoach\.activities[\s\S]+?;/u.exec(migration)?.[0] ?? ''
+        const withRules = await createUser(testDb)
+        const withoutRules = await createUser(testDb)
+        await testDb.db.query(
+            `insert into roxcoach.weekly_goals (user_id, short_run_max_m, long_run_min_m)
+             values ($1, 2000, 8000)`,
+            [withRules]
+        )
+        const insertRun = async (
+            userId: string,
+            name: string,
+            distanceM: number,
+            runType: string | null,
+            { secondsPerKm = 330, manual = false } = {}
+        ) => {
+            await testDb.db.query(
+                `insert into roxcoach.activities
+                    (user_id, source, category, name, started_at, local_date, distance_m,
+                     moving_time_s, run_type, run_type_manual)
+                 values ($1, 'manual', 'run', $2, now(), current_date, $3, $3::numeric * $4::numeric / 1000.0, $5, $6)`,
+                [userId, name, distanceM, secondsPerKm, runType, manual]
+            )
+        }
+        await insertRun(withRules, 'own range', 7500, 'long')
+        await insertRun(withRules, 'own long', 8500, 'long')
+        await insertRun(withRules, 'own short', 1500, 'long')
+        await insertRun(withRules, 'by hand', 5000, 'long', { manual: true })
+        await insertRun(withoutRules, 'default range', 6500, 'long')
+        await insertRun(withoutRules, 'default long', 7500, 'long')
+        await insertRun(withoutRules, 'default short', 2500, null)
+        await insertRun(withoutRules, 'default fast', 5000, 'long', { secondsPerKm: 280 })
+
+        await testDb.db.exec(backfill)
+        const result = await testDb.db.query<{ name: string; run_type: string | null }>(
+            `select name, run_type from roxcoach.activities
+             where user_id in ($1, $2) order by name`,
+            [withRules, withoutRules]
+        )
+
+        expect(backfill).toContain('set run_type = c.next_type')
+        expect(result.rows).toEqual([
+            { name: 'by hand', run_type: 'long' },
+            { name: 'default fast', run_type: 'fast' },
+            { name: 'default long', run_type: 'long' },
+            { name: 'default range', run_type: 'chill' },
+            { name: 'default short', run_type: 'chill' },
+            { name: 'own long', run_type: 'long' },
+            { name: 'own range', run_type: 'chill' },
+            { name: 'own short', run_type: null },
+        ])
+    })
+
+    it('0033 sets the new default run type rules on weekly_goals', async () => {
+        await testDb.asSuperuser()
+        const userId = await createUser(testDb)
+        const result = await testDb.db.query<{ short_run_max_m: number; long_run_min_m: number }>(
+            `insert into roxcoach.weekly_goals (user_id) values ($1)
+             returning short_run_max_m, long_run_min_m`,
+            [userId]
+        )
+
+        expect(result.rows[0]).toEqual({ short_run_max_m: 1000, long_run_min_m: 7000 })
+    })
 })
 
 describe('shared logs table', () => {

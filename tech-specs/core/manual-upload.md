@@ -66,7 +66,7 @@ maps and charts (see [2026-12-01-run-route-map-design.md](../initiatives/2026-12
 [2026-12-01-ride-activity-design.md](../initiatives/2026-12-01-ride-activity/tech-spec.md)). Other categories store `null`.
 Anything else a later feature needs is re-parsed from the stored file.
 
-An uploaded `run` gets `activities.run_type` (long, fast or null) from `classifyRun` with the athlete's
+An uploaded `run` gets `activities.run_type` (long, fast, chill or null) from `classifyRun` with the athlete's
 rules, loaded with the timezone; an upload labelled as Hyrox gets no type (see
 [2026-11-27-weekly-goals-design.md](../initiatives/2026-11-27-weekly-goals/tech-spec.md)).
 

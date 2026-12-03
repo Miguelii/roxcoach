@@ -33,7 +33,7 @@ export type Database = {
                     lyfta_total_volume_kg_reps: number | null
                     hr_histogram: Json | null
                     pace_histogram: Json | null
-                    run_type: 'long' | 'fast' | null
+                    run_type: 'long' | 'fast' | 'chill' | null
                     run_type_manual: boolean
                     hr_series: Json | null
                     track: Json | null
@@ -65,7 +65,7 @@ export type Database = {
                     lyfta_total_volume_kg_reps?: number | null
                     hr_histogram?: Json | null
                     pace_histogram?: Json | null
-                    run_type?: 'long' | 'fast' | null
+                    run_type?: 'long' | 'fast' | 'chill' | null
                     run_type_manual?: boolean
                     hr_series?: Json | null
                     track?: Json | null
@@ -97,7 +97,7 @@ export type Database = {
                     lyfta_total_volume_kg_reps?: number | null
                     hr_histogram?: Json | null
                     pace_histogram?: Json | null
-                    run_type?: 'long' | 'fast' | null
+                    run_type?: 'long' | 'fast' | 'chill' | null
                     run_type_manual?: boolean
                     hr_series?: Json | null
                     track?: Json | null
@@ -559,6 +559,7 @@ export type Database = {
                     created_at: string
                     updated_at: string
                     weekly_ride_distance_m: number | null
+                    chill_runs_per_week: number | null
                 }
                 Insert: {
                     user_id?: string
@@ -572,6 +573,7 @@ export type Database = {
                     created_at?: string
                     updated_at?: string
                     weekly_ride_distance_m?: number | null
+                    chill_runs_per_week?: number | null
                 }
                 Update: {
                     user_id?: string
@@ -585,6 +587,7 @@ export type Database = {
                     created_at?: string
                     updated_at?: string
                     weekly_ride_distance_m?: number | null
+                    chill_runs_per_week?: number | null
                 }
             }
             zepp_connections: {
@@ -644,7 +647,7 @@ export type Database = {
             race_priority: 'A' | 'B' | 'C'
             race_status: 'upcoming' | 'completed' | 'cancelled'
             race_type: 'hyrox' | 'running' | 'other' | 'triathlon' | 'duathlon' | 'ironman'
-            run_type: 'long' | 'fast'
+            run_type: 'long' | 'fast' | 'chill'
             sync_status: 'idle' | 'running' | 'succeeded' | 'failed'
         }
     }

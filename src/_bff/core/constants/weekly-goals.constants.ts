@@ -5,15 +5,16 @@ export type WeeklyGoals = {
     weeklyRideDistanceM: number | null
     longRunsPerWeek: number | null
     fastRunsPerWeek: number | null
+    chillRunsPerWeek: number | null
     strengthSessionsPerWeek: number | null
     runTypeRules: RunTypeRules
 }
 
-export const RUN_TYPES = ['long', 'fast'] as const
+export const RUN_TYPES = ['long', 'fast', 'chill'] as const
 
 export const DEFAULT_RUN_TYPE_RULES: RunTypeRules = {
-    shortRunMaxM: 3000,
-    longRunMinM: 6000,
+    shortRunMaxM: 1000,
+    longRunMinM: 7000,
     fastPaceSPerKm: 300,
 }
 
@@ -22,11 +23,12 @@ export const DEFAULT_WEEKLY_GOALS: WeeklyGoals = {
     weeklyRideDistanceM: null,
     longRunsPerWeek: null,
     fastRunsPerWeek: null,
+    chillRunsPerWeek: null,
     strengthSessionsPerWeek: null,
     runTypeRules: DEFAULT_RUN_TYPE_RULES,
 }
 
-// Mirrors the checks on roxcoach.weekly_goals (migrations 0025 and 0030).
+// Mirrors the checks on roxcoach.weekly_goals (migrations 0025, 0030 and 0034).
 export const WEEKLY_GOAL_LIMITS = {
     runTypeDistanceMaxM: 100000,
     fastPaceMinSPerKm: 120,

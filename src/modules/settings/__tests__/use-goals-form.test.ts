@@ -14,6 +14,7 @@ const RAW: GoalsFormValues = {
     weeklyRideKm: '120',
     longRunsPerWeek: '1',
     fastRunsPerWeek: '2',
+    chillRunsPerWeek: '2',
     strengthSessionsPerWeek: '3',
     shortRunMaxKm: '3',
     longRunMinKm: '6',
@@ -29,6 +30,7 @@ describe('parseGoalsValues', () => {
                 weeklyRideDistanceM: 120000,
                 longRunsPerWeek: 1,
                 fastRunsPerWeek: 2,
+                chillRunsPerWeek: 2,
                 strengthSessionsPerWeek: 3,
                 runTypeRules: { shortRunMaxM: 3000, longRunMinM: 6000, fastPaceSPerKm: 285 },
             },
@@ -42,6 +44,7 @@ describe('parseGoalsValues', () => {
             weeklyRideKm: '',
             longRunsPerWeek: '',
             fastRunsPerWeek: '',
+            chillRunsPerWeek: '',
             strengthSessionsPerWeek: '',
         })
         expect(result.success && result.values).toMatchObject({
@@ -49,6 +52,7 @@ describe('parseGoalsValues', () => {
             weeklyRideDistanceM: null,
             longRunsPerWeek: null,
             fastRunsPerWeek: null,
+            chillRunsPerWeek: null,
             strengthSessionsPerWeek: null,
         })
     })
@@ -72,6 +76,7 @@ describe('parseGoalsValues', () => {
                 weeklyRideDistanceM: 80000,
                 longRunsPerWeek: null,
                 fastRunsPerWeek: null,
+                chillRunsPerWeek: null,
                 strengthSessionsPerWeek: null,
                 runTypeRules: DEFAULT_RUN_TYPE_RULES,
             }).weeklyRideKm
@@ -90,6 +95,7 @@ describe('parseGoalsValues', () => {
             weeklyRideDistanceM: 150000,
             longRunsPerWeek: null,
             fastRunsPerWeek: 1,
+            chillRunsPerWeek: 1,
             strengthSessionsPerWeek: 2,
             runTypeRules: DEFAULT_RUN_TYPE_RULES,
         }

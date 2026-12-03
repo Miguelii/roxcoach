@@ -173,6 +173,19 @@ const GOALS_WEEK: CoachContextInput = {
 }
 
 describe('buildCoachContext', () => {
+    it('adds a chill runs line when the chill runs goal is set', () => {
+        const text = buildCoachContext({
+            ...GOALS_WEEK,
+            goals: { ...GOALS_WEEK.goals, chillRunsPerWeek: 2 },
+            activities: [
+                ...GOALS_WEEK.activities,
+                activity({ id: 'w6', localDate: '2026-11-26', distanceM: 4000, runType: 'chill' }),
+            ],
+        })
+
+        expect(text).toContain('Fast runs: 1 of 1 done\nChill runs: 1 of 2 done\n')
+    })
+
     it('adds a riding distance line when the bike goal is set', () => {
         const text = buildCoachContext({
             ...GOALS_WEEK,

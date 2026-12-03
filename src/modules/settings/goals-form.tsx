@@ -60,6 +60,12 @@ const GOAL_FIELDS: FieldSpec[] = [
         inputMode: 'numeric',
     },
     {
+        name: 'chillRunsPerWeek',
+        label: 'Chill runs per week',
+        testId: 'goals-chill-runs',
+        inputMode: 'numeric',
+    },
+    {
         name: 'strengthSessionsPerWeek',
         label: 'Strength sessions per week',
         testId: 'goals-strength-sessions',

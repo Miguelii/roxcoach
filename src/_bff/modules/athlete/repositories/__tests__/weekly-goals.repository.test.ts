@@ -13,6 +13,7 @@ const ROW = {
     weekly_ride_distance_m: 120000,
     long_runs_per_week: 1,
     fast_runs_per_week: 2,
+    chill_runs_per_week: 2,
     strength_sessions_per_week: null,
     short_run_max_m: 3500,
     long_run_min_m: 8000,
@@ -24,6 +25,7 @@ const GOALS: WeeklyGoals = {
     weeklyRideDistanceM: 120000,
     longRunsPerWeek: 1,
     fastRunsPerWeek: 2,
+    chillRunsPerWeek: 2,
     strengthSessionsPerWeek: null,
     runTypeRules: { shortRunMaxM: 3500, longRunMinM: 8000, fastPaceSPerKm: 285 },
 }

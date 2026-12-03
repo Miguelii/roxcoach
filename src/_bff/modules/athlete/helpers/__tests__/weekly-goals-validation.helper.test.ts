@@ -11,6 +11,7 @@ const VALID: WeeklyGoals = {
     weeklyRideDistanceM: 120000,
     longRunsPerWeek: 1,
     fastRunsPerWeek: 2,
+    chillRunsPerWeek: 2,
     strengthSessionsPerWeek: 3,
     runTypeRules: { shortRunMaxM: 3000, longRunMinM: 6000, fastPaceSPerKm: 300 },
 }
@@ -43,6 +44,8 @@ describe('validateWeeklyGoals', () => {
         ['fastRunsPerWeek', { fastRunsPerWeek: 0 }, {}],
         ['fastRunsPerWeek', { fastRunsPerWeek: 8 }, {}],
         ['fastRunsPerWeek', { fastRunsPerWeek: 1.5 }, {}],
+        ['chillRunsPerWeek', { chillRunsPerWeek: 0 }, {}],
+        ['chillRunsPerWeek', { chillRunsPerWeek: 8 }, {}],
         ['strengthSessionsPerWeek', { strengthSessionsPerWeek: 0 }, {}],
         ['strengthSessionsPerWeek', { strengthSessionsPerWeek: 15 }, {}],
         ['shortRunMaxM', {}, { shortRunMaxM: 0 }],

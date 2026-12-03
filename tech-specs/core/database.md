@@ -91,7 +91,7 @@ make a second user work with no migration:
 | `race_type`         | `hyrox`, `running`, `other`, `triathlon`, `duathlon`, `ironman` (`0031`)                                            |
 | `race_priority`     | `A`, `B`, `C`                                                                                                       |
 | `race_status`       | `upcoming`, `completed`, `cancelled`                                                                                |
-| `run_type`          | `long`, `fast` (`0025`; null on an activity = no type)                                                              |
+| `run_type`          | `long`, `fast` (`0025`), `chill` (`0032`); null on an activity = no type                                            |
 | `hyrox_station`     | `ski_erg`, `sled_push`, `sled_pull`, `burpee_broad_jump`, `rowing`, `farmers_carry`, `sandbag_lunges`, `wall_balls` |
 
 ## Tables
@@ -165,7 +165,7 @@ Every workout, uploaded or entered by hand, or imported from Lyfta. Strava sync 
 | `pace_histogram`             | jsonb null          | `{"v":1,"bins":[[pace_s_per_km,time_s,distance_m]]}` (`0016`); null = not computed, empty bins = no usable distance or speed                               |
 | `hr_series`                  | jsonb null          | `{"v":1,"step_s":5,"points":[[offset_s,bpm]]}` (`0027`); null = not computed, empty points = no heart rate                                                 |
 | `track`                      | jsonb null          | `{"v":1,"step_s":5,"points":[[offset_s,distance_m,lat,lon,hr,speed_mps]]}` (`0028`), runs and rides; null = not computed, empty points = no usable samples |
-| `run_type`                   | `run_type` null     | `long` or `fast` (`0025`); null = no type                                                                                                                  |
+| `run_type`                   | `run_type` null     | `long`, `fast` or `chill`; null = no type                                                                                                                  |
 | `run_type_manual`            | boolean             | default false; true once the athlete picked a type, including none                                                                                         |
 
 Index on `(user_id, local_date)`.
@@ -175,10 +175,13 @@ default `NULLS DISTINCT` behavior allows any number of rows without a provider I
 Check `activities_run_type_category_check`: `category = 'run' or (run_type is null and run_type_manual = false)`.
 
 `roxcoach.classify_run_default(distance_m numeric, moving_time_s numeric, elapsed_time_s numeric) returns run_type`
-(`0025`, immutable, no client execute) is the default run rule, the SQL twin of
+(`0025`, replaced by `0033`, immutable, no client execute) is the default run rule, the SQL twin of
 `src/_bff/modules/training/helpers/classify-run.helper.ts`. Time is `coalesce(moving_time_s, elapsed_time_s)`. It returns
-null when distance or time is missing or not positive, or distance is under 3000 m; `long` above 6000 m; `fast` under
-300 s/km; otherwise `long`. `0025` used it to classify every existing, not deleted run.
+null when distance or time is missing or not positive, or distance is under 1000 m; `long` above 7000 m; `fast` under
+300 s/km; otherwise `chill` (`0025` had 3000 m, 6000 m and no `chill`). `0025` used it to classify
+every existing, not deleted run. `0033` classified again every live run typed by the rules, with the
+athlete's `weekly_goals` thresholds or the new defaults (1000 m, 7000 m, 300 s/km) without a row,
+as `reclassifyRuns` does. Runs typed by hand kept their type.
 
 ### `activity_laps`
 
@@ -256,9 +259,9 @@ for `authenticated` and `service_role`) takes one slot atomically. See [coach-ch
 ### `weekly_goals`
 
 One row per athlete (`0025`), missing row = no goals and default rules. `user_id` uuid primary key (default
-`auth.uid()`, cascade), `weekly_run_distance_m` int null (1000..500000), `weekly_ride_distance_m` int null (1000..1000000, `0030`), `long_runs_per_week` and `fast_runs_per_week`
-smallint null (1..7), `strength_sessions_per_week` smallint null (1..14), `short_run_max_m` int default 3000,
-`long_run_min_m` int default 6000 (check `short_run_max_m > 0 and short_run_max_m < long_run_min_m and long_run_min_m
+`auth.uid()`, cascade), `weekly_run_distance_m` int null (1000..500000), `weekly_ride_distance_m` int null (1000..1000000, `0030`), `long_runs_per_week`, `fast_runs_per_week` and
+`chill_runs_per_week` (`0034`) smallint null (1..7), `strength_sessions_per_week` smallint null (1..14), `short_run_max_m` int default 1000 (3000 before `0033`),
+`long_run_min_m` int default 7000 (6000 before `0033`) (check `short_run_max_m > 0 and short_run_max_m < long_run_min_m and long_run_min_m
 <= 100000`), `fast_pace_s_per_km` smallint default 300 (120..600), `created_at`, `updated_at` (`set_updated_at`
 trigger). RLS with the owner policy for `select`, `insert` and `update` and no `delete` policy (the row goes with the
 user). See [2026-11-27-weekly-goals-design.md](../initiatives/2026-11-27-weekly-goals/tech-spec.md).
@@ -447,6 +450,9 @@ gets a `DbTables` member.
 | `0029_ride_category.sql`                | Adds `ride` to `activity_category` (Zepp outdoor rides and cycling files)                                                                                                                                   |
 | `0030_ironman_dashboard.sql`            | `ironman` dashboard mode, `weekly_goals.weekly_ride_distance_m`                                                                                                                                             |
 | `0031_multisport_race_types.sql`        | Adds `triathlon`, `duathlon` and `ironman` to `race_type`                                                                                                                                                   |
+| `0032_chill_run_type.sql`               | Adds `chill` to `run_type`                                                                                                                                                                                  |
+| `0033_classify_chill_runs.sql`          | Default rules 1000 m and 7000 m; `classify_run_default()` returns `chill` for a slow run in the middle range; every rule-typed run is classified again                                                      |
+| `0034_chill_runs_goal.sql`              | `weekly_goals.chill_runs_per_week` (1..7, null = no goal)                                                                                                                                                   |
 
 Before applying `0024`, build the shared-table index by hand, alone and outside a transaction: `create index concurrently if not exists logs_user_id_idx on public.logs (user_id) where user_id is not null;`.
 

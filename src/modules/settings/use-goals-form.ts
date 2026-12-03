@@ -9,6 +9,7 @@ export type GoalsFormValues = {
     weeklyRideKm: string
     longRunsPerWeek: string
     fastRunsPerWeek: string
+    chillRunsPerWeek: string
     strengthSessionsPerWeek: string
     shortRunMaxKm: string
     longRunMinKm: string
@@ -24,6 +25,7 @@ const FIELDS = [
     'weeklyRideKm',
     'longRunsPerWeek',
     'fastRunsPerWeek',
+    'chillRunsPerWeek',
     'strengthSessionsPerWeek',
     'shortRunMaxKm',
     'longRunMinKm',
@@ -73,6 +75,7 @@ const goalsSchema = z
         weeklyRideKm: optionalKm(L.weeklyRideDistanceMinM, L.weeklyRideDistanceMaxM),
         longRunsPerWeek: optionalCount(L.runsPerWeekMin, L.runsPerWeekMax),
         fastRunsPerWeek: optionalCount(L.runsPerWeekMin, L.runsPerWeekMax),
+        chillRunsPerWeek: optionalCount(L.runsPerWeekMin, L.runsPerWeekMax),
         strengthSessionsPerWeek: optionalCount(
             L.strengthSessionsPerWeekMin,
             L.strengthSessionsPerWeekMax
@@ -116,6 +119,7 @@ export const parseGoalsValues = (raw: GoalsFormValues): ParseResult => {
                 weeklyRideDistanceM: data.weeklyRideKm,
                 longRunsPerWeek: data.longRunsPerWeek,
                 fastRunsPerWeek: data.fastRunsPerWeek,
+                chillRunsPerWeek: data.chillRunsPerWeek,
                 strengthSessionsPerWeek: data.strengthSessionsPerWeek,
                 runTypeRules: {
                     shortRunMaxM: data.shortRunMaxKm,
@@ -142,6 +146,7 @@ export const toGoalsFormValues = (goals: WeeklyGoals): GoalsFormValues => ({
     weeklyRideKm: metersToKm(goals.weeklyRideDistanceM),
     longRunsPerWeek: toText(goals.longRunsPerWeek),
     fastRunsPerWeek: toText(goals.fastRunsPerWeek),
+    chillRunsPerWeek: toText(goals.chillRunsPerWeek),
     strengthSessionsPerWeek: toText(goals.strengthSessionsPerWeek),
     shortRunMaxKm: metersToKm(goals.runTypeRules.shortRunMaxM),
     longRunMinKm: metersToKm(goals.runTypeRules.longRunMinM),

@@ -25,6 +25,7 @@ describe('setRunType', () => {
     it.each([
         ['long', 'long', true],
         ['fast', 'fast', true],
+        ['chill', 'chill', true],
         ['none', null, true],
     ] as const)('stores %s as manual', async (input, runType, manual) => {
         const { db, deps } = setup([ok([{ id: ID }])])

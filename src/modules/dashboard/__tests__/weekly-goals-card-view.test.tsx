@@ -12,6 +12,7 @@ const progressOf = (overrides: Partial<WeeklyGoalProgress> = {}): WeeklyGoalProg
     rideDistanceM: null,
     longRuns: null,
     fastRuns: null,
+    chillRuns: null,
     strengthSessions: null,
     ...overrides,
 })
@@ -23,6 +24,7 @@ describe('WeeklyGoalsCardView', () => {
             rideDistanceM: { goal: 120_000, done: 42_000, remaining: 78_000 },
             longRuns: { goal: 1, done: 0, remaining: 1 },
             fastRuns: { goal: 1, done: 0, remaining: 1 },
+            chillRuns: { goal: 2, done: 1, remaining: 1 },
             strengthSessions: { goal: 2, done: 1, remaining: 1 },
         })
 
@@ -40,6 +42,11 @@ describe('WeeklyGoalsCardView', () => {
                 'You still need a long run'
             )
             expect(screen.getByTestId('weekly-goal-fast-value')).toHaveTextContent('0 / 1')
+            expect(screen.getByTestId('weekly-goal-chill')).toHaveTextContent('Chill runs')
+            expect(screen.getByTestId('weekly-goal-chill-value')).toHaveTextContent('1 / 2')
+            expect(screen.getByTestId('weekly-goal-chill-remaining')).toHaveTextContent(
+                'You still need a chill run'
+            )
         })
 
         it('shows long and fast runs when they are the only goals set', () => {
@@ -49,6 +56,7 @@ describe('WeeklyGoalsCardView', () => {
                     progress={progressOf({
                         longRuns: { goal: 1, done: 0, remaining: 1 },
                         fastRuns: { goal: 1, done: 0, remaining: 1 },
+                        chillRuns: null,
                     })}
                 />
             )
@@ -58,10 +66,10 @@ describe('WeeklyGoalsCardView', () => {
             expect(screen.getByTestId('weekly-goal-fast')).toBeInTheDocument()
         })
 
-        it('orders run distance, bike distance, long runs, fast runs, then strength', () => {
+        it('orders run distance, bike distance, long, fast and chill runs, then strength', () => {
             render(<WeeklyGoalsCardView mode="ironman" progress={progress} />)
 
-            const ids = ['distance', 'ride', 'long', 'fast', 'strength'].map((id) =>
+            const ids = ['distance', 'ride', 'long', 'fast', 'chill', 'strength'].map((id) =>
                 screen.getByTestId(`weekly-goal-${id}`)
             )
             for (const [index, row] of ids.slice(1).entries())
@@ -94,6 +102,7 @@ describe('WeeklyGoalsCardView', () => {
                     distanceM: { goal: 30_000, done: 13_400, remaining: 16_600 },
                     longRuns: { goal: 1, done: 0, remaining: 1 },
                     fastRuns: { goal: 2, done: 1, remaining: 1 },
+                    chillRuns: null,
                     strengthSessions: { goal: 3, done: 0, remaining: 3 },
                 })}
             />

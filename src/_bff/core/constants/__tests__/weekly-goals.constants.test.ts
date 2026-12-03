@@ -6,7 +6,11 @@ import {
     WEEKLY_GOAL_LIMITS,
 } from '@/_bff/core/constants/weekly-goals.constants'
 
-const DB_RUN_TYPES: ReadonlyArray<Database['roxcoach']['Enums']['run_type']> = ['long', 'fast']
+const DB_RUN_TYPES: ReadonlyArray<Database['roxcoach']['Enums']['run_type']> = [
+    'long',
+    'fast',
+    'chill',
+]
 
 describe('weekly goals constants', () => {
     it('lists the run types of the database enum', () => expect(RUN_TYPES).toEqual(DB_RUN_TYPES))

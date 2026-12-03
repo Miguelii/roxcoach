@@ -1,11 +1,12 @@
 import { Match } from 'effect'
 import { z } from 'zod'
+import { RUN_TYPES } from '@/_bff/core/constants/weekly-goals.constants'
 import { protectedProcedure } from '@/_bff/trpc/server'
 import { runEffect } from '@/_bff/trpc/utils'
 import { setRunType } from '@/_bff/modules/training/services/set-run-type.service'
 
 export const SET_RUN_TYPE_PROTECTED_CONTROLLER = protectedProcedure
-    .input(z.object({ activityId: z.uuid(), runType: z.enum(['long', 'fast', 'none', 'auto']) }))
+    .input(z.object({ activityId: z.uuid(), runType: z.enum([...RUN_TYPES, 'none', 'auto']) }))
     .mutation(({ ctx, input }) =>
         runEffect(setRunType(ctx.user, input), 'setRunType', (error) =>
             Match.value(error).pipe(

@@ -63,18 +63,25 @@ describe('computeWeeklyGoalProgress', () => {
             activity('2026-11-22', 'run', 10000, 'long'),
             activity('2026-11-23', 'run', 5000, 'fast'),
             activity('2026-11-25', 'run', 8400, 'long'),
+            activity('2026-11-26', 'run', 4000, 'chill'),
             activity('2026-11-24', 'hyrox', 8000),
             activity('2026-11-30', 'run', 5000),
         ]
         const progress = computeWeeklyGoalProgress({
-            goals: goals({ weeklyRunDistanceM: 30000, longRunsPerWeek: 1, fastRunsPerWeek: 1 }),
+            goals: goals({
+                weeklyRunDistanceM: 30000,
+                longRunsPerWeek: 1,
+                fastRunsPerWeek: 1,
+                chillRunsPerWeek: 2,
+            }),
             items,
             today: TODAY,
         })
 
-        expect(progress.distanceM).toEqual({ goal: 30000, done: 13400, remaining: 16600 })
+        expect(progress.distanceM).toEqual({ goal: 30000, done: 17400, remaining: 12600 })
         expect(progress.longRuns).toEqual({ goal: 1, done: 1, remaining: 0 })
         expect(progress.fastRuns).toEqual({ goal: 1, done: 1, remaining: 0 })
+        expect(progress.chillRuns).toEqual({ goal: 2, done: 1, remaining: 1 })
     })
 
     it('counts strength sessions', () => {
@@ -106,6 +113,7 @@ describe('computeWeeklyGoalProgress', () => {
             rideDistanceM: null,
             longRuns: null,
             fastRuns: null,
+            chillRuns: null,
             strengthSessions: null,
         })
     })
@@ -130,13 +138,13 @@ describe('computeWeeklyGoalProgress', () => {
 describe('describeRunTypeRules', () => {
     it('describes the default rules', () =>
         expect(describeRunTypeRules(DEFAULT_RUN_TYPE_RULES)).toBe(
-            'Runs over 6 km are always long. From 3 to 6 km, a run faster than 5:00/km is fast, otherwise long. Runs under 3 km get no type.'
+            'Runs over 7 km are always long. From 1 to 7 km, a run faster than 5:00/km is fast, otherwise chill. Runs under 1 km get no type.'
         ))
 
     it('describes decimal thresholds', () =>
         expect(
             describeRunTypeRules({ shortRunMaxM: 3500, longRunMinM: 6500, fastPaceSPerKm: 285 })
         ).toBe(
-            'Runs over 6.5 km are always long. From 3.5 to 6.5 km, a run faster than 4:45/km is fast, otherwise long. Runs under 3.5 km get no type.'
+            'Runs over 6.5 km are always long. From 3.5 to 6.5 km, a run faster than 4:45/km is fast, otherwise chill. Runs under 3.5 km get no type.'
         ))
 })

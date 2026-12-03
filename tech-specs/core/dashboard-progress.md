@@ -316,7 +316,7 @@ load ratio it showed; the readiness card keeps its own Load row). See
 [2026-12-01-ironman-dashboard-design.md](../initiatives/2026-12-01-ironman-dashboard/tech-spec.md).
 
 Right under it, `WeeklyGoalsCard` shows what is left of this week's goals for the mode (distance,
-long and fast runs in running mode, strength sessions in strength mode), or a link to
+long, fast and chill runs in running and ironman mode, strength sessions in strength mode), or a link to
 `/goals` when the mode has no goal. It reads `athlete.getWeeklyGoals` and the same
 `training.getCalendar` query as the week strip (same key, no second request). Details in
 `tech-specs/initiatives/2026-11-27-weekly-goals/tech-spec.md`.

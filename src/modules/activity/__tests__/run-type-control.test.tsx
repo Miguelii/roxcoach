@@ -18,12 +18,15 @@ const renderControl = (props: Partial<Parameters<typeof RunTypeControl>[0]> = {}
 }
 
 describe('RunTypeControl', () => {
-    it('shows the current type (Long run, Fast run, None)', () => {
+    it('shows the current type (Long run, Fast run, Chill run)', () => {
         renderControl({ runType: 'long' })
         expect(screen.getByTestId('run-type-select')).toHaveTextContent('Long run')
         cleanup()
         renderControl({ runType: 'fast' })
         expect(screen.getByTestId('run-type-select')).toHaveTextContent('Fast run')
+        cleanup()
+        renderControl({ runType: 'chill' })
+        expect(screen.getByTestId('run-type-select')).toHaveTextContent('Chill run')
     })
 
     it('shows None when the run has no type', () => {
@@ -55,6 +58,17 @@ describe('RunTypeControl', () => {
         fireEvent.mouseUp(option)
         fireEvent.click(option)
         await waitFor(() => expect(onChange).toHaveBeenCalledWith('none'))
+    })
+
+    it('calls onChange with chill when Chill run is picked', async () => {
+        const onChange = renderControl()
+        fireEvent.click(screen.getByTestId('run-type-select'))
+        const option = await screen.findByTestId('run-type-option-chill')
+        expect(option).toHaveTextContent('Chill run')
+        fireEvent.pointerDown(option, { pointerType: 'mouse' })
+        fireEvent.mouseUp(option)
+        fireEvent.click(option)
+        await waitFor(() => expect(onChange).toHaveBeenCalledWith('chill'))
     })
 
     it('disables the controls while pending', () => {

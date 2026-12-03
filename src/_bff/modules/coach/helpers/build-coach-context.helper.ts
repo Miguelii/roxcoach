@@ -117,6 +117,7 @@ const weeklyGoalsSection = ({ goals, activities, today }: CoachContextInput): Se
         ...distanceLine('Riding distance', progress.rideDistanceM),
         ...countLine('Long runs', progress.longRuns),
         ...countLine('Fast runs', progress.fastRuns),
+        ...countLine('Chill runs', progress.chillRuns),
         ...countLine('Strength sessions', progress.strengthSessions),
     ]
 
