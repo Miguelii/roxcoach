@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { LYFTA_EXPECTED_VALUES, LYFTA_WEIGHT_UNITS } from '@/_bff/modules/lyfta/constants'
+import { LYFTA_EXPECTED_VALUES } from '@/_bff/modules/lyfta/constants'
 import type {
     LyftaCompletedSet,
     LyftaExercise,
@@ -9,12 +9,7 @@ import type {
     LyftaWorkoutPage,
     ParseResult,
 } from '@/_bff/modules/lyfta/types'
-import {
-    describeReceived,
-    fieldName,
-    issueAt,
-    uniqueByPath,
-} from '@/_bff/modules/lyfta/utils/parse-issues.utils'
+import { fieldName, issueAt, uniqueByPath } from '@/_bff/modules/lyfta/utils/parse-issues.utils'
 import { parseSetRecords } from '@/_bff/modules/lyfta/utils/set-records.utils'
 
 type RawExercise = z.output<typeof rawExerciseSchema>
@@ -153,18 +148,6 @@ const rawPageSchema = z.object({
     workouts: z.array(rawWorkoutSchema),
 })
 
-function missingWeightUnitIssue(
-    input: LyftaJsonValue,
-    workoutIndex: number,
-    reason: string
-): LyftaParseIssue {
-    return issueAt(
-        input,
-        ['workouts', workoutIndex, 'weight_unit'],
-        `${LYFTA_WEIGHT_UNITS}, required because ${reason}`
-    )
-}
-
 // An issue on an array element or on the whole body (no field name) means it was not an object.
 function expectedForSchemaIssue(path: readonly PropertyKey[], zodMessage: string): string {
     const field = fieldName(path)
@@ -177,7 +160,7 @@ function parseCompletedSets(
     exercise: RawExercise,
     workoutIndex: number,
     exerciseIndex: number,
-    weightUnit: WeightUnit | null | undefined,
+    weightUnit: WeightUnit,
     issues: LyftaParseIssue[]
 ): LyftaCompletedSet[] {
     const result: LyftaCompletedSet[] = []
@@ -206,15 +189,7 @@ function parseCompletedSets(
             issues.push(issueAt(input, [...setPath, 'rir'], LYFTA_EXPECTED_VALUES.rir))
         if (!reps.success || !weight.success || !rir.success) continue
 
-        let loadKg: number | null = null
-        if (weight.data !== null) {
-            if (weightUnit === null || weightUnit === undefined) {
-                const reason = `exercises.${exerciseIndex}.sets.${setIndex}.weight is ${describeReceived(set.weight)}`
-                issues.push(missingWeightUnitIssue(input, workoutIndex, reason))
-                continue
-            }
-            loadKg = toKilograms(weight.data, weightUnit)
-        }
+        const loadKg = weight.data === null ? null : toKilograms(weight.data, weightUnit)
 
         const records = parseSetRecords(set)
         result.push({
@@ -237,7 +212,9 @@ function parseWorkout(
 ): LyftaWorkout {
     const bodyWeight = optionalWeightSchema.safeParse(raw.body_weight)
     const totalVolume = optionalWeightSchema.safeParse(raw.total_volume)
-    const weightUnit = raw.weight_unit ?? undefined
+    // Lyfta leaves weight_unit null on some workouts of accounts that log in kg (observed: one null
+    // among "kg" workouts of the same account, with kg-sized loads), so a missing unit is read as kg.
+    const weightUnit = raw.weight_unit ?? 'kg'
     if (!bodyWeight.success) {
         issues.push(
             issueAt(input, ['workouts', index, 'body_weight'], LYFTA_EXPECTED_VALUES.body_weight)
@@ -247,16 +224,6 @@ function parseWorkout(
         issues.push(
             issueAt(input, ['workouts', index, 'total_volume'], LYFTA_EXPECTED_VALUES.total_volume)
         )
-    }
-
-    if (weightUnit === undefined) {
-        if (bodyWeight.success && bodyWeight.data !== null) {
-            const reason = `body_weight is ${describeReceived(raw.body_weight)}`
-            issues.push(missingWeightUnitIssue(input, index, reason))
-        } else if (totalVolume.success && totalVolume.data !== null) {
-            const reason = `total_volume is ${describeReceived(raw.total_volume)}`
-            issues.push(missingWeightUnitIssue(input, index, reason))
-        }
     }
 
     const exercises: LyftaExercise[] = raw.exercises.map((exercise, exerciseIndex) => ({
@@ -272,11 +239,11 @@ function parseWorkout(
         startedAt: new Date(raw.workout_perform_date).toISOString(),
         durationSeconds: parseWorkoutDuration(raw.workout_duration),
         bodyWeightKg:
-            bodyWeight.success && bodyWeight.data !== null && weightUnit !== undefined
+            bodyWeight.success && bodyWeight.data !== null
                 ? toKilograms(bodyWeight.data, weightUnit)
                 : null,
         totalVolumeKgReps:
-            totalVolume.success && totalVolume.data !== null && weightUnit !== undefined
+            totalVolume.success && totalVolume.data !== null
                 ? toKilograms(totalVolume.data, weightUnit)
                 : null,
         exercises,

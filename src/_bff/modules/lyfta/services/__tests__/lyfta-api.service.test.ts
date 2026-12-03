@@ -113,7 +113,7 @@ describe('fetchLyftaWorkoutPage', () => {
 
         expect(failureTag(exit)).toBe('LyftaResponseError')
         expect(JSON.stringify(exit)).toContain(
-            'Lyfta response failed validation: workouts.0.weight_unit (workout 37742077 on \\"2026-11-20 19:14:52\\") received \\"kgs\\", expected \\"kg\\", \\"lb\\" or \\"lbs\\" (any case), or null when the workout has no weights'
+            'Lyfta response failed validation: workouts.0.weight_unit (workout 37742077 on \\"2026-11-20 19:14:52\\") received \\"kgs\\", expected \\"kg\\", \\"lb\\" or \\"lbs\\" (any case), or null (read as kg)'
         )
     })
 

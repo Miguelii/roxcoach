@@ -1,0 +1,94 @@
+{
+    "id": 39117284,
+    "workout_perform_date": "2026-12-02 12:00:48",
+    "weight_unit": null,
+    "body_weight": 63,
+    "total_volume": 4440,
+    "totalLiftedWeight": 4440,
+    "exercises": [
+        {
+            "excercise_name": "Bench Press",
+            "exercise_type": "weight_reps",
+            "sets": [
+                {
+                    "weight": "50.000",
+                    "reps": "12",
+                    "is_completed": false
+                },
+                {
+                    "weight": "60.000",
+                    "reps": "10",
+                    "is_completed": false
+                },
+                {
+                    "weight": "60.000",
+                    "reps": "8",
+                    "is_completed": false
+                }
+            ]
+        },
+        {
+            "excercise_name": "Cable Standing Fly",
+            "exercise_type": "weight_reps",
+            "sets": [
+                {
+                    "weight": "20.000",
+                    "reps": "12",
+                    "is_completed": false
+                },
+                {
+                    "weight": "25.000",
+                    "reps": "12",
+                    "is_completed": false
+                },
+                {
+                    "weight": "25.000",
+                    "reps": "12",
+                    "is_completed": false
+                }
+            ]
+        },
+        {
+            "excercise_name": "Cable Low Fly",
+            "exercise_type": "weight_reps",
+            "sets": [
+                {
+                    "weight": "20.000",
+                    "reps": "12",
+                    "is_completed": false
+                },
+                {
+                    "weight": "20.000",
+                    "reps": "12",
+                    "is_completed": false
+                },
+                {
+                    "weight": "20.000",
+                    "reps": "12",
+                    "is_completed": false
+                }
+            ]
+        },
+        {
+            "excercise_name": "Biceps Curl",
+            "exercise_type": "weight_reps",
+            "sets": [
+                {
+                    "weight": "40.000",
+                    "reps": "10",
+                    "is_completed": false
+                },
+                {
+                    "weight": "50.000",
+                    "reps": "8",
+                    "is_completed": false
+                },
+                {
+                    "weight": "50.000",
+                    "reps": "8",
+                    "is_completed": false
+                }
+            ]
+        }
+    ]
+}

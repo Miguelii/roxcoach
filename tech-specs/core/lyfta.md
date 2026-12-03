@@ -57,15 +57,20 @@ workout before writing it. Do not log request headers, keys or raw workout paylo
 A failed validation is a `LyftaResponseError` whose cause lists, for each failing field, its path,
 the Lyfta workout it belongs to (`id` and `workout_perform_date`, because `workouts.N` is only an
 index in one page), the value received and the value expected, for example
-`workouts.0.weight_unit (workout 37742077 on "2026-11-20 19:14:52") received null, expected "kg",
-"lb" or "lbs" (any case), required because body_weight is 100`. Only that one field's value is
+`workouts.0.weight_unit (workout 37742077 on "2026-11-20 19:14:52") received "stone", expected
+"kg", "lb" or "lbs" (any case), or null (read as kg)`. Only that one field's value is
 shown, bounded: scalars as JSON, strings cut to 60 characters, objects by their first 5 keys and
 arrays by their length. One issue per path, at most 10 listed, then "and N more issues". The cause
 reaches the server logs only; the client receives the error code (`lyfta007`).
 
 `weight_unit` is not part of Lyfta's published OpenAPI schema (`https://my.lyfta.app/openapi.json`)
 and the sandbox does not return it; only the live API sends it (`"kg"` in the mock). Its other
-possible values are undocumented.
+possible values are undocumented. The live API also sends `weight_unit: null` on some workouts of
+an account that logs in kg: `mocks/lyfta_null_weight_unit_mock.json` is the real excerpt (the
+fields the check read, not the whole workout) of one null workout found among four `"kg"`
+workouts of the same account, with `body_weight` 63 and kg-sized loads. A missing or null unit is
+therefore read as kg (a product decision: an athlete who logs in pounds and gets a null unit would
+be imported with wrong loads).
 
 ## Settings UX
 
@@ -78,6 +83,9 @@ request runs both buttons are disabled; a failure keeps the dialog open and show
   key input, and a `Connect Lyfta` submit action.
 - **Connected:** show a connected state, last successful sync time when available, a `Sync
   workouts` button and a `Disconnect` action. Never display or prefill the saved key.
+- **Key link:** the key form always links to `https://my.lyfta.app/community/api` (new tab), where
+  the athlete creates a key: "Create a personal API key in Lyfta account settings." when connecting,
+  "Create a new personal API key in Lyfta account settings." when replacing it.
 - **Replace key:** allow submitting a new key through the same validation flow. Do not remove the
   existing connection until the replacement key has been validated and stored successfully.
 - **Sync feedback:** the sync runs in the background (see
@@ -179,9 +187,9 @@ is skipped quietly; a completed set with malformed values still fails validation
 `exercise` from `excercise_name`, `exercise_image_url` from `exercise_image`, `set_index` from that
 exercise's set order starting at 1, `reps` from the upstream integer reps value, `load_kg` from the
 upstream weight converted to kilograms, and `rir` from the upstream non-negative integer. `rpe` is
-`NULL`. Store only the image URL, never the image bytes. Accept `kg`, `lb` and `lbs` as
-`weight_unit`; convert pounds to kilograms before any weight is written. A non-null weight without
-a known unit is invalid, never assume it is kg. Absent optional reps, weight or RIR values map to
+`NULL`. Store only the image URL, never the image bytes. Accept `kg`, `lb` and `lbs` (any case) as
+`weight_unit`; convert pounds to kilograms before any weight is written. A missing or null unit is
+read as kg (see above); any other value is invalid. Absent optional reps, weight or RIR values map to
 `NULL`; malformed non-empty values of a completed set fail validation rather than being silently dropped.
 Duration, body weight, total volume, RIR and exercise ID are
 retained for progress analysis. Do not use `total_volume` or `totalLiftedWeight` as activity

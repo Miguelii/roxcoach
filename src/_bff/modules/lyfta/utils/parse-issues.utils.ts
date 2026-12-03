@@ -36,8 +36,7 @@ const containerSchema = z.union([
 const workoutIndexSchema = z.number().int().nonnegative()
 const workoutIdSchema = z.union([z.string(), z.number()])
 
-export const describeReceived = (value: LyftaJsonValue | undefined): string =>
-    receivedSchema.parse(value)
+const describeReceived = (value: LyftaJsonValue | undefined): string => receivedSchema.parse(value)
 
 function valueAtPath(
     input: LyftaJsonValue,

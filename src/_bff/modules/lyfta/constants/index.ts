@@ -9,7 +9,7 @@ export const SYNC_WINDOW_DAYS = 90
 
 export const LYFTA_SYNC_TASK_ID = 'sync-lyfta-workouts'
 
-export const LYFTA_WEIGHT_UNITS = '"kg", "lb" or "lbs" (any case)'
+const LYFTA_WEIGHT_UNITS = '"kg", "lb" or "lbs" (any case)'
 const WHOLE_NUMBER = 'a whole number >= 0, a string of digits, an empty string or null'
 const WEIGHT = 'a number >= 0, a numeric string such as "15.000", an empty string or null'
 const POSITIVE_ID = 'a positive whole number or a string of digits'
@@ -24,7 +24,7 @@ export const LYFTA_EXPECTED_VALUES = {
     title: 'a non-blank string',
     workout_perform_date: 'an ISO 8601 date with an offset, or "YYYY-MM-DD HH:mm:ss" read as UTC',
     workout_duration: '"HH:MM:SS", an empty string or null',
-    weight_unit: `${LYFTA_WEIGHT_UNITS}, or null when the workout has no weights`,
+    weight_unit: `${LYFTA_WEIGHT_UNITS}, or null (read as kg)`,
     body_weight: WEIGHT,
     total_volume: WEIGHT,
     exercises: 'an array of exercises',

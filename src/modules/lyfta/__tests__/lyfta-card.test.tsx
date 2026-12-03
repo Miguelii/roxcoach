@@ -1,4 +1,5 @@
 /* oxlint-disable max-lines -- one suite per module, one case per behavior */
+// oxlint-disable max-lines-per-function
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import {
@@ -145,6 +146,22 @@ describe('LyftaCard', () => {
             'aria-label',
             'Hide API key'
         )
+    })
+
+    it.each([
+        ['connecting', false, 'Create a personal API key in'],
+        ['replacing the key', true, 'Create a new personal API key in'],
+    ])('links to the Lyfta page that creates an API key when %s', (_label, isConnected, copy) => {
+        if (isConnected) connected()
+        render(<LyftaCard />)
+        if (isConnected) fireEvent.click(screen.getByTestId('lyfta-replace-key'))
+
+        expect(screen.getByTestId('lyfta-api-key-help')).toHaveTextContent(copy)
+        expect(screen.getByTestId('lyfta-api-key-link')).toHaveAttribute(
+            'href',
+            'https://my.lyfta.app/community/api'
+        )
+        expect(screen.getByTestId('lyfta-api-key-link')).toHaveAttribute('target', '_blank')
     })
 
     it('shows an empty password field and validates before connecting', async () => {

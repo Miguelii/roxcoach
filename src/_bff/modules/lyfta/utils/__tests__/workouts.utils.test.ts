@@ -475,56 +475,45 @@ describe('parseLyftaWorkoutPage', () => {
         })
     })
 
-    it('rejects weighted workouts when the source unit is missing or unsupported', () => {
-        const {
-            weight_unit: _weightUnit,
-            body_weight: _bodyWeight,
-            total_volume: _totalVolume,
-            ...workoutWithoutUnit
-        } = SANDBOX_PAGE.workouts[0]
-        const missingUnit = parseLyftaWorkoutPage(
-            { ...SANDBOX_PAGE, workouts: [workoutWithoutUnit] },
-            1
-        )
-        const unsupportedUnit = parseLyftaWorkoutPage(
-            {
-                ...SANDBOX_PAGE,
-                workouts: [{ ...SANDBOX_PAGE.workouts[0], weight_unit: 'stone' }],
-            },
-            1
-        )
+    it('reads a missing or null weight unit as kg, as Lyfta sends it for some kg workouts', () => {
+        const { weight_unit: _weightUnit, ...workoutWithoutUnit } = SANDBOX_PAGE.workouts[0]
+        const workout = {
+            ...SANDBOX_PAGE.workouts[0],
+            id: 39117284,
+            weight_unit: null,
+            body_weight: 63,
+            total_volume: 4440,
+            exercises: [
+                {
+                    exercise_id: 501,
+                    excercise_name: 'Bench Press',
+                    sets: [{ is_completed: false, reps: '12', weight: '50.000' }],
+                },
+            ],
+        }
 
-        expect(missingUnit).toEqual({
-            success: false,
-            issues: [
-                {
-                    path: 'workouts.0.weight_unit',
-                    workout: 'workout 1001 on "2026-08-20T17:05:00.000Z"',
-                    received: 'nothing (field absent)',
-                    expected:
-                        '"kg", "lb" or "lbs" (any case), required because exercises.0.sets.0.weight is "80"',
-                },
-            ],
-        })
-        expect(unsupportedUnit).toEqual({
-            success: false,
-            issues: [
-                {
-                    path: 'workouts.0.weight_unit',
-                    workout: 'workout 1001 on "2026-08-20T17:05:00.000Z"',
-                    received: '"stone"',
-                    expected:
-                        '"kg", "lb" or "lbs" (any case), or null when the workout has no weights',
-                },
-            ],
+        expect(
+            parseLyftaWorkoutPage({ ...SANDBOX_PAGE, workouts: [workoutWithoutUnit, workout] }, 1)
+        ).toMatchObject({
+            success: true,
+            data: {
+                workouts: [
+                    { bodyWeightKg: 72.5, totalVolumeKgReps: 1840 },
+                    {
+                        bodyWeightKg: 63,
+                        totalVolumeKgReps: 4440,
+                        exercises: [{ sets: [{ reps: 12, loadKg: 50 }] }],
+                    },
+                ],
+            },
         })
     })
 
-    it('reports a null weight unit with the body weight that requires it', () => {
+    it('rejects a weight unit it does not know', () => {
         const result = parseLyftaWorkoutPage(
             {
                 ...SANDBOX_PAGE,
-                workouts: [{ ...SANDBOX_PAGE.workouts[0], weight_unit: null }],
+                workouts: [{ ...SANDBOX_PAGE.workouts[0], weight_unit: 'stone' }],
             },
             1
         )
@@ -535,9 +524,8 @@ describe('parseLyftaWorkoutPage', () => {
                 {
                     path: 'workouts.0.weight_unit',
                     workout: 'workout 1001 on "2026-08-20T17:05:00.000Z"',
-                    received: 'null',
-                    expected:
-                        '"kg", "lb" or "lbs" (any case), required because body_weight is 72.5',
+                    received: '"stone"',
+                    expected: '"kg", "lb" or "lbs" (any case), or null (read as kg)',
                 },
             ],
         })

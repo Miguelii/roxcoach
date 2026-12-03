@@ -132,20 +132,24 @@ export function LyftaCard() {
                         className="grid gap-4"
                         noValidate
                     >
-                        {connected ? null : (
-                            <p className="max-w-prose text-sm text-muted-foreground">
-                                Create a personal API key in{' '}
-                                <a
-                                    href="https://my.lyfta.app/community/api"
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="underline underline-offset-4"
-                                >
-                                    Lyfta account settings
-                                </a>
-                                .
-                            </p>
-                        )}
+                        <p
+                            data-testid="lyfta-api-key-help"
+                            className="max-w-prose text-sm text-muted-foreground"
+                        >
+                            {connected
+                                ? 'Create a new personal API key in'
+                                : 'Create a personal API key in'}{' '}
+                            <a
+                                data-testid="lyfta-api-key-link"
+                                href="https://my.lyfta.app/community/api"
+                                target="_blank"
+                                rel="noreferrer"
+                                className="underline underline-offset-4"
+                            >
+                                Lyfta account settings
+                            </a>
+                            .
+                        </p>
                         <FormField
                             control={lyfta.form.control}
                             name="apiKey"
