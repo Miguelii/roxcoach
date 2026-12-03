@@ -148,6 +148,7 @@ describe('RecentActivities', () => {
         expect(screen.getByTestId('recent-run-r2')).toHaveTextContent('Long run')
         expect(screen.getByTestId('recent-run-r2')).toHaveTextContent('10.0')
         expect(screen.getByTestId('recent-run-r2')).toHaveTextContent('Wed 18 Nov')
+        expect(screen.getByTestId('recent-run-r2')).toHaveAttribute('data-prefetch', 'full')
         expect(screen.queryByTestId('recent-run-s1')).toBeNull()
     })
 

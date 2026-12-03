@@ -5,7 +5,7 @@ export type HrZoneBounds = { zone: ZoneNumber; fromBpm: number; toBpm: number | 
 
 type HrZone = { zone: ZoneNumber; label: string; name: string; floorPct: number }
 
-type ProfileHeartRates = { maxHr: number | null; restingHr: number | null }
+export type ProfileHeartRates = { maxHr: number | null; restingHr: number | null }
 
 // Karvonen floors as a share of the heart rate reserve. Z1 is everything below Z2.
 export const HR_ZONES: ReadonlyArray<HrZone> = [

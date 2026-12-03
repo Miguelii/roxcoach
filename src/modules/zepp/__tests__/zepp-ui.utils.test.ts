@@ -1,7 +1,26 @@
 import { describe, expect, it } from 'vitest'
-import { ZEPP_SYNC_IN_PROGRESS_MESSAGE } from '@/_bff/core/constants/zepp.constants'
+import {
+    ZEPP_SYNC_IN_PROGRESS_MESSAGE,
+    type ZeppSyncResult,
+} from '@/_bff/core/constants/zepp.constants'
+import type { SyncState } from '@/_bff/core/helpers/sync-state.helper'
 import { ErrorCode } from '@/_bff/lib/error-codes'
-import { messageForZeppError, zeppSyncMessage } from '@/modules/zepp/zepp-ui.utils'
+import {
+    messageForZeppError,
+    zeppSyncChangedActivities,
+    zeppSyncMessage,
+} from '@/modules/zepp/zepp-ui.utils'
+
+type ZeppSync = SyncState<ZeppSyncResult>
+
+const finished = (overrides: Partial<ZeppSync>): ZeppSync => ({
+    status: 'succeeded',
+    startedAt: '2026-12-03T10:00:00.000Z',
+    finishedAt: '2026-12-03T10:01:00.000Z',
+    result: { imported: 0, skipped: 4, updated: 0, remaining: 0 },
+    errorCode: null,
+    ...overrides,
+})
 
 describe('messageForZeppError', () => {
     it('turns the error codes the server sends into actionable copy', () => {
@@ -64,5 +83,30 @@ describe('zeppSyncMessage', () => {
         expect(zeppSyncMessage({ imported: 0, skipped: 0, updated: 0, remaining: 0 })).toBe(
             'No new activities.'
         )
+    })
+})
+
+describe('zeppSyncChangedActivities', () => {
+    it('is false after a successful run that imported and updated nothing', () => {
+        expect(zeppSyncChangedActivities(finished({}))).toBe(false)
+    })
+
+    it.each([
+        ['imported', { imported: 1, skipped: 0, updated: 0, remaining: 0 }],
+        ['updated', { imported: 0, skipped: 4, updated: 2, remaining: 0 }],
+    ])('is true after a run that %s activities', (_, result) => {
+        expect(zeppSyncChangedActivities(finished({ result }))).toBe(true)
+    })
+
+    it('is true after a failed run, which may have stored part of its work', () => {
+        expect(
+            zeppSyncChangedActivities(
+                finished({ status: 'failed', result: null, errorCode: ErrorCode.ZEPP_IMPORT })
+            )
+        ).toBe(true)
+    })
+
+    it('is true when the stored result could not be read', () => {
+        expect(zeppSyncChangedActivities(finished({ result: null }))).toBe(true)
     })
 })

@@ -19,6 +19,7 @@ describe('WeekView', () => {
         expect(screen.getByTestId('week-day-2026-11-18')).toContainElement(
             screen.getByTestId('calendar-chip-abc')
         )
+        expect(screen.getByTestId('calendar-chip-abc')).toHaveAttribute('data-prefetch', 'full')
         expect(screen.getByTestId('week-day-2026-11-17')).toHaveTextContent('Rest')
         expect(screen.getByTestId('week-day-2026-11-19')).toHaveAttribute('data-today', 'true')
     })

@@ -30,6 +30,7 @@ const mocks = vi.hoisted(() => {
     }
     const statusOptions: QueryOptions[] = []
     return {
+        refreshActivityPages: vi.fn(),
         statusQuery: { data, isPending: false, isError: false },
         statusOptions,
         sync: { mutateAsync: vi.fn(), reset: vi.fn(), isPending: false },
@@ -43,6 +44,9 @@ const mocks = vi.hoisted(() => {
 })
 
 vi.mock('@/lib/trpc', () => import('@/lib/__mocks__/trpc'))
+vi.mock('@/hooks/use-refresh-activity-pages', () => ({
+    useRefreshActivityPages: () => mocks.refreshActivityPages,
+}))
 vi.mock('sonner', () => ({
     toast: { success: mocks.success, info: mocks.info, error: mocks.error },
 }))
@@ -177,10 +181,28 @@ describe('useSyncLyfta', () => {
             expect(mocks.invalidateCalendar).toHaveBeenCalledTimes(1)
         })
         expect(mocks.invalidateStrength).toHaveBeenCalledTimes(1)
+        expect(mocks.refreshActivityPages).toHaveBeenCalledTimes(1)
         expect(mocks.success).toHaveBeenCalledTimes(1)
         expect(mocks.success).toHaveBeenCalledWith(
             'Lyfta synced: 120 workouts added and 4 updated.'
         )
+    })
+
+    it('keeps the cached activity pages when the sync created and updated nothing', async () => {
+        setStatus({ status: 'running', startedAt: 't1' })
+        const { rerender } = renderHook(() => useSyncLyfta())
+
+        setStatus({
+            status: 'succeeded',
+            startedAt: 't1',
+            result: { created: 0, updated: 0, hasMore: false },
+        })
+        rerender()
+
+        await waitFor(() => {
+            expect(mocks.invalidateCalendar).toHaveBeenCalledTimes(1)
+        })
+        expect(mocks.refreshActivityPages).not.toHaveBeenCalled()
     })
 
     it('asks to press Sync again while there is more to import', () => {
@@ -219,6 +241,7 @@ describe('useSyncLyfta', () => {
         expect(mocks.error).toHaveBeenCalledWith(
             'Lyfta is rate limiting requests. Wait before trying again.'
         )
+        expect(mocks.refreshActivityPages).toHaveBeenCalledTimes(1)
     })
 
     it('keeps the spinner after a remount while the sync runs', async () => {

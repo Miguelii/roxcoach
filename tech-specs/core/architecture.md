@@ -138,6 +138,14 @@ queryClient })`, which calls the router in process (no HTTP). It reads with
 match the client hooks, and passes `dehydrate(queryClient)` to a `HydrationBoundary` (used by the
 dashboard page).
 
+The activity page is the one page whose server data is kept in the browser's router cache:
+`loadActivity` is a `'use cache: private'` function with `cacheLife({ stale: 300 })`, so a
+`<Link prefetch={true}>` (through `ActivityLink`) prefetches the whole page, and nothing is cached
+on the server. `router.refresh()` drops that cache, and with it the whole router cache (Next 16.4
+has no per-page invalidation), so client code calls it through `useRefreshActivityPages()`
+(`src/hooks/use-refresh-activity-pages.ts`), next to its query invalidations, only when its change
+reaches an activity page. The rules are in [ux-design.md](ux-design.md) (Activity detail).
+
 Component tests replace `@/lib/trpc` with `src/lib/__mocks__/trpc.ts` (the real options proxy over
 a client with no links) and route `useQuery` / `useMutation` / `useQueryClient` by procedure path
 with `routeTrpc` from `src/lib/__mocks__/trpc-path.ts`.

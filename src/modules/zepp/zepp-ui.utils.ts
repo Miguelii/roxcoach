@@ -2,6 +2,7 @@ import {
     ZEPP_SYNC_IN_PROGRESS_MESSAGE,
     type ZeppSyncResult,
 } from '@/_bff/core/constants/zepp.constants'
+import type { SyncState } from '@/_bff/core/helpers/sync-state.helper'
 import { ErrorCode } from '@/_bff/lib/error-codes'
 
 type ZeppUiError = { message: string }
@@ -53,3 +54,8 @@ export const zeppSyncMessage = ({
     if (remaining > 0) parts.push('More activities to sync. Press Sync again to continue.')
     return parts.join(' ')
 }
+
+// A failed run may have stored part of its work (activities are imported one by one), so only a
+// successful run that imported and updated nothing leaves the stored activities as they were.
+export const zeppSyncChangedActivities = ({ status, result }: SyncState<ZeppSyncResult>): boolean =>
+    status !== 'succeeded' || result === null || result.imported + result.updated > 0

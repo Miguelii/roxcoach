@@ -9,7 +9,6 @@ import {
     selectRunsInRange,
     selectStrengthWorkoutsInRange,
 } from '@/_bff/modules/training/repositories/activities.repository'
-import { selectSetsForActivities } from '@/_bff/modules/training/repositories/strength-sets.repository'
 
 const USER_ID = 'user-1'
 
@@ -137,103 +136,6 @@ describe('selectStrengthWorkoutsInRange', () => {
             failureTag(await run([{ data: null, error: { code: '42501', message: 'denied' } }]))
         ).toBe('ActivityQueryError')
         expect(failureTag(await run([okRows([{ nope: 1 }])]))).toBe('ActivityQueryError')
-    })
-})
-
-describe('selectSetsForActivities', () => {
-    it('does not query without ids', async () => {
-        const { from, supabase } = makeFakeDb([ok([])])
-        const rows = await Effect.runPromise(selectSetsForActivities(supabase, USER_ID, []))
-
-        expect(rows).toEqual([])
-        expect(from).not.toHaveBeenCalled()
-    })
-
-    it('filters by user and maps the rows', async () => {
-        const { chains, from, supabase } = makeFakeDb([
-            ok([
-                {
-                    activity_id: 'w1',
-                    exercise: 'Squat',
-                    exercise_image_url: 'https://lyfta.app/images/exercises/squat.png',
-                    source_exercise_id: '7',
-                    reps: 5,
-                    load_kg: '100',
-                },
-            ]),
-        ])
-        const rows = await Effect.runPromise(selectSetsForActivities(supabase, USER_ID, ['w1']))
-
-        expect(from).toHaveBeenCalledWith('strength_sets')
-        expect(chains[0]?.eq).toHaveBeenCalledWith('user_id', USER_ID)
-        expect(chains[0]?.in).toHaveBeenCalledWith('activity_id', ['w1'])
-        expect(rows).toEqual([
-            {
-                activityId: 'w1',
-                exercise: 'Squat',
-                exerciseImageUrl: 'https://lyfta.app/images/exercises/squat.png',
-                sourceExerciseId: '7',
-                reps: 5,
-                loadKg: 100,
-            },
-        ])
-    })
-
-    it('splits 250 ids into three queries of at most 100', async () => {
-        const ids = Array.from({ length: 250 }, (_, index) => `a${index}`)
-        const { chains, from, supabase } = makeFakeDb([ok([])])
-        await Effect.runPromise(selectSetsForActivities(supabase, USER_ID, ids))
-
-        expect(from).toHaveBeenCalledTimes(3)
-        const sizes = chains.map((chain) => {
-            const calls: unknown[][] = chain.in.mock.calls
-            const requested = calls[0]?.[1]
-            return Array.isArray(requested) ? requested.length : -1
-        })
-        expect(sizes).toEqual([100, 100, 50])
-        for (const chain of chains) expect(chain.eq).toHaveBeenCalledWith('user_id', USER_ID)
-    })
-
-    it('keeps only the wanted exercises and the sets without an exercise id', async () => {
-        const { chains, supabase } = makeFakeDb([ok([])])
-        await Effect.runPromise(selectSetsForActivities(supabase, USER_ID, ['w1'], ['7', '9']))
-
-        expect(chains[0]?.or).toHaveBeenCalledWith(
-            'source_exercise_id.in.(7,9),source_exercise_id.is.null'
-        )
-    })
-
-    it('pages a chunk until a short page comes back', async () => {
-        const row = {
-            activity_id: 'w1',
-            exercise: 'Squat',
-            exercise_image_url: null,
-            source_exercise_id: null,
-            reps: 5,
-            load_kg: '100',
-        }
-        const { chains, supabase } = makeFakeDb([
-            ok(Array.from({ length: 500 }, () => row)),
-            ok([row]),
-        ])
-        const rows = await Effect.runPromise(selectSetsForActivities(supabase, USER_ID, ['w1']))
-
-        expect(rows).toHaveLength(501)
-        expect(chains).toHaveLength(2)
-        expect(chains[0]?.range).toHaveBeenCalledWith(0, 499)
-        expect(chains[1]?.range).toHaveBeenCalledWith(500, 999)
-    })
-
-    it('tags thrown, returned and malformed results as ActivityQueryError', async () => {
-        const run = (queue: Parameters<typeof makeFakeDb>[0]) =>
-            Effect.runPromiseExit(
-                selectSetsForActivities(makeFakeDb(queue).supabase, USER_ID, ['w1'])
-            )
-        expect(failureTag(await run([new Error('x')]))).toBe('ActivityQueryError')
-        expect(
-            failureTag(await run([{ data: null, error: { code: '42501', message: 'denied' } }]))
-        ).toBe('ActivityQueryError')
-        expect(failureTag(await run([ok([{ nope: 1 }])]))).toBe('ActivityQueryError')
     })
 })
 

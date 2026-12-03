@@ -276,6 +276,9 @@ merged and ordered by date. Every switch on `type` is exhaustive (`Match.exhaust
 - The month grid's week totals column shows the time, the session count and the distance (runs
   plus rides). The dashboard and the coach keep run km on its own.
 - Selecting a day opens a side panel, or a bottom sheet on mobile, with links to its activities.
+- Activity chips and day panel items link with `ActivityLink`: the month grid prefetches an
+  activity page on intent (pointer, focus or touch), the week agenda and the day panel as soon as
+  the link shows (see Activity detail, Loading and caching).
 - While a range has no data yet, the real grid is drawn at once (marked `aria-busy`) and the items
   fill in when the query returns. Nothing claims emptiness before that: the month view hides the
   "No activities" line and shows small placeholders in the week totals column instead of "No
@@ -379,7 +382,9 @@ merged and ordered by date. Every switch on `type` is exhaustive (`Match.exhaust
       matches it, and the set volume at the right.
     - `training.getActivity` returns `strengthComparisons` (`ExerciseComparisonDTO[]`) for strength
       activities with sets: it reads the last `STRENGTH_COMPARISON_HISTORY` (150) earlier strength
-      workouts of the user and their sets, as the signed-in user. Other categories get `[]`.
+      workouts of the user with their sets embedded, in one query (`selectStrengthHistoryBefore`,
+      sets filtered by `user_id` and, when every current set has an exercise id, by those ids plus
+      the sets without one), as the signed-in user. Other categories get `[]`.
     - `training.getActivity` reads everything in one parallel round-trip (measured on 2026-12-01:
       three rounds in a row cost 110 to 160 ms more per load): the activity row with its
       `hr_series`, `hr_histogram` and `track` columns in one query (`selectActivityDetail`), its
@@ -387,9 +392,38 @@ merged and ordered by date. Every switch on `type` is exhaustive (`Match.exhaust
       leaks before ownership is known; on a miss, or when the category does not use a value, it is
       discarded. A failed profile read only fails the request when the activity has heart rate to
       put in zones. `withHeartRate: false` reads the plain row (`selectActivityById`) and no profile.
-      Only the strength comparison waits on the activity, because it needs `started_at`.
+      Only the strength comparison waits on the activity, because it needs `started_at`: one more
+      round-trip (measured on 2026-12-03: 66 to 73 ms, against 131 to 149 ms for the two reads in a
+      row it replaced).
 - Station results and other activity details when present, plus "Add details" (see
   [manual-logging.md](manual-logging.md)).
+- Loading and caching (see
+  [2026-12-03-activity-page-speed](../initiatives/2026-12-03-activity-page-speed/implementation-plan.md)):
+    - The page reads `training.getActivity` through `loadActivity`, a `'use cache: private'`
+      function with `cacheLife({ stale: 300 })`. The result is never stored on the server: it stays
+      in the browser's router cache for 5 minutes, which is what lets a link prefetch the whole
+      page. `generateMetadata` reads the same function. The content sits behind one `Suspense`
+      whose fallback is the page skeleton.
+    - Every link to the page is an `ActivityLink` (`src/components/activity-link.tsx`) with
+      `prefetchOn`: `viewport` prefetches the full page as soon as the link shows (week agenda,
+      day panel, dashboard recent runs: at most about 14 links), `intent` keeps only the route's
+      shared App Shell until the link is pointed at, focused or touched (month grid, 25 to 40
+      links). A prefetched page opens with no request and no skeleton.
+    - Whatever changes what an activity page shows drops that cache with
+      `useRefreshActivityPages()` (`router.refresh()`), and only then (the run type control
+      refreshes the page itself):
+        - saving goals when runs were reclassified (the page reads no goals, only the run type);
+        - saving the profile when the maximum or resting heart rate changed (`changesHeartRates`:
+          the zones are the only part of the profile the page uses);
+        - a finished Zepp or Lyfta sync that imported, created or updated something, or that
+          failed (`zeppSyncChangedActivities`, `lyftaSyncChangedActivities`: a run stores
+          activities as it goes, so a failed one may have stored part of its work);
+        - clearing an integration's activities.
+    - Next 16.4 cannot drop a single page from the router cache: every invalidation
+      (`router.refresh()`, and `revalidatePath` or `revalidateTag` in a Server Action) marks all
+      of it stale, and the visible links prefetch again. One refresh costs 5 to 11 requests and 24
+      to 79 KB over the wire (measured on 2026-12-03, most on the calendar, whose visible activity
+      links prefetch again), which is why the triggers above stay narrow.
 
 ### Coach chat
 

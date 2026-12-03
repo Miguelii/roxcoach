@@ -1,7 +1,7 @@
-import Link from 'next/link'
 import { IconChevronRight } from '@tabler/icons-react'
 import { formatDuration, formatPace, formatSpeed } from '@/_bff/core/utils/formatters.utils'
 import type { CalendarItem } from '@/_bff/modules/training/types'
+import { ActivityLink } from '@/components/activity-link'
 import { Skeleton } from '@/components/ui/skeleton'
 import { KINDS } from '@/modules/calendar/kinds'
 import { dayLabel } from '@/modules/dashboard/progress/progress-utils'
@@ -47,8 +47,9 @@ export function RecentActivities({ items, categories }: Props) {
             <ul className="divide-y divide-hairline">
                 {runs.map((run) => (
                     <li key={run.id}>
-                        <Link
-                            href={`/activities/${run.id}`}
+                        <ActivityLink
+                            activityId={run.id}
+                            prefetchOn="viewport"
                             data-testid={`${prefix}-${run.id}`}
                             className="flex min-h-14 items-center gap-3 py-2.5 transition-colors hover:bg-muted/50"
                         >
@@ -82,7 +83,7 @@ export function RecentActivities({ items, categories }: Props) {
                                 className="size-4 shrink-0 text-muted-foreground"
                                 aria-hidden="true"
                             />
-                        </Link>
+                        </ActivityLink>
                     </li>
                 ))}
             </ul>

@@ -243,11 +243,11 @@ by the range.
 
 The run progress reads the profile first (its timezone gives the local day), then the runs and the upcoming races together. The runs query leaves out `pace_histogram`, which is large and only the race readiness of the last 28 days uses: a second query reads it for those runs only, in parallel, and the two are joined by activity id.
 
-The activity page compares a strength workout with its earlier ones reading only the sets of the exercises of the current workout (plus sets with no exercise id, matched by name), and the coach `getActivity` tool skips the comparison entirely.
+The activity page compares a strength workout with its earlier ones in one query: the last 150 earlier workouts with only the sets of the exercises of the current workout embedded (plus sets with no exercise id, matched by name). The coach `getActivity` tool skips the comparison entirely.
 
 The strength progress reads the workouts of the range with their sets embedded (`strength_sets(...)`, filtered by `user_id`), in one query after the timezone. PostgREST's max rows counts only the top-level workouts, so a long range is never cut short.
 
-Other reads of many workouts' sets (the activity page comparison) go in chunks of 100 workouts, each paged (500 rows per page, ordered by `id`) until a short page: a chunk holds more rows than PostgREST's max rows, which would otherwise cut the response silently and skew volume and top sets.
+Every read of many workouts' sets embeds them under the workouts for the same reason: PostgREST's max rows would otherwise cut a long list of set rows silently and skew volume and top sets.
 
 ## Frontend
 
@@ -275,7 +275,7 @@ Running mode (the order of a training app, like Strava)
 +--------------------------------------------------------------------+
 | Recent runs                                                        |
 |  Long run  Wed 18 Nov, 55m                     10.0 km  5:30 /km > |
-|  ... (5 at most, each links to the run)                            |
+|  ... (5 at most, each links to the run, prefetched as it shows)   |
 +--------------------------------------------------------------------+
 | Pace trend                                         faster is up    |
 |  line + dashed goal line "Goal 4:30 (Lisbon 10K, in 23 days)"      |

@@ -5,6 +5,7 @@ import { Match } from 'effect'
 import { IconArrowRight, IconFlag } from '@tabler/icons-react'
 import { formatClock, formatDuration, formatKm } from '@/_bff/core/utils/formatters.utils'
 import type { CalendarItem } from '@/_bff/modules/training/types'
+import { ActivityLink } from '@/components/activity-link'
 import {
     Drawer,
     DrawerContent,
@@ -62,8 +63,9 @@ function ActivityPanelItem({ activity }: ActivityProps) {
     const { Icon, tone, label } = KINDS[activity.category]
 
     return (
-        <Link
-            href={`/activities/${activity.id}`}
+        <ActivityLink
+            activityId={activity.id}
+            prefetchOn="viewport"
             data-testid={`day-panel-item-${activity.id}`}
             data-tone={tone}
             className="block rounded-2xl bg-tone-soft p-4 text-tone-deep transition hover:brightness-95"
@@ -78,7 +80,7 @@ function ActivityPanelItem({ activity }: ActivityProps) {
                     .filter(Boolean)
                     .join('  ·  ')}
             </p>
-        </Link>
+        </ActivityLink>
     )
 }
 

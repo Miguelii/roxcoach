@@ -24,6 +24,9 @@ const statusQuery = (connected: boolean): StatusQuery => ({
 const status = vi.hoisted((): StatusQueries => ({ lyfta: null, zepp: null }))
 
 vi.mock('@/lib/trpc', () => import('@/lib/__mocks__/trpc'))
+vi.mock('@/hooks/use-refresh-activity-pages', () => ({
+    useRefreshActivityPages: () => vi.fn(),
+}))
 vi.mock('@tanstack/react-query', async (importOriginal) => {
     const { routeTrpc } = await import('@/lib/__mocks__/trpc-path')
     return {

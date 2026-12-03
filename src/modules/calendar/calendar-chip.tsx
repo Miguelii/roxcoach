@@ -5,15 +5,18 @@ import { formatDuration } from '@/_bff/core/utils/formatters.utils'
 import type { CalendarItem } from '@/_bff/modules/training/types'
 import { activityDurationS } from '@/_bff/core/utils/activity-time.utils'
 import { KINDS } from '@/modules/calendar/kinds'
+import { ActivityLink, type ActivityPrefetch } from '@/components/activity-link'
 import { cn } from '@/lib/utils'
 
 type Props = {
     item: CalendarItem
+    prefetchOn: ActivityPrefetch
     touch?: boolean
 }
 
 type ActivityProps = {
     activity: Extract<CalendarItem, { type: 'activity' }>['activity']
+    prefetchOn: ActivityPrefetch
     touch: boolean
 }
 
@@ -54,12 +57,13 @@ function RaceChip({ race, touch }: RaceProps) {
 }
 
 /** One completed activity on the calendar, filled with its category tone. */
-function ActivityChip({ activity, touch }: ActivityProps) {
+function ActivityChip({ activity, prefetchOn, touch }: ActivityProps) {
     const { Icon, tone } = KINDS[activity.category]
 
     return (
-        <Link
-            href={`/activities/${activity.id}`}
+        <ActivityLink
+            activityId={activity.id}
+            prefetchOn={prefetchOn}
             data-testid={`calendar-chip-${activity.id}`}
             data-tone={tone}
             onClick={(event) => event.stopPropagation()}
@@ -75,15 +79,15 @@ function ActivityChip({ activity, touch }: ActivityProps) {
                 {formatDuration(activityDurationS(activity))}
                 <IconCheck className={cn('size-3', touch && 'max-md:size-4')} aria-label="Done" />
             </span>
-        </Link>
+        </ActivityLink>
     )
 }
 
 /** A calendar entry: an activity or a race. */
-export function CalendarChip({ item, touch = false }: Props) {
+export function CalendarChip({ item, prefetchOn, touch = false }: Props) {
     return Match.value(item).pipe(
         Match.when({ type: 'activity' }, ({ activity }) => (
-            <ActivityChip activity={activity} touch={touch} />
+            <ActivityChip activity={activity} prefetchOn={prefetchOn} touch={touch} />
         )),
         Match.when({ type: 'race' }, ({ race }) => <RaceChip race={race} touch={touch} />),
         Match.exhaustive

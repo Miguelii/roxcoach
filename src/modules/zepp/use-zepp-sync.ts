@@ -8,8 +8,13 @@ import {
 } from '@/_bff/core/constants/zepp.constants'
 import type { SyncState } from '@/_bff/core/helpers/sync-state.helper'
 import { useSyncCompletion } from '@/hooks/use-sync-completion'
+import { useRefreshActivityPages } from '@/hooks/use-refresh-activity-pages'
 import { useTRPC } from '@/lib/trpc'
-import { messageForZeppError, zeppSyncMessage } from '@/modules/zepp/zepp-ui.utils'
+import {
+    messageForZeppError,
+    zeppSyncChangedActivities,
+    zeppSyncMessage,
+} from '@/modules/zepp/zepp-ui.utils'
 
 type Options = {
     sync?: SyncState<ZeppSyncResult>
@@ -23,6 +28,7 @@ export function useZeppSync({ sync, onStarted, onInProgress, onSynced, onFailed 
     const trpc = useTRPC()
     const queryClient = useQueryClient()
     const syncMutation = useMutation(trpc.zepp.syncActivities.mutationOptions())
+    const refreshActivityPages = useRefreshActivityPages()
     const [errorMessage, setErrorMessage] = useState<string | null>(null)
     const [starting, setStarting] = useState(false)
     const [startedRunAt, setStartedRunAt] = useState<string | null>(null)
@@ -41,6 +47,7 @@ export function useZeppSync({ sync, onStarted, onInProgress, onSynced, onFailed 
                 queryClient.invalidateQueries(trpc.training.getCalendar.queryFilter()),
                 queryClient.invalidateQueries(trpc.training.getRunProgress.queryFilter()),
             ])
+            if (zeppSyncChangedActivities(finished)) refreshActivityPages()
         },
         startedRunAt
     )

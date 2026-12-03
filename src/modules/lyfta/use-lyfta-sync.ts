@@ -8,9 +8,10 @@ import {
 } from '@/_bff/core/constants/lyfta.constants'
 import type { SyncState } from '@/_bff/core/helpers/sync-state.helper'
 import { useSyncCompletion } from '@/hooks/use-sync-completion'
+import { useRefreshActivityPages } from '@/hooks/use-refresh-activity-pages'
 import { useTRPC } from '@/lib/trpc'
 import { formatDateTime } from '@/lib/formatters'
-import { messageForLyftaError } from '@/modules/lyfta/lyfta-ui.utils'
+import { lyftaSyncChangedActivities, messageForLyftaError } from '@/modules/lyfta/lyfta-ui.utils'
 
 type Options = {
     sync?: SyncState<LyftaSyncResult>
@@ -26,6 +27,7 @@ const REFRESH_FAILED_MESSAGE =
 export function useLyftaSync({ sync, onStarted, onInProgress, onSynced, onFailed }: Options = {}) {
     const trpc = useTRPC()
     const syncMutation = useMutation(trpc.lyfta.syncWorkouts.mutationOptions())
+    const refreshActivityPages = useRefreshActivityPages()
     const queryClient = useQueryClient()
     const [errorMessage, setErrorMessage] = useState<string | null>(null)
     const [starting, setStarting] = useState(false)
@@ -54,6 +56,7 @@ export function useLyftaSync({ sync, onStarted, onInProgress, onSynced, onFailed
                 onFailed?.(messageForLyftaError({ message: finished.errorCode ?? '' }))
             }
             void refreshTraining()
+            if (lyftaSyncChangedActivities(finished)) refreshActivityPages()
         },
         startedRunAt
     )

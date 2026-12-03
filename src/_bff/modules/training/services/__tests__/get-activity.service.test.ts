@@ -123,16 +123,19 @@ describe('getActivity', () => {
             { data: { ...DB_ROW, category: 'strength' }, error: null },
             { data: [], error: null },
             { data: [DB_STRENGTH_SET], error: null },
-            { data: [{ id: 'earlier', local_date: '2026-11-09' }], error: null },
             {
                 data: [
                     {
-                        activity_id: 'earlier',
-                        exercise: 'Bench Press',
-                        exercise_image_url: null,
-                        source_exercise_id: '501',
-                        reps: 5,
-                        load_kg: 75,
+                        id: 'earlier',
+                        local_date: '2026-11-09',
+                        strength_sets: [
+                            {
+                                exercise: 'Bench Press',
+                                source_exercise_id: '501',
+                                reps: 5,
+                                load_kg: 75,
+                            },
+                        ],
                     },
                 ],
                 error: null,
@@ -156,10 +159,14 @@ describe('getActivity', () => {
             'activity_laps',
             'strength_sets',
             'activities',
-            'strength_sets',
         ])
         expect(chains[3]?.eq).toHaveBeenCalledWith('user_id', 'user-1')
+        expect(chains[3]?.eq).toHaveBeenCalledWith('strength_sets.user_id', 'user-1')
         expect(chains[3]?.lt).toHaveBeenCalledWith('started_at', '2026-11-18T07:30:00+00:00')
+        expect(chains[3]?.or).toHaveBeenCalledWith(
+            'source_exercise_id.in.(501),source_exercise_id.is.null',
+            { referencedTable: 'strength_sets' }
+        )
     })
 
     it('skips the comparison for a non-strength activity', async () => {

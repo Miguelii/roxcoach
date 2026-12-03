@@ -82,7 +82,11 @@ export function MonthView({ weeks, month, today, items, isLoading, onSelectDay }
                                         {dayOfMonth(date)}
                                     </button>
                                     {dayItems.slice(0, MAX_CHIPS).map((item) => (
-                                        <CalendarChip key={getItemKey(item)} item={item} />
+                                        <CalendarChip
+                                            key={getItemKey(item)}
+                                            item={item}
+                                            prefetchOn="intent"
+                                        />
                                     ))}
                                     {dayItems.length > MAX_CHIPS && (
                                         <p

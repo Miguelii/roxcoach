@@ -30,6 +30,7 @@ const mocks = vi.hoisted(() => {
     }
     const statusOptions: QueryOptions[] = []
     return {
+        refreshActivityPages: vi.fn(),
         statusQuery: { data, isPending: false, isError: false },
         statusOptions,
         sync: { mutateAsync: vi.fn(), reset: vi.fn(), isPending: false },
@@ -43,6 +44,9 @@ const mocks = vi.hoisted(() => {
 })
 
 vi.mock('@/lib/trpc', () => import('@/lib/__mocks__/trpc'))
+vi.mock('@/hooks/use-refresh-activity-pages', () => ({
+    useRefreshActivityPages: () => mocks.refreshActivityPages,
+}))
 vi.mock('sonner', () => ({
     toast: { success: mocks.success, info: mocks.info, error: mocks.error },
 }))
@@ -177,8 +181,26 @@ describe('useSyncZepp', () => {
             expect(mocks.invalidateCalendar).toHaveBeenCalledTimes(1)
         })
         expect(mocks.invalidateRunProgress).toHaveBeenCalledTimes(1)
+        expect(mocks.refreshActivityPages).toHaveBeenCalledTimes(1)
         expect(mocks.success).toHaveBeenCalledTimes(1)
         expect(mocks.success).toHaveBeenCalledWith('Zepp synced: Imported 2 activities.')
+    })
+
+    it('keeps the cached activity pages when the sync imported and updated nothing', async () => {
+        setStatus({ status: 'running', startedAt: 't1' })
+        const { rerender } = renderHook(() => useSyncZepp())
+
+        setStatus({
+            status: 'succeeded',
+            startedAt: 't1',
+            result: { imported: 0, skipped: 3, updated: 0, remaining: 0 },
+        })
+        rerender()
+
+        await waitFor(() => {
+            expect(mocks.invalidateCalendar).toHaveBeenCalledTimes(1)
+        })
+        expect(mocks.refreshActivityPages).not.toHaveBeenCalled()
     })
 
     it('asks to press Sync again while there is more to import', () => {
@@ -215,6 +237,7 @@ describe('useSyncZepp', () => {
         rerender()
 
         expect(mocks.error).toHaveBeenCalledWith('Your Zepp session expired. Sign in again.')
+        expect(mocks.refreshActivityPages).toHaveBeenCalledTimes(1)
     })
 
     it('shows why a sync failed even when it ended before the status ever read running', async () => {

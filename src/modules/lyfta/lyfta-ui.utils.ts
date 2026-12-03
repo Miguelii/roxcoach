@@ -1,4 +1,8 @@
-import { LYFTA_SYNC_IN_PROGRESS_MESSAGE } from '@/_bff/core/constants/lyfta.constants'
+import {
+    LYFTA_SYNC_IN_PROGRESS_MESSAGE,
+    type LyftaSyncResult,
+} from '@/_bff/core/constants/lyfta.constants'
+import type { SyncState } from '@/_bff/core/helpers/sync-state.helper'
 import { ErrorCode } from '@/_bff/lib/error-codes'
 
 type LyftaUiError = {
@@ -40,3 +44,11 @@ export const messageForLyftaError = ({ message }: LyftaUiError): string => {
     const errorCode = Object.values(ErrorCode).find((code) => code === message)
     return (errorCode && ERROR_MESSAGES[errorCode]) || GENERIC_ERROR_MESSAGE
 }
+
+// A failed run may have stored part of its work (workouts are imported page by page), so only a
+// successful run that created and updated nothing leaves the stored activities as they were.
+export const lyftaSyncChangedActivities = ({
+    status,
+    result,
+}: SyncState<LyftaSyncResult>): boolean =>
+    status !== 'succeeded' || result === null || result.created + result.updated > 0

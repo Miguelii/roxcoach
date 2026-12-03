@@ -3,7 +3,10 @@ import { describe, expect, it } from 'vitest'
 import { Effect } from 'effect'
 import { failureTag } from '@/_bff/lib/tests-utils'
 import { makeFakeDb, ok } from '@/_bff/lib/fake-bd'
-import { selectActivityDetail } from '@/_bff/modules/training/repositories/activities.repository'
+import {
+    selectActivityDetail,
+    selectStrengthHistoryBefore,
+} from '@/_bff/modules/training/repositories/activities.repository'
 
 type Queue = Parameters<typeof makeFakeDb>[0]
 
@@ -92,6 +95,90 @@ describe('selectActivityDetail', () => {
             failureTag(await runExit([{ data: null, error: { code: '42501', message: 'denied' } }]))
         ).toBe('ActivityQueryError')
         expect(failureTag(await runExit([ok({ ...ROW, category: 'swim' })]))).toBe(
+            'ActivityQueryError'
+        )
+    })
+})
+
+describe('selectStrengthHistoryBefore', () => {
+    const STARTED_AT = '2026-11-18T07:30:00+00:00'
+
+    it('reads the earlier workouts of the user with their sets of the current exercises in one query', async () => {
+        const { chains, from, supabase } = makeFakeDb([
+            ok([
+                {
+                    id: 'w2',
+                    local_date: '2026-11-12',
+                    strength_sets: [
+                        { exercise: 'Squat', source_exercise_id: '7', reps: 5, load_kg: '100' },
+                    ],
+                },
+                { id: 'w1', local_date: '2026-11-05', strength_sets: [] },
+            ]),
+        ])
+
+        const result = await Effect.runPromise(
+            selectStrengthHistoryBefore(supabase, USER_ID, STARTED_AT, 150, ['7', '9'])
+        )
+
+        expect(from).toHaveBeenCalledTimes(1)
+        expect(from).toHaveBeenCalledWith('activities')
+        expect(chains[0]?.eq).toHaveBeenCalledWith('user_id', USER_ID)
+        expect(chains[0]?.eq).toHaveBeenCalledWith('strength_sets.user_id', USER_ID)
+        expect(chains[0]?.eq).toHaveBeenCalledWith('category', 'strength')
+        expect(chains[0]?.is).toHaveBeenCalledWith('deleted_at', null)
+        expect(chains[0]?.lt).toHaveBeenCalledWith('started_at', STARTED_AT)
+        expect(chains[0]?.or).toHaveBeenCalledWith(
+            'source_exercise_id.in.(7,9),source_exercise_id.is.null',
+            { referencedTable: 'strength_sets' }
+        )
+        expect(chains[0]?.order).toHaveBeenCalledWith('started_at', { ascending: false })
+        expect(chains[0]?.limit).toHaveBeenCalledWith(150)
+        expect(result).toEqual({
+            history: [
+                { activityId: 'w2', localDate: '2026-11-12' },
+                { activityId: 'w1', localDate: '2026-11-05' },
+            ],
+            sets: [
+                {
+                    activityId: 'w2',
+                    exercise: 'Squat',
+                    sourceExerciseId: '7',
+                    reps: 5,
+                    loadKg: 100,
+                },
+            ],
+        })
+    })
+
+    it('keeps every set when some current exercise has no id', async () => {
+        const { chains, supabase } = makeFakeDb([ok([])])
+
+        const result = await Effect.runPromise(
+            selectStrengthHistoryBefore(supabase, USER_ID, STARTED_AT, 150, null)
+        )
+
+        expect(chains[0]?.or).not.toHaveBeenCalled()
+        expect(result).toEqual({ history: [], sets: [] })
+    })
+
+    it('tags thrown, returned and schema errors as ActivityQueryError', async () => {
+        const runExit = (queue: Queue) =>
+            Effect.runPromiseExit(
+                selectStrengthHistoryBefore(
+                    makeFakeDb(queue).supabase,
+                    USER_ID,
+                    STARTED_AT,
+                    150,
+                    null
+                )
+            )
+
+        expect(failureTag(await runExit([new Error('x')]))).toBe('ActivityQueryError')
+        expect(
+            failureTag(await runExit([{ data: null, error: { code: '42501', message: 'denied' } }]))
+        ).toBe('ActivityQueryError')
+        expect(failureTag(await runExit([ok([{ id: 'w1', local_date: '2026-11-05' }])]))).toBe(
             'ActivityQueryError'
         )
     })

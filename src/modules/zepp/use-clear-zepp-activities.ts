@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useRefreshActivityPages } from '@/hooks/use-refresh-activity-pages'
 import { useTRPC } from '@/lib/trpc'
 import { messageForZeppError } from '@/modules/zepp/zepp-ui.utils'
 
@@ -10,6 +11,7 @@ export function useClearZeppActivities() {
     const trpc = useTRPC()
     const queryClient = useQueryClient()
     const mutation = useMutation(trpc.zepp.clearActivities.mutationOptions())
+    const refreshActivityPages = useRefreshActivityPages()
     const [open, setOpen] = useState(false)
     const [clearing, setClearing] = useState(false)
 
@@ -19,6 +21,7 @@ export function useClearZeppActivities() {
         try {
             const { deleted } = await mutation.mutateAsync()
             setOpen(false)
+            refreshActivityPages()
             toast.success(`Cleared ${deleted} Zepp ${deleted === 1 ? 'activity' : 'activities'}.`)
             await Promise.all([
                 queryClient.invalidateQueries(trpc.zepp.getActivityCount.queryFilter()),

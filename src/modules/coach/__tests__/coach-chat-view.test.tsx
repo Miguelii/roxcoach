@@ -537,7 +537,10 @@ describe('CoachChatView', () => {
 
         it('closes on Escape and keeps the panel open', async () => {
             render(<Harness conversations={conversations} />)
-            await openMenu()
+            const menu = await openMenu()
+            // The popup listens for Escape only once it has mounted, which is when it takes focus;
+            // pressing Escape earlier reaches no listener.
+            await waitFor(() => expect(menu.contains(document.activeElement)).toBe(true))
             fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' })
             await waitFor(() => expect(screen.queryByTestId('coach-menu')).not.toBeInTheDocument())
             expect(screen.getByTestId('coach-panel')).toBeInTheDocument()

@@ -49,7 +49,12 @@ export function WeekView({ days, today, items, isLoading, onSelectDay }: Props) 
                         </button>
                         <div className="space-y-1.5">
                             {dayItems.map((item) => (
-                                <CalendarChip key={getItemKey(item)} item={item} touch />
+                                <CalendarChip
+                                    key={getItemKey(item)}
+                                    item={item}
+                                    prefetchOn="viewport"
+                                    touch
+                                />
                             ))}
                             {isLoading ? (
                                 <Skeleton

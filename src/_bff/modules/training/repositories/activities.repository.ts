@@ -681,24 +681,50 @@ const workoutWithSetsRowSchema = strengthWorkoutRowSchema.extend({
     ),
 })
 
-// The `limit` strength workouts that started before `startedAt`, most recent first.
-export const selectStrengthWorkoutsBefore = Effect.fn('selectStrengthWorkoutsBefore')(function* (
+const strengthHistoryRowSchema = strengthWorkoutRowSchema.extend({
+    strength_sets: z.array(
+        z.object({
+            exercise: z.string(),
+            source_exercise_id: z.string().nullable(),
+            reps: z.number().int().nullable(),
+            load_kg: numeric,
+        })
+    ),
+})
+
+// The `limit` strength workouts that started before `startedAt`, most recent first, with their sets
+// embedded in the same read (one round-trip instead of two). `exerciseIds` keeps only those
+// exercises plus the sets with no exercise id (older imports are matched by name); null keeps every
+// set. A workout without a kept set still counts toward `limit`, so the window is the same as
+// before. PostgREST's max rows only counts the workouts, never the embedded sets.
+export const selectStrengthHistoryBefore = Effect.fn('selectStrengthHistoryBefore')(function* (
     supabase: TrainingClient,
     userId: string,
     startedAt: string,
-    limit: number
+    limit: number,
+    exerciseIds: string[] | null
 ) {
     const { data, error } = yield* Effect.tryPromise({
-        try: () =>
-            supabase
+        try: () => {
+            const query = supabase
                 .from(DbTables.ACTIVITIES)
-                .select(selectColumns(DbTables.ACTIVITIES, ['id', 'local_date']))
+                .select(
+                    'id, local_date, strength_sets(exercise, source_exercise_id, reps, load_kg)'
+                )
                 .eq('user_id', userId)
+                .eq('strength_sets.user_id', userId)
                 .eq('category', 'strength')
                 .is('deleted_at', null)
                 .lt('started_at', startedAt)
-                .order('started_at', { ascending: false })
-                .limit(limit),
+            const filtered =
+                exerciseIds === null
+                    ? query
+                    : query.or(
+                          `source_exercise_id.in.(${exerciseIds.join(',')}),source_exercise_id.is.null`,
+                          { referencedTable: 'strength_sets' }
+                      )
+            return filtered.order('started_at', { ascending: false }).limit(limit)
+        },
         catch: (cause) =>
             new ActivityQueryError({
                 cause: String(cause),
@@ -708,14 +734,25 @@ export const selectStrengthWorkoutsBefore = Effect.fn('selectStrengthWorkoutsBef
 
     if (error) return yield* queryError(error, ErrorCode.TRAINING_STRENGTH_WORKOUTS_SELECT_ERR)
 
-    const parsed = z.array(strengthWorkoutRowSchema).safeParse(data)
+    const parsed = z.array(strengthHistoryRowSchema).safeParse(data)
     if (!parsed.success)
         return yield* parseError(
             parsed.error.issues,
             ErrorCode.TRAINING_STRENGTH_WORKOUTS_SELECT_PARSE
         )
 
-    return parsed.data.map((row) => ({ activityId: row.id, localDate: row.local_date }))
+    return {
+        history: parsed.data.map((row) => ({ activityId: row.id, localDate: row.local_date })),
+        sets: parsed.data.flatMap((row) =>
+            row.strength_sets.map((set) => ({
+                activityId: row.id,
+                exercise: set.exercise,
+                sourceExerciseId: set.source_exercise_id,
+                reps: set.reps,
+                loadKg: set.load_kg,
+            }))
+        ),
+    }
 })
 
 // Strength workouts bounded by `from` and `to` (plain YYYY-MM-DD), oldest first, each with its sets.

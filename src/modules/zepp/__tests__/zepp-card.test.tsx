@@ -43,6 +43,7 @@ const mocks = vi.hoisted(() => {
     const statusOptions: QueryOptions[] = []
     const statusQuery: StatusQuery = { data, isPending: false, isError: false, refetch: vi.fn() }
     return {
+        refreshActivityPages: vi.fn(),
         statusQuery,
         statusOptions,
         invalidateStatus: vi.fn(),
@@ -59,6 +60,9 @@ const mocks = vi.hoisted(() => {
 vi.mock('sonner', () => ({ toast: { info: mocks.info, error: mocks.error } }))
 
 vi.mock('@/lib/trpc', () => import('@/lib/__mocks__/trpc'))
+vi.mock('@/hooks/use-refresh-activity-pages', () => ({
+    useRefreshActivityPages: () => mocks.refreshActivityPages,
+}))
 vi.mock('@tanstack/react-query', async (importOriginal) => {
     const { routeTrpc } = await import('@/lib/__mocks__/trpc-path')
     return {

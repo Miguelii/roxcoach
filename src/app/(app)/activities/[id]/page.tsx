@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
-import { connection } from 'next/server'
-import { cache, Suspense } from 'react'
+import { cacheLife } from 'next/cache'
+import { Suspense } from 'react'
 import { z } from 'zod'
 import { createCaller } from '@/_bff/trpc/caller'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -11,11 +11,12 @@ type Props = PageProps<'/activities/[id]'>
 
 const activityIdSchema = z.uuid()
 
-const loadActivity = cache(async (id: string) => {
-    await connection()
+async function loadActivity(id: string) {
+    'use cache: private'
+    cacheLife({ stale: 300 })
     const caller = await createCaller()
     return caller.training.getActivity({ id })
-})
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { id } = await params

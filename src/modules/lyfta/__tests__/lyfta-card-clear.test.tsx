@@ -26,6 +26,7 @@ const mocks = vi.hoisted(() => {
         isError: false,
     }
     return {
+        refreshActivityPages: vi.fn(),
         toastError: vi.fn(),
         statusQuery,
         countQuery,
@@ -43,6 +44,9 @@ vi.mock('sonner', () => ({
     toast: { info: vi.fn(), error: mocks.toastError, success: mocks.success },
 }))
 vi.mock('@/lib/trpc', () => import('@/lib/__mocks__/trpc'))
+vi.mock('@/hooks/use-refresh-activity-pages', () => ({
+    useRefreshActivityPages: () => mocks.refreshActivityPages,
+}))
 vi.mock('@tanstack/react-query', async (importOriginal) => {
     const { routeTrpc } = await import('@/lib/__mocks__/trpc-path')
     return {
@@ -131,6 +135,7 @@ describe('LyftaCard clear activities', () => {
         expect(mocks.invalidate).toHaveBeenCalled()
         expect(mocks.invalidateCalendar).toHaveBeenCalled()
         expect(mocks.invalidateStrength).toHaveBeenCalled()
+        expect(mocks.refreshActivityPages).toHaveBeenCalledTimes(1)
     })
 
     it('sends one request when the confirm button is pressed twice', async () => {
@@ -168,6 +173,7 @@ describe('LyftaCard clear activities', () => {
         expect(screen.queryByTestId('lyfta-clear-error')).toBeNull()
         expect(screen.getByTestId('lyfta-clear-dialog')).toBeInTheDocument()
         expect(mocks.success).not.toHaveBeenCalled()
+        expect(mocks.refreshActivityPages).not.toHaveBeenCalled()
     })
 
     it('cannot clear with no activities, an unknown count or a sync running', () => {

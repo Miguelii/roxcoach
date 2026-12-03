@@ -13,13 +13,10 @@ import { buildStrengthComparison } from '@/_bff/modules/training/helpers/build-s
 import {
     selectActivityById,
     selectActivityDetail,
-    selectStrengthWorkoutsBefore,
+    selectStrengthHistoryBefore,
 } from '@/_bff/modules/training/repositories/activities.repository'
 import { selectLaps } from '@/_bff/modules/training/repositories/activity-laps.repository'
-import {
-    selectSetsForActivities,
-    selectStrengthSets,
-} from '@/_bff/modules/training/repositories/strength-sets.repository'
+import { selectStrengthSets } from '@/_bff/modules/training/repositories/strength-sets.repository'
 import type { ExerciseComparisonDTO } from '@/_bff/modules/training/types'
 import type { HrHistogram, HrSeriesDTO, TrackDTO } from '@/_bff/modules/training/types/progress'
 
@@ -82,26 +79,14 @@ export const getActivity = Effect.fn('getActivity')(function* (
         const exerciseIds = currentIds.every((value) => value !== null)
             ? [...new Set(currentIds)]
             : null
-        const history = yield* selectStrengthWorkoutsBefore(
+        const { history, sets } = yield* selectStrengthHistoryBefore(
             supabase,
             user.id,
             activity.startedAt,
-            STRENGTH_COMPARISON_HISTORY
+            STRENGTH_COMPARISON_HISTORY,
+            exerciseIds
         )
-        const historySets =
-            history.length === 0
-                ? []
-                : yield* selectSetsForActivities(
-                      supabase,
-                      user.id,
-                      history.map((workout) => workout.activityId),
-                      exerciseIds
-                  )
-        strengthComparisons = buildStrengthComparison({
-            current: strengthSets,
-            history,
-            sets: historySets,
-        })
+        strengthComparisons = buildStrengthComparison({ current: strengthSets, history, sets })
     }
 
     // A free activity uses its series (chart and zones, stationary time included); a run or a ride

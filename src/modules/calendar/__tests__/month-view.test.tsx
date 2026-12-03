@@ -28,6 +28,17 @@ describe('MonthView', () => {
         expect(screen.getByTestId('month-day-2026-11-18')).toContainElement(chip)
     })
 
+    it('prefetches an activity in full only once its chip is pointed at', () => {
+        renderView([makeItem({ id: 'abc', localDate: '2026-11-18' })])
+
+        const chip = screen.getByTestId('calendar-chip-abc')
+        expect(chip).toHaveAttribute('data-prefetch', 'auto')
+
+        fireEvent.mouseEnter(chip)
+
+        expect(chip).toHaveAttribute('data-prefetch', 'full')
+    })
+
     it('marks today', () => {
         renderView()
 

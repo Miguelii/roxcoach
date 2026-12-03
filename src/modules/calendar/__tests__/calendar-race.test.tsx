@@ -21,7 +21,9 @@ describe('race calendar items', () => {
     })
 
     it('renders a race chip with the priority letter linking to /races', () => {
-        render(<CalendarChip item={makeRaceItem({ id: 'r1', priority: 'B' })} />)
+        render(
+            <CalendarChip item={makeRaceItem({ id: 'r1', priority: 'B' })} prefetchOn="intent" />
+        )
 
         const chip = screen.getByTestId('calendar-race-chip-r1')
         expect(chip).toHaveAttribute('href', '/races')
@@ -31,7 +33,7 @@ describe('race calendar items', () => {
     })
 
     it('still renders an activity chip as before', () => {
-        render(<CalendarChip item={makeItem({ id: 'abc' })} />)
+        render(<CalendarChip item={makeItem({ id: 'abc' })} prefetchOn="intent" />)
 
         expect(screen.getByTestId('calendar-chip-abc')).toHaveAttribute('href', '/activities/abc')
     })
