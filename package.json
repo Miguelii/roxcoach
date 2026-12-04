@@ -22,6 +22,7 @@
         "@ai-sdk/google": "^4.0.123",
         "@base-ui/react": "^1.9.0",
         "@garmin/fitsdk": "^21.222.0",
+        "@glass-sdk/liquid-glass": "0.0.3-beta.26",
         "@hookform/resolvers": "^7.0.7",
         "@supabase/ssr": "^0.12.7",
         "@supabase/supabase-js": "^2.119.2",

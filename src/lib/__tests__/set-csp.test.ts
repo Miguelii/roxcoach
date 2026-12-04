@@ -55,11 +55,11 @@ describe('setCSP', () => {
         )
     })
 
-    it('runs workers from this origin only', () => {
+    it('runs workers from this origin and from blob URLs', () => {
         const worker = getCsp()
             .split(';')
             .find((directive) => directive.trim().startsWith('worker-src'))
-        expect(worker?.trim()).toBe("worker-src 'self'")
+        expect(worker?.trim()).toBe("worker-src 'self' blob:")
     })
 
     it('loads no script from blob URLs', () => {

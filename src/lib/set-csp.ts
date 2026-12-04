@@ -27,6 +27,7 @@ const generateCSP = () => {
 
     // The coach voice input streams audio from the browser straight to Gemini Live. The run route
     // map loads its style, tiles, glyphs and sprites from OpenFreeMap.
+    // The Liquid Glass renderer ships inlined, so its worker starts from a blob URL.
     const csp = `
         default-src 'self';
         style-src 'self' 'unsafe-inline';
@@ -38,7 +39,7 @@ const generateCSP = () => {
         media-src 'self';
         base-uri 'self';
         connect-src 'self' wss://generativelanguage.googleapis.com https://tiles.openfreemap.org;
-        worker-src 'self';
+        worker-src 'self' blob:;
         form-action 'self';
         frame-ancestors 'none';
         upgrade-insecure-requests;

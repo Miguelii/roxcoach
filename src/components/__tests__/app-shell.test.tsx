@@ -201,7 +201,7 @@ describe('AppShell navigation', () => {
         await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith('/login'))
     })
 
-    it('puts the phone bubble on More inside an event', () => {
+    it('selects More on the phone inside an event', () => {
         mocks.pathname = '/races/abc'
         render(
             <QueryClientProvider client={new QueryClient()}>
@@ -209,9 +209,7 @@ describe('AppShell navigation', () => {
             </QueryClientProvider>
         )
 
-        expect(screen.getByTestId('nav-mobile-bubble').style.transform).toBe(
-            'translate3d(400%, 0px, 0px)'
-        )
+        expect(screen.getByTestId('nav-more')).toHaveAttribute('aria-selected', 'true')
         mocks.pathname = '/dashboard'
     })
 

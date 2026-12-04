@@ -12,6 +12,7 @@ import {
     setWorkerUrl,
     type GeoJSONSource,
 } from 'maplibre-gl'
+import { useGlassScene } from '@glass-sdk/liquid-glass/react'
 import { IconPlayerPauseFilled, IconPlayerPlayFilled } from '@tabler/icons-react'
 import { useEffect, useRef, useState } from 'react'
 import { MAP_STYLE_URL, MAP_WORKER_URL } from '@/modules/activity/map-constants'
@@ -87,6 +88,7 @@ export function RunRouteMap({
     const failed = useRef(false)
     const onErrorRef = useRef(onError)
     const [ready, setReady] = useState(false)
+    const glassScene = useGlassScene()
 
     useEffect(() => {
         onErrorRef.current = onError
@@ -106,6 +108,8 @@ export function RunRouteMap({
             bounds,
             fitBoundsOptions: { padding: FIT_PADDING },
             attributionControl: false,
+            // Lets the glass tab bar read the map's pixels.
+            canvasContextAttributes: { preserveDrawingBuffer: true },
             cooperativeGestures: window.matchMedia('(pointer: coarse)').matches,
         })
         map.current = instance
@@ -184,6 +188,11 @@ export function RunRouteMap({
             setReady(false)
         }
     }, [coordinates])
+
+    useEffect(() => {
+        if (!ready || !map.current) return
+        return glassScene?.addSource(map.current.getCanvas())
+    }, [ready, glassScene])
 
     useEffect(() => {
         const source = map.current?.getSource<GeoJSONSource>(DOT_SOURCE)

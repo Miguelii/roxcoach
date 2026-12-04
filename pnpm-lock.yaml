@@ -17,6 +17,9 @@ importers:
       '@garmin/fitsdk':
         specifier: ^21.222.0
         version: 21.222.0
+      '@glass-sdk/liquid-glass':
+        specifier: 0.0.3-beta.26
+        version: 0.0.3-beta.26(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       '@hookform/resolvers':
         specifier: ^7.0.7
         version: 7.0.7(@standard-schema/spec@1.1.0)(ajv-formats@2.1.1(ajv@8.20.0))(ajv@8.20.0)(effect@4.1.4)(react-hook-form@7.92.0(@types/react@19.3.0)(react@19.3.0))(zod@4.6.7)
@@ -470,6 +473,17 @@ packages:
 
   '@garmin/fitsdk@21.222.0':
     resolution: {integrity: sha512-YIo/bPfvENuBKECsAT0wWromTy66Yxw3UqRB1FuAJIs8KMoJCkVPgqnUanFxkZwcAXgIN2qXaeFeRt7rvYlB0g==}
+
+  '@glass-sdk/liquid-glass@0.0.3-beta.26':
+    resolution: {integrity: sha512-LNJpRA/iC/7GVqx8PfDGVHOUSQzhCtZsqJjZIi9lzkz6bOUfgyVpJshx+juz2J+wW4gQdSCvH+Wzu2V+nSk7lg==}
+    peerDependencies:
+      react: '>=19.0.0'
+      react-dom: '>=19.0.0'
+    peerDependenciesMeta:
+      react:
+        optional: true
+      react-dom:
+        optional: true
 
   '@google-cloud/precise-date@4.0.0':
     resolution: {integrity: sha512-1TUx3KdaU3cN7nfCdNf+UVqA/PSX29Cjcox3fZZBtINlRrXVTmUkQnCKv2MbBUbCopbK4olAT1IHl76uZyCiVA==}
@@ -5982,6 +5996,11 @@ snapshots:
   '@floating-ui/utils@0.2.12': {}
 
   '@garmin/fitsdk@21.222.0': {}
+
+  '@glass-sdk/liquid-glass@0.0.3-beta.26(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
+    optionalDependencies:
+      react: 19.3.0
+      react-dom: 19.3.0(react@19.3.0)
 
   '@google-cloud/precise-date@4.0.0': {}
 

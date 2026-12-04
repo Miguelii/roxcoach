@@ -202,9 +202,13 @@ AudioWorklet is a static file, `public/assets/coach-pcm-worklet.js`, so `script-
 The run route map loads its style, vector tiles, glyphs and sprites from OpenFreeMap, so
 `connect-src` also allows `https://tiles.openfreemap.org` (that host only). MapLibre's worker is a
 copy of `maplibre-gl/dist/maplibre-gl-worker.mjs` served from `public/assets/` and set with
-`setWorkerUrl`, so `worker-src` stays `'self'` with no `blob:`. The copy must be refreshed when
+`setWorkerUrl`, so it needs no `blob:`. The copy must be refreshed when
 `maplibre-gl` is upgraded (`map-worker.test.ts` fails while it is stale), see
 [2026-12-01-run-route-map-design.md](../initiatives/2026-12-01-run-route-map/tech-spec.md).
+
+`worker-src` is `'self' blob:`. The only user of `blob:` is the renderer of the phone tab bar
+(`@glass-sdk/liquid-glass`), which ships inlined in the package and has no file to serve. `script-src` has no
+`blob:`. See [liquid glass tab bar](../initiatives/2026-12-04-liquid-glass-nav/tech-spec.md).
 
 ## Security headers
 

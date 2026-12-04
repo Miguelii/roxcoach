@@ -102,14 +102,15 @@ respected, screen-reader labels on every icon-only control and on every calendar
 - App shell loading: the authenticated layout streams the real shell behind a `Suspense` whose fallback is `AppShellSkeleton` (logo and primary links, no active item, admin link or coach toggle), so the app chrome is part of the prerendered static shell and paints before the dynamic render finishes.
   plus a Log out button at its bottom (a direct button, not a dropdown). On a phone the top bar
   shows only the logo. On mobile use a compact top bar and a floating bottom
-  navigation pill ("liquid glass": white at about 55% over a blurred, saturated backdrop, bright inset rim, lifted
-  shadow, solid card fallback under `prefers-reduced-transparency`; a glass bubble marks the active route, springs between items and can be dragged across them, snapping to the nearest route on release; `MobileNav` in `src/components/mobile-nav.tsx`) with five slots: Dashboard, Calendar, the coach button (centered,
+  navigation pill (`MobileNav` in `src/components/mobile-nav.tsx`, the `GlassTabBar` of `@glass-sdk/liquid-glass`
+  inside the `GlassScene` that `AppShell` renders as its root: light glass that refracts the page, a solid card under
+  `prefers-reduced-transparency`; the selection lifts into a lens that can be dragged across the tabs) with five slots: Dashboard, Calendar, the coach button (centered,
   filled, opens the coach panel), Integrations and More. More is an action, not a route: it opens
   `MoreNavDrawer` (`src/components/more-nav-drawer.tsx`, a bottom `DrawerFormLayout` without a footer) with
-  links to Events, Goals and Settings and a Log out button; choosing a link closes it. The bubble rests on
-  More while the route is one of those destinations (`/races/...` included), and a drag snaps only to
-  Dashboard, Calendar or Integrations (a drop on More goes to Integrations, a drop on Coach to its nearer
-  neighbour). See [2026-12-01-settings-pages-nav-design.md](../initiatives/2026-12-01-settings-pages-nav/tech-spec.md). It sits low, like Instagram's: its bottom edge is
+  links to Events, Goals and Settings and a Log out button; choosing a link closes it. More is selected
+  while its drawer is open or the route is one of those destinations (`/races/...` included), Coach while its panel
+  is open, and a page without a tab (an activity) keeps the last one selected. Releasing the lens on Coach or More
+  opens it. See [liquid glass tab bar](../initiatives/2026-12-04-liquid-glass-nav/tech-spec.md) and [2026-12-01-settings-pages-nav-design.md](../initiatives/2026-12-01-settings-pages-nav/tech-spec.md). It sits low, like Instagram's: its bottom edge is
   at the safe area (the home indicator) with at least 8 px to the screen edge. Page content reserves
   `pb-24` above it.
 - Page container: every app page (dashboard, calendar, activity, events, goals, integrations, settings, logs) uses

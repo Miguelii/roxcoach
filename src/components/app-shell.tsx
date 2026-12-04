@@ -4,6 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { IconListDetails, IconLogout, IconSparkles } from '@tabler/icons-react'
+import { GlassScene } from '@glass-sdk/liquid-glass/react'
 import { toast } from 'sonner'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import {
@@ -38,6 +39,7 @@ const LOGS_NAV_ITEM: NavItem = {
 
 export function AppShell({ children, isAdmin, rememberedDashboardMode = null }: Props) {
     const {
+        open: coachOpen,
         setOpen: setCoachOpen,
         enabled: coachEnabled,
         setEnabled: setCoachEnabled,
@@ -67,7 +69,10 @@ export function AppShell({ children, isAdmin, rememberedDashboardMode = null }: 
     }
 
     return (
-        <div className="min-h-dvh bg-background md:grid md:grid-cols-[15rem_minmax(0,1fr)]">
+        <GlassScene
+            appearance="light"
+            className="min-h-dvh bg-background md:grid md:grid-cols-[15rem_minmax(0,1fr)]"
+        >
             <aside className="sticky top-0 hidden h-dvh flex-col border-r border-hairline bg-paper px-4 py-6 md:flex">
                 <Link href="/dashboard" className="display px-3 text-2xl text-ink">
                     ROXCOACH
@@ -173,6 +178,8 @@ export function AppShell({ children, isAdmin, rememberedDashboardMode = null }: 
                 onCoach={() => setCoachOpen(true)}
                 onMore={() => setMoreOpen(true)}
                 moreActive={moreActive}
+                coachOpen={coachOpen}
+                moreOpen={moreOpen}
             />
             <MoreNavDrawer
                 open={moreOpen}
@@ -182,6 +189,6 @@ export function AppShell({ children, isAdmin, rememberedDashboardMode = null }: 
                 isLoggingOut={logout.isPending}
                 onLogout={onLogout}
             />
-        </div>
+        </GlassScene>
     )
 }
