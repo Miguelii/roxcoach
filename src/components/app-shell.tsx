@@ -92,7 +92,7 @@ export function AppShell({ children, isAdmin, rememberedDashboardMode = null }: 
                             style={{
                                 transform: `translateY(calc(${activeIndex} * (100% + 0.25rem)))`,
                             }}
-                            className="pointer-events-none absolute inset-x-0 top-0 h-11 rounded-[var(--radius-surface-inner)] bg-ink/6 transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none"
+                            className="pointer-events-none absolute inset-x-0 top-0 h-11 rounded-[var(--radius-surface-inner)] bg-sidebar-selected transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none"
                         />
                     ) : null}
                     {desktopNavItems.map(({ href, label, Icon, testId }) => (
@@ -144,7 +144,7 @@ export function AppShell({ children, isAdmin, rememberedDashboardMode = null }: 
                         className={cn(
                             'flex h-9 items-center gap-3 rounded-[var(--radius-surface-inner)] px-3 text-sm font-medium transition-colors',
                             isActive(SETTINGS_NAV_ITEM.href)
-                                ? 'bg-ink/6 text-ink'
+                                ? 'bg-sidebar-selected text-ink'
                                 : 'text-muted-foreground hover:bg-ink/4 hover:text-foreground'
                         )}
                     >

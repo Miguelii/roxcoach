@@ -16,7 +16,7 @@ Never hardcode colors: use semantic tokens (`bg-primary`, `text-muted-foreground
 
 - **Neutrals:** page ground `--paper` and cards `--card` are both `#FFFFFF` (cards are told apart by
   a hairline); pills, inputs and tracks `--sunken` `#F4F4F6`; the app chrome (desktop sidebar, auth
-  video panel) `--sidebar` `#F7F7F8`; text and primary button `--ink` `#19191C`. Muted text (62%),
+  video panel) `--sidebar` `#FCFAF7`, with the selected sidebar item on `--sidebar-selected` `#F2F0EA`; text and primary button `--ink` `#19191C`. Muted text (62%),
   captions (`--ink-45`, large or non-essential text only) and hairlines are alpha over ink, never
   standalone greys.
 - **Hues**, each with a base, a `-soft` tint (surfaces, chips) and a `-deep` shade (text on the

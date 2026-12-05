@@ -72,7 +72,8 @@ describe('Theme tokens', () => {
         expect(hex('--paper')).toBe('#ffffff')
         expect(hex('--card')).toBe('#ffffff')
         expect(hex('--sunken')).toBe('#f4f4f6')
-        expect(hex('--sidebar')).toBe('#f7f7f8')
+        expect(hex('--sidebar')).toBe('#fcfaf7')
+        expect(hex('--sidebar-selected')).toBe('#f2f0ea')
         expect(hex('--ink')).toBe('#19191c')
     })
 

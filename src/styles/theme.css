@@ -4,8 +4,9 @@
     --ink: #19191c;
     --card: #ffffff;
     --sunken: #f4f4f6;
-    /* App chrome ground (sidebar, auth video panel): a cool off-white that sets the nav apart from the page. */
-    --sidebar: #f7f7f8;
+    /* App chrome ground (sidebar, auth video panel): a warm off-white that sets the nav apart from the page. */
+    --sidebar: #fcfaf7;
+    --sidebar-selected: #f2f0ea;
 
     /* Hues. Each has a soft tint (surfaces, chips) and a deep shade (text on tint). */
     --signal: #ff5b2e;
@@ -79,6 +80,7 @@
 @theme inline {
     --color-paper: var(--paper);
     --color-sidebar: var(--sidebar);
+    --color-sidebar-selected: var(--sidebar-selected);
     --color-ink: var(--ink);
     --color-sunken: var(--sunken);
     --color-ink-45: var(--ink-45);
