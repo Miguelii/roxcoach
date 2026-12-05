@@ -49,7 +49,7 @@ would drop a text-size key when a text colour is applied):
 | Class                | Mobile / md+ | Weight | Use                           |
 | -------------------- | ------------ | ------ | ----------------------------- |
 | `.type-display`      | 40 / 56px    | 700    | page hero line                |
-| `.type-title`        | 28 / 44px    | 700    | page title                    |
+| `.type-title`        | 36px         | 600    | page title (`PageTitle`)      |
 | `.type-heading`      | 20 / 22px    | 600    | section and card titles       |
 | `.type-subheading`   | 16px         | 500    | list item titles              |
 | body (default)       | 15.5px       | 400    | reading text                  |

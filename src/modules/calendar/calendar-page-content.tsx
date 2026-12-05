@@ -6,6 +6,7 @@ import { ActivityActions } from '@/components/activity-actions'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useTRPC } from '@/lib/trpc'
 import { Calendar } from '@/modules/calendar/calendar'
+import { PageTitle } from '@/components/ui/page-title'
 
 type Props = {
     initialTimezone?: string | null
@@ -42,9 +43,7 @@ export function CalendarPageContent({ initialTimezone }: Props) {
         <div data-testid="calendar-page-content" className="space-y-6">
             <header className="flex flex-wrap items-end justify-between gap-4">
                 <div className="space-y-2">
-                    <h1 data-testid="calendar-page-title" className="display text-4xl">
-                        Calendar
-                    </h1>
+                    <PageTitle data-testid="calendar-page-title">Calendar</PageTitle>
                     <p className="text-sm text-muted-foreground">
                         Review your training and add completed activities.
                     </p>

@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import { z } from 'zod'
 import { IntegrationsTab } from '@/modules/settings/integrations-tab'
+import { PageTitle } from '@/components/ui/page-title'
 
 type Props = PageProps<'/integrations'>
 
@@ -17,7 +18,7 @@ export default function IntegrationsPage({ searchParams }: Props) {
     return (
         <main className="main-container-lg">
             <div className="space-y-6">
-                <h1 className="type-title">Integrations</h1>
+                <PageTitle>Integrations</PageTitle>
                 <Suspense fallback={<IntegrationsTab />}>
                     <IntegrationsWithTab searchParams={searchParams} />
                 </Suspense>

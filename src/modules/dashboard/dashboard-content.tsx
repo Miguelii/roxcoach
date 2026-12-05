@@ -16,6 +16,7 @@ import { WeekStrip } from '@/modules/dashboard/week-strip'
 import { WeekStripLoading } from '@/modules/dashboard/week-strip-view'
 import { WeeklyGoalsCard } from '@/modules/dashboard/weekly-goals-card'
 import { WeeklyGoalsCardLoading } from '@/modules/dashboard/weekly-goals-card-view'
+import { PageTitle } from '@/components/ui/page-title'
 
 type Props = {
     // The profile the server prefetched. The shell's mode toggle creates the profile query before
@@ -75,15 +76,11 @@ function DashboardHeader({ profile, loading, range, onRangeChange }: HeaderProps
                     />
                 ) : (
                     // The hour can roll over between the server render and hydration.
-                    <h1
-                        data-testid="dashboard-title"
-                        className="display text-4xl"
-                        suppressHydrationWarning
-                    >
+                    <PageTitle data-testid="dashboard-title" suppressHydrationWarning>
                         {profile
                             ? greetingFor(profile.displayName, hourIn(profile.timezone))
                             : 'Hello'}
-                    </h1>
+                    </PageTitle>
                 )}
                 <p className="max-w-[65ch] text-sm text-muted-foreground">
                     A clear view of your recent training and how it is building over time.

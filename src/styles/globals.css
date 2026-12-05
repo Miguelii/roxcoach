@@ -85,10 +85,10 @@ html {
 
     .type-title {
         font-family: var(--font-display);
-        font-size: 28px;
-        font-weight: 700;
-        letter-spacing: -0.035em;
-        line-height: 1.08;
+        font-size: 36px;
+        font-weight: 600;
+        letter-spacing: -0.03em;
+        line-height: 1.1;
     }
 
     .type-heading {
@@ -128,10 +128,6 @@ html {
     @media (width >= 48rem) {
         .type-display {
             font-size: 56px;
-        }
-
-        .type-title {
-            font-size: 44px;
         }
 
         .type-heading {

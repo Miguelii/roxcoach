@@ -6,6 +6,7 @@ import { LogsExplorer } from '@/modules/logs/logs-explorer'
 import { logsSearchParamsCache } from '@/modules/logs/logs-search-params'
 import { LogsSkeleton } from '@/modules/logs/logs-skeleton'
 import { MAX_SEARCH_LENGTH } from '@/modules/logs/logs-ui.constants'
+import { PageTitle } from '@/components/ui/page-title'
 
 type Props = PageProps<'/logs'>
 
@@ -17,7 +18,7 @@ export default function LogsPage({ searchParams }: Props) {
     return (
         <main className="main-container-lg">
             <div className="space-y-6">
-                <h1 className="type-title">Logs</h1>
+                <PageTitle>Logs</PageTitle>
                 <Suspense fallback={<LogsSkeleton />}>
                     <LogsContent searchParams={searchParams} />
                 </Suspense>

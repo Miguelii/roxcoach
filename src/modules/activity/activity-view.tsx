@@ -37,6 +37,7 @@ import {
     formatStrengthNumber,
     recordsAreKnown,
 } from '@/modules/activity/strength-utils'
+import { PageTitle } from '@/components/ui/page-title'
 
 const NO_COMPARISONS: ExerciseComparisonDTO[] = []
 
@@ -257,9 +258,9 @@ export function ActivityView({
                         {longDateLabel(activity.localDate)}
                     </span>
                 </p>
-                <h1 data-testid="activity-name" className="type-title capitalize">
+                <PageTitle data-testid="activity-name" className="capitalize">
                     {activity.name}
-                </h1>
+                </PageTitle>
             </header>
 
             {isRun && runTypeControl}
