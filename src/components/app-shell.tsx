@@ -73,8 +73,8 @@ export function AppShell({ children, isAdmin, rememberedDashboardMode = null }: 
             appearance="light"
             className="min-h-dvh bg-background md:grid md:grid-cols-[15rem_minmax(0,1fr)]"
         >
-            <aside className="sticky top-0 hidden h-dvh flex-col border-r border-hairline bg-paper px-4 py-6 md:flex">
-                <Link href="/dashboard" className="display px-3 text-2xl text-ink">
+            <aside className="sticky top-0 hidden h-dvh flex-col border-r border-hairline bg-sidebar px-4 py-6 md:flex">
+                <Link href="/dashboard" className="display px-3 text-2xl font-extrabold text-ink">
                     ROXCOACH
                 </Link>
 
@@ -90,7 +90,7 @@ export function AppShell({ children, isAdmin, rememberedDashboardMode = null }: 
                             style={{
                                 transform: `translateY(calc(${activeIndex} * (100% + 0.25rem)))`,
                             }}
-                            className="pointer-events-none absolute inset-x-0 top-0 h-11 rounded-[var(--radius-surface-inner)] bg-ink transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none"
+                            className="pointer-events-none absolute inset-x-0 top-0 h-11 rounded-[var(--radius-surface-inner)] bg-ink/6 transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none"
                         />
                     ) : null}
                     {desktopNavItems.map(({ href, label, Icon, testId }) => (
@@ -103,8 +103,8 @@ export function AppShell({ children, isAdmin, rememberedDashboardMode = null }: 
                             className={cn(
                                 'relative flex h-11 items-center gap-3 rounded-[var(--radius-surface-inner)] px-3 text-sm font-medium transition-colors duration-300',
                                 isActive(href)
-                                    ? 'text-primary-foreground'
-                                    : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                                    ? 'text-ink'
+                                    : 'text-muted-foreground hover:bg-ink/4 hover:text-foreground'
                             )}
                         >
                             <Icon className="size-5" />
@@ -142,8 +142,8 @@ export function AppShell({ children, isAdmin, rememberedDashboardMode = null }: 
                         className={cn(
                             'flex h-9 items-center gap-3 rounded-[var(--radius-surface-inner)] px-3 text-sm font-medium transition-colors',
                             isActive(SETTINGS_NAV_ITEM.href)
-                                ? 'bg-muted text-foreground'
-                                : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                                ? 'bg-ink/6 text-ink'
+                                : 'text-muted-foreground hover:bg-ink/4 hover:text-foreground'
                         )}
                     >
                         <SETTINGS_NAV_ITEM.Icon className="size-5" aria-hidden="true" />
@@ -164,7 +164,7 @@ export function AppShell({ children, isAdmin, rememberedDashboardMode = null }: 
 
             <div className="min-w-0">
                 <header className="sticky top-0 z-30 flex h-14 items-center border-b border-hairline bg-paper/95 px-4 backdrop-blur md:hidden">
-                    <Link href="/dashboard" className="display text-xl text-ink">
+                    <Link href="/dashboard" className="display text-xl font-extrabold text-ink">
                         ROXCOACH
                     </Link>
                 </header>

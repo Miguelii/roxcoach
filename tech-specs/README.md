@@ -31,7 +31,7 @@ This folder is the source of truth for what gets built. It has two parts:
 | [coach-chat.md](core/coach-chat.md)                     | Dashboard chat with the AI coach: context, tools, route, storage                                                       |
 | [coach-model-fallback.md](core/coach-model-fallback.md) | Ordered list of Gemini models, automatic retry on the next one when a model is rate limited, model caption in the chat |
 | [dashboard-progress.md](core/dashboard-progress.md)     | Running, Strength and Ironman dashboard modes, progress charts, HR zones from per-run histograms (implemented)         |
-| [ux-design.md](core/ux-design.md)                       | Design system (Soft Studio), screens, calendar, states                                                                 |
+| [ux-design.md](core/ux-design.md)                       | Design system (one docs-style theme, sidebar included), screens, calendar, states                                      |
 
 ## Initiatives
 

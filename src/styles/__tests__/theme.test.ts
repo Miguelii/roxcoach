@@ -8,13 +8,25 @@ function readStyle(name: string) {
     return readFileSync(path.join(STYLES_DIR, name), 'utf8')
 }
 
-function rootVariables() {
-    const root = /:root\s*\{([\s\S]*?)\n\}/u.exec(readStyle('theme.css'))?.[1] ?? ''
+function blockVariables(css: string, selector: RegExp) {
     const variables = new Map<string, string>()
-    for (const match of root.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/gu)) {
-        variables.set(match[1], match[2].trim())
+    for (const block of css.matchAll(selector)) {
+        for (const match of block[1].matchAll(/(--[\w-]+)\s*:\s*([^;]+);/gu)) {
+            variables.set(match[1], match[2].trim())
+        }
     }
     return variables
+}
+
+function resolve(variables: Map<string, string>, value: string): string {
+    const reference = /^var\((--[\w-]+)\)$/u.exec(value)
+    const target = reference ? variables.get(reference[1]) : undefined
+    return target ? resolve(variables, target) : value
+}
+
+function rootVariables() {
+    const variables = blockVariables(readStyle('theme.css'), /:root[^{]*\{([\s\S]*?)\n\}/gu)
+    return new Map([...variables].map(([name, value]) => [name, resolve(variables, value)]))
 }
 
 function toneBlock(tone: string) {
@@ -55,12 +67,13 @@ function contrast(a: string, b: string, over?: string) {
 
 const HUES = ['signal', 'blue', 'plum', 'slate', 'amber', 'green', 'red']
 
-describe('Soft Studio tokens', () => {
+describe('Theme tokens', () => {
     it('defines the Soft Studio neutrals', () => {
-        expect(hex('--paper')).toBe('#f5f5f3')
+        expect(hex('--paper')).toBe('#ffffff')
         expect(hex('--card')).toBe('#ffffff')
-        expect(hex('--sunken')).toBe('#ebebe8')
-        expect(hex('--ink')).toBe('#121214')
+        expect(hex('--sunken')).toBe('#f4f4f6')
+        expect(hex('--sidebar')).toBe('#f7f7f8')
+        expect(hex('--ink')).toBe('#19191c')
     })
 
     it('defines every hue triplet', () => {
@@ -112,8 +125,9 @@ describe('Soft Studio tokens', () => {
         expect(variables.has('--shadow-soft')).toBe(true)
         expect(variables.has('--shadow-lift')).toBe(true)
         expect(variables.get('--ease-spring')).toBe('cubic-bezier(0.32, 0.72, 0, 1)')
-        expect(variables.get('--radius')).toMatch(/^(16px|1rem)$/u)
-        expect(variables.get('--radius-surface-inner')).toBe('22px')
+        expect(variables.get('--radius')).toBe('12px')
+        expect(variables.get('--radius-surface')).toBe('16px')
+        expect(variables.get('--radius-surface-inner')).toBe('12px')
     })
 })
 
@@ -122,12 +136,12 @@ function classBlock(css: string, selector: string) {
     return new RegExp(`${escaped}\\s*\\{([^}]*)\\}`, 'u').exec(css)?.[1] ?? ''
 }
 
-describe('Soft Studio typography', () => {
-    it('uses Outfit for sans and display', () => {
+describe('Theme typography', () => {
+    it('uses Geist for sans and display', () => {
         const font = readStyle('font.css')
-        expect(font).toMatch(/--font-sans:\s*var\(--font-outfit\)/u)
-        expect(font).toMatch(/--font-display:\s*var\(--font-outfit\)/u)
-        expect(font).not.toMatch(/anton|geist-sans/iu)
+        expect(font).toMatch(/--font-sans:\s*var\(--font-geist\)/u)
+        expect(font).toMatch(/--font-display:\s*var\(--font-geist\)/u)
+        expect(font).not.toMatch(/anton|outfit/iu)
     })
 
     it('keeps display titles in sentence case', () => {
@@ -161,14 +175,32 @@ describe('Soft Studio typography', () => {
     })
 })
 
-describe('Soft Studio review fixes', () => {
+describe('Theme review fixes', () => {
     it('reads the amber tone fill with ink text at AA', () => {
         expect(toneBlock('amber')).toContain('--tone-ink: var(--ink)')
         expect(contrast(hex('--ink'), hex('--amber'))).toBeGreaterThanOrEqual(4.5)
     })
 
-    it('loads the 700 weight that bold titles use', () => {
+    it('loads Geist as a variable font, so the 700 titles need no weight list', () => {
         const layout = readFileSync(path.resolve(STYLES_DIR, '../app/layout.tsx'), 'utf8')
-        expect(layout).toMatch(/weight:\s*\[[^\]]*'700'/u)
+        expect(layout).toMatch(/Geist\(\{[^}]*variable:\s*'--font-geist'/u)
+        expect(layout).not.toMatch(/Geist\(\{[^}]*weight:/u)
+    })
+})
+
+describe('Docs look', () => {
+    it('uses one theme for the sidebar and the pages', () => {
+        const layout = readFileSync(path.resolve(STYLES_DIR, '../app/layout.tsx'), 'utf8')
+        const shell = readFileSync(path.resolve(STYLES_DIR, '../components/app-shell.tsx'), 'utf8')
+        expect(layout).not.toContain('data-theme')
+        expect(shell).not.toContain('data-theme')
+        expect(shell).toContain('bg-sidebar')
+    })
+
+    it('keeps the lavender accent and the sidebar text at AA', () => {
+        expect(hex('--plum-soft')).toBe('#ede8fe')
+        expect(contrast(hex('--ink'), hex('--sidebar'))).toBeGreaterThanOrEqual(4.5)
+        const muted = rootVariables().get('--muted-foreground') ?? ''
+        expect(contrast(muted, hex('--sidebar'), hex('--sidebar'))).toBeGreaterThanOrEqual(4.5)
     })
 })

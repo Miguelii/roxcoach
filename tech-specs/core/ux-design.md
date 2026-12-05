@@ -1,10 +1,12 @@
 # UX design
 
-Roxcoach owns its design system, Soft Studio: light only, mobile first, one rounded geometric
-typeface, pill buttons, nested soft cards and a liquid glass navbar. The decision, the full token
-tables and the reasoning are in
-[2026-11-21-design-system-design.md](../initiatives/2026-11-21-design-system/tech-spec.md). This file is the working
-summary; when they differ, update both in the same change.
+Roxcoach has one theme, light only and mobile first, that reads like a writing tool (Superhuman
+Docs was the reference, adopted on 2026-12-05): a white page, the Geist neo-grotesk face, bold tight
+titles, flat cards drawn by a hairline, a lavender accent, pill buttons and a liquid glass navbar on
+the phone. The sidebar and the pages share it. The hues, tones, buttons and motion come from the
+[2026-11-21 design system](../initiatives/2026-11-21-design-system/tech-spec.md) (Soft Studio); its
+neutrals, face, radii and shadows were replaced by the values below. This file is the working
+summary and wins where they differ.
 
 ## Tokens in use
 
@@ -12,47 +14,57 @@ All tokens live in `src/styles/theme.css` (values) and `src/styles/tone.css` (co
 Never hardcode colors: use semantic tokens (`bg-primary`, `text-muted-foreground`, `bg-sunken`) and
 `cn()` for class merging.
 
-- **Neutrals:** page ground `--paper` `#F5F5F3`, cards `--card` `#FFFFFF`, pills, inputs and tracks
-  `--sunken` `#EBEBE8`, text and primary button `--ink` `#121214`. Muted text, captions (`--ink-45`,
-  large or non-essential text only) and hairlines are alpha over ink, never standalone greys.
+- **Neutrals:** page ground `--paper` and cards `--card` are both `#FFFFFF` (cards are told apart by
+  a hairline); pills, inputs and tracks `--sunken` `#F4F4F6`; the app chrome (desktop sidebar, auth
+  video panel) `--sidebar` `#F7F7F8`; text and primary button `--ink` `#19191C`. Muted text (62%),
+  captions (`--ink-45`, large or non-essential text only) and hairlines are alpha over ink, never
+  standalone greys.
 - **Hues**, each with a base, a `-soft` tint (surfaces, chips) and a `-deep` shade (text on the
   tint): `signal`, `blue`, `plum`, `slate`, `amber`, `green`, `red`. Light text on a saturated
   surface uses `--on-brand`.
+- **Lavender accent:** `plum` is `#7C5CFF`, `plum-soft` `#EDE8FE`, `plum-deep` `#4A2BB8`. The soft
+  tint with deep text is the callout and highlight surface; the focus ring is lavender
+  (`rgba(124, 92, 255, 0.5)`).
 - **Orange rule:** `signal` (`#FF5B2E`) means only Hyrox, the primary call to action, the logo dot
   and the heart rate and goal lines in charts. White text never sits on it (3.1:1); a fill that
   carries white text uses `signal-strong` (`#CC3D15`, 5.0:1). Bad news is `red`, caution is `amber`.
 - **Tones:** `data-tone="<hue>"` remaps `--tone`, `--tone-soft`, `--tone-deep` and `--tone-ink`.
   `--tone` is always a fill that carries `--tone-ink` at AA, so the `plum` and `green` tones fill
   with their deep shade.
-- **Elevation:** `shadow-soft` and `shadow-lift` (very diffused, never dark). Cards use a hairline
-  ring plus `shadow-soft` instead of a border.
-- **Cards are single layer:** white `bg-card` with `shadow-soft` and the 28px radius, no outline, no
-  outer frame or ring. (The nested shell-and-core look was tried and dropped: its frame read as an
-  outline.)
-- **Radii:** `--radius` 16px; 22px inner cards (`--radius-surface-inner`), 28px outer cards and
-  sheets (`--radius-surface`), full for buttons, pills and the nav. Nested cards use concentric
-  radii (inner = outer minus the padding).
+- **Elevation:** `shadow-soft` is a 1px hairline ring with an almost invisible drop, so cards read
+  flat; `shadow-lift` adds a wide soft shadow for popovers and sheets. Never dark.
+- **Cards are single layer:** white `bg-card` with `shadow-soft` and the 16px radius, no outer frame.
+- **Radii:** `--radius` 12px; 12px inner cards (`--radius-surface-inner`), 16px outer cards and
+  sheets (`--radius-surface`), full for buttons, pills and the phone nav.
 - **Motion:** `ease-spring` = `cubic-bezier(0.32, 0.72, 0, 1)`; 200ms presses, 500ms state changes,
   700ms entries. Respect `prefers-reduced-motion`.
 
 ## Typography
 
-Outfit (`--font-outfit`, weights 400, 500, 600) for display, body and numbers; Geist Mono only for
-code. Sentence case everywhere. The bare `.display` class sets face, weight 600 and tracking and
-leaves the size to the call site. The scale is component classes in `globals.css`, not `--text-*`
-keys (tailwind-merge would drop a text-size key when a text colour is applied):
+Geist (`--font-geist`, variable) for display, body and numbers; Geist Mono only for code. Sentence
+case everywhere. The bare `.display` class sets face, weight 600 and tracking and leaves the size to
+the call site. The scale is component classes in `globals.css`, not `--text-*` keys (tailwind-merge
+would drop a text-size key when a text colour is applied):
 
 | Class                | Mobile / md+ | Weight | Use                           |
 | -------------------- | ------------ | ------ | ----------------------------- |
-| `.type-display`      | 40 / 56px    | 600    | page hero line                |
-| `.type-title`        | 28 / 36px    | 600    | page title                    |
+| `.type-display`      | 40 / 56px    | 700    | page hero line                |
+| `.type-title`        | 28 / 44px    | 700    | page title                    |
 | `.type-heading`      | 20 / 22px    | 600    | section and card titles       |
 | `.type-subheading`   | 16px         | 500    | list item titles              |
-| body (default)       | 15px         | 400    | reading text                  |
+| body (default)       | 15.5px       | 400    | reading text                  |
 | `text-md`, `text-xs` | 13px, 12px   | 400    | secondary lines, captions     |
 | `.eyebrow`           | 10px caps    | 500    | kicker pill above titles      |
-| `.type-metric`       | 28px         | 500    | stat values (tabular figures) |
-| `.type-metric-xl`    | 56px         | 500    | hero numbers                  |
+| `.type-metric`       | 28px         | 600    | stat values (tabular figures) |
+| `.type-metric-xl`    | 56px         | 600    | hero numbers                  |
+
+## Sidebar
+
+The desktop sidebar sits on `--sidebar` with a hairline on its right edge. The ROXCOACH wordmark
+(sidebar and phone top bar) is `.display` at weight 800 (`font-extrabold`). The active item is a
+light ink tint (`bg-ink/6`, ink text) that slides between items; other items are muted and take a
+fainter tint (`bg-ink/4`) on hover. Settings in the footer uses the same states. The phone top bar
+is white like the page.
 
 ## Buttons
 
@@ -118,7 +130,7 @@ respected, screen-reader labels on every icon-only control and on every calendar
 - Light only: there is no dark theme.
 - Mobile first: the athlete will mostly check this on a phone.
 - Installable app (PWA), following the Next.js PWA guide: `src/app/manifest.ts` (name Roxcoach,
-  `start_url` `/dashboard`, `standalone`, paper color `#F5F5F3` for background and theme, 192 and 512 icons
+  `start_url` `/dashboard`, `standalone`, white (`#FFFFFF`) for background and theme, 192 and 512 icons
   plus a maskable one), the icons in `public/` (`android-chrome-192x192.png`,
   `android-chrome-512x512.png`, `apple-touch-icon.png`; the proxy matcher already lets these names
   through without a session), and in the root layout `viewportFit: 'cover'`, `themeColor` and
@@ -183,10 +195,10 @@ session (the proxy sends crawlers to `/login`) and `/signup` stays `noindex` (ac
 ### Auth layout (login and sign-up)
 
 `src/app/(auth)/layout.tsx` splits both pages side by side from `lg` (1024 px): on the left (3/5 of
-the width) the brand video `public/assets/brag.mp4` on the paper ground, sticky at full viewport
-height and shown whole (`object-contain`; its own background is paper, so the edges blend); on the
+the width) the brand video `public/assets/brag.mp4` on the `--sidebar` ground, sticky at full viewport
+height and shown whole (`object-contain`; its own background, `#F5F5F3`, is close enough to blend); on the
 right a white panel with a hairline border and the form centered. Below `lg` the video panel is
-hidden and the form is the bordered card centered on paper; from `lg` the card drops its border and
+hidden and the form is the bordered card centered on the white page; from `lg` the card drops its border and
 padding, since the white panel already frames it.
 
 The video (`AuthVideo`, `src/modules/auth/auth-video.tsx`) is muted, looping, inline, decorative

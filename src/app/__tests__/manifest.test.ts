@@ -20,8 +20,8 @@ describe('web app manifest', () => {
     })
 
     it('uses the Soft Studio ground for the background and the theme', () => {
-        expect(app.background_color).toBe('#f5f5f3')
-        expect(app.theme_color).toBe('#f5f5f3')
+        expect(app.background_color).toBe('#ffffff')
+        expect(app.theme_color).toBe('#ffffff')
     })
 
     it('has a 192 and a 512 icon, and a maskable one', () => {

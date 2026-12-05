@@ -3,7 +3,7 @@ import { AuthVideo } from '@/modules/auth/auth-video'
 export default function AuthLayout({ children }: LayoutProps<'/'>) {
     return (
         <div className="grid min-h-dvh lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-            <aside className="hidden bg-paper lg:block">
+            <aside className="hidden bg-sidebar lg:block">
                 <div className="sticky top-0 h-dvh">
                     <AuthVideo />
                 </div>
