@@ -10,11 +10,17 @@ type Props = {
     compact?: boolean
     // The mode remembered in the cookie, shown until the profile arrives.
     initialMode?: DashboardMode | null
+    onPicked?: () => void
 }
 
 // The dashboard mode switch wired to the profile: it shows the saved mode and saves a change at
 // once. Used where the athlete picks the mode, outside the dashboard page.
-export function DashboardModeToggle({ testIdPrefix, compact = false, initialMode = null }: Props) {
+export function DashboardModeToggle({
+    testIdPrefix,
+    compact = false,
+    initialMode = null,
+    onPicked,
+}: Props) {
     const { profile, setMode } = useDashboardMode()
     const mode = profile.data?.dashboardMode ?? initialMode
 
@@ -29,7 +35,10 @@ export function DashboardModeToggle({ testIdPrefix, compact = false, initialMode
     return (
         <DashboardModeSwitch
             mode={mode}
-            onChange={setMode}
+            onChange={(next) => {
+                setMode(next)
+                onPicked?.()
+            }}
             testIdPrefix={testIdPrefix}
             compact={compact}
         />

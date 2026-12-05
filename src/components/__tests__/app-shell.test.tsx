@@ -225,6 +225,25 @@ describe('AppShell navigation', () => {
         expect(mocks.setDashboardMode).toHaveBeenCalledWith({ mode: 'strength' })
     })
 
+    it('changes the dashboard mode from the phone top bar drawer and closes it', async () => {
+        render(
+            <QueryClientProvider client={new QueryClient()}>
+                <AppShell isAdmin={false}>content</AppShell>
+            </QueryClientProvider>
+        )
+
+        fireEvent.click(screen.getByTestId('header-dashboard-mode'))
+        fireEvent.click(await screen.findByTestId('drawer-mode-ironman'))
+
+        expect(mocks.setDashboardMode).toHaveBeenCalledWith({ mode: 'ironman' })
+        await waitFor(() =>
+            expect(screen.getByTestId('dashboard-mode-drawer')).toHaveAttribute(
+                'data-state',
+                'closed'
+            )
+        )
+    })
+
     it('opens the coach panel from the mobile nav button', () => {
         const Probe = () => <span data-testid="coach-state">{String(useCoachPanel().open)}</span>
         render(

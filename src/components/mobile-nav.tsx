@@ -27,6 +27,7 @@ type Props = {
 const COACH_TAB = 'coach'
 const MORE_TAB = 'more'
 const COACH_SLOT = 2
+const NAV_ICON_STROKE = 1.5
 
 // The library captures the pointer on press, so a click can land on the bar instead of on the tab.
 function tabValueAt({ target, currentTarget, clientX }: React.MouseEvent<HTMLElement>) {
@@ -89,7 +90,7 @@ export function MobileNav({
             key={href}
             value={href}
             data-testid={`nav-mobile-link-${href.slice(1)}`}
-            icon={<Icon />}
+            icon={<Icon stroke={NAV_ICON_STROKE} />}
             label={label}
         />
     ))
@@ -122,7 +123,7 @@ export function MobileNav({
                 onValueChange={selectTab}
                 labelsInGlass={!reducedTransparency}
                 className={cn(
-                    'w-full text-ink',
+                    'w-full font-normal text-ink',
                     reducedTransparency &&
                         'bg-card shadow-lift [&_[aria-selected=true]]:bg-muted [&_[data-lg-canvas]]:hidden!'
                 )}
@@ -141,7 +142,7 @@ export function MobileNav({
                     value={MORE_TAB}
                     data-testid="nav-more"
                     aria-label="Open more"
-                    icon={<IconDots />}
+                    icon={<IconDots stroke={NAV_ICON_STROKE} />}
                     label="More"
                 />
             </GlassTabBar>

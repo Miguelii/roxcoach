@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { IconListDetails, IconLogout, IconSparkles } from '@tabler/icons-react'
+import { IconLayoutDashboard, IconListDetails, IconLogout, IconSparkles } from '@tabler/icons-react'
 import { GlassScene } from '@glass-sdk/liquid-glass/react'
 import { toast } from 'sonner'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -21,6 +21,7 @@ import { useTRPC } from '@/lib/trpc'
 import { cn } from '@/lib/utils'
 import { MobileNav } from '@/components/mobile-nav'
 import { MoreNavDrawer } from '@/components/more-nav-drawer'
+import { DashboardModeDrawer } from '@/modules/dashboard/dashboard-mode-drawer'
 import { DashboardModeToggle } from '@/modules/dashboard/dashboard-mode-toggle'
 import { useCoachPanel } from '@/modules/coach/coach-panel-context'
 
@@ -54,6 +55,7 @@ export function AppShell({ children, isAdmin, rememberedDashboardMode = null }: 
     const activeIndex = desktopNavItems.findIndex((item) => isActive(item.href))
     const moreActive = MORE_NAV_ITEMS.some((item) => isActive(item.href))
     const [moreOpen, setMoreOpen] = useState(false)
+    const [modeOpen, setModeOpen] = useState(false)
 
     const onLogout = async () => {
         const request: Promise<{ status: 200 }> = logout.mutateAsync()
@@ -167,6 +169,16 @@ export function AppShell({ children, isAdmin, rememberedDashboardMode = null }: 
                     <Link href="/dashboard" className="display text-xl font-extrabold text-ink">
                         ROXCOACH
                     </Link>
+                    <Button
+                        variant="outline"
+                        size="icon"
+                        aria-label="Change dashboard"
+                        data-testid="header-dashboard-mode"
+                        onClick={() => setModeOpen(true)}
+                        className="ml-auto"
+                    >
+                        <IconLayoutDashboard className="size-5" aria-hidden="true" />
+                    </Button>
                 </header>
 
                 <div className="pb-24 md:pb-6">{children}</div>
@@ -188,6 +200,11 @@ export function AppShell({ children, isAdmin, rememberedDashboardMode = null }: 
                 isActive={isActive}
                 isLoggingOut={logout.isPending}
                 onLogout={onLogout}
+            />
+            <DashboardModeDrawer
+                open={modeOpen}
+                onOpenChange={setModeOpen}
+                initialMode={rememberedDashboardMode}
             />
         </GlassScene>
     )

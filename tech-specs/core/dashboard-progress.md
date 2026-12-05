@@ -326,11 +326,12 @@ long, fast and chill runs in running and ironman mode, strength sessions in stre
 - The mode switch is the existing `Tabs` (base-ui) as a segmented control, labels "Running",
   "Strength" and "Ironman", each at least 44 px tall on touch (in the sidebar, smaller, with the icon above
   the label so three fit). It lives in
-  two places, both built from the same `DashboardModeSwitch` and wired by `DashboardModeToggle`:
+  three places, all built from the same `DashboardModeSwitch` and wired by `DashboardModeToggle`:
   the bottom of the desktop sidebar (above the Log out button, under a "Dashboard" label), and a
   "Dashboard" section in its own Settings tab, apart from Profile so it is not mistaken for a
-  profile field. The sidebar is hidden on a phone, so
-  Settings is where a phone user changes it. It is saved as it is picked, apart from the profile
+  profile field, and a bottom drawer opened from a dashboard icon in the phone top bar (on every
+  page), since the sidebar is hidden on a phone and Settings alone was hard to find there. Picking a
+  mode in the drawer closes it. It is saved as it is picked, apart from the profile
   form. Changing it updates the UI immediately (optimistic cache update) and calls
   `athlete.setDashboardMode`; on failure it reverts and shows a toast.
 - The range is a second segmented control (3M, 6M, 1Y), kept in the URL with nuqs (`range`) so a

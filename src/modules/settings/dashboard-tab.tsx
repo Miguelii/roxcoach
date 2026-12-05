@@ -3,7 +3,7 @@
 import { DashboardModeToggle } from '@/modules/dashboard/dashboard-mode-toggle'
 
 // Which charts the dashboard shows, saved as it is picked. It has its own tab so it is not
-// mistaken for a profile field. On a phone, where there is no sidebar, this is where it is changed.
+// mistaken for a profile field.
 export function DashboardTab() {
     return (
         <section data-testid="dashboard-settings" className="max-w-xl space-y-2">

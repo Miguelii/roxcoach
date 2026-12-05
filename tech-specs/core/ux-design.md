@@ -113,10 +113,12 @@ respected, screen-reader labels on every icon-only control and on every calendar
 - App shell: a left sidebar with the logo and primary nav (Dashboard, Calendar, Events, Goals, Integrations) and a Logs item after them for admins only (desktop only: the phone has no link to Logs), with Settings in the sidebar footer above Log out,
 - App shell loading: the authenticated layout streams the real shell behind a `Suspense` whose fallback is `AppShellSkeleton` (logo and primary links, no active item, admin link or coach toggle), so the app chrome is part of the prerendered static shell and paints before the dynamic render finishes.
   plus a Log out button at its bottom (a direct button, not a dropdown). On a phone the top bar
-  shows only the logo. On mobile use a compact top bar and a floating bottom
+  shows the logo and, on its right, an outlined dashboard icon button ("Change dashboard") that opens
+  `DashboardModeDrawer` (`src/modules/dashboard/dashboard-mode-drawer.tsx`, a bottom `DrawerFormLayout`
+  without a footer) with the dashboard mode switch; picking a mode saves it and closes the drawer. On mobile use a compact top bar and a floating bottom
   navigation pill (`MobileNav` in `src/components/mobile-nav.tsx`, the `GlassTabBar` of `@glass-sdk/liquid-glass`
   inside the `GlassScene` that `AppShell` renders as its root: light glass that refracts the page, a solid card under
-  `prefers-reduced-transparency`; the selection lifts into a lens that can be dragged across the tabs) with five slots: Dashboard, Calendar, the coach button (centered,
+  `prefers-reduced-transparency`; the selection lifts into a lens that can be dragged across the tabs) with five slots (thin 1.5 stroke icons and regular weight labels, like Instagram on iOS): Dashboard, Calendar, the coach button (centered,
   filled, opens the coach panel), Integrations and More. More is an action, not a route: it opens
   `MoreNavDrawer` (`src/components/more-nav-drawer.tsx`, a bottom `DrawerFormLayout` without a footer) with
   links to Events, Goals and Settings and a Log out button; choosing a link closes it. More is selected
