@@ -142,7 +142,7 @@ describe('createChatHandler: prompt injection', () => {
         )
         await (await handler(post({ conversationId: MINE, message: 'hi' }))).text()
         const request = requests[0]
-        expect(request?.system).toBe(buildCoachSystemPrompt(CONTEXT))
+        expect(request?.system).toBe(buildCoachSystemPrompt({ text: CONTEXT, rules: [] }))
         expect(request?.system).not.toContain(injected)
         expect(request?.tools.map((t) => t.name)).toEqual(['get_races'])
         expect(request?.tools[0]).toBe(tool)

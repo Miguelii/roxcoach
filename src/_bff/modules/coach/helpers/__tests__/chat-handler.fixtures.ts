@@ -171,7 +171,8 @@ export const makeStore = (options: { timezone?: string; tools?: CoachTool[] } = 
                 usage.set(key, used + 1)
                 return true
             }),
-        getContext: () => Effect.succeed({ context: CONTEXT, timezone: 'UTC' }),
+        getContext: () =>
+            Effect.succeed({ context: { text: CONTEXT, rules: [] }, timezone: 'UTC' }),
         makeTools: () => options.tools ?? [],
     }
     return { ports, messages, writes, conversations, clock, usage }

@@ -6,11 +6,14 @@ import {
     DEFAULT_WEEKLY_GOALS,
 } from '@/_bff/core/constants/weekly-goals.constants'
 import { describeRunTypeRules } from '@/_bff/core/utils/weekly-goals.utils'
-import { buildCoachContext } from '@/_bff/modules/coach/helpers/build-coach-context.helper'
+import { HYROX_TAPER_RULE } from '@/_bff/modules/coach/knowledge/hyrox-taper.knowledge'
+import { buildCoachContext as buildContext } from '@/_bff/modules/coach/helpers/build-coach-context.helper'
 import type { CoachContextInput } from '@/_bff/modules/coach/types'
 import type { ProfileDTO } from '@/_bff/modules/athlete/types'
 import type { RaceDTO } from '@/_bff/modules/races/types'
 import type { ActivityDTO } from '@/_bff/modules/training/types'
+
+const contextText = (...args: Parameters<typeof buildContext>) => buildContext(...args).text
 
 const PROFILE: ProfileDTO = {
     displayName: 'Zephyrina Quuxbert',
@@ -134,6 +137,18 @@ const FULL: CoachContextInput = {
     activities: ACTIVITIES,
 }
 
+const hyrox = (raceDate: string, overrides: Partial<RaceDTO> = {}) =>
+    race({
+        id: 'h1',
+        name: 'Hyrox Vigo',
+        raceType: 'hyrox',
+        raceDate,
+        hyroxDivision: 'open_men',
+        priority: 'A',
+        ...overrides,
+    })
+const withRaces = (races: RaceDTO[]) => contextText({ ...FULL, races })
+
 const EMPTY: CoachContextInput = {
     today: '2026-11-20',
     timezone: 'Europe/Lisbon',
@@ -174,7 +189,7 @@ const GOALS_WEEK: CoachContextInput = {
 
 describe('buildCoachContext', () => {
     it('adds a chill runs line when the chill runs goal is set', () => {
-        const text = buildCoachContext({
+        const text = contextText({
             ...GOALS_WEEK,
             goals: { ...GOALS_WEEK.goals, chillRunsPerWeek: 2 },
             activities: [
@@ -187,7 +202,7 @@ describe('buildCoachContext', () => {
     })
 
     it('adds a riding distance line when the bike goal is set', () => {
-        const text = buildCoachContext({
+        const text = contextText({
             ...GOALS_WEEK,
             goals: { ...GOALS_WEEK.goals, weeklyRideDistanceM: 120000 },
             activities: [
@@ -202,7 +217,7 @@ describe('buildCoachContext', () => {
     })
 
     it('has no riding distance line without a bike goal', () => {
-        expect(buildCoachContext(GOALS_WEEK)).not.toContain('Riding distance')
+        expect(contextText(GOALS_WEEK)).not.toContain('Riding distance')
     })
 
     it('builds the full block for a complete athlete', () => {
@@ -232,7 +247,7 @@ Recent
 - 2026-11-03 | Easy run | run | 5.0 km | 30m | avg HR 140
 - 2026-10-28 | Gym | strength | 1h 00m`
 
-        expect(buildCoachContext(FULL)).toBe(expected)
+        expect(contextText(FULL)).toBe(expected)
     })
 
     it('describes a ride with its speed instead of a pace', () => {
@@ -245,32 +260,32 @@ Recent
             avgSpeedMps: 5.53,
         })
 
-        expect(buildCoachContext({ ...FULL, activities: [ride] })).toContain(
+        expect(contextText({ ...FULL, activities: [ride] })).toContain(
             '- 2026-11-19 | Morning ride | ride | 24.9 km at 19.9 km/h | 1h 15m'
         )
     })
 
     it('states plainly that there are no races', () => {
-        expect(buildCoachContext({ ...FULL, races: [] })).toContain(
+        expect(contextText({ ...FULL, races: [] })).toContain(
             'Goals\nNo upcoming races.\n\nWeekly goals'
         )
     })
 
     it('states plainly that there is no profile', () => {
-        expect(buildCoachContext({ ...FULL, profile: null })).toContain(
+        expect(contextText({ ...FULL, profile: null })).toContain(
             'Athlete\nNo profile saved yet.\n\nGoals'
         )
     })
 
     it('states plainly that there are no activities', () => {
-        const text = buildCoachContext({ ...FULL, activities: [] })
+        const text = contextText({ ...FULL, activities: [] })
 
         expect(text).toContain('Last 4 weeks\nNo activities in the last 35 days.\n\nRecent')
         expect(text).toMatch(/Recent\nNo activities in the last 35 days\.$/u)
     })
 
     it('renders the Weekly goals section with progress, days left and the rule', () => {
-        expect(buildCoachContext(GOALS_WEEK)).toContain(`Weekly goals
+        expect(contextText(GOALS_WEEK)).toContain(`Weekly goals
 Running distance: 13.4 of 30 km done, 16.6 km to go
 Long runs: 1 of 1 done
 Fast runs: 1 of 1 done
@@ -281,16 +296,16 @@ Last 4 weeks`)
     })
 
     it('says No weekly goals set. when no goal is set (rule line still present)', () => {
-        expect(buildCoachContext(FULL)).toContain(`${WEEKLY_GOALS_SECTION}\n\nLast 4 weeks`)
+        expect(contextText(FULL)).toContain(`${WEEKLY_GOALS_SECTION}\n\nLast 4 weeks`)
     })
 
     it('has no Availability section', () => {
-        expect(buildCoachContext(FULL)).not.toContain('Availability')
-        expect(buildCoachContext(EMPTY)).not.toContain('Availability')
+        expect(contextText(FULL)).not.toContain('Availability')
+        expect(contextText(EMPTY)).not.toContain('Availability')
     })
 
     it('adds the run type to run lines', () => {
-        const text = buildCoachContext(GOALS_WEEK)
+        const text = contextText(GOALS_WEEK)
 
         expect(text).toContain('- 2026-11-25 | Run | run | 8.4 km | long run')
         expect(text).toContain('- 2026-11-23 | Run | run | 5.0 km | fast run')
@@ -298,13 +313,13 @@ Last 4 weeks`)
     })
 
     it('never cuts the Weekly goals section for length', () => {
-        expect(buildCoachContext(GOALS_WEEK, 1)).toContain(
+        expect(contextText(GOALS_WEEK, 1)).toContain(
             'Running distance: 13.4 of 30 km done, 16.6 km to go'
         )
     })
 
     it('returns the exact empty block when nothing is known', () => {
-        expect(buildCoachContext(EMPTY)).toBe(`${TODAY_SECTION}
+        expect(contextText(EMPTY)).toBe(`${TODAY_SECTION}
 
 Athlete
 No profile saved yet.
@@ -332,7 +347,7 @@ No activities in the last 35 days.`)
                 raceDate: '2027-04-01',
             }),
         ]
-        const text = buildCoachContext({ ...FULL, races })
+        const text = contextText({ ...FULL, races })
 
         expect(text).toContain(GOALS_SECTION)
         expect(text).not.toContain('Done 5k')
@@ -340,9 +355,9 @@ No activities in the last 35 days.`)
     })
 
     it('shrinks Recent then Last 4 weeks and never cuts the other sections', () => {
-        const full = buildCoachContext(FULL)
+        const full = contextText(FULL)
         const cap = full.length - 2
-        const mid = buildCoachContext(FULL, cap)
+        const mid = contextText(FULL, cap)
 
         expect(mid.length).toBeLessThanOrEqual(cap)
         expect(mid.match(/^- \S+ \| /gmu)).toHaveLength(4)
@@ -352,7 +367,7 @@ No activities in the last 35 days.`)
         expect(mid).toContain('older entries omitted for length')
         expect(mid).toContain('Week of 2026-10-26')
 
-        const tiny = buildCoachContext(FULL, 1)
+        const tiny = contextText(FULL, 1)
 
         expect(tiny).toContain(GOALS_SECTION)
         expect(tiny).toContain(WEEKLY_GOALS_SECTION)
@@ -366,7 +381,7 @@ Recent
     })
 
     it('starts the week on Monday when today is a Monday', () => {
-        const text = buildCoachContext({
+        const text = contextText({
             ...FULL,
             today: '2026-11-16',
             activities: [
@@ -382,7 +397,7 @@ Recent
     })
 
     it('keeps a Sunday in the week that started on Monday', () => {
-        const text = buildCoachContext({
+        const text = contextText({
             ...FULL,
             today: '2026-11-22',
             activities: [
@@ -415,7 +430,7 @@ Recent
                 localDate: '2026-11-12',
             })
         )
-        const recent = buildCoachContext({ ...FULL, activities }).split('\n\nRecent\n')[1]
+        const recent = contextText({ ...FULL, activities }).split('\n\nRecent\n')[1]
         const names = recent.split('\n').map((line) => line.split(' | ')[1])
 
         expect(names).toEqual([
@@ -437,13 +452,13 @@ Recent
             race({ id: 'z', name: 'Zeta 5k', raceDate: '2026-12-06' }),
             race({ id: 'a', name: 'Alpha 5k', raceDate: '2026-12-06' }),
         ]
-        const text = buildCoachContext({ ...FULL, races })
+        const text = contextText({ ...FULL, races })
 
         expect(text.indexOf('Alpha 5k')).toBeLessThan(text.indexOf('Zeta 5k'))
     })
 
     it('counts days to go across a month end and a leap day', () => {
-        const text = buildCoachContext({
+        const text = contextText({
             ...FULL,
             today: '2028-02-27',
             races: [
@@ -457,7 +472,7 @@ Recent
     })
 
     it('marks an upcoming race with a past date instead of a negative count', () => {
-        const text = buildCoachContext({
+        const text = contextText({
             ...FULL,
             races: [race({ raceDate: '2026-11-10' })],
         })
@@ -466,8 +481,74 @@ Recent
         expect(text).not.toContain('-10 days')
     })
 
+    describe('Hyrox taper', () => {
+        it('leaves the section out when the Hyrox race is more than 14 days away', () => {
+            expect(withRaces([hyrox('2026-12-05')])).not.toContain('Hyrox taper')
+        })
+
+        it.each([
+            ['2026-12-04', 14, 'Week -2'],
+            ['2026-11-28', 8, 'Week -2'],
+            ['2026-11-27', 7, 'Race week'],
+            ['2026-11-23', 3, 'Race week'],
+            ['2026-11-22', 2, 'Two days out'],
+            ['2026-11-21', 1, 'Day before (very important)'],
+        ])('on %s (%i days to go) the phase is %s', (raceDate, days, phase) => {
+            const text = withRaces([hyrox(raceDate)])
+
+            expect(text).toContain(
+                `The athlete is tapering for Hyrox Vigo on ${raceDate}, ${days} days to go. Current phase: ${phase}.`
+            )
+            expect(text).toContain(`- ${phase} (current phase),`)
+            expect(text.match(/\(current phase\)/gu)).toHaveLength(1)
+        })
+
+        it('lists the whole plan and the common mistakes', () => {
+            const text = withRaces([hyrox('2026-12-01')])
+
+            expect(text).toContain('- Week -2 (current phase), about 70% of the usual volume:')
+            expect(text).toContain(
+                '- Race week, 40 to 50% of the usual volume: Short race-pace blocks'
+            )
+            expect(text).toContain('- Two days out, very low volume or rest:')
+            expect(text).toContain('Activation run: 15 to 20 easy minutes and a few strides')
+            expect(text).toContain('Common taper mistakes to steer the athlete away from:')
+            expect(text).toContain('- Trying new gear, food or strategy on race day.')
+        })
+
+        it('is left out on race day, for a C race and for a running race', () => {
+            expect(withRaces([hyrox('2026-11-20')])).not.toContain('Hyrox taper')
+            expect(withRaces([hyrox('2026-11-25', { priority: 'C' })])).not.toContain('Hyrox taper')
+            expect(withRaces([race({ raceDate: '2026-11-25', priority: 'A' })])).not.toContain(
+                'Hyrox taper'
+            )
+        })
+
+        it('tapers for a B race and picks the nearest tapered Hyrox race', () => {
+            const text = withRaces([
+                hyrox('2026-12-02'),
+                hyrox('2026-11-26', { id: 'h2', name: 'Hyrox Porto', priority: 'B' }),
+            ])
+
+            expect(text).toContain('tapering for Hyrox Porto on 2026-11-26, 6 days to go')
+        })
+
+        it('brings the taper rule only while the section is present', () => {
+            expect(buildContext({ ...FULL, races: [hyrox('2026-11-25')] }).rules).toEqual([
+                HYROX_TAPER_RULE,
+            ])
+            expect(buildContext({ ...FULL, races: [hyrox('2026-12-25')] }).rules).toEqual([])
+        })
+
+        it('is never cut when the context is over the size cap', () => {
+            const text = contextText({ ...FULL, races: [hyrox('2026-11-25')] }, 100)
+
+            expect(text).toContain('Common taper mistakes')
+        })
+    })
+
     it('never contains the display name or an em-dash', () => {
-        const text = buildCoachContext(FULL)
+        const text = contextText(FULL)
 
         expect(text).not.toContain('Zephyrina')
         expect(text).not.toContain('Quuxbert')

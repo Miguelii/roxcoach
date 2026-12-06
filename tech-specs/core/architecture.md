@@ -36,6 +36,7 @@ src/
       tasks/<name>.task.ts (Trigger.dev tasks, scanned by trigger.config.ts)
       helpers/<name>.helper.ts
       constants/index.ts
+      knowledge/<topic>.knowledge.ts (coach only: the prompt's coaching content, plain text data)
       types/index.ts
   app/           routes
   components/ui/ shadcn components

@@ -62,7 +62,7 @@ describe('createChatHandler: the stream', () => {
         ).toBe(message)
         expect(requests[0]?.messages).toEqual([{ role: 'user', content: message }])
         expect(requests[0]?.maxSteps).toBe(5)
-        expect(requests[0]?.system).toBe(buildCoachSystemPrompt(CONTEXT))
+        expect(requests[0]?.system).toBe(buildCoachSystemPrompt({ text: CONTEXT, rules: [] }))
     })
 
     it('saves the assistant text once with the model id and usage', async () => {

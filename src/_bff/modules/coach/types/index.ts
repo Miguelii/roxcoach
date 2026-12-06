@@ -38,6 +38,9 @@ export type MessageInput = {
     completionTokens?: number | null
 }
 
+// The rendered context block plus the prompt rules its sections bring (only sent with them).
+export type CoachContext = { text: string; rules: string[] }
+
 export type CoachContextInput = {
     // Plain `YYYY-MM-DD` in the athlete's timezone.
     today: string

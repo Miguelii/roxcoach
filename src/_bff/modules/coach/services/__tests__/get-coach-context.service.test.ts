@@ -89,7 +89,7 @@ describe('getCoachContext', () => {
         const result = await Effect.runPromise(getCoachContext(USER, BASE, deps))
 
         expect(calls.find((call) => call.name === 'goals')?.args).toEqual([USER])
-        expect(result.context).toContain('Long runs: 0 of 2 done')
+        expect(result.context.text).toContain('Long runs: 0 of 2 done')
     })
 
     it('gathers the data for the user and renders the block', async () => {
@@ -98,9 +98,9 @@ describe('getCoachContext', () => {
 
         expect(result.timezone).toBe('Pacific/Auckland')
         // 12:00 UTC is already the next day in Auckland.
-        expect(result.context).toContain('2026-11-21 (Saturday), timezone Pacific/Auckland')
-        expect(result.context).toContain('Tempo run')
-        expect(result.context).not.toContain('Calendar race')
+        expect(result.context.text).toContain('2026-11-21 (Saturday), timezone Pacific/Auckland')
+        expect(result.context.text).toContain('Tempo run')
+        expect(result.context.text).not.toContain('Calendar race')
         for (const call of calls) expect(call.args[0]).toBe(USER)
     })
 

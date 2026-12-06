@@ -1,11 +1,12 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
+import { HYROX_TAPER_RULE } from '@/_bff/modules/coach/knowledge/hyrox-taper.knowledge'
 import { buildCoachSystemPrompt } from '@/_bff/modules/coach/helpers/coach-system-prompt.helper'
 
 const CONTEXT = 'Today: 2026-11-20\nRaces: none'
 
 describe('buildCoachSystemPrompt', () => {
-    const prompt = buildCoachSystemPrompt(CONTEXT)
+    const prompt = buildCoachSystemPrompt({ text: CONTEXT, rules: [] })
 
     it('includes the context verbatim in a delimited section', () => {
         expect(prompt).toContain(
@@ -61,6 +62,20 @@ describe('buildCoachSystemPrompt', () => {
         expect(prompt).toContain('open weekly goals')
         expect(prompt).toContain("weekly goals are the athlete's choice: follow them")
         expect(prompt).toContain('say so briefly and still respect it')
+    })
+
+    it('adds no situational rules when the context brings none', () => {
+        expect(prompt).not.toContain('Situational rules')
+        expect(prompt).not.toContain('tapering')
+    })
+
+    it('adds the rules the context sections bring before the personality', () => {
+        const withTaper = buildCoachSystemPrompt({ text: CONTEXT, rules: [HYROX_TAPER_RULE] })
+
+        expect(withTaper).toContain(
+            `Situational rules (they apply because of the current athlete data):\n${HYROX_TAPER_RULE}\n\nPersonality:`
+        )
+        expect(withTaper).toContain('it overrides the weekly goals and the hard runs cap')
     })
 
     it('has no em-dash', () => {

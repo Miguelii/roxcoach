@@ -22,10 +22,17 @@ import {
     startOfWeek,
 } from '@/_bff/core/utils/week-dates.utils'
 import { CONTEXT_MAX_CHARS } from '@/_bff/modules/coach/constants'
-import type { CoachContextInput } from '@/_bff/modules/coach/types'
+import {
+    HYROX_TAPER_DAYS,
+    HYROX_TAPER_MISTAKES,
+    HYROX_TAPER_PHASES,
+    HYROX_TAPER_RULE,
+} from '@/_bff/modules/coach/knowledge/hyrox-taper.knowledge'
+import type { CoachContext, CoachContextInput } from '@/_bff/modules/coach/types'
 import type { ActivityDTO } from '@/_bff/modules/training/types'
 
-type Section = { title: string; lines: string[] }
+// `rules` go to the system prompt, and only when the section is in the context.
+type Section = { title: string; lines: string[]; rules?: string[] }
 type GoalProgress = WeeklyGoalProgress['longRuns']
 
 const WEEKDAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
@@ -90,6 +97,47 @@ const goalsSection = ({ races, today }: CoachContextInput): Section => {
     })
 
     return { title: 'Goals', lines }
+}
+
+const TAPERED_PRIORITIES = new Set(['A', 'B'])
+
+// Only for the nearest upcoming Hyrox race that is tapered for (priority A or B, C is raced as
+// part of the load) and at most HYROX_TAPER_DAYS away; race day itself is not a taper phase.
+const taperSections = ({ races, today }: CoachContextInput): Section[] => {
+    const race = races
+        .filter(
+            (item) =>
+                item.status === 'upcoming' &&
+                item.raceType === 'hyrox' &&
+                TAPERED_PRIORITIES.has(item.priority)
+        )
+        .map((item) => ({ item, days: daysBetween(today, item.raceDate) }))
+        .filter(({ days }) => days >= 1 && days <= HYROX_TAPER_DAYS)
+        .toSorted((a, b) => a.days - b.days || compareText(a.item.name, b.item.name))[0]
+
+    if (!race) return []
+
+    const current = HYROX_TAPER_PHASES.find(
+        (phase) => race.days >= phase.fromDays && race.days <= phase.toDays
+    )
+    const phaseLines = HYROX_TAPER_PHASES.map((phase) => {
+        const marker = phase === current ? ' (current phase)' : ''
+        return `- ${phase.label}${marker}, ${phase.volume}: ${phase.whatToDo}`
+    })
+
+    return [
+        {
+            title: 'Hyrox taper',
+            lines: [
+                `The athlete is tapering for ${race.item.name} on ${race.item.raceDate}, ${race.days} days to go. Current phase: ${current?.label ?? '-'}.`,
+                'Taper plan (volume relative to the usual weeks, intensity stays at race pace):',
+                ...phaseLines,
+                'Common taper mistakes to steer the athlete away from:',
+                ...HYROX_TAPER_MISTAKES.map((mistake) => `- ${mistake}`),
+            ],
+            rules: [HYROX_TAPER_RULE],
+        },
+    ]
 }
 
 const toStatsItems = (activities: ActivityDTO[]) =>
@@ -191,15 +239,17 @@ const recentSection = ({ activities }: CoachContextInput, shown: number): Sectio
 /**
  * Builds the data block sent with every coach request. Pure: the weekday comes from the date string.
  * Over `maxChars`, Recent shrinks first, then Last 4 weeks; the other sections are never cut.
+ * The rules come from the sections that are present, so they never depend on the trimming.
  */
 export const buildCoachContext = (
     input: CoachContextInput,
     maxChars: number = CONTEXT_MAX_CHARS
-): string => {
+): CoachContext => {
     const fixed = [
         todaySection(input),
         athleteSection(input),
         goalsSection(input),
+        ...taperSections(input),
         weeklyGoalsSection(input),
     ]
     const render = (weeks: number, recent: number) =>
@@ -217,5 +267,5 @@ export const buildCoachContext = (
         text = render(weeks, recent)
     }
 
-    return text
+    return { text, rules: fixed.flatMap((section) => section.rules ?? []) }
 }

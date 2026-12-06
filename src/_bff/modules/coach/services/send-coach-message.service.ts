@@ -43,6 +43,7 @@ import { createCoachClient } from '@/_bff/modules/coach/services/coach-client.se
 import { getCoachContext } from '@/_bff/modules/coach/services/get-coach-context.service'
 import { makeCoachTools } from '@/_bff/modules/coach/tools/coach-tools'
 import type {
+    CoachContext,
     CoachTool,
     ConversationDTO,
     MessageDTO,
@@ -85,7 +86,7 @@ export type CoachPorts = {
     getContext: (
         user: User,
         base: { profile: ProfileDTO; timezone: string; today: string }
-    ) => Ported<{ context: string; timezone: string }>
+    ) => Ported<{ context: CoachContext; timezone: string }>
     makeTools: (user: User) => CoachTool[]
 }
 
