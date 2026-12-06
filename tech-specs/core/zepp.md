@@ -45,8 +45,13 @@ An invalid token is answered with HTTP 401 or 403, a non-JSON body, or a body wh
 ## Payload
 
 History: `{ code: 1, message, data: { next, summary: [...] } }`. `next` is `-1` when there is no
-more; the spike account returned its whole history (145 workouts) in one response, so paging is not
-implemented. Every number may be a string or a number. Fields read: `trackid` (Unix seconds of the
+more; otherwise it is the `trackid` the following page starts from, asked as
+`history.json?trackid=<next>` (the paging of the open source Mi-Fit-and-Zepp-workout-exporter, not
+seen on our accounts: the spike account returned its whole history, 145 workouts, in one
+response). `fetchZeppHistory` follows the pages and joins their summaries. It stops when `next` is
+`-1` (or zero or below), when Zepp answers a `next` it already asked for, or after
+`ZEPP_MAX_HISTORY_PAGES` (50) pages, a safety ceiling that returns what it has. A refused page fails
+the whole fetch like the first one. Every number may be a string or a number. Fields read: `trackid` (Unix seconds of the
 start, also the stable id), `source`, `type`, `dis` (meters), `run_time` (moving seconds),
 `end_time` (Unix seconds), `avg_heart_rate`, `max_heart_rate`, `calorie`, `sport_title`. A value of
 zero or below for heart rate and calories means "no value".
@@ -222,7 +227,8 @@ maps it to copy (`src/modules/zepp/zepp-ui.utils.ts`).
 ## Open questions
 
 - How long an `app_token` lasts.
-- Paging when `next` is not `-1` (the parameter is not known).
+- Paging is implemented from the open source exporter but never seen on a real account: the first
+  account with more than one page confirms it.
 - Types 6 and 214 (and Hyrox stations) need a real detail mock before they are imported.
 
 A login redirect that carries an `error` parameter instead of `access` (Zepp answered `error=401`) is Zepp refusing the login: it fails as `ZeppLoginRejectedError` ("Zepp did not accept this email or password."). The logged cause names the redirect's parameters and the `error` value, never the other values.

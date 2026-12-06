@@ -15,6 +15,7 @@ import {
     ZEPP_LOGIN_CIPHER,
     ZEPP_LOGIN_HEADERS,
     ZEPP_LOGIN_PAYLOAD,
+    ZEPP_MAX_HISTORY_PAGES,
     ZEPP_REQUEST_TIMEOUT_MS,
     ZEPP_TOKENS_HEADERS,
     ZEPP_TOKENS_PAYLOAD,
@@ -175,15 +176,41 @@ const getData = Effect.fn('zeppGetData')(function* (appToken: string, url: strin
     return body
 })
 
-export const fetchZeppHistory = Effect.fn('fetchZeppHistory')(function* (
+const fetchZeppHistoryPage = Effect.fn('fetchZeppHistoryPage')(function* (
     appToken: string,
-    deps: ZeppDeps = DEFAULT_ZEPP_DEPS
+    fromTrackId: number | null,
+    deps: ZeppDeps
 ) {
-    const body = yield* getData(appToken, ZEPP_URLS.history, deps)
+    const url = new URL(ZEPP_URLS.history)
+    if (fromTrackId !== null) url.searchParams.set('trackid', String(fromTrackId))
+    const body = yield* getData(appToken, url.toString(), deps)
     return yield* Effect.try({
         try: () => parseZeppHistory(body),
         catch: () => responseError('Zepp history failed validation'),
     })
+})
+
+// `next` is the trackid the following page starts from (paging as in the open source
+// Mi-Fit-and-Zepp-workout-exporter); -1 means there is no more.
+export const fetchZeppHistory = Effect.fn('fetchZeppHistory')(function* (
+    appToken: string,
+    deps: ZeppDeps = DEFAULT_ZEPP_DEPS
+) {
+    const summaries: ZeppRunSummary[] = []
+    const requested = new Set<number>()
+    let page = yield* fetchZeppHistoryPage(appToken, null, deps)
+    summaries.push(...page.summaries)
+
+    while (
+        page.next > 0 &&
+        !requested.has(page.next) &&
+        requested.size + 1 < ZEPP_MAX_HISTORY_PAGES
+    ) {
+        requested.add(page.next)
+        page = yield* fetchZeppHistoryPage(appToken, page.next, deps)
+        summaries.push(...page.summaries)
+    }
+    return { summaries, next: page.next }
 })
 
 export const fetchZeppDetail = Effect.fn('fetchZeppDetail')(function* (

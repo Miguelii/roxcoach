@@ -61,7 +61,7 @@ export function DrawerFormLayout({
                 </div>
             </DrawerHeader>
             {children ? (
-                <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-5 sm:p-6">
+                <div className="min-h-0 flex-1 space-y-4 overflow-x-hidden overflow-y-auto p-5 sm:p-6">
                     {children}
                 </div>
             ) : null}

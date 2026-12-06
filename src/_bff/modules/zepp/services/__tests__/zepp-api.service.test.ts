@@ -3,6 +3,7 @@ import { createDecipheriv } from 'node:crypto'
 import { describe, expect, it, vi } from 'vitest'
 import { Effect, Exit } from 'effect'
 import { failureTag } from '@/_bff/lib/tests-utils'
+import { ZEPP_MAX_HISTORY_PAGES } from '@/_bff/modules/zepp/constants'
 import {
     fetchZeppDetail,
     fetchZeppHistory,
@@ -32,6 +33,14 @@ const loginFetch = () =>
         )
 
 const run = <A, E>(effect: Effect.Effect<A, E>) => Effect.runPromiseExit(effect)
+
+const historyPage = (from: number, to: number, next: number): ZeppJson => {
+    // SAFETY: the history mock is a real response, so it holds `data.summary` as an array.
+    const mock = readMock('zepp_history_mock.json') as {
+        data: { summary: ZeppJson[] }
+    } & Record<string, ZeppJson>
+    return { ...mock, data: { ...mock.data, next, summary: mock.data.summary.slice(from, to) } }
+}
 
 describe('loginToZepp', () => {
     it('returns the app token and sends the credentials only inside the encrypted body', async () => {
@@ -166,6 +175,62 @@ describe('fetchZeppHistory', () => {
 
         expect(failureTag(exit)).toBe('ZeppSessionExpiredError')
         expect(JSON.stringify(exit)).not.toContain(TOKEN)
+    })
+
+    it('follows next as the trackid of the following page until it is -1', async () => {
+        const fetcher = vi
+            .fn<typeof fetch>()
+            .mockResolvedValueOnce(json(historyPage(0, 5, 1794000000)))
+            .mockResolvedValueOnce(json(historyPage(5, 9, -1)))
+
+        const exit = await run(fetchZeppHistory(TOKEN, { fetch: fetcher }))
+
+        const allTrackIds = parseZeppHistory(readMock('zepp_history_mock.json')).summaries.map(
+            (summary) => summary.trackId
+        )
+        expect(
+            Exit.isSuccess(exit) && exit.value.summaries.map((summary) => summary.trackId)
+        ).toEqual(allTrackIds)
+        expect(fetcher).toHaveBeenCalledTimes(2)
+        expect(new URL(String(fetcher.mock.calls[0]?.[0])).searchParams.has('trackid')).toBe(false)
+        expect(new URL(String(fetcher.mock.calls[1]?.[0])).searchParams.get('trackid')).toBe(
+            '1794000000'
+        )
+    })
+
+    it('stops when Zepp answers the same next twice', async () => {
+        const fetcher = vi
+            .fn<typeof fetch>()
+            .mockImplementation(async () => json(historyPage(0, 2, 1794000000)))
+
+        const exit = await run(fetchZeppHistory(TOKEN, { fetch: fetcher }))
+
+        expect(Exit.isSuccess(exit)).toBe(true)
+        expect(fetcher).toHaveBeenCalledTimes(2)
+    })
+
+    it('stops at the page ceiling when next never ends', async () => {
+        let page = 0
+        const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => {
+            page += 1
+            return json(historyPage(0, 1, 1794000000 - page))
+        })
+
+        const exit = await run(fetchZeppHistory(TOKEN, { fetch: fetcher }))
+
+        expect(Exit.isSuccess(exit)).toBe(true)
+        expect(fetcher).toHaveBeenCalledTimes(ZEPP_MAX_HISTORY_PAGES)
+    })
+
+    it('fails when a later page is refused', async () => {
+        const fetcher = vi
+            .fn<typeof fetch>()
+            .mockResolvedValueOnce(json(historyPage(0, 5, 1794000000)))
+            .mockResolvedValueOnce(json({}, 401))
+
+        expect(failureTag(await run(fetchZeppHistory(TOKEN, { fetch: fetcher })))).toBe(
+            'ZeppSessionExpiredError'
+        )
     })
 
     it('fails with a response error on a server error', async () => {

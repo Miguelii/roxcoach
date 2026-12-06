@@ -39,7 +39,7 @@ export function GoalPaceCard({ goal, deltaSecPerKm }: Props) {
                         <p data-testid="goal-pace-value" className="display text-3xl tabular-nums">
                             {formatPaceSeconds(goal.paceSecPerKm)}
                         </p>
-                        <p className="truncate text-xs text-muted-foreground">
+                        <p className="text-xs text-muted-foreground break-words">
                             {goal.name}, {daysLeftLabel(goal.daysLeft)}
                         </p>
                     </>

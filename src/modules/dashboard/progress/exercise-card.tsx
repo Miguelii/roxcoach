@@ -74,7 +74,7 @@ export function ExerciseCard({ exercise }: Props) {
                     )}
                 </span>
                 <div className="min-w-0 space-y-0.5">
-                    <h3 className="display truncate text-xl">{exercise.name}</h3>
+                    <h3 className="display text-xl break-words">{exercise.name}</h3>
                     <p className="text-xs text-muted-foreground">{exercise.workouts} workouts</p>
                 </div>
             </header>

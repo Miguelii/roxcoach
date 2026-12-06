@@ -60,7 +60,7 @@ export function RecentActivities({ items, categories }: Props) {
                                         testId={`${prefix}-${run.id}-kind`}
                                     />
                                 )}
-                                <p className="truncate text-sm font-medium">{run.name}</p>
+                                <p className="text-sm font-medium break-words">{run.name}</p>
                                 <p className="text-xs text-muted-foreground">
                                     {dayLabel(run.localDate)}
                                     {formatDuration(run.movingTimeS) === null

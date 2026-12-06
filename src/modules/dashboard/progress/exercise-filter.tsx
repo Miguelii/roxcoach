@@ -87,10 +87,10 @@ export function ExerciseFilter({ exercises, value, onChange, topCount }: Props) 
                 data-testid="exercise-filter"
                 aria-label="Exercises shown"
                 aria-haspopup="dialog"
-                className="h-11 w-full justify-between"
+                className="h-auto min-h-11 w-full justify-between py-2 whitespace-normal"
                 onClick={() => setOpen(true)}
             >
-                <span className="truncate">{current.label}</span>
+                <span className="min-w-0 text-left break-words">{current.label}</span>
                 <IconChevronDown className="size-4 text-muted-foreground" aria-hidden="true" />
             </Button>
             <Drawer open={open} onOpenChange={setOpen}>
@@ -124,7 +124,7 @@ export function ExerciseFilter({ exercises, value, onChange, topCount }: Props) 
                                             testId={`exercise-filter-thumb-${option.value}`}
                                         />
                                         <span className="min-w-0 flex-1">
-                                            <span className="block truncate text-sm">
+                                            <span className="block text-sm break-words">
                                                 {option.label}
                                             </span>
                                             {option.exercise === null ? null : (

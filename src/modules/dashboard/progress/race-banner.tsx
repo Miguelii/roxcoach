@@ -65,7 +65,7 @@ export function RaceBanner({ race }: Props) {
                     <div className="space-y-1">
                         <p
                             data-testid="race-banner-name"
-                            className="truncate text-lg font-semibold"
+                            className="text-lg font-semibold break-words"
                         >
                             {race.name}
                         </p>

@@ -12,6 +12,9 @@ export const ZEPP_SYNC_HISTORY_DAYS = 360
 // The sync re-reads the connection after this many detail requests and stops when it is gone.
 export const CONNECTION_RECHECK_EVERY = 25
 
+// Safety ceiling of history pages one fetch follows, so a `next` that never ends cannot loop.
+export const ZEPP_MAX_HISTORY_PAGES = 50
+
 export const DETAIL_REQUEST_DELAY_MS = 500
 
 export const ZEPP_REQUEST_TIMEOUT_MS = 15_000

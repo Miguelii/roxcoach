@@ -150,7 +150,7 @@ export function UploadActivityDrawer({ upload, onUploaded }: Props) {
                                                     data-testid="upload-file-name"
                                                     className="max-w-full space-y-0.5"
                                                 >
-                                                    <span className="block truncate text-sm font-medium text-ink">
+                                                    <span className="block text-sm font-medium break-all text-ink">
                                                         {file.name} ({formatSize(file.size)})
                                                     </span>
                                                     <span className="block text-xs text-muted-foreground">

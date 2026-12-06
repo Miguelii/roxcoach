@@ -6,13 +6,21 @@ import { DrawerPortalContainerContext } from '@/components/ui/drawer-portal-cont
 import { useIsMobile } from '@/hooks/use-mobile'
 import { cn } from '@/lib/utils'
 
-function Drawer({ direction, ...props }: React.ComponentProps<typeof DrawerPrimitive.Root>) {
+function Drawer({
+    direction,
+    repositionInputs = false,
+    ...props
+}: React.ComponentProps<typeof DrawerPrimitive.Root>) {
     const isMobile = useIsMobile()
 
     return (
+        // vaul's input repositioning shrinks the drawer to the visual viewport when the iOS
+        // keyboard opens, which leaves a blank band in the installed PWA. iOS scrolls the
+        // focused input into view on its own.
         <DrawerPrimitive.Root
             data-slot="drawer"
             direction={direction ?? (isMobile ? 'bottom' : 'right')}
+            repositionInputs={repositionInputs}
             {...props}
         />
     )

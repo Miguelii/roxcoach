@@ -23,7 +23,7 @@ function RowText({ source, detail }: { source: SyncSource; detail: string }) {
     return (
         <span className="grid min-w-0 flex-1">
             <span className="font-medium">{source.name}</span>
-            <span className="truncate text-xs text-muted-foreground">{detail}</span>
+            <span className="text-xs text-muted-foreground break-words">{detail}</span>
         </span>
     )
 }

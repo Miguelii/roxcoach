@@ -578,7 +578,11 @@ direction is available only when a drawer intentionally needs different behavior
 Form drawers share `DrawerFormLayout`: a bold title and close control, a scrollable body, and
 Cancel plus the primary action in a fixed footer. Footer actions stack vertically at full width on
 mobile and sit side by side at equal widths on desktop. Race forms and activity upload use this
-layout.
+layout. The body scrolls only vertically (`overflow-x-hidden`), and the shared `Input` resets the
+native date control (`appearance-none`, left-aligned value) so the iOS date field never grows
+wider than the drawer. The shared `Drawer` turns off vaul's `repositionInputs` by default: it
+shrinks the drawer to the visual viewport when the iOS keyboard opens and leaves a blank band in
+the installed PWA, while iOS already scrolls the focused input into view.
 
 | Component   | Purpose                                             |
 | ----------- | --------------------------------------------------- |
@@ -603,6 +607,11 @@ English, direct, no hype. Numbers use the shared formatters in
 `src/_bff/core/utils/formatters.utils.ts`: pace as `m:ss /km`, durations as `h:mm:ss` or
 `mm:ss`, distances in km with one decimal, loads in kg. A missing value renders as a dash or is
 omitted, never as "N/A" text from the database.
+
+Names and labels (exercises, activities, events, filter options, file names) are never cut with an
+ellipsis (`truncate`, `line-clamp`): they wrap onto the next line (`break-words`) so the full name
+is always readable. The only exceptions are the tiny calendar chips, the logs table and the coach
+history and model captions, where the full text is one tap away.
 
 ## Smoke tests
 
