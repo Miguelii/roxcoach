@@ -314,6 +314,9 @@ distance tile. Ironman mode adds a bike distance tile: three tiles from `lg` in 
 Strength mode, four in Ironman mode. There is no Load tile (removed on 2026-12-01, with the acute to chronic
 load ratio it showed; the readiness card keeps its own Load row). See
 [2026-12-01-ironman-dashboard-design.md](../initiatives/2026-12-01-ironman-dashboard/tech-spec.md).
+Each tile shows a round `ToneIcon` (`src/components/tone-icon.tsx`) at its top right, next to the eyebrow:
+time is a clock on amber, sessions a calendar check on signal, run and bike distance use the `KINDS`
+icon and tone of their sport (blue, green).
 
 Right under it, `WeeklyGoalsCard` shows what is left of this week's goals for the mode (distance,
 long, fast and chill runs in running and ironman mode, strength sessions in strength mode), or a link to

@@ -1,3 +1,5 @@
+import type { ComponentProps } from 'react'
+import { IconCalendarCheck, IconClockHour4, type Icon } from '@tabler/icons-react'
 import {
     DASHBOARD_MODE_CATEGORIES,
     type DashboardMode,
@@ -5,7 +7,9 @@ import {
 import { formatDuration } from '@/_bff/core/utils/formatters.utils'
 import type { CalendarItem } from '@/_bff/modules/training/types'
 import { addDays, startOfWeek } from '@/_bff/core/utils/week-dates.utils'
+import { ToneIcon } from '@/components/tone-icon'
 import { Skeleton } from '@/components/ui/skeleton'
+import { KINDS } from '@/modules/calendar/kinds'
 import { isoWeekNumber } from '@/modules/calendar/date-utils'
 import { cn } from '@/lib/utils'
 import { computeTotals } from '@/_bff/core/utils/week-stats.utils'
@@ -38,17 +42,22 @@ type TileProps = {
     id: string
     label: string
     value: string | null
+    icon: Icon
+    tone: ComponentProps<typeof ToneIcon>['tone']
 }
 
 const SO_FAR = 'this week so far'
 
-function Tile({ id, label, value }: TileProps) {
+function Tile({ id, label, value, icon, tone }: TileProps) {
     return (
         <div
             data-testid={`week-tile-${id}`}
             className="rounded-[var(--radius-surface-inner)] shadow-soft bg-card p-4"
         >
-            <p className="eyebrow text-muted-foreground">{label}</p>
+            <div className="flex items-start justify-between gap-2">
+                <p className="eyebrow text-muted-foreground">{label}</p>
+                <ToneIcon icon={icon} tone={tone} className="-mt-1 -mr-1 size-9" />
+            </div>
             {value === null ? (
                 <Skeleton data-testid={`week-tile-${id}-loading`} className="mt-2 h-8 w-20" />
             ) : (
@@ -74,13 +83,37 @@ function WeekTiles({ mode, label, values }: TilesProps) {
                 data-testid="week-strip-grid"
                 className={cn('grid grid-cols-2 gap-3', GRID_COLUMNS[mode])}
             >
-                <Tile id="time" label="Time this week" value={values?.time ?? null} />
-                <Tile id="sessions" label="Sessions" value={values?.sessions ?? null} />
+                <Tile
+                    id="time"
+                    label="Time this week"
+                    value={values?.time ?? null}
+                    icon={IconClockHour4}
+                    tone="amber"
+                />
+                <Tile
+                    id="sessions"
+                    label="Sessions"
+                    value={values?.sessions ?? null}
+                    icon={IconCalendarCheck}
+                    tone="signal"
+                />
                 {mode === 'strength' ? null : (
-                    <Tile id="run" label="Run distance" value={values?.run ?? null} />
+                    <Tile
+                        id="run"
+                        label="Run distance"
+                        value={values?.run ?? null}
+                        icon={KINDS.run.Icon}
+                        tone={KINDS.run.tone}
+                    />
                 )}
                 {mode === 'ironman' ? (
-                    <Tile id="ride" label="Bike distance" value={values?.ride ?? null} />
+                    <Tile
+                        id="ride"
+                        label="Bike distance"
+                        value={values?.ride ?? null}
+                        icon={KINDS.ride.Icon}
+                        tone={KINDS.ride.tone}
+                    />
                 ) : null}
             </div>
         </section>

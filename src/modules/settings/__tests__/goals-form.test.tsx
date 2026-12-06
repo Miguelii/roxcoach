@@ -52,10 +52,30 @@ describe('GoalsForm', () => {
         })
     })
 
+    it('groups each goal under its sport section, with run types under running', () => {
+        render(<GoalsForm defaults={DEFAULTS} onSubmit={vi.fn()} />)
+        const run = screen.getByTestId('goals-section-run')
+        const ride = screen.getByTestId('goals-section-ride')
+        const strength = screen.getByTestId('goals-section-strength')
+        expect(screen.getByTestId('goals-section-run-title')).toHaveTextContent('Running')
+        expect(screen.getByTestId('goals-section-ride-title')).toHaveTextContent('Bike')
+        expect(screen.getByTestId('goals-section-strength-title')).toHaveTextContent('Strength')
+        for (const id of [
+            'goals-weekly-km',
+            'goals-long-runs',
+            'goals-chill-runs',
+            'goals-fast-pace',
+        ])
+            expect(run).toContainElement(screen.getByTestId(id))
+        expect(run).toContainElement(screen.getByTestId('goals-rule-summary'))
+        expect(ride).toContainElement(screen.getByTestId('goals-ride-distance'))
+        expect(strength).toContainElement(screen.getByTestId('goals-strength-sessions'))
+    })
+
     it('labels the bike distance field', () => {
         render(<GoalsForm defaults={DEFAULTS} onSubmit={vi.fn()} />)
         expect(screen.getByTestId('goals-ride-distance-label')).toHaveTextContent(
-            'Bike distance (km)'
+            'Weekly distance (km)'
         )
     })
 

@@ -42,7 +42,7 @@ describe('WeeklyGoalsCardView', () => {
                 'You still need a long run'
             )
             expect(screen.getByTestId('weekly-goal-fast-value')).toHaveTextContent('0 / 1')
-            expect(screen.getByTestId('weekly-goal-chill')).toHaveTextContent('Chill runs')
+            expect(screen.getByTestId('weekly-goal-chill')).toHaveTextContent('Z2 runs')
             expect(screen.getByTestId('weekly-goal-chill-value')).toHaveTextContent('1 / 2')
             expect(screen.getByTestId('weekly-goal-chill-remaining')).toHaveTextContent(
                 'You still need a chill run'

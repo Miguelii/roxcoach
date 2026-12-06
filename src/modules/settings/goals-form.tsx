@@ -15,6 +15,7 @@ import {
     FormMessage,
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
+import { GoalsSection } from '@/modules/settings/goals-section'
 import {
     parseGoalsValues,
     useGoalsForm,
@@ -34,17 +35,11 @@ type FieldSpec = {
     placeholder?: string
 }
 
-const GOAL_FIELDS: FieldSpec[] = [
+const RUN_GOAL_FIELDS: FieldSpec[] = [
     {
         name: 'weeklyRunKm',
-        label: 'Running distance (km)',
+        label: 'Weekly distance (km)',
         testId: 'goals-weekly-km',
-        inputMode: 'decimal',
-    },
-    {
-        name: 'weeklyRideKm',
-        label: 'Bike distance (km)',
-        testId: 'goals-ride-distance',
         inputMode: 'decimal',
     },
     {
@@ -61,17 +56,25 @@ const GOAL_FIELDS: FieldSpec[] = [
     },
     {
         name: 'chillRunsPerWeek',
-        label: 'Chill runs per week',
+        label: 'Z2 runs per week',
         testId: 'goals-chill-runs',
         inputMode: 'numeric',
     },
-    {
-        name: 'strengthSessionsPerWeek',
-        label: 'Strength sessions per week',
-        testId: 'goals-strength-sessions',
-        inputMode: 'numeric',
-    },
 ]
+
+const RIDE_FIELD: FieldSpec = {
+    name: 'weeklyRideKm',
+    label: 'Weekly distance (km)',
+    testId: 'goals-ride-distance',
+    inputMode: 'decimal',
+}
+
+const STRENGTH_FIELD: FieldSpec = {
+    name: 'strengthSessionsPerWeek',
+    label: 'Sessions per week',
+    testId: 'goals-strength-sessions',
+    inputMode: 'numeric',
+}
 
 // Each field spans three rows (label, input, message) of the parent grid, so a label that wraps
 // keeps the three inputs on one line.
@@ -158,31 +161,66 @@ export function GoalsForm({ defaults, onSubmit }: Props) {
             <form
                 data-testid="goals-form"
                 onSubmit={form.handleSubmit(submit)}
-                className="grid max-w-xl gap-8"
+                className="grid max-w-5xl gap-6"
                 noValidate
             >
-                <section className="grid gap-4">
-                    <div className="space-y-1">
-                        <h2 className="type-heading">Weekly goals</h2>
-                        <p className="text-sm text-muted-foreground">Leave empty for no goal.</p>
-                    </div>
-                    <div className="grid gap-4 sm:grid-cols-2">
-                        {GOAL_FIELDS.map((spec) => renderField(spec))}
-                    </div>
-                </section>
-                <section className="grid gap-4">
-                    <h2 className="type-heading">Run types</h2>
-                    <div
-                        data-testid="goals-run-type-fields"
-                        className="grid gap-4 sm:grid-cols-3 sm:gap-y-1.5"
+                <p data-testid="goals-hint" className="text-sm text-muted-foreground">
+                    Set a weekly target for each sport. Leave a field empty for no goal.
+                </p>
+                <div className="grid gap-4 lg:grid-cols-5">
+                    <GoalsSection
+                        category="run"
+                        title="Running"
+                        description="Weekly volume and the mix of runs you aim for."
+                        testId="goals-section-run"
+                        className="lg:col-span-3 lg:row-span-2"
                     >
-                        {RUN_TYPE_FIELDS.map((spec) => renderField(spec, RUN_TYPE_ITEM_CLASS))}
-                    </div>
-                    <p data-testid="goals-rule-summary" className="text-sm text-muted-foreground">
-                        {rules === null ? null : describeRunTypeRules(rules)}
-                    </p>
-                </section>
-                <div className="flex items-center gap-3">
+                        <div className="grid gap-4 sm:grid-cols-2">
+                            {RUN_GOAL_FIELDS.map((spec) => renderField(spec))}
+                        </div>
+                        <div className="grid gap-4 border-t border-hairline pt-6">
+                            <div className="space-y-1">
+                                <h3 className="type-subheading">Run types</h3>
+                                <p className="text-sm text-muted-foreground">
+                                    How each run is classified as long, fast or Z2.
+                                </p>
+                            </div>
+                            <div
+                                data-testid="goals-run-type-fields"
+                                className="grid gap-4 sm:grid-cols-3 sm:gap-y-1.5"
+                            >
+                                {RUN_TYPE_FIELDS.map((spec) =>
+                                    renderField(spec, RUN_TYPE_ITEM_CLASS)
+                                )}
+                            </div>
+                            <p
+                                data-testid="goals-rule-summary"
+                                className="rounded-[var(--radius-surface-inner)] bg-sunken px-4 py-3 text-sm text-muted-foreground empty:hidden"
+                            >
+                                {rules === null ? null : describeRunTypeRules(rules)}
+                            </p>
+                        </div>
+                    </GoalsSection>
+                    <GoalsSection
+                        category="ride"
+                        title="Bike"
+                        description="Weekly distance on the bike."
+                        testId="goals-section-ride"
+                        className="lg:col-span-2"
+                    >
+                        {renderField(RIDE_FIELD)}
+                    </GoalsSection>
+                    <GoalsSection
+                        category="strength"
+                        title="Strength"
+                        description="Gym sessions you plan each week."
+                        testId="goals-section-strength"
+                        className="lg:col-span-2"
+                    >
+                        {renderField(STRENGTH_FIELD)}
+                    </GoalsSection>
+                </div>
+                <div>
                     <Button
                         className="w-full md:max-w-37.5"
                         type="submit"

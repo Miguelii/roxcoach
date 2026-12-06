@@ -24,7 +24,7 @@ type Props = {
 const OPTIONS: { value: RunTypeChoice; label: string }[] = [
     { value: 'long', label: 'Long run' },
     { value: 'fast', label: 'Fast run' },
-    { value: 'chill', label: 'Chill run' },
+    { value: 'chill', label: 'Z2 run' },
     { value: 'none', label: 'None' },
 ]
 

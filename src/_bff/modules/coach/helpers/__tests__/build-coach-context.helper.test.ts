@@ -198,7 +198,7 @@ describe('buildCoachContext', () => {
             ],
         })
 
-        expect(text).toContain('Fast runs: 1 of 1 done\nChill runs: 1 of 2 done\n')
+        expect(text).toContain('Fast runs: 1 of 1 done\nZ2 runs: 1 of 2 done\n')
     })
 
     it('adds a riding distance line when the bike goal is set', () => {

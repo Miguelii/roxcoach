@@ -533,9 +533,12 @@ states are specified in [lyfta.md](lyfta.md) and [zepp.md](zepp.md).
   `/login`; a failure keeps the dialog open with one fixed message.
 - **Goals** (`GoalsForm`, hook `use-goals-form`): see
   [2026-11-27-weekly-goals-design.md](../initiatives/2026-11-27-weekly-goals/tech-spec.md), "Settings: Goals tab" (now its own `/goals` page).
-  Weekly goals (running km, long runs, fast runs, chill runs, strength sessions; empty means no goal) and run
-  type rules (short run under km, long run over km, fast pace `m:ss`) with a live summary of the
-  rule. Save toasts "Goals saved" or "Goals saved. N runs reclassified.".
+  One card per sport (`GoalsSection`: the dashboard tile surface, `bg-card` with `shadow-soft` and the inner
+  surface radius, a `ToneIcon` chip with the sport's `KINDS` icon and tone, a title and a one-line description):
+  **Running** (weekly distance, long, fast and Z2 runs per week (the `chill` run type, labelled Z2 in the UI), then a **Run types** subgroup with short run
+  under km, long run over km, fast pace `m:ss` and a live summary of the rule), **Bike** (weekly distance) and
+  **Strength** (sessions per week). An empty field means no goal. From `lg` Running takes the left three fifths
+  and Bike and Strength stack on the right; below `lg` the cards stack in that order. Save toasts "Goals saved" or "Goals saved. N runs reclassified.".
 
 ### Logs
 

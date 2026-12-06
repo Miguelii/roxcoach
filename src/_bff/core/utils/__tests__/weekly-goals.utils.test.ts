@@ -138,13 +138,13 @@ describe('computeWeeklyGoalProgress', () => {
 describe('describeRunTypeRules', () => {
     it('describes the default rules', () =>
         expect(describeRunTypeRules(DEFAULT_RUN_TYPE_RULES)).toBe(
-            'Runs over 7 km are always long. From 1 to 7 km, a run faster than 5:00/km is fast, otherwise chill. Runs under 1 km get no type.'
+            'Runs over 7 km are always long. From 1 to 7 km, a run faster than 5:00/km is fast, otherwise Z2. Runs under 1 km get no type.'
         ))
 
     it('describes decimal thresholds', () =>
         expect(
             describeRunTypeRules({ shortRunMaxM: 3500, longRunMinM: 6500, fastPaceSPerKm: 285 })
         ).toBe(
-            'Runs over 6.5 km are always long. From 3.5 to 6.5 km, a run faster than 4:45/km is fast, otherwise chill. Runs under 3.5 km get no type.'
+            'Runs over 6.5 km are always long. From 3.5 to 6.5 km, a run faster than 4:45/km is fast, otherwise Z2. Runs under 3.5 km get no type.'
         ))
 })

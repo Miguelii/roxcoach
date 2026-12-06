@@ -38,6 +38,11 @@ type GoalProgress = WeeklyGoalProgress['longRuns']
 const WEEKDAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 const WEEKS_SHOWN = 4
 const RECENT_SHOWN = 10
+const RUN_TYPE_LABELS: Record<NonNullable<ActivityDTO['runType']>, string> = {
+    long: 'long run',
+    fast: 'fast run',
+    chill: 'Z2 run',
+}
 const NO_ACTIVITIES = 'No activities in the last 35 days.'
 
 const divisionLabel = (key: string) =>
@@ -165,7 +170,7 @@ const weeklyGoalsSection = ({ goals, activities, today }: CoachContextInput): Se
         ...distanceLine('Riding distance', progress.rideDistanceM),
         ...countLine('Long runs', progress.longRuns),
         ...countLine('Fast runs', progress.fastRuns),
-        ...countLine('Chill runs', progress.chillRuns),
+        ...countLine('Z2 runs', progress.chillRuns),
         ...countLine('Strength sessions', progress.strengthSessions),
     ]
 
@@ -212,7 +217,8 @@ const activityLine = (activity: ActivityDTO) => {
     if (duration) parts.push(duration)
     if (activity.avgHr != null) parts.push(`avg HR ${activity.avgHr}`)
     if (activity.perceivedEffort != null) parts.push(`effort ${activity.perceivedEffort}`)
-    if (activity.category === 'run' && activity.runType) parts.push(`${activity.runType} run`)
+    if (activity.category === 'run' && activity.runType)
+        parts.push(RUN_TYPE_LABELS[activity.runType])
 
     return `- ${parts.join(' | ')}`
 }
