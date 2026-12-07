@@ -28,6 +28,10 @@ import {
     HYROX_TAPER_PHASES,
     HYROX_TAPER_RULE,
 } from '@/_bff/modules/coach/knowledge/hyrox-taper.knowledge'
+import {
+    IRONMAN_WEEK,
+    IRONMAN_WEEK_RULE,
+} from '@/_bff/modules/coach/knowledge/ironman-week.knowledge'
 import type { CoachContext, CoachContextInput } from '@/_bff/modules/coach/types'
 import type { ActivityDTO } from '@/_bff/modules/training/types'
 
@@ -145,6 +149,28 @@ const taperSections = ({ races, today }: CoachContextInput): Section[] => {
     ]
 }
 
+// Only for an athlete on the Ironman dashboard mode or with an upcoming Ironman race not yet passed.
+const ironmanWeekSections = ({ profile, races, today }: CoachContextInput): Section[] => {
+    const hasIronmanRace = races.some(
+        (race) =>
+            race.status === 'upcoming' &&
+            race.raceType === 'ironman' &&
+            daysBetween(today, race.raceDate) >= 0
+    )
+    if (profile?.dashboardMode !== 'ironman' && !hasIronmanRace) return []
+
+    return [
+        {
+            title: 'Ironman week',
+            lines: [
+                'Weekly structure of the Ironman training (the base week, adapted to the data):',
+                ...IRONMAN_WEEK.map(({ day, sessions }) => `- ${day}: ${sessions}`),
+            ],
+            rules: [IRONMAN_WEEK_RULE],
+        },
+    ]
+}
+
 const toStatsItems = (activities: ActivityDTO[]) =>
     activities.map((activity) => ({
         type: 'activity' as const,
@@ -256,6 +282,7 @@ export const buildCoachContext = (
         athleteSection(input),
         goalsSection(input),
         ...taperSections(input),
+        ...ironmanWeekSections(input),
         weeklyGoalsSection(input),
     ]
     const render = (weeks: number, recent: number) =>

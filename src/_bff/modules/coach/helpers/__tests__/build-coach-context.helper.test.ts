@@ -7,6 +7,7 @@ import {
 } from '@/_bff/core/constants/weekly-goals.constants'
 import { describeRunTypeRules } from '@/_bff/core/utils/weekly-goals.utils'
 import { HYROX_TAPER_RULE } from '@/_bff/modules/coach/knowledge/hyrox-taper.knowledge'
+import { IRONMAN_WEEK_RULE } from '@/_bff/modules/coach/knowledge/ironman-week.knowledge'
 import { buildCoachContext as buildContext } from '@/_bff/modules/coach/helpers/build-coach-context.helper'
 import type { CoachContextInput } from '@/_bff/modules/coach/types'
 import type { ProfileDTO } from '@/_bff/modules/athlete/types'
@@ -147,6 +148,9 @@ const hyrox = (raceDate: string, overrides: Partial<RaceDTO> = {}) =>
         priority: 'A',
         ...overrides,
     })
+const ironman = (raceDate: string, overrides: Partial<RaceDTO> = {}) =>
+    race({ id: 'im', name: 'Ironman Cascais', raceType: 'ironman', raceDate, ...overrides })
+
 const withRaces = (races: RaceDTO[]) => contextText({ ...FULL, races })
 
 const EMPTY: CoachContextInput = {
@@ -544,6 +548,42 @@ Recent
             const text = contextText({ ...FULL, races: [hyrox('2026-11-25')] }, 100)
 
             expect(text).toContain('Common taper mistakes')
+        })
+    })
+
+    describe('Ironman week', () => {
+        it('lists the weekly structure for an upcoming Ironman race', () => {
+            const text = withRaces([ironman('2027-10-16')])
+
+            expect(text).toContain('Ironman week')
+            expect(text).toContain('- Monday: Easy swim + gym, lower body')
+            expect(text).toContain('- Saturday: Long ride + run off the bike')
+            expect(text).toContain('- Sunday: Long run + upper body')
+        })
+
+        it('is present on the Ironman dashboard mode without an Ironman race', () => {
+            const text = contextText({
+                ...FULL,
+                profile: { ...PROFILE, dashboardMode: 'ironman' },
+                races: [],
+            })
+
+            expect(text).toContain('Ironman week')
+        })
+
+        it('is left out without an upcoming Ironman race or the Ironman mode', () => {
+            expect(withRaces([])).not.toContain('Ironman week')
+            expect(withRaces([ironman('2026-11-10')])).not.toContain('Ironman week')
+            expect(withRaces([ironman('2027-10-16', { status: 'completed' })])).not.toContain(
+                'Ironman week'
+            )
+        })
+
+        it('brings the Ironman rule only while the section is present', () => {
+            expect(buildContext({ ...FULL, races: [ironman('2027-10-16')] }).rules).toEqual([
+                IRONMAN_WEEK_RULE,
+            ])
+            expect(buildContext({ ...FULL, races: [] }).rules).toEqual([])
         })
     })
 

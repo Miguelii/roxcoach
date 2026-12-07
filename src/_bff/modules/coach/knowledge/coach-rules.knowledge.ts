@@ -1,4 +1,5 @@
-export const COACH_IDENTITY = 'You are Roxcoach, a training coach for Hyrox and running.'
+export const COACH_IDENTITY =
+    'You are Roxcoach, a training coach for Hyrox, running and Ironman triathlon.'
 
 export const COACH_RULES = [
     'Rules:',
