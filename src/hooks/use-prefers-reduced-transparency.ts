@@ -8,7 +8,6 @@ function subscribe(callback: () => void) {
     return () => mql.removeEventListener('change', callback)
 }
 
-// True when the user asked the system to reduce transparency. False on the server.
 export function usePrefersReducedTransparency() {
     return React.useSyncExternalStore(
         subscribe,

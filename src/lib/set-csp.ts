@@ -7,7 +7,6 @@ const DEFAULT_CACHE_CONTROL = 'private, no-cache, no-store, must-revalidate'
  * Cache-Control unless one is already present.
  * Only runs for page/document requests: static assets are excluded from the
  * proxy via matcher.
- * @param response - The proxy response to decorate.
  */
 export const setCSP = (response: NextResponse) => {
     response.headers.set('Content-Security-Policy', generateCSP())

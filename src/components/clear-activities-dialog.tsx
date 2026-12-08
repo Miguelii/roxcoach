@@ -11,7 +11,6 @@ type Props = {
     clearing: boolean
     provider: 'Lyfta' | 'Zepp'
     items: 'workouts' | 'activities'
-    // What goes with each activity: its sets or its laps.
     extra: 'sets' | 'laps'
     count: number
     testIdPrefix: string
@@ -21,8 +20,6 @@ const SINGULAR: Record<Props['items'], string> = { workouts: 'workout', activiti
 
 const singular = (items: Props['items']) => SINGULAR[items]
 
-// Asks before deleting every activity an integration imported: a popup on desktop and a sheet from
-// the bottom on a phone.
 export function ClearActivitiesDialog({
     open,
     onOpenChange,

@@ -6,14 +6,12 @@ import { hasRoxcoachAccess, isRoxcoachAdmin } from '@/_bff/core/helpers/access.h
 import { decideAuthRedirect } from '@/_bff/core/helpers/auth-redirect.helper'
 
 /**
- * Supabase auth proxy for Next.js.
  * Refreshes the user session via `getClaims()` and syncs auth cookies
  * between the incoming request and outgoing response.
  * A session without `app_metadata.roxcoach === true` counts as signed out on protected paths
  * (the Supabase project is shared with another app), and one without
  * `app_metadata.roxcoach_admin === true` is sent away from admin paths. The decision is
  * `decideAuthRedirect`.
- * @param request - The incoming Next.js proxy request.
  */
 export async function sbProxy(request: NextRequest): Promise<NextResponse> {
     let supabaseResponse = NextResponse.next({

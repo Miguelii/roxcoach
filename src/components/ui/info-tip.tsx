@@ -6,7 +6,6 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { cn } from '@/lib/utils'
 
 type Props = {
-    // What the tip is about, for the screen-reader name of the button ("About Est. 1RM").
     label: string
     children: React.ReactNode
     testId: string
@@ -28,7 +27,6 @@ export function InfoTip({ label, children, testId, className }: Props) {
                 className={cn(
                     'relative inline-flex size-4 shrink-0 cursor-help items-center justify-center rounded-full align-middle text-muted-foreground',
                     'transition-colors duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] hover:text-foreground focus-visible:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-popup-open:text-foreground motion-reduce:transition-none',
-                    // Invisible 44 px hit area around the 16 px icon.
                     'before:absolute before:-inset-3.5 before:content-[""]',
                     className
                 )}

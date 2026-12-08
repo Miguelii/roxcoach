@@ -24,11 +24,8 @@ type Props = {
     testId: string
     cancelLabel: string
     cancelTestId: string
-    // The confirming button, passed in so each caller owns its variant, label and handler.
     primaryAction: ReactNode
-    // While true the dialog cannot be closed (a request is running).
     busy?: boolean
-    // Extra content between the header and the footer, e.g. an error message.
     children?: ReactNode
     // Makes the whole dialog a form: the primary action should then be a `type="submit"` button.
     form?: { onSubmit: FormEventHandler<HTMLFormElement>; testId: string }

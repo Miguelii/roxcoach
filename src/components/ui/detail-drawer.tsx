@@ -20,8 +20,6 @@ type Props = {
     children: ReactNode
 }
 
-// Read-only sibling of DrawerFormLayout: a header with a close button and a scrollable body, no
-// footer actions. A drawer from the bottom on a phone, a side panel on a wide screen.
 export function DetailDrawer({ open, onOpenChange, title, description, testId, children }: Props) {
     return (
         <Drawer open={open} onOpenChange={onOpenChange}>

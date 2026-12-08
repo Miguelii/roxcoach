@@ -8,7 +8,6 @@ function subscribe(callback: () => void) {
     return () => mql.removeEventListener('change', callback)
 }
 
-// True when the user asked the system to reduce motion. False on the server.
 export function usePrefersReducedMotion() {
     return React.useSyncExternalStore(
         subscribe,

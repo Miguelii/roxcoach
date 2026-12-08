@@ -5,7 +5,6 @@ type Props = {
     items: 'workouts' | 'activities'
     // The imported activities; undefined while it is not known (loading or failed).
     count: number | undefined
-    // True while a sync, a reconnect or another action runs.
     disabled: boolean
     onClear: () => void
     onDisconnect: () => void
@@ -53,7 +52,6 @@ function DangerRow({
     )
 }
 
-// The destructive actions of an integration card, apart from Sync and kept away from it.
 export function IntegrationDangerZone({
     provider,
     items,
