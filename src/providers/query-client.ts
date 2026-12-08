@@ -2,9 +2,10 @@ import { QueryCache, QueryClient } from '@tanstack/react-query'
 import { TRPCClientError } from '@trpc/client'
 import { toast } from 'sonner'
 import { QUERY_STALE_TIME_MS } from '@/lib/constants'
-import { FALLBACK_QUERY_ERROR_MESSAGE } from '@/lib/query-meta'
 
 const MAX_RETRIES = 2
+
+const FALLBACK_QUERY_ERROR_MESSAGE = 'Could not load your data.'
 
 // A 4xx answer (expired session, forbidden, not found) will not change by asking again.
 const retryServerErrors = (failureCount: number, error: Error) =>

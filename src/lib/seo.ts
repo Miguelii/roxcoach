@@ -40,6 +40,9 @@ export const SITE_METADATA: Metadata = {
         statusBarStyle: 'default',
         startupImage: APPLE_STARTUP_IMAGES,
     },
+    // `capable` only writes `mobile-web-app-capable`; Safari reads the Apple name before it shows a
+    // startup image while the installed app launches.
+    other: { 'apple-mobile-web-app-capable': 'yes' },
     openGraph: {
         type: 'website',
         siteName: SITE_NAME,

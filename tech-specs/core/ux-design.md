@@ -158,7 +158,9 @@ respected, screen-reader labels on every icon-only control and on every calendar
   app waits on the network before its first paint. Android covers that wait with the splash it
   builds from the manifest (white background and the icon). iOS ignores the manifest splash and
   shows white unless the page declares `apple-touch-startup-image` links, so the root metadata
-  (`appleWebApp.startupImage`, `APPLE_STARTUP_IMAGES` in `src/lib/apple-splash.ts`) lists one per
+  (`appleWebApp.startupImage`, `APPLE_STARTUP_IMAGES` in `src/lib/apple-splash.ts`; `appleWebApp.capable`
+  only writes `mobile-web-app-capable`, so `other` adds `apple-mobile-web-app-capable`, the name
+  Safari reads before it shows a startup image) lists one per
   iPhone screen since the SE (portrait, an exact `device-width`, `device-height` and
   `-webkit-device-pixel-ratio` media query each: iOS skips an image that does not match the phone
   exactly). The images are generated at build by `src/app/apple-splash/[size]/route.tsx`
@@ -283,7 +285,7 @@ row per connected integration (name, last sync, a sync icon) and the athlete pic
 integration the athlete has not connected is not listed; with none connected the list says so and
 links to Settings. The list is a popover under the button on a wide screen and a drawer from the bottom on
 a phone (the shared `PopoverDrawer`). Each integration reports through toasts and exposes a
-`use-sync-<name>` hook that returns a `SyncSource` (`src/lib/sync-source.ts`); a new integration is
+`use-sync-<name>` hook that returns a `SyncSource` (`src/types/sync-source.ts`); a new integration is
 one more hook in the list. A sync runs in the background (see
 [2026-11-23-background-sync-design.md](../initiatives/2026-11-23-background-sync/tech-spec.md)): pressing a row shows
 the info toast "Syncing your activities. They will be available shortly."; while the stored sync

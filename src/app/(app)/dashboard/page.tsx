@@ -34,11 +34,8 @@ export default function DashboardPage({ searchParams }: Props) {
     )
 }
 
-// The outer fallback is the static shell: the dashboard itself, reading the client cache, so a
-// return visit shows the cached data at once while the server prefetch streams in. With an empty
-// cache it draws only the header, since the mode is not known before the request. The cookie then
-// gives the mode at once (no query) and the loading layout of that mode follows, so a strength
-// athlete never sees the running layout first.
+// The cookie gives the mode without a query, so a strength athlete never sees the running loading
+// layout first.
 async function DashboardWithRememberedMode({ searchParams }: RememberedModeProps) {
     const loadingMode =
         modeFromCookie((await cookies()).get(DASHBOARD_MODE_COOKIE)?.value) ??

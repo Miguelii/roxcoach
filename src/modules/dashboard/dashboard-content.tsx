@@ -20,9 +20,7 @@ type Props = {
     // The profile the server prefetched. The shell's mode toggle creates the profile query before
     // the page hydrates, so the hydrated data only lands after commit; this covers the first render.
     initialProfile?: ProfileDTO | null
-    // The layout drawn while there is no profile, from the remembered mode cookie. Null when the
-    // mode is not known yet (the static shell, shared by every athlete): only the header is drawn,
-    // so nobody sees the layout of another mode first.
+    // Null in the static shell, where the mode is unknown: only the header is drawn.
     loadingMode?: DashboardMode | null
 }
 

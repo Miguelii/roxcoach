@@ -42,6 +42,7 @@ src/
   components/ui/ shadcn components
   modules/       frontend feature modules
   lib/           frontend-only utilities and constants
+  types/         frontend types shared by several modules, and module augmentations (`.d.ts`)
   env/
   styles/
 ```

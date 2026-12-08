@@ -26,8 +26,6 @@ import { DashboardModeDrawer } from '@/modules/dashboard/dashboard-mode-drawer'
 import { DashboardModeToggle } from '@/modules/dashboard/dashboard-mode-toggle'
 import { useCoachEnabled, useCoachPanel } from '@/modules/coach/coach-panel-context'
 
-// What the shell needs from the request: whether to show the Logs link, the desktop coach
-// preference and the dashboard mode remembered in the cookie.
 export type ShellSession = {
     isAdmin: boolean
     coachEnabled: boolean
@@ -36,8 +34,6 @@ export type ShellSession = {
 
 type Props = {
     children: React.ReactNode
-    // Not awaited by the layout, so the shell and the page render (and prerender) without it. Only
-    // the parts that show it wait, each behind its own boundary.
     session: Promise<ShellSession>
 }
 

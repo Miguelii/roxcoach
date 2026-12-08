@@ -7,7 +7,7 @@ import { Loader2Icon } from 'lucide-react'
 import { buttonVariants } from '@/components/ui/button'
 import { POPOVER_DRAWER_ROW_CLASSES, PopoverDrawer } from '@/components/ui/popover-drawer'
 import { formatDateTime } from '@/lib/formatters'
-import type { SyncSource } from '@/lib/sync-source'
+import type { SyncSource } from '@/types/sync-source'
 import { cn } from '@/lib/utils'
 
 type Props = {

@@ -10,11 +10,9 @@ import { COACH_ENABLED_COOKIE } from '@/modules/coach/constants'
 import { DASHBOARD_MODE_COOKIE } from '@/modules/dashboard/constants'
 import { modeFromCookie } from '@/modules/dashboard/utils'
 
-// The desktop coach preference, so the launcher renders in its final state, and the remembered
-// dashboard mode, so the sidebar switch shows it before the profile arrives. The admin flag only
-// decides whether the Logs link is shown: the proxy and adminProcedure gate the page and its data.
-// getClaims() checks the token expiry with Date.now(), which Cache Components only allows after
-// connection().
+// The admin flag only decides whether the Logs link is shown: the proxy and adminProcedure gate
+// the page and its data. getClaims() checks the token expiry with Date.now(), which Cache
+// Components only allows after connection().
 async function loadShellSession(): Promise<ShellSession> {
     await connection()
     const [cookieStore, claims] = await Promise.all([cookies(), getCachedClaims()])
@@ -25,11 +23,9 @@ async function loadShellSession(): Promise<ShellSession> {
     }
 }
 
-// The session is read as a promise and never awaited here, so the shell and each page's own
-// loading state are part of the static shell: a cold load paints the page frame at once instead of
-// an empty main area. Only the bits that show the session wait for it. The outer boundary covers
-// pages whose shell cannot prerender (usePathname suspends on a dynamic param such as
-// /activities/[id]), which fall back to the bare app chrome.
+// The session is never awaited here, so the shell and each page's loading state prerender into
+// the static shell. The outer boundary catches pages whose shell cannot prerender (usePathname
+// suspends on a dynamic param such as /activities/[id]).
 export default function AppLayout({ children }: LayoutProps<'/'>) {
     const session = loadShellSession()
 

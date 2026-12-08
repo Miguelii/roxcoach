@@ -18,9 +18,39 @@ in the same change when behavior, data or contracts change.
 - NEVER use em-dashes in anything: code, comments, UI copy, docs, commit messages. Use commas, colons, parentheses or separate sentences.
 - shadcn components use `base-ui`, NEVER Radix.
 - Types are declared at the top of the file, never in the middle.
-- No unnecessary comments. The component, function or variable name must already say what it does. Only comment non-obvious logic worth documenting (a business rule, a trade-off, a workaround, why something is done a surprising way), never what the code plainly does or why a style was chosen (for example "a real button so it is easy to tap"). Never leave a JSX comment that narrates markup. If a comment restates the name or the next line, delete it.
+- Comments are forbidden by default: see [Comments](#comments-forbidden-by-default).
 - Nothing is pushed and no secrets are committed: `.env*` is git-ignored, only `.env.example` is tracked.
 - Every commit passes the pre-commit hook (`pnpm fmt`, `pnpm check`, `pnpm knip`). Run `pnpm test` before committing.
+
+## Comments: forbidden by default
+
+Almost every comment is forbidden. Code explains itself through names: every function, constant, helper, hook,
+component, type and variable is named so a reader knows what it is and what it does without a comment. If code seems to
+need a comment, rename it, extract a well-named function or constant, or restructure it instead.
+
+A comment is allowed only for:
+
+- An edge case the code cannot show: a platform or browser quirk, a library workaround, an API that behaves in a
+  surprising way.
+- An important decision worth recording: a business rule, a trade-off, or why the obvious approach was not taken.
+
+Never write a comment that:
+
+- Restates a name, a signature or the next line.
+- Narrates JSX markup or explains a style choice (for example "a real button so it is easy to tap").
+- Says where a type, value or file lives, or who uses it.
+- Documents a function, constant or prop whose name and type already say it.
+
+```ts
+// Wrong: the name already says it
+// The toast of a query that sets no `meta.errorMessage` (typed in `src/types/query-meta.d.ts`).
+const FALLBACK_QUERY_ERROR_MESSAGE = 'Could not load your data.'
+
+// Correct
+const FALLBACK_QUERY_ERROR_MESSAGE = 'Could not load your data.'
+```
+
+When in doubt, delete the comment. Lint-disable comments always keep their reason after `--`.
 
 ## Superpowers skills
 
@@ -54,7 +84,7 @@ Ownership follows usage.
 
 - `_bff` never imports from `src/lib`, `src/modules`, `src/components`, `src/hooks` or `src/app`. Anything the frontend and `_bff` both need goes in `src/_bff/core/`, and those files must stay importable from client components (no `server-only`, except `core/db/index.ts`).
 - Never duplicate a formatter: read `src/_bff/core/utils/formatters.utils.ts`, `src/lib/formatters.ts` and the module's own `utils.ts` first.
-- Formatters are pure, null-safe and documented with a one-line comment when non-obvious.
+- Formatters are pure and null-safe, and their name says what they format and how.
 
 ## Backend (`src/_bff`)
 
@@ -113,7 +143,7 @@ type Props = LayoutProps<'/dashboard'>
 
 - Every error (a query that fails to load, a mutation that fails, a sign-in or sign-up that fails, a dialog action that fails, a coach request that fails or hits its limit) is shown with `toast.error(...)` from `sonner`, never as text or a block in the layout.
 - No inline error messages, no `role="alert"` error blocks, no "Try again" / "Retry" buttons, no `text-destructive` error copy. A part of the page whose data failed to load simply renders nothing (or keeps its last data).
-- Query load errors are toasted globally, once, by the `QueryCache` `onError` in the provider (`makeQueryClient`, `src/providers/query-client.ts`), with the query hash as toast id. A query sets its copy with `meta: { errorMessage }` in its options (typed in `src/lib/query-meta.ts`); without it the toast says "Could not load your data.". Never toast a query error by hand. Mutations toast in their own handlers.
+- Query load errors are toasted globally, once, by the `QueryCache` `onError` in the provider (`makeQueryClient`, `src/providers/query-client.ts`), with the query hash as toast id. A query sets its copy with `meta: { errorMessage }` in its options (typed in `src/types/query-meta.d.ts`); without it the toast says "Could not load your data.". Never toast a query error by hand. Mutations toast in their own handlers.
 - The only inline errors allowed are form field validation messages (`FormMessage` under the field they belong to).
 
 ### Dialogs and drawers: ALWAYS the shared components

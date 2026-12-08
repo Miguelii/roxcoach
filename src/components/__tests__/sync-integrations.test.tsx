@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { SyncIntegrations } from '@/components/sync-integrations'
-import type { SyncSource } from '@/lib/sync-source'
+import type { SyncSource } from '@/types/sync-source'
 
 const mocks = vi.hoisted(() => ({ isMobile: false }))
 

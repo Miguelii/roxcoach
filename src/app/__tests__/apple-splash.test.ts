@@ -5,16 +5,20 @@ import { APPLE_SPLASH_SCREENS, APPLE_STARTUP_IMAGES } from '@/lib/apple-splash'
 import { SITE_METADATA } from '@/lib/seo'
 
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47]
+const PNG_IHDR_WIDTH_OFFSET = 16
+const PNG_IHDR_HEIGHT_OFFSET = 20
 
 const requestSplash = (size: string) =>
     GET(new Request(`https://roxcoach.test/apple-splash/${size}`), {
         params: Promise.resolve({ size }),
     })
 
-// Width and height sit in the IHDR chunk, right after the signature and the chunk header.
 const pngSize = (bytes: Uint8Array) => {
     const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
-    return { width: view.getUint32(16), height: view.getUint32(20) }
+    return {
+        width: view.getUint32(PNG_IHDR_WIDTH_OFFSET),
+        height: view.getUint32(PNG_IHDR_HEIGHT_OFFSET),
+    }
 }
 
 describe('apple startup images', () => {
@@ -24,6 +28,11 @@ describe('apple startup images', () => {
         expect(new Set(APPLE_STARTUP_IMAGES.map((image) => image.url)).size).toBe(
             APPLE_SPLASH_SCREENS.length
         )
+    })
+
+    it('marks the app capable with the Apple name too, which Safari reads for the startup image', () => {
+        expect(SITE_METADATA.appleWebApp).toMatchObject({ capable: true })
+        expect(SITE_METADATA.other).toMatchObject({ 'apple-mobile-web-app-capable': 'yes' })
     })
 
     it('matches the exact screen, since iOS ignores a startup image that does not', () => {

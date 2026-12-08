@@ -7,14 +7,11 @@ type Props = {
     // Null while the data loads: the card keeps its title and shows a placeholder line.
     takeaway: string | null
     testId: string
-    // Drawn under the header, above the chart (the range stays in the header).
     controls?: ReactNode
     footnote?: ReactNode
     children: ReactNode
 }
 
-// One chart answers one question: a title, the one-line takeaway, the range, the chart, and a
-// footnote.
 export function ChartCard({ title, takeaway, testId, controls, footnote, children }: Props) {
     return (
         <section
