@@ -27,8 +27,6 @@ type Props = {
 
 const PADDING_KG = 5
 
-// The heaviest set of every workout of one exercise on its own axis, with a soft fill under the
-// line so the climb reads at a glance.
 export function ExerciseTrendChart({ exercise }: Props) {
     const reduceMotion = usePrefersReducedMotion()
     const data = exercise.points.map((point) => ({

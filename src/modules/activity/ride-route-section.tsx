@@ -72,8 +72,6 @@ function RideRouteLayout({ track, avgSpeedMps, avgHr, MapComponent }: LayoutProp
     )
 }
 
-// The ride page section: the route map across the full width, then speed and heart rate over the
-// distance. Without a stored track (not computed yet) it renders nothing.
 export function RideRouteSection({ track, MapComponent = DynamicRouteMap, ...rest }: Props) {
     if (track === null) return null
     return <RideRouteLayout track={track} MapComponent={MapComponent} {...rest} />

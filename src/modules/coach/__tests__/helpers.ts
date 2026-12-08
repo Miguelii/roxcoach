@@ -39,7 +39,6 @@ export type Controlled = {
     close: () => void
 }
 
-// A 200 NDJSON response whose chunks the test pushes by hand.
 export const controlledStream = (): Controlled => {
     let controller!: ReadableStreamDefaultController<Uint8Array>
     const body = new ReadableStream<Uint8Array>({
@@ -57,7 +56,6 @@ export const controlledStream = (): Controlled => {
 
 export const ndjson = (...events: object[]) => events.map((e) => `${JSON.stringify(e)}\n`).join('')
 
-// A complete 200 response made of the given byte chunks.
 export const streamOfBytes = (...chunks: Uint8Array[]) => {
     const stream = controlledStream()
     chunks.forEach((chunk) => stream.pushBytes(chunk))
@@ -65,7 +63,6 @@ export const streamOfBytes = (...chunks: Uint8Array[]) => {
     return stream.response
 }
 
-// A complete 200 response made of the given text chunks.
 export const streamOf = (...chunks: string[]) =>
     streamOfBytes(...chunks.map((chunk) => encoder.encode(chunk)))
 
@@ -151,7 +148,6 @@ export const permissionDenied = () => {
     return error
 }
 
-// A socket the test drives by hand: open, server messages and an unexpected close.
 export const fakeSocket = (url: string): FakeSocket => {
     const openListeners: (() => void)[] = []
     const messageListeners: ((data: string) => void)[] = []
@@ -176,7 +172,6 @@ export const fakeSocket = (url: string): FakeSocket => {
     return fake
 }
 
-// Server frames as the socket delivers them: JSON text.
 export const liveMessages = {
     setupComplete: JSON.stringify({ setupComplete: {} }),
     partial: (text: string) =>

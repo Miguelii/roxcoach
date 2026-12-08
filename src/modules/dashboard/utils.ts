@@ -22,7 +22,6 @@ export const greetingFor = (displayName: string, hour: number) => {
     return firstName ? `Good ${part}, ${firstName}` : `Good ${part}`
 }
 
-// The hour (0 to 23) of `now` in the given IANA timezone.
 export const hourIn = (timezone: string, now: Date = new Date()) =>
     Number(
         new Intl.DateTimeFormat('en-GB', {

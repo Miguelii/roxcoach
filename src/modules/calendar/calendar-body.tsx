@@ -12,7 +12,6 @@ type Props = {
     onSelectDay: (date: string) => void
 }
 
-/** The calendar content for one visible range: the chosen view, drawn before its items arrive. */
 export function CalendarBody({ view, cursor, today, items, isLoading, onSelectDay }: Props) {
     return view === 'month' ? (
         <MonthView

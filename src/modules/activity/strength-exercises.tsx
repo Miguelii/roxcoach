@@ -17,9 +17,7 @@ import {
 
 type Props = {
     strengthSets: StrengthSetDTO[]
-    // Earlier-session comparison per exercise; empty when there is no history to compare with.
     comparisons?: ExerciseComparisonDTO[]
-    // The exercises that set records in this workout (see `findRecords`).
     records?: RecordEntry[]
 }
 
@@ -223,7 +221,6 @@ export function StrengthExercises({ strengthSets, comparisons = NONE, records = 
                                             />
                                         )}
                                     </div>
-                                    {/* On a phone the title sits beside the picture and the facts drop to their own row. */}
                                     <div className="contents sm:block sm:min-w-0 sm:space-y-2">
                                         <h3
                                             id={`strength-exercise-${position}-name`}

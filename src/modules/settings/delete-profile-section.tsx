@@ -10,12 +10,8 @@ import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { useTRPC } from '@/lib/trpc'
 
-// Toasted for every failure; the server error is an internal code.
 const DELETE_ERROR_COPY = 'Could not delete your profile. Nothing was removed, try again.'
 
-// Danger zone at the end of the profile tab. Deleting removes the account and every piece of data
-// the athlete has in Roxcoach (profile, goals, events, workouts and files, coach chats, Lyfta
-// connection), so it always asks first.
 export function DeleteProfileSection() {
     const trpc = useTRPC()
     const router = useRouter()

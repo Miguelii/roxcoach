@@ -11,7 +11,6 @@ type Props = {
     maxHr: number | null
 }
 
-// The heart rate curve and the time in zones of a free activity. Nothing without a usable series.
 export function FreeActivityHeartRate({ series, zoneBounds, avgHr, maxHr }: Props) {
     if (series === null || series.points.length < 2) return null
 

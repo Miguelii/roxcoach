@@ -15,7 +15,6 @@ type Props = {
 }
 
 type Config = {
-    // CSS color of the line, the fill and the tooltip.
     color: string
     yStep: number
     unit: string
@@ -55,7 +54,6 @@ const CONFIG: Record<Kind, Config> = {
     },
 }
 
-// Strava-style area chart over distance. Press or drag on it to read the value at that point.
 export function RunAreaChart({ testId, label, kind, points }: Props) {
     const { color, yStep, unit, invert, axis, tooltip } = CONFIG[kind]
     const gradientId = useId()

@@ -17,19 +17,14 @@ type SummaryMetric = {
     id: string
     label: string
     value: string
-    // Small suffix after the value (for example "x reps").
     detail?: string
 }
 
 type Props = {
-    // The headline numbers of the workout (duration, volume, body weight, ...), already formatted.
     metrics: SummaryMetric[]
     strengthSets: StrengthSetDTO[]
-    // Elapsed time of the workout, for the density (volume per minute).
     durationS: number | null
-    // The exercises that set records in this workout (see `findRecords`).
     records: RecordEntry[]
-    // Whether "no records" is a real answer (there is history to compare with).
     recordsKnown: boolean
 }
 
@@ -38,11 +33,8 @@ type Tile = {
     testId: string
     label: string
     value: string
-    // Small suffix after the value (for example "x reps").
     detail?: string
-    // Secondary line under the value.
     hint?: string
-    // Explanation shown by the info button next to the label.
     tip?: string
 }
 
@@ -56,9 +48,6 @@ const desktopColumns = (count: number) => {
     return 'md:grid-cols-4'
 }
 
-// The whole workout as separate tiles: the headline numbers, what was done (exercises, sets, reps, the
-// heaviest lift, density) and the records set today. Every value comes from the stored sets, so it
-// never contradicts the list below.
 export function StrengthSummary({
     metrics,
     strengthSets,

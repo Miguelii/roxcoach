@@ -17,7 +17,6 @@ const deltaText = (delta: number) => {
     return 'on goal pace'
 }
 
-// The race goal as a pace, and where the recent pace sits against it.
 export function GoalPaceCard({ goal, deltaSecPerKm }: Props) {
     return (
         <section

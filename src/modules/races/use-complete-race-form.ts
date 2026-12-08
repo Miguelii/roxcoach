@@ -12,7 +12,6 @@ const completeSchema = z.object({
     }, 'Enter your time such as 1:12:30 (up to 24 hours)'),
 })
 
-// Seconds for the typed result, or null when it is not a valid time.
 export const parseResultTime = (text: string) => {
     const seconds = parseClock(text)
     return seconds !== null && seconds >= 1 && seconds <= 86400 ? seconds : null

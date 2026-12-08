@@ -18,11 +18,9 @@ export const RACE_TYPE_LABELS: Record<RaceDTO['raceType'], string> = {
 
 const DAY_MS = 86_400_000
 
-// Whole days from `today` to `date`, both plain YYYY-MM-DD strings (no timezone math needed).
 export const daysUntil = (today: string, date: string) =>
     Math.round((Date.parse(`${date}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / DAY_MS)
 
-// "42 days to go", "1 day to go", "Today"; past dates read "N days ago".
 export const formatDaysToGo = (days: number) => {
     if (days === 0) return 'Today'
     if (days > 0) return `${days} ${days === 1 ? 'day' : 'days'} to go`
@@ -37,10 +35,8 @@ const dateFormat = new Intl.DateTimeFormat('en-GB', {
     timeZone: 'UTC',
 })
 
-// `2027-03-06` as "Sat, 6 Mar 2027".
 export const formatRaceDate = (date: string) => dateFormat.format(new Date(`${date}T00:00:00Z`))
 
-// Plain-text comparison of a result with the goal; null when there is no result.
 export const formatDelta = (goalS: number, resultS: number | null) => {
     if (resultS === null) return null
     const diff = resultS - goalS

@@ -9,7 +9,6 @@ import {
 
 export const WEEKDAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const
 
-/** Whole days from `from` to `to`, negative when `to` is earlier. */
 export const daysBetween = (from: string, to: string) =>
     Math.round((parse(to).getTime() - parse(from).getTime()) / DAY_MS)
 
@@ -21,14 +20,12 @@ export const addMonths = (iso: string, months: number) => {
     return format(date)
 }
 
-/** ISO 8601 week number. */
 export const isoWeekNumber = (iso: string) => {
     const thursday = parse(addDays(iso, 4 - isoWeekday(iso)))
     const yearStart = Date.UTC(thursday.getUTCFullYear(), 0, 1)
     return Math.ceil(((thursday.getTime() - yearStart) / DAY_MS + 1) / 7)
 }
 
-/** Weeks (Monday first) covering the month that contains `iso`. */
 export const monthGrid = (iso: string) => {
     const first = startOfMonth(iso)
     const last = addDays(addMonths(iso, 1), -1)

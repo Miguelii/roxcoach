@@ -12,7 +12,6 @@ export const LOG_LEVEL_LABEL: Record<LogLevel, string> = {
     debug: 'Debug',
 }
 
-// Soft fill with the deep shade of the same hue for the text on it.
 export const LOG_LEVEL_BADGE_CLASS: Record<LogLevel, string> = {
     error: 'bg-red-soft text-red-deep',
     warn: 'bg-amber-soft text-amber-deep',

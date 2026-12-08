@@ -56,7 +56,6 @@ function RaceChip({ race, touch }: RaceProps) {
     )
 }
 
-/** One completed activity on the calendar, filled with its category tone. */
 function ActivityChip({ activity, prefetchOn, touch }: ActivityProps) {
     const { Icon, tone } = KINDS[activity.category]
 
@@ -83,7 +82,6 @@ function ActivityChip({ activity, prefetchOn, touch }: ActivityProps) {
     )
 }
 
-/** A calendar entry: an activity or a race. */
 export function CalendarChip({ item, prefetchOn, touch = false }: Props) {
     return Match.value(item).pipe(
         Match.when({ type: 'activity' }, ({ activity }) => (

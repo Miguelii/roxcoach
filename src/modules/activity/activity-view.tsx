@@ -57,7 +57,6 @@ type Metric = {
     id: string
     label: string
     value: string | null
-    // Second line under the value on a phone (strength summary only).
     detail?: string
 }
 
@@ -65,7 +64,6 @@ const DASH = '-'
 // A free activity shows its distance only when it moved this far (a walk, not a SkiErg).
 const FREE_ACTIVITY_MIN_DISTANCE_M = 100
 
-// Prefers the stored speed, else derives it from distance and time.
 const speedOf = (speed: number | null, distanceM: number | null, timeS: number | null) =>
     speed ?? (distanceM && timeS ? distanceM / timeS : null)
 

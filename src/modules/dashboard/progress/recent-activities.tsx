@@ -24,7 +24,6 @@ const SECTION = 'space-y-1 rounded-[var(--radius-surface)] shadow-soft bg-card p
 const isFeedCategory = (category: string, categories: readonly FeedCategory[]) =>
     categories.some((feedCategory) => feedCategory === category)
 
-// The latest runs (or runs and rides) as a feed, newest first, each linking to its page.
 export function RecentActivities({ items, categories }: Props) {
     const runsOnly = categories.length === 1 && categories[0] === 'run'
     const prefix = runsOnly ? 'recent-run' : 'recent-activity'
@@ -104,7 +103,6 @@ function KindChip({ category, testId }: KindChipProps) {
     )
 }
 
-/** The runs and rides feed frame with placeholder rows while the activities load. */
 export function RecentActivitiesLoading() {
     return (
         <section aria-label="Recent activities" aria-busy className={SECTION}>

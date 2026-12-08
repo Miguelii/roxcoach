@@ -22,8 +22,6 @@ const quiet = (promise: Promise<void>) =>
         // Nothing more to do.
     })
 
-// Thin wrapper: runs each mutation, toasts and refreshes the server data. Covered through
-// RacesList; it only wires trpc.
 export function RacesManager({ races, today, defaultDivision }: Props) {
     const trpc = useTRPC()
     const queryClient = useQueryClient()
@@ -34,7 +32,6 @@ export function RacesManager({ races, today, defaultDivision }: Props) {
     const restore = useMutation(trpc.races.restore.mutationOptions())
     const remove = useMutation(trpc.races.delete.mutationOptions())
 
-    // Runs `action` with fixed copy, refreshing server data and invalidating client queries.
     const run = <Result,>(action: () => Promise<Result>, success: string, failure: string) =>
         runRaceAction({
             action,

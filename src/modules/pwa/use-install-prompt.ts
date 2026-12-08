@@ -17,7 +17,6 @@ type InstallPromptEvent = Event & {
 
 export type InstallPromptState =
     | { kind: 'hidden' }
-    // The browser can show its own install dialog: a button installs at once.
     | { kind: 'native'; install: () => Promise<void>; dismiss: () => void }
     // iOS Safari cannot install from code: the sheet explains the Share menu steps.
     | { kind: 'ios'; dismiss: () => void }
@@ -78,9 +77,6 @@ const isIosSafari = () =>
     /iphone|ipad|ipod/iu.test(navigator.userAgent) ||
     (/macintosh/iu.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
 
-// Decides whether to offer installing the app: never when it already runs installed or it was
-// dismissed in the last 72 hours on this same build, and only after `delayMs`. A dismissal is
-// saved in localStorage with its time and `buildId`.
 export function useInstallPrompt(
     buildId: string | null,
     delayMs = INSTALL_PROMPT_DELAY_MS

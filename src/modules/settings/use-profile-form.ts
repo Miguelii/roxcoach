@@ -80,7 +80,6 @@ const profileSchema = z
             })
     })
 
-// Validates and converts the raw form values; errors hold the first message per field.
 export const parseProfileValues = (raw: ProfileFormValues): ParseResult => {
     const parsed = profileSchema.safeParse(raw)
     if (parsed.success) return { success: true, values: parsed.data }

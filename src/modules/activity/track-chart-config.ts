@@ -12,7 +12,6 @@ export type SeriesConfig = {
     // Pace is read "faster is higher": the axis grows downward.
     invert: boolean
     axis: (value: number) => string
-    // The value of a point in the tooltip (pace in s/km, speed in km/h, heart rate in bpm).
     format: (value: number | null) => string
 }
 

@@ -22,15 +22,12 @@ import { useIsMobile } from '@/hooks/use-mobile'
 import { ExerciseThumb } from '@/modules/dashboard/progress/exercise-thumb'
 import { cn } from '@/lib/utils'
 
-// The value that stands for "the top exercises" rather than one exercise.
 export const TOP_FILTER = 'top'
 
 type Props = {
     exercises: TopExerciseDTO[]
-    // `TOP_FILTER` or the key of one exercise.
     value: string
     onChange: (value: string) => void
-    // How many exercises "Top" shows.
     topCount: number
 }
 
@@ -41,8 +38,6 @@ const optionsOf = (exercises: TopExerciseDTO[], topCount: number): Option[] => [
     ...exercises.map((exercise) => ({ value: exercise.key, label: exercise.name, exercise })),
 ]
 
-// Chooses which exercises the strength dashboard shows: the top ones (the first option) or one.
-// A dropdown on a wide screen; on a phone a button that opens a list in a bottom drawer.
 export function ExerciseFilter({ exercises, value, onChange, topCount }: Props) {
     const isMobile = useIsMobile()
     const [open, setOpen] = useState(false)

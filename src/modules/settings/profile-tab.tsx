@@ -22,7 +22,6 @@ const toFormValues = (profile: ProfileDTO): ProfileFormValues => ({
     notes: profile.notes ?? '',
 })
 
-// Thin wrapper: fetches the profile and saves it. Covered through ProfileForm; it only wires trpc.
 export function ProfileTab() {
     const trpc = useTRPC()
     const query = useQuery(

@@ -36,7 +36,6 @@ type StoredMessage = {
 type Options = {
     send?: (body: SendBody, signal: AbortSignal) => Promise<Response>
     loadMessages?: (conversationId: string) => Promise<StoredMessage[]>
-    // Called after every completed reply (the wrapper refreshes the conversation list).
     onReply?: () => void
 }
 
@@ -57,7 +56,6 @@ const eventSchema = z.discriminatedUnion('type', [
 
 type StreamEvent = z.infer<typeof eventSchema>
 
-// The terminal event of a stream, set by the line handler.
 type Outcome = { end: StreamEvent | null }
 
 const defaultSend = (body: SendBody, signal: AbortSignal) =>
@@ -92,7 +90,6 @@ export function useCoachChat({ send = defaultSend, loadMessages, onReply }: Opti
     const [messages, setMessages] = useState<ChatMessage[]>([])
     const [status, setStatus] = useState<ChatStatus>('idle')
     const [errorKind, setErrorKind] = useState<ChatErrorKind | null>(null)
-    // The text of the message whose reply failed, handed back to the composer to send again.
     const [failedText, setFailedText] = useState<string | null>(null)
     const [conversationId, setConversationId] = useState<string | null>(null)
     const [modelId, setModelId] = useState<string | null>(null)

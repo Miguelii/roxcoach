@@ -66,7 +66,6 @@ export function toTrackSeries(track: TrackDTO): TrackSeriesPoint[] {
     })
 }
 
-// A series is worth a line with at least two values.
 export const hasSeries = (series: TrackSeriesPoint[], key: SeriesKey) =>
     series.filter((point) => point[key] !== null).length >= 2
 

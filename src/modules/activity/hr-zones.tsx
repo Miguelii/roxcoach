@@ -77,7 +77,6 @@ export function HrZones({ zoneTimes }: Props) {
     )
 }
 
-// A run's time in zones, from the moving time of its histogram. Nothing without heart rate.
 export function HistogramZones({ histogram, zoneBounds }: HistogramZonesProps) {
     if (histogram === null || histogram.bins.length === 0) return null
     return <HrZones zoneTimes={zoneBounds && timeInZonesFromHistogram(histogram, zoneBounds)} />

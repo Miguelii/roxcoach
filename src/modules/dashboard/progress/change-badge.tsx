@@ -2,7 +2,6 @@ import { IconArrowDownRight, IconArrowUpRight, IconMinus } from '@tabler/icons-r
 
 type Props = {
     delta: number | null
-    // Formats the size of the change, for example `5 kg` or `0:12 /km`.
     format: (absolute: number) => string
     testId: string
 }

@@ -26,7 +26,6 @@ type ListProps = {
     onAskDelete: (conversation: ConversationSummary) => void
 }
 
-// A conversation is untitled until its first exchange names it.
 const titleOf = (title: string | null) => title ?? 'Untitled conversation'
 
 function ConversationList({ conversations, currentId, onOpen, onAskDelete }: ListProps) {

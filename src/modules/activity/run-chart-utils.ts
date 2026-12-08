@@ -3,7 +3,6 @@ import type { LapDTO } from '@/_bff/modules/training/types'
 export type RunSplit = {
     lapIndex: number
     distanceM: number
-    // Cumulative distance at the start of the split, in meters.
     startM: number
     paceSPerKm: number
     avgHr: number | null
@@ -104,7 +103,6 @@ export function smoothPath(points: { x: number; y: number }[]): string {
     return path
 }
 
-// Evenly spaced ticks from `min` up to `max`, both snapped outward to `step`.
 export function niceTicks(min: number, max: number, step: number): number[] {
     const from = Math.floor(min / step) * step
     const to = Math.ceil(max / step) * step
@@ -113,7 +111,6 @@ export function niceTicks(min: number, max: number, step: number): number[] {
     return ticks
 }
 
-// Distance gridlines: every 1, 2 or 5 km depending on how long the run is.
 export function kmTicks(totalKm: number): number[] {
     const step = totalKm <= 6 ? 1 : totalKm <= 14 ? 2 : 5
     const ticks: number[] = []

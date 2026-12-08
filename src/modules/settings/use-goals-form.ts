@@ -107,7 +107,6 @@ const goalsSchema = z
             })
     })
 
-// Validates and converts the raw form values; errors hold the first message per field.
 export const parseGoalsValues = (raw: GoalsFormValues): ParseResult => {
     const parsed = goalsSchema.safeParse(raw)
     if (parsed.success) {

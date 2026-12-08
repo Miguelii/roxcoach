@@ -29,7 +29,6 @@ type Props = {
 
 const idSchema = z.uuid()
 
-// Resolves the route param, loads the activity and renders it. A malformed or unknown id is a 404.
 // `load` reads cookies, so the caller must render this inside a Suspense boundary.
 export async function ActivityDetail({ params, load }: Props) {
     const { id } = await params

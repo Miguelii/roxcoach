@@ -44,7 +44,6 @@ const MONTH_LABEL = new Intl.DateTimeFormat('en-GB', {
     timeZone: 'UTC',
 })
 
-/** Short axis label of a bucket start: `16 Nov` for a week, `Nov 26` for a month. */
 export const bucketLabel = (start: string, granularity: Granularity) => {
     const date = new Date(`${start}T00:00:00Z`)
     return (granularity === 'week' ? WEEK_LABEL : MONTH_LABEL).format(date)
@@ -58,7 +57,6 @@ const MONTH_YEAR_LABEL = new Intl.DateTimeFormat('en-GB', {
 
 const dayMonth = (iso: string) => WEEK_LABEL.format(new Date(`${iso}T00:00:00Z`))
 
-/** Full name of a bucket: `Week 47 · 16 to 22 Nov` (or `30 Nov to 6 Dec`), `November 2026` for a month. */
 export const bucketRangeLabel = (start: string, granularity: Granularity) => {
     if (granularity === 'month') return MONTH_YEAR_LABEL.format(new Date(`${start}T00:00:00Z`))
     const end = addDays(start, 6)
@@ -74,13 +72,10 @@ const DAY_LABEL = new Intl.DateTimeFormat('en-GB', {
     timeZone: 'UTC',
 })
 
-/** `Wed 18 Nov`, for a plain date. */
 export const dayLabel = (date: string) => DAY_LABEL.format(new Date(`${date}T00:00:00Z`))
 
-/** `6 months`, for the chart summaries. */
 export const rangeLabel = (range: ProgressRange) => `${MONTHS_BY_RANGE[range]} months`
 
-/** `today`, `tomorrow` or `in 23 days`. */
 export const daysLeftLabel = (days: number) => {
     if (days <= 0) return 'today'
     if (days === 1) return 'tomorrow'
@@ -89,7 +84,6 @@ export const daysLeftLabel = (days: number) => {
 
 const PACE_STEADY_SECONDS = 3
 
-/** One sentence for screen readers: where the average pace went over the range. */
 export const paceSummary = (buckets: RunBucketDTO[], range: ProgressRange) => {
     const paces = buckets.flatMap((bucket) => bucket.paceSecPerKm ?? [])
     const first = paces[0]
@@ -110,7 +104,6 @@ export const ZONE_TREND_WINDOW = 3
 const zonePointOf = (bucket: RunBucketDTO, zone: ZoneNumber) =>
     bucket.zones.find((point) => point.zone === zone)
 
-/** The zones that have at least one point in the range, lowest first. */
 export const zonesWithData = (buckets: RunBucketDTO[]) =>
     HR_ZONES.map((zone) => zone.zone).filter((zone) =>
         buckets.some((bucket) => zonePointOf(bucket, zone)?.paceSecPerKm != null)
@@ -198,11 +191,6 @@ const verdictOf = (loadDeltaKg: number, repsDelta: number): Verdict => {
     return 'mixed'
 }
 
-/**
- * How an exercise moved from its first to its latest workout in the range: the change in the
- * weight and the reps of the top set, a verdict from both and how long ago the heaviest top set was.
- * Null with fewer than two workouts.
- */
 export function exerciseInsights(points: TopExerciseDTO['points']): ExerciseInsights | null {
     const first = points[0]
     const last = points.at(-1)
@@ -234,7 +222,6 @@ export function exerciseInsights(points: TopExerciseDTO['points']): ExerciseInsi
 type LiftRef = { name: string; imageUrl: string | null }
 
 export type StrengthSummary = {
-    // Lifts with at least two workouts.
     rated: number
     progressing: number
     steady: number
@@ -251,7 +238,6 @@ export type StrengthSummary = {
 
 const MAX_SLIPPING_SHOWN = 3
 
-/** The progress of every lift at a glance, from the same points the exercise cards use. */
 export function strengthSummary(exercises: TopExerciseDTO[]): StrengthSummary {
     const summary: StrengthSummary = {
         rated: 0,

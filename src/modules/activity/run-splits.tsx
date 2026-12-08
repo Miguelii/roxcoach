@@ -47,8 +47,6 @@ function ChartCard({ title, note, children }: ChartCardProps) {
     )
 }
 
-// Strava-style splits with a pace bar per split. Pointing at a row (hover, or a tap that toggles it)
-// reports its lap so the route map can highlight that kilometre.
 export function SplitsTable({
     laps,
     highlightedLap = null,

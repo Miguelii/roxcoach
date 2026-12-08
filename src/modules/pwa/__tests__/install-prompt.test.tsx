@@ -27,11 +27,9 @@ const setMatchMedia = (standalone: boolean) =>
 const setUserAgent = (userAgent: string) =>
     Object.defineProperty(window.navigator, 'userAgent', { value: userAgent, configurable: true })
 
-// What was saved when the sheet was dismissed, null when nothing is saved.
 const saved = (): { at: number; build: string | null } | null =>
     JSON.parse(window.localStorage.getItem(INSTALL_PROMPT_DISMISSED_KEY) ?? 'null')
 
-// The time saved when the sheet was dismissed, 0 when nothing is saved.
 const savedAt = () => saved()?.at ?? 0
 
 const saveDismissal = (at: number, build: string | null = null) =>
@@ -40,7 +38,6 @@ const saveDismissal = (at: number, build: string | null = null) =>
 const ANDROID_UA = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) Chrome/126.0 Mobile Safari/537.36'
 const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) Safari/604.1'
 
-// The browser's install event, with a prompt that answers `outcome`.
 const fireInstallEvent = (outcome: 'accepted' | 'dismissed' = 'accepted') => {
     const prompt = vi.fn().mockResolvedValue(null)
     const event = Object.assign(new Event('beforeinstallprompt', { cancelable: true }), {

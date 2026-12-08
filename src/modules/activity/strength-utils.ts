@@ -13,9 +13,7 @@ export type RecordType = 'weight' | 'e1rm' | 'set-volume' | 'volume'
 
 type RecordKind = {
     type: RecordType
-    // The record value in kg (a 1RM or a volume, for those types).
     valueKg: number
-    // The set that did it, like `70 kg x 5`, when known.
     setText: string | null
     // Gain over the previous best; null when the source does not say.
     deltaKg: number | null
@@ -54,7 +52,6 @@ const LYFTA_RECORD_TYPES = new Map<number, RecordType>([
     [3, 'set-volume'],
 ])
 
-// Kilograms, volumes and reps with at most two decimals and thousands separators.
 export const formatStrengthNumber = (value: number) => STRENGTH_NUMBER_FORMATTER.format(value)
 
 const setText = (set: StrengthSetDTO) =>
@@ -62,7 +59,6 @@ const setText = (set: StrengthSetDTO) =>
         ? null
         : `${formatStrengthNumber(set.loadKg)} kg x ${set.reps}`
 
-// The record types Lyfta flagged on one set, without repeats.
 export function lyftaRecordTypesOf(set: StrengthSetDTO): RecordType[] {
     const types = set.lyftaRecords.flatMap((record) => {
         const type = LYFTA_RECORD_TYPES.get(record.type)
@@ -71,7 +67,6 @@ export function lyftaRecordTypesOf(set: StrengthSetDTO): RecordType[] {
     return [...new Set(types)]
 }
 
-// What Lyfta flagged on the sets of one exercise: the best value per type, with the set behind it.
 function lyftaKinds(sets: StrengthSetDTO[]): RecordKind[] {
     const best = new Map<RecordType, RecordKind>()
 
@@ -165,6 +160,5 @@ export const recordsAreKnown = (
     comparisons: ExerciseComparisonDTO[]
 ) => source === 'lyfta' || comparisons.some((entry) => entry.previous !== null)
 
-// In-page anchor of an exercise, shared by the Records list and the exercise list it links to.
 export const exerciseAnchor = (key: string) =>
     `exercise-${key.replaceAll(/[^a-z0-9]+/giu, '-').toLowerCase()}`

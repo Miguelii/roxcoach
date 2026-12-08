@@ -106,8 +106,6 @@ function RunRouteLayout({ track, laps, avgSpeedMps, avgHr, MapComponent }: Layou
     )
 }
 
-// The run page section with the route map, the splits beside it and the pace and heart rate chart
-// below. Without a stored track (not computed yet) it keeps the per kilometre splits and charts.
 export function RunRouteSection({ track, MapComponent = DynamicRouteMap, ...rest }: Props) {
     if (track === null) return <RunSplits laps={rest.laps} />
     return <RunRouteLayout track={track} MapComponent={MapComponent} {...rest} />

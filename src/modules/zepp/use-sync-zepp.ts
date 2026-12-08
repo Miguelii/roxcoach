@@ -9,7 +9,6 @@ import { pollWhileSyncing } from '@/lib/sync-state'
 import { useZeppSync } from '@/modules/zepp/use-zepp-sync'
 import { zeppSyncMessage } from '@/modules/zepp/zepp-ui.utils'
 
-// Zepp for the shared Sync button. Everything it has to say goes through toasts.
 export function useSyncZepp(): SyncSource {
     const trpc = useTRPC()
     const connection = useQuery(

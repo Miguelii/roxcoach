@@ -13,7 +13,6 @@ type Props = {
     onSelectDay: (date: string) => void
 }
 
-/** Seven columns on desktop, a stacked agenda on mobile. */
 export function WeekView({ days, today, items, isLoading, onSelectDay }: Props) {
     return (
         <div data-testid="week-view" aria-busy={isLoading} className="grid gap-2 md:grid-cols-7">

@@ -2,7 +2,6 @@ import { coachModelLabel } from '@/_bff/core/constants/coach-models.constants'
 
 type Props = { modelId: string | null }
 
-// Names the model that wrote the latest reply, under the message box.
 export function CoachModelCaption({ modelId }: Props) {
     if (modelId === null) return null
     return (

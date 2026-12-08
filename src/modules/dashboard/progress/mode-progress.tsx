@@ -19,14 +19,12 @@ type LoadingProps = {
     mode: DashboardMode
 }
 
-/** The progress section of the dashboard mode. */
 export function ModeProgress({ mode, range, today }: Props) {
     if (mode === 'run') return <RunProgress range={range} today={today} />
     if (mode === 'strength') return <StrengthProgress range={range} />
     return <IronmanProgress range={range} today={today} />
 }
 
-/** The loading layout of the dashboard mode. */
 export function ModeProgressLoading({ mode }: LoadingProps) {
     if (mode === 'run') return <RunProgressLoading />
     if (mode === 'strength') return <StrengthProgressLoading />

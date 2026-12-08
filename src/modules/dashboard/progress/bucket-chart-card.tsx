@@ -10,14 +10,12 @@ type Props = {
     testId: string
     title: string
     takeaway: string
-    // What the chart says, for screen readers.
     ariaLabel: string
     kind: 'bar' | 'line'
     color: string
     data: BucketPoint[]
     format: (value: number) => string
     formatAxis: (value: number) => string
-    // What the value is called in the tooltip.
     valueName: string
 }
 
@@ -26,7 +24,6 @@ const BucketChart = dynamic(
     { ssr: false, loading: () => <Skeleton className="h-full w-full" /> }
 )
 
-// One value per week or month as a chart in a card.
 export function BucketChartCard({
     testId,
     title,

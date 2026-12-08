@@ -30,7 +30,6 @@ import {
 type Props = {
     race: RaceDTO
     today: string
-    // True while a mutation for this race runs: the actions are disabled.
     pending?: boolean
     onEdit: (race: RaceDTO) => void
     onComplete: (race: RaceDTO) => void

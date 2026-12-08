@@ -21,11 +21,8 @@ type Props = {
     kind: 'bar' | 'line'
     data: BucketPoint[]
     color: string
-    // The value in a tooltip, with its unit.
     format: (value: number) => string
-    // The value on the Y axis, short.
     formatAxis: (value: number) => string
-    // What the value is called in the tooltip.
     name: string
 }
 

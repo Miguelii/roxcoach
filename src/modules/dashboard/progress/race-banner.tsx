@@ -25,8 +25,6 @@ type Stat = { id: string; label: string; value: string }
 const priorityLabel = (priority: string) =>
     Object.entries(PRIORITY_LABELS).find(([key]) => key === priority)?.[1] ?? priority
 
-// The next race: days to go and what it asks for. A bezel (outer tray, inner plate) around a
-// tinted core, with the arrow in its own circle that drifts on hover.
 export function RaceBanner({ race }: Props) {
     const stats: Stat[] = [
         { id: 'goal', label: 'Goal', value: formatClock(race.targetTimeS) ?? '-' },

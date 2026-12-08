@@ -50,7 +50,6 @@ export function RacesList({
         if (next.kind === 'create' || next.kind === 'edit')
             setFormInstance((current) => current + 1)
     }
-    // Disables the card's actions while its cancel, restore or delete runs.
     const withPending = async (id: string, action: (id: string) => Promise<void>) => {
         setPendingId(id)
         try {

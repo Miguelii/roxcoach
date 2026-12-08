@@ -22,7 +22,6 @@ export type RunRouteMapProps = {
     coordinates: RouteCoordinate[]
     // Track point index the dot sits on (the replay or the chart cursor), null for no dot.
     dotIndex: number | null
-    // Track point indices of the highlighted split.
     highlightIndices: number[]
     playing: boolean
     onTogglePlay: () => void

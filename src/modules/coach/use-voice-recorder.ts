@@ -35,12 +35,10 @@ export type VoiceDeps = {
 
 export type VoiceState = 'idle' | 'starting' | 'recording' | 'paused' | 'finishing' | 'transcribing'
 
-// What the athlete wants once the text is ready: review it in the box, or send it to the coach.
 export type VoiceIntent = 'review' | 'send'
 
 export type VoiceErrorKind = 'mic-blocked' | 'no-speech' | 'busy' | 'failed'
 
-// Where the live text goes: the composer keeps what was typed before as a prefix.
 export type VoiceTarget = {
     begin: () => void
     show: (text: string) => void

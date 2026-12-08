@@ -5,7 +5,6 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useTRPC } from '@/lib/trpc'
 import { UploadActivityDrawer } from '@/modules/dashboard/upload-activity-drawer'
 
-// Wires the real side effects: toast and the client calendar and week-strip queries.
 export function UploadActivity() {
     const trpc = useTRPC()
     const queryClient = useQueryClient()

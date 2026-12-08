@@ -58,8 +58,6 @@ function nearestPoint(points: HrSeriesPoint[], offsetS: number): HrSeriesPoint {
     return offsetS - before[0] <= after[0] - offsetS ? before : after
 }
 
-// Heart rate over the elapsed time of the session, with the athlete's zones behind the curve.
-// Press or drag on it to read the heart rate at that moment.
 export function HrTimeChart({ series, zoneBounds, avgBpm, peakBpm }: Props) {
     const gradientId = useId()
     const [cursor, setCursor] = useState<Cursor | null>(null)

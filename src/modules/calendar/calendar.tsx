@@ -24,7 +24,6 @@ type Props = {
     today: string
 }
 
-/** First and last day shown for the cursor, in the same grid the view renders. */
 const visibleRange = (view: 'month' | 'week', cursor: string) => {
     if (view === 'week') {
         const days = weekDays(cursor)

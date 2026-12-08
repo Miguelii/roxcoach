@@ -29,7 +29,6 @@ export function useVisualViewport(): ViewportBox | null {
     return height === null ? null : { height, offsetTop }
 }
 
-// Stops the page behind an overlay from scrolling while the overlay is mounted.
 export function useLockPageScroll() {
     useEffect(() => {
         const root = document.documentElement

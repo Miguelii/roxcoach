@@ -37,7 +37,6 @@ type Props = {
 }
 
 type ViewProps = Props & {
-    // The last weeks of activities and today, for the week dots and the feed.
     items: CalendarItem[]
     today: string
 }
@@ -222,8 +221,6 @@ function HeartRateCard({ data }: Props) {
     )
 }
 
-// The running mode of the dashboard, in the order of a training app: the next race and how ready
-// you are, this week, the progress chart, the goal, the latest runs, then pace, zones and heart rate.
 export function RunProgressView({ data, items, today }: ViewProps) {
     // The race comes first and shows even before the first run: it is what the training is for.
     const race =

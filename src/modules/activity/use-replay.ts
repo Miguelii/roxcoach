@@ -5,8 +5,6 @@ import type { TrackDTO } from '@/_bff/modules/training/types/progress'
 import { REPLAY_DURATION_MS } from '@/modules/activity/map-constants'
 import { replayIndexAt } from '@/modules/activity/track-utils'
 
-// Plays the run along its track: every animation frame reports the track point at the elapsed share
-// of REPLAY_DURATION_MS (pauses skipped by `replayIndexAt`), and it stops on the last point.
 export function useReplay(track: TrackDTO, onIndex: (index: number) => void) {
     const [playing, setPlaying] = useState(false)
     const frame = useRef<number | null>(null)

@@ -7,9 +7,7 @@ import { cn } from '@/lib/utils'
 type Props = {
     mode: DashboardMode
     onChange: (mode: DashboardMode) => void
-    // Prefix of the test ids: `<prefix>-<mode>`.
     testIdPrefix: string
-    // Smaller, for the sidebar.
     compact?: boolean
 }
 
@@ -20,10 +18,8 @@ const MODE_LABELS: Record<DashboardMode, string> = {
 }
 const MODE_ICONS = { run: IconRun, strength: IconBarbell, ironman: IronmanMark }
 
-// Tabs report any string; only accept a mode this control offers.
 const asMode = (value: string) => DASHBOARD_MODES.find((mode) => mode === value)
 
-// The dashboard mode choice as a segmented control, used in the sidebar and in Settings.
 export function DashboardModeSwitch({ mode, onChange, testIdPrefix, compact = false }: Props) {
     return (
         <Tabs

@@ -63,7 +63,6 @@ export const createRaceSchema = (today: string, originalDate?: string) =>
                 })
         })
 
-// Values for a new race; the division starts as the profile division.
 export const emptyRaceFormValues = (defaultDivision: HyroxDivision | null): RaceFormValues => ({
     name: '',
     raceType: 'hyrox',
@@ -76,7 +75,6 @@ export const emptyRaceFormValues = (defaultDivision: HyroxDivision | null): Race
     notes: '',
 })
 
-// Inputs for editing an existing race.
 export const raceToFormValues = (race: RaceDTO): RaceFormValues => ({
     name: race.name,
     raceType: race.raceType,
@@ -104,7 +102,6 @@ export const toRaceInput = (values: RaceFormValues): RaceInput => ({
     notes: values.notes.trim() === '' ? null : values.notes.trim(),
 })
 
-// Pass `originalDate` in edit mode.
 export const useRaceForm = (defaults: RaceFormValues, today: string, originalDate?: string) =>
     useForm<RaceFormValues>({
         resolver: zodResolver(createRaceSchema(today, originalDate)),

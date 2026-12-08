@@ -11,7 +11,6 @@ const STATE_LABELS: Record<ReadinessState, string> = {
 
 export const stateLabel = (state: ReadinessState) => STATE_LABELS[state]
 
-// The numbers behind the Load verdict, plus what to fix when it needs attention.
 export function loadReason(load: RunReadinessDTO['load']): string {
     if (load.state === 'no_data') return 'No runs in the last 4 weeks.'
 
@@ -36,7 +35,6 @@ export function loadReason(load: RunReadinessDTO['load']): string {
     return [`${parts.join(', ')}.`, ...notes].join(' ')
 }
 
-// The numbers behind the Pace verdict: hard runs at race pace or faster, at most two a week.
 export function paceReason(pace: RunReadinessDTO['pace'], racePaceSPerKm: number): string {
     if (pace.state === 'no_data') return 'Add runs with pace data to see your speed work.'
 

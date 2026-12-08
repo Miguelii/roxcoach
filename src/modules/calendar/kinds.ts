@@ -28,5 +28,3 @@ export const KINDS: Record<Category, KindConfig> = {
     cross: { label: 'Cross', tone: 'slate', Icon: IconActivityHeartbeat },
     other: { label: 'Other', tone: 'slate', Icon: IconActivity },
 }
-
-//export const CATEGORIES: Category[] = ['run', 'hyrox', 'strength', 'cross', 'other']

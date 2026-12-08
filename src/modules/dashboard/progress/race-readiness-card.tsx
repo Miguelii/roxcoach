@@ -19,7 +19,6 @@ type RowProps = {
     title: string
     state: ReadinessState
     reason: string
-    // Optional glance under the reason, e.g. the fast sessions filled so far.
     glance?: React.ReactNode
 }
 
@@ -73,7 +72,6 @@ function FastSessions({ done }: { done: number }) {
     )
 }
 
-// Whether the last 4 weeks of running fit the next race: load and hard work at race pace or faster.
 export function RaceReadinessCard({ readiness }: Props) {
     const { load, pace, race } = readiness
 

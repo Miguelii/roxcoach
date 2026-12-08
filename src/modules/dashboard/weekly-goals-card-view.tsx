@@ -119,7 +119,6 @@ const distanceRow = (id: GoalId, label: string, progress: GoalProgress): GoalRow
     ratio: progress.goal > 0 ? Math.min(progress.done / progress.goal, 1) : 1,
 })
 
-/** What is left of this week's goals for the current mode, or a link to set them. */
 export function WeeklyGoalsCardView({ progress, mode }: Props) {
     const { distanceM, rideDistanceM, longRuns, fastRuns, chillRuns, strengthSessions } = progress
     const rows: GoalRowProps[] = []

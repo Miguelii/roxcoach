@@ -35,8 +35,6 @@ const chartLabel = (exercise: TopExerciseDTO) => {
     return `${exercise.name} top set, from ${formatKg(first.topSetKg) ?? '-'} for ${first.topSetReps} reps to ${formatKg(last.topSetKg) ?? '-'} for ${last.topSetReps} reps over ${exercise.points.length} workouts.`
 }
 
-// One exercise: its picture, the latest top set, how far it climbed, and a chart of the heaviest
-// set of every workout on its own axis.
 export function ExerciseCard({ exercise }: Props) {
     const first = exercise.points[0]
     const last = exercise.points.at(-1)
@@ -147,7 +145,6 @@ export function ExerciseCard({ exercise }: Props) {
     )
 }
 
-/** An exercise card with its picture frame, labels and chart area while the lifts load. */
 export function ExerciseCardLoading() {
     return (
         <section data-testid="exercise-card-loading" aria-busy className={CARD}>

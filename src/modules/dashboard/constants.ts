@@ -8,7 +8,6 @@ export const DASHBOARD_QUERY_STALE_TIME = 30_000
 export const PROGRESS_RANGE_PARSER =
     parseAsStringLiteral(PROGRESS_RANGES).withDefault(DEFAULT_PROGRESS_RANGE)
 
-// Reads the dashboard search params on the server with the same parser as the hook.
 export const loadProgressSearchParams = createLoader({ range: PROGRESS_RANGE_PARSER })
 
 // The layout drawn while the profile loads when no mode is remembered yet: the column default.

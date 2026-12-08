@@ -18,7 +18,6 @@ type Props = {
     selected: number
     onSelect: (index: number) => void
     formatAxis: (value: number) => string
-    // A dashed reference line at this value, in the data's unit.
     goal?: number | null
 }
 
@@ -34,7 +33,6 @@ export const valueAxisDomain = (
 ): [number, 'auto' | ((dataMax: number) => number)] =>
     goal === null ? [0, 'auto'] : [0, (dataMax: number) => goalAxisTop(dataMax, goal)]
 
-// A bar per week or month; tapping a bar selects it and the selected one takes the accent color.
 export function SelectableBarChart({ data, selected, onSelect, formatAxis, goal = null }: Props) {
     const reduceMotion = usePrefersReducedMotion()
 

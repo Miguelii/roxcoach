@@ -60,7 +60,6 @@ const TOOLBAR = 'flex flex-col gap-3 sm:flex-row sm:items-center'
 const STATS = 'grid grid-cols-2 gap-x-4 gap-y-3 border-t border-hairline pt-4'
 const LINK = 'underline underline-offset-4 hover:text-foreground'
 
-// Tabs report any string; only accept a sport this card offers.
 const asSport = (value: string) => SPORTS.find((sport) => sport.value === value)?.value
 
 // Run and ride in km, strength in sessions, the unit the goal and the bars share.
@@ -96,8 +95,6 @@ const isEmpty = (buckets: IronmanBucketDTO[], sport: Sport) =>
         ? buckets.every((bucket) => bucket.strengthSessions === 0)
         : buckets.every((bucket) => bucket.runs === 0 && bucket.rides === 0)
 
-// The headline of the Ironman dashboard: this week of one sport against its weekly goal, a bar per
-// week to pick another, and how many weeks of the range reached the goal.
 export function IronmanHero({ buckets, goals }: Props) {
     const [sport, setSport] = useState<Sport>('run')
     const [picked, setPicked] = useState<number | null>(null)
@@ -312,7 +309,6 @@ function Stat({ id, label, value }: StatProps) {
     )
 }
 
-/** The headline card with its sport tabs, arrows and stat labels while the series loads. */
 export function IronmanHeroLoading() {
     return (
         <section aria-label="Training volume" aria-busy className={SECTION}>

@@ -30,7 +30,6 @@ type HeadingProps = {
     filter: ReactNode
 }
 
-// How many exercises the filter's first option shows.
 const TOP_SHOWN = 4
 
 const round1 = (value: number) => Math.round(value * 10) / 10
@@ -55,8 +54,6 @@ function TopExercisesHeading({ filter }: HeadingProps) {
     )
 }
 
-// The strength mode of the dashboard: how much and how often you lift, then one chart per most
-// used exercise, one below the other.
 export function StrengthProgressView({ data }: Props) {
     const { buckets, granularity, range } = data
     const [filter, setFilter] = useState(TOP_FILTER)
@@ -159,7 +156,6 @@ export function StrengthProgressView({ data }: Props) {
     )
 }
 
-/** The strength layout with its titles and card frames while the lifts load. */
 export function StrengthProgressLoading() {
     return (
         <div data-testid="strength-progress-loading" aria-busy className="space-y-4">

@@ -79,8 +79,6 @@ function segmentPaths(
     return paths
 }
 
-// Pace and heart rate over the distance of a run. The cursor is controlled by the parent, which
-// links it to the map dot.
 export function RunTrackChart({
     series,
     measure = 'pace',

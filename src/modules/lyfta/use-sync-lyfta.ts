@@ -9,8 +9,6 @@ import { pollWhileSyncing } from '@/lib/sync-state'
 import { LYFTA_MORE_TO_SYNC_MESSAGE } from '@/modules/lyfta/lyfta-ui.utils'
 import { useLyftaSync } from '@/modules/lyfta/use-lyfta-sync'
 
-// Lyfta for the shared Sync button. Everything it has to say goes through toasts, like the
-// activity upload.
 export function useSyncLyfta(): SyncSource {
     const trpc = useTRPC()
     const connection = useQuery(

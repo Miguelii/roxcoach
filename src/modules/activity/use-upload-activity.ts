@@ -27,7 +27,6 @@ type FormValues = z.infer<typeof uploadSchema>
 
 const defaultUpload = (body: FormData) => fetch('/api/activities/upload', { method: 'POST', body })
 
-// True when the text mentions HYROX, case-insensitive.
 export const detectHyroxHint = (text: string) => /hyrox/iu.test(text)
 
 export function useUploadActivity({ upload = defaultUpload, onSuccess }: Options = {}) {

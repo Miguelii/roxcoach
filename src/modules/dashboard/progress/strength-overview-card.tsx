@@ -16,7 +16,6 @@ type Tile = {
     label: string
     value: string
     hint?: string
-    // Shows the exercise picture beside the hint.
     picture?: { imageUrl: string | null }
 }
 
@@ -190,7 +189,6 @@ export function StrengthOverviewCard({ exercises }: Props) {
     )
 }
 
-/** The summary card with its tile labels while the lifts load. */
 export function StrengthOverviewLoading() {
     return (
         <section

@@ -21,7 +21,6 @@ import { useTRPC } from '@/lib/trpc'
 import { useLoginForm, type LoginValues } from '@/modules/auth/use-login-form'
 
 type Props = {
-    // Rendered under the form: the sign-up link, which depends on the request.
     footer?: ReactNode
 }
 

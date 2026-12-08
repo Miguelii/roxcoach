@@ -8,13 +8,10 @@ import { useDashboardMode } from '@/modules/dashboard/use-dashboard-mode'
 type Props = {
     testIdPrefix: string
     compact?: boolean
-    // The mode remembered in the cookie, shown until the profile arrives.
     initialMode?: DashboardMode | null
     onPicked?: () => void
 }
 
-// The dashboard mode switch wired to the profile: it shows the saved mode and saves a change at
-// once. Used where the athlete picks the mode, outside the dashboard page.
 export function DashboardModeToggle({
     testIdPrefix,
     compact = false,

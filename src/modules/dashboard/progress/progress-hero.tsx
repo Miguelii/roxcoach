@@ -62,7 +62,6 @@ const STATS = 'grid grid-cols-2 gap-x-4 gap-y-3 border-t border-hairline pt-4 sm
 const STEP_BUTTON =
     'flex size-11 items-center justify-center rounded-full border border-ink/15 transition-colors enabled:hover:bg-muted disabled:opacity-40'
 
-// Tabs report any string; only accept a metric this card offers.
 const asMetric = (value: string) => METRICS.find((metric) => metric.value === value)?.value
 
 const valueOf = (bucket: RunBucketDTO, metric: Metric) => {
@@ -82,8 +81,6 @@ const formatAxis = (metric: Metric, value: number) => {
     return formatCompact(value)
 }
 
-// The headline of the running dashboard: one number for the week or month you are looking at,
-// how it compares with the one before, and a bar per week to pick another.
 export function ProgressHero({ data }: Props) {
     const { buckets, granularity } = data
     const [metric, setMetric] = useState<Metric>('distance')
@@ -252,7 +249,6 @@ function Stat({ id, label, value }: StatProps) {
     )
 }
 
-/** The headline card with its metric tabs, arrows and stat labels while the series loads. */
 export function ProgressHeroLoading() {
     return (
         <section

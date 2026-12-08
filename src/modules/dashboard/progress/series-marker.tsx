@@ -13,7 +13,6 @@ type Props = {
 
 const R = 4
 
-// The same small kind in the chart (as a point) and in the legend (as a swatch).
 export function SeriesMarker({ kind, color, x = 0, y = 0 }: Props) {
     const at = `translate(${x} ${y})`
     if (kind === 'circle') return <circle transform={at} r={R} fill={color} />

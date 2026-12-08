@@ -22,7 +22,6 @@ const DAYS = [
 
 const SECTION = 'space-y-3 rounded-[var(--radius-surface)] shadow-soft bg-card p-4'
 
-// The seven days of this week, a filled circle on every day you ran, today ringed.
 export function WeekDots({ items, today }: Props) {
     const start = startOfWeek(today)
     const days = DAYS.map(({ letter }, offset) => {
@@ -88,7 +87,6 @@ export function WeekDots({ items, today }: Props) {
     )
 }
 
-/** The week card with its day letters while the runs load, nothing marked as run or rest yet. */
 export function WeekDotsLoading() {
     return (
         <section

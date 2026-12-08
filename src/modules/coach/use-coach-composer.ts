@@ -30,7 +30,6 @@ export function useCoachComposer({ onSend }: Options) {
         defaultValues: { message: '' },
     })
 
-    // Sends the trimmed text and clears the input. Empty and over-long text is never sent.
     const submit = (blocked: boolean) => {
         const text = form.getValues('message').trim()
         if (blocked || text === '' || text.length > COACH_MESSAGE_MAX_CHARS) return

@@ -11,7 +11,6 @@ type Props = {
     disconnecting: boolean
 }
 
-// Asks before disconnecting Lyfta: a popup on desktop and a sheet from the bottom on a phone.
 export function LyftaDisconnectDialog({ open, onOpenChange, onConfirm, disconnecting }: Props) {
     return (
         <ConfirmDialog
