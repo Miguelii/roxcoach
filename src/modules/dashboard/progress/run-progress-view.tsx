@@ -1,3 +1,4 @@
+/* oxlint-disable import/max-dependencies -- the running dashboard composes all its cards in one view */
 'use client'
 
 import dynamic from 'next/dynamic'
@@ -24,6 +25,7 @@ import {
 import { GoalPaceCard } from '@/modules/dashboard/progress/goal-pace-card'
 import { RaceBanner } from '@/modules/dashboard/progress/race-banner'
 import { RaceReadinessCard } from '@/modules/dashboard/progress/race-readiness-card'
+import { RangeTabs } from '@/modules/dashboard/progress/range-tabs'
 import { ProgressHero, ProgressHeroLoading } from '@/modules/dashboard/progress/progress-hero'
 import { RecentActivities } from '@/modules/dashboard/progress/recent-activities'
 import { WeekDots, WeekDotsLoading } from '@/modules/dashboard/progress/week-dots'
@@ -236,12 +238,12 @@ export function RunProgressView({ data, items, today }: ViewProps) {
         return (
             <div data-testid="run-progress-empty-wrap" className="space-y-4">
                 {race}
-                <p
-                    data-testid="run-progress-empty"
-                    className="rounded-[var(--radius-surface)] shadow-soft bg-card p-5 text-sm text-muted-foreground"
-                >
-                    Upload a run to see your pace.
-                </p>
+                <div className="flex flex-col gap-3 rounded-[var(--radius-surface)] shadow-soft bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
+                    <p data-testid="run-progress-empty" className="text-sm text-muted-foreground">
+                        Upload a run to see your pace.
+                    </p>
+                    <RangeTabs testId="run-progress-empty-range" label="Running progress" />
+                </div>
             </div>
         )
 

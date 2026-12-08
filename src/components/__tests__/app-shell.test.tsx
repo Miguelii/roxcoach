@@ -1,9 +1,14 @@
 /* oxlint-disable unicorn/consistent-function-scoping -- test helpers stay next to the cases that use them */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import type { ReactElement } from 'react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { AppShell } from '@/components/app-shell'
-import { CoachPanelProvider, useCoachPanel } from '@/modules/coach/coach-panel-context'
+import { AppShell, type ShellSession } from '@/components/app-shell'
+import {
+    CoachPanelProvider,
+    useCoachEnabled,
+    useCoachPanel,
+} from '@/modules/coach/coach-panel-context'
 import type { TrpcKeyed } from '@/lib/__mocks__/trpc-path'
 
 const mocks = vi.hoisted(() => ({
@@ -48,6 +53,16 @@ vi.mock('next/navigation', () => ({
 
 vi.mock('sonner', () => ({ toast: { error: mocks.toastError } }))
 
+const sessionOf = (isAdmin = false): Promise<ShellSession> =>
+    Promise.resolve({ isAdmin, coachEnabled: true, dashboardMode: null })
+
+// The shell reads the session promise with use(), so the render settles inside an async act.
+const renderShell = async (ui: ReactElement) => {
+    await act(async () => {
+        render(ui)
+    })
+}
+
 beforeEach(() => {
     vi.stubGlobal('matchMedia', (query: string) => ({
         matches: true,
@@ -62,9 +77,9 @@ beforeEach(() => {
 })
 
 const clickLogout = async (queryClient: QueryClient) => {
-    render(
+    await renderShell(
         <QueryClientProvider client={queryClient}>
-            <AppShell isAdmin={false}>content</AppShell>
+            <AppShell session={sessionOf()}>content</AppShell>
         </QueryClientProvider>
     )
     fireEvent.click(screen.getByTestId('logout-button'))
@@ -112,10 +127,10 @@ describe('AppShell logout', () => {
 })
 
 describe('AppShell navigation', () => {
-    it('lists Dashboard, Calendar and Races in the sidebar and mobile navigation', () => {
-        render(
+    it('lists Dashboard, Calendar and Races in the sidebar and mobile navigation', async () => {
+        await renderShell(
             <QueryClientProvider client={new QueryClient()}>
-                <AppShell isAdmin={true}>content</AppShell>
+                <AppShell session={sessionOf(true)}>content</AppShell>
             </QueryClientProvider>
         )
         const desktopNav = screen.getByTestId('nav-desktop')
@@ -134,10 +149,10 @@ describe('AppShell navigation', () => {
         expect(mobileNav).not.toHaveTextContent('Settings')
     })
 
-    it('hides the Logs link from a user without the admin flag', () => {
-        render(
+    it('hides the Logs link from a user without the admin flag', async () => {
+        await renderShell(
             <QueryClientProvider client={new QueryClient()}>
-                <AppShell isAdmin={false}>content</AppShell>
+                <AppShell session={sessionOf()}>content</AppShell>
             </QueryClientProvider>
         )
 
@@ -145,14 +160,12 @@ describe('AppShell navigation', () => {
         expect(screen.getByTestId('nav-desktop')).not.toHaveTextContent('Logs')
     })
 
-    it('toggles the desktop coach preference and stores it in a cookie', () => {
-        const Probe = () => (
-            <span data-testid="coach-enabled">{String(useCoachPanel().enabled)}</span>
-        )
-        render(
+    it('toggles the desktop coach preference and stores it in a cookie', async () => {
+        const Probe = () => <span data-testid="coach-enabled">{String(useCoachEnabled())}</span>
+        await renderShell(
             <QueryClientProvider client={new QueryClient()}>
                 <CoachPanelProvider>
-                    <AppShell isAdmin={false}>content</AppShell>
+                    <AppShell session={sessionOf()}>content</AppShell>
                     <Probe />
                 </CoachPanelProvider>
             </QueryClientProvider>
@@ -166,10 +179,10 @@ describe('AppShell navigation', () => {
         expect(document.cookie).toContain('coach_enabled=1')
     })
 
-    it('has a direct Log out button at the bottom of the sidebar, with no account dropdown', () => {
-        render(
+    it('has a direct Log out button at the bottom of the sidebar, with no account dropdown', async () => {
+        await renderShell(
             <QueryClientProvider client={new QueryClient()}>
-                <AppShell isAdmin={false}>content</AppShell>
+                <AppShell session={sessionOf()}>content</AppShell>
             </QueryClientProvider>
         )
 
@@ -177,10 +190,10 @@ describe('AppShell navigation', () => {
         expect(screen.queryByTestId('account-menu-trigger')).toBeNull()
     })
 
-    it('has no Log out button in the phone top bar', () => {
-        render(
+    it('has no Log out button in the phone top bar', async () => {
+        await renderShell(
             <QueryClientProvider client={new QueryClient()}>
-                <AppShell isAdmin={false}>content</AppShell>
+                <AppShell session={sessionOf()}>content</AppShell>
             </QueryClientProvider>
         )
 
@@ -189,9 +202,9 @@ describe('AppShell navigation', () => {
 
     it('logs out from the More drawer', async () => {
         mocks.mutateAsync.mockResolvedValue({ status: 200 })
-        render(
+        await renderShell(
             <QueryClientProvider client={new QueryClient()}>
-                <AppShell isAdmin={false}>content</AppShell>
+                <AppShell session={sessionOf()}>content</AppShell>
             </QueryClientProvider>
         )
 
@@ -201,11 +214,11 @@ describe('AppShell navigation', () => {
         await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith('/login'))
     })
 
-    it('selects More on the phone inside an event', () => {
+    it('selects More on the phone inside an event', async () => {
         mocks.pathname = '/races/abc'
-        render(
+        await renderShell(
             <QueryClientProvider client={new QueryClient()}>
-                <AppShell isAdmin={false}>content</AppShell>
+                <AppShell session={sessionOf()}>content</AppShell>
             </QueryClientProvider>
         )
 
@@ -213,10 +226,10 @@ describe('AppShell navigation', () => {
         mocks.pathname = '/dashboard'
     })
 
-    it('has the dashboard mode switch at the bottom of the sidebar and saves a change', () => {
-        render(
+    it('has the dashboard mode switch at the bottom of the sidebar and saves a change', async () => {
+        await renderShell(
             <QueryClientProvider client={new QueryClient()}>
-                <AppShell isAdmin={false}>content</AppShell>
+                <AppShell session={sessionOf()}>content</AppShell>
             </QueryClientProvider>
         )
 
@@ -226,9 +239,9 @@ describe('AppShell navigation', () => {
     })
 
     it('changes the dashboard mode from the phone top bar drawer and closes it', async () => {
-        render(
+        await renderShell(
             <QueryClientProvider client={new QueryClient()}>
-                <AppShell isAdmin={false}>content</AppShell>
+                <AppShell session={sessionOf()}>content</AppShell>
             </QueryClientProvider>
         )
 
@@ -244,12 +257,12 @@ describe('AppShell navigation', () => {
         )
     })
 
-    it('opens the coach panel from the mobile nav button', () => {
+    it('opens the coach panel from the mobile nav button', async () => {
         const Probe = () => <span data-testid="coach-state">{String(useCoachPanel().open)}</span>
-        render(
+        await renderShell(
             <QueryClientProvider client={new QueryClient()}>
                 <CoachPanelProvider>
-                    <AppShell isAdmin={false}>content</AppShell>
+                    <AppShell session={sessionOf()}>content</AppShell>
                     <Probe />
                 </CoachPanelProvider>
             </QueryClientProvider>
@@ -257,5 +270,40 @@ describe('AppShell navigation', () => {
         expect(screen.getByTestId('coach-state')).toHaveTextContent('false')
         fireEvent.click(screen.getByTestId('nav-coach'))
         expect(screen.getByTestId('coach-state')).toHaveTextContent('true')
+    })
+})
+
+describe('AppShell session', () => {
+    it('renders the page and the navigation before the session arrives', async () => {
+        const pending = new Promise<ShellSession>(() => {})
+        await renderShell(
+            <QueryClientProvider client={new QueryClient()}>
+                <CoachPanelProvider
+                    initialEnabled={pending.then(({ coachEnabled }) => coachEnabled)}
+                >
+                    <AppShell session={pending}>
+                        <main data-testid="page">content</main>
+                    </AppShell>
+                </CoachPanelProvider>
+            </QueryClientProvider>
+        )
+
+        expect(screen.getByTestId('page')).toHaveTextContent('content')
+        expect(screen.getByTestId('nav-desktop-indicator')).toBeInTheDocument()
+        expect(screen.getByTestId('logout-button')).toBeInTheDocument()
+        expect(screen.queryByTestId('nav-logs')).toBeNull()
+        expect(screen.queryByTestId('coach-toggle')).toBeNull()
+    })
+
+    it('starts the coach toggle on the preference the server read', async () => {
+        await renderShell(
+            <QueryClientProvider client={new QueryClient()}>
+                <CoachPanelProvider initialEnabled={Promise.resolve(false)}>
+                    <AppShell session={sessionOf()}>content</AppShell>
+                </CoachPanelProvider>
+            </QueryClientProvider>
+        )
+
+        expect(screen.getByTestId('coach-toggle')).toHaveAttribute('aria-checked', 'false')
     })
 })

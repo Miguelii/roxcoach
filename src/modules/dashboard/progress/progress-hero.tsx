@@ -14,6 +14,7 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ChangeBadge } from '@/modules/dashboard/progress/change-badge'
 import { ChartFrame, ChartFrameSkeleton } from '@/modules/dashboard/progress/chart-frame'
 import { bucketLabel, bucketRangeLabel } from '@/modules/dashboard/progress/progress-utils'
+import { RangeTabs } from '@/modules/dashboard/progress/range-tabs'
 
 type Props = {
     data: RunProgressDTO
@@ -56,6 +57,7 @@ const SelectableBarChart = dynamic(
 )
 
 const SECTION = 'space-y-5 rounded-[var(--radius-surface)] shadow-soft bg-card p-4 md:p-6'
+const TOOLBAR = 'flex flex-col gap-3 sm:flex-row sm:items-center'
 const STATS = 'grid grid-cols-2 gap-x-4 gap-y-3 border-t border-hairline pt-4 sm:grid-cols-4'
 const STEP_BUTTON =
     'flex size-11 items-center justify-center rounded-full border border-ink/15 transition-colors enabled:hover:bg-muted disabled:opacity-40'
@@ -105,7 +107,7 @@ export function ProgressHero({ data }: Props) {
 
     return (
         <section data-testid="progress-hero" aria-label="Training progress" className={SECTION}>
-            <MetricTabs value={metric} onChange={setMetric} />
+            <Toolbar value={metric} onChange={setMetric} />
 
             <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 space-y-1">
@@ -165,6 +167,15 @@ export function ProgressHero({ data }: Props) {
     )
 }
 
+function Toolbar({ value, onChange }: MetricTabsProps) {
+    return (
+        <div className={TOOLBAR}>
+            <MetricTabs value={value} onChange={onChange} />
+            <RangeTabs testId="progress-hero-range" label="Training progress" />
+        </div>
+    )
+}
+
 function MetricTabs({ value, onChange }: MetricTabsProps) {
     return (
         <Tabs
@@ -173,6 +184,7 @@ function MetricTabs({ value, onChange }: MetricTabsProps) {
                 const metric = asMetric(next)
                 if (metric !== undefined) onChange?.(metric)
             }}
+            className="sm:flex-1"
         >
             <TabsList aria-label="Chart metric" className="grid h-auto w-full grid-cols-3">
                 {METRICS.map((item) => (
@@ -249,7 +261,7 @@ export function ProgressHeroLoading() {
             aria-busy
             className={SECTION}
         >
-            <MetricTabs value="distance" />
+            <Toolbar value="distance" />
             <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 space-y-2">
                     <Skeleton className="h-3 w-20" />

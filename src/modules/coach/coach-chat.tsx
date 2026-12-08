@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTRPC } from '@/lib/trpc'
 import { CoachChatView } from '@/modules/coach/coach-chat-view'
-import { useCoachPanel } from '@/modules/coach/coach-panel-context'
+import { useCoachEnabled, useCoachPanel } from '@/modules/coach/coach-panel-context'
 import { COACH_SUGGESTIONS } from '@/modules/coach/suggestions'
 import { useCoachChat } from '@/modules/coach/use-coach-chat'
 
@@ -12,7 +12,8 @@ import { useCoachChat } from '@/modules/coach/use-coach-chat'
 // (the first one creates the conversation) and after a delete.
 export function CoachChat() {
     const trpc = useTRPC()
-    const { open, setOpen, enabled, setEnabled } = useCoachPanel()
+    const { open, setOpen, setEnabled } = useCoachPanel()
+    const enabled = useCoachEnabled()
     const queryClient = useQueryClient()
     const conversations = useQuery(
         trpc.coach.listConversations.queryOptions(undefined, { enabled: open })

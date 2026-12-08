@@ -111,7 +111,7 @@ respected, screen-reader labels on every icon-only control and on every calendar
 ## Layout
 
 - App shell: a left sidebar with the logo and primary nav (Dashboard, Calendar, Events, Goals, Integrations) and a Logs item after them for admins only (desktop only: the phone has no link to Logs), with Settings in the sidebar footer above Log out,
-- App shell loading: the authenticated layout streams the real shell behind a `Suspense` whose fallback is `AppShellSkeleton` (logo and primary links, no active item, admin link or coach toggle), so the app chrome is part of the prerendered static shell and paints before the dynamic render finishes.
+- App shell loading: the authenticated layout never awaits the request. It starts `loadShellSession` (after `connection()`: the claims for the admin flag, and the `coach_enabled` and `dashboard_mode` cookies) and passes the promise down, so `AppShell` and each page's own static parts and loading states are in the prerendered static shell: a cold load paints the sidebar with its active item and the page frame at once, never an empty main area. Only the parts that show the session wait for it, each behind its own `Suspense`: the Logs link (nothing meanwhile), the coach toggle (a switch-sized skeleton; `useCoachEnabled` reads the promise unless the athlete changed it), the coach chat island, and the sidebar mode switch and phone mode drawer (the plain `DashboardModeToggle` meanwhile). A page that reads the URL above its own boundaries (`usePathname` suspends on a dynamic param such as `/activities/[id]`, and `useSearchParams` in a prerender) falls back to `AppShellSkeleton` (logo and primary links, no active item, admin link or coach toggle), the outer boundary of the layout.
   plus a Log out button at its bottom (a direct button, not a dropdown). On a phone the top bar
   shows the logo and, on its right, an outlined dashboard icon button ("Change dashboard") that opens
   `DashboardModeDrawer` (`src/modules/dashboard/dashboard-mode-drawer.tsx`, a bottom `DrawerFormLayout`
@@ -238,8 +238,8 @@ summary (time, sessions and run km of this week, with zeros when there is nothin
 charts for the athlete's chosen mode. The **Running**, **Strength** or **Ironman** choice is a segmented control at the bottom of the
 desktop sidebar and in its own Settings tab, Dashboard (so a phone user, who has no sidebar, can change it); it is
 saved in `athlete_profiles.dashboard_mode` (applied at once, reverted with a toast if the save
-fails) and is not on the dashboard page. A control on the page sets the range (3M, 6M, 1Y), kept in the URL
-(`range`, default `12m`). Running follows a training-app layout: the next race banner and the readiness card (see [dashboard-progress.md](dashboard-progress.md), Race readiness), the days of this week, a headline
+fails) and is not on the dashboard page. Every chart has its own range control (3M, 6M, 1Y), and they all share the one range kept in the URL
+(`range`, default `12m`), so picking it on one chart moves them all; the page header has none. Running follows a training-app layout: the next race banner and the readiness card (see [dashboard-progress.md](dashboard-progress.md), Race readiness), the days of this week, a headline
 with a bar per week (distance, time or runs, tap a bar or step with the arrows), the goal pace, the
 latest runs, the pace trend with the goal pace line, pace by heart rate zone and average heart rate; Strength shows training volume and workouts per week as bars, then one card per top exercise (the top 4 by default, one below the other, or one exercise chosen from a
 dropdown on desktop and a bottom drawer on a phone), each with its

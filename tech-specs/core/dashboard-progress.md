@@ -30,7 +30,7 @@ seconds, on a phone, from charts that are readable first and pretty second.
   bars underneath (the top set is the heaviest set of the workout, more reps wins a tie on load;
   `points` carry `topSetKg` and `topSetReps`). A filter chooses one exercise instead (any of the 12
   most used), then the training volume and workouts per week (bars, full width). The dashboard has no data tables: every series is a chart.
-- A shared time range (3 months, 6 months, 1 year) for both modes.
+- A shared time range (3 months, 6 months, 1 year) for every mode, picked on each chart.
 - Real time-in-zone data: heart rate zones come from the track points of the stored files, not from
   average heart rate.
 - Works on a phone first, accessible (keyboard, screen readers, reduced motion), light and dark.
@@ -254,7 +254,7 @@ Every read of many workouts' sets embeds them under the workouts for the same re
 ### Layout
 
 ```
-Progress                                          [ 3M  6M  1Y ]   [Upload] [Sync]
+Progress                                                          [Upload] [Sync]
 A clear view of ...
 
 [ week strip (unchanged, both modes) ]
@@ -265,7 +265,7 @@ Running mode (the order of a training app, like Strava)
 | This week                                              34.2 km     |
 |  (M) (T) (W) (T) (F) (S) (S)   filled = ran, today ringed          |
 +--------------------------------------------------------------------+
-| [ Distance | Time | Runs ]                                         |
+| [ Distance | Time | Runs ]                          [ 3M  6M  1Y ] |
 | THIS WEEK                                   [<] [>]                |
 | 34.2 km        +5.1 km vs previous week                            |
 |  bars, one per week, the selected one in the accent color          |
@@ -277,10 +277,11 @@ Running mode (the order of a training app, like Strava)
 |  Long run  Wed 18 Nov, 55m                     10.0 km  5:30 /km > |
 |  ... (5 at most, each links to the run, prefetched as it shows)   |
 +--------------------------------------------------------------------+
-| Pace trend                                         faster is up    |
+| Pace trend                                         [ 3M  6M  1Y ]  |
 |  line + dashed goal line "Goal 4:30 (Lisbon 10K, in 23 days)"      |
 +--------------------------------------------------------------------+
-| Pace by heart rate zone     [Z1] [Z2] [Z3] [Z4] [Z5] [All]          |
+| Pace by heart rate zone                            [ 3M  6M  1Y ]  |
+| [Z1] [Z2] [Z3] [Z4] [Z5] [All]                                     |
 |  "Z2 pace 6:05 /km, 0:20 faster than in June."                     |
 |  faint bucket markers + 3-point trend line, from the first point   |
 +--------------------------------------------------------------------+
@@ -289,7 +290,7 @@ Running mode (the order of a training app, like Strava)
 
 Strength mode
 | Progress summary (progressing, records, heaviest top set, reps)    |
-| Top exercises (heading)                                            |
+| Top exercises (heading)            [ filter ]      [ 3M  6M  1Y ]  |
 | +----------------------------------------------------------------+ |
 | | [img]  Back squat                                  5 workouts  | |
 | |  Latest top set            Best                                | |
@@ -303,7 +304,7 @@ Strength mode
 | Workouts per week (full width bars)                                |
 ```
 
-On a phone: the title row, then the range (full width) and the actions; cards
+On a phone: the title row, then the actions; cards
 stack in one column, the headline stats in a 2 by 2 grid, exercise cards one below the other (chart 176 px
 high). From `md`: the headline stats in one row, chart 208 px high; from `lg` the exercise cards go in two
 columns.
@@ -337,12 +338,28 @@ long, fast and chill runs in running and ironman mode, strength sessions in stre
   mode in the drawer closes it. It is saved as it is picked, apart from the profile
   form. Changing it updates the UI immediately (optimistic cache update) and calls
   `athlete.setDashboardMode`; on failure it reverts and shows a toast.
-- The range is a second segmented control (3M, 6M, 1Y), kept in the URL with nuqs (`range`) so a
-  refresh restores it. It is not saved in the profile. Default `12m`.
-- The page prefetches on the server, behind one `Suspense` whose fallback is `DashboardContent`
+- The range (3M, 6M, 1Y) is not in the page header: it only changes the charts, so every chart
+  carries its own segmented control (`RangeTabs`, `progress/range-tabs.tsx`). They all read and
+  write the one `range` in the URL (nuqs, `useProgressRange`), so picking a range on one chart moves
+  every chart of the mode and refetches its progress query. Where it sits: the top right of every
+  `ChartCard` header (the zone picker of the zone card moves to a row under the header), beside the
+  metric tabs of the running headline and the sport tabs of the Ironman headline, beside the
+  exercise filter in the Top exercises heading, and in the empty card of running and strength mode
+  (so a range with nothing in it is never a dead end). The strength progress summary is not a
+  chart: it follows the same range without a control of its own.
+  On a phone each control is full width (triggers 44 px tall) under the title or tabs it belongs
+  to. The range is kept in the URL so a refresh restores it. It is not saved in the profile.
+  Default `12m`.
+- The page prefetches on the server, behind a `Suspense` whose fallback is `DashboardContent`
   itself (not a skeleton): it reads the client cache, so a return visit within the cache lifetime
-  shows the last data at once instead of a skeleton on every navigation, and with an empty cache it
-  draws its own loading layout (see below). Then the profile first (for the timezone and mode), then in parallel the week strip calendar
+  shows the last data at once instead of a skeleton on every navigation. This outer fallback is the
+  page's part of the prerendered static shell, so a cold load paints the dashboard header at once
+  (the authenticated layout no longer holds the page back, see `ux-design.md`, App shell loading).
+  The static shell is shared by every athlete and the mode is not known before the request, so with
+  an empty cache it draws only the header (`loadingMode={null}`), never the layout of a mode, and
+  it does not read the URL (`useProgressRange` is called in the body only: reading the search
+  params there would suspend the static shell). Inside it, the cookie gives the mode and the loading
+  layout of that mode is drawn (see below). Then the profile first (for the timezone and mode), then in parallel the week strip calendar
   window (`weekStripWindow(today)`, the last 35 days) and the progress query of the current mode
   for the `range` in the URL (parsed with `loadProgressSearchParams`, a nuqs loader built on the shared `PROGRESS_RANGE_PARSER`). The results reach
   the client cache through a `HydrationBoundary`, so the page opens with data and no client
@@ -355,7 +372,7 @@ long, fast and chill runs in running and ironman mode, strength sessions in stre
   (marked `aria-busy`) with placeholders only where a value would go, and nothing claims a zero or an
   empty state before the data arrives:
     - Without a profile (empty cache, or a failed server read while the client query loads), the
-      header is real (title, range control, upload and sync), the week strip shows its tiles and
+      header is real (title, upload and sync), the week strip shows its tiles and
       labels with placeholder values (`WeekStripLoading`), and the progress area shows the loading
       layout of the remembered mode. The last known mode is kept in the `dashboard_mode` cookie
       (written by `useDashboardMode` whenever the profile is known, so also after a mode change, one
@@ -363,7 +380,8 @@ long, fast and chill runs in running and ironman mode, strength sessions in stre
       the fallback is drawn in the right mode with no query; a missing or unknown value falls back to
       the column default (`LOADING_DASHBOARD_MODE`, `run`). The cookie only picks a loading layout:
       the profile stays the source of truth and replaces it as soon as it arrives. The authenticated
-      layout reads the same cookie and passes it to the sidebar mode switch (`initialMode`), which
+      layout reads the same cookie (in its session promise, `ShellSession.dashboardMode`) and the
+      sidebar mode switch and the phone mode drawer read it behind their own boundary (`initialMode`), which
       shows the remembered mode until the profile arrives and keeps its skeleton when there is no
       cookie (it never guesses a selected mode). The Settings tab switch has no remembered mode and
       keeps its skeleton.

@@ -16,6 +16,7 @@ import {
     bucketRangeLabel,
     weeksAtGoal,
 } from '@/modules/dashboard/progress/progress-utils'
+import { RangeTabs } from '@/modules/dashboard/progress/range-tabs'
 import { GOAL_COLOR } from '@/modules/dashboard/progress/series-styles'
 
 type Props = {
@@ -55,6 +56,7 @@ const SelectableBarChart = dynamic(
 )
 
 const SECTION = 'space-y-5 rounded-[var(--radius-surface)] shadow-soft bg-card p-4 md:p-6'
+const TOOLBAR = 'flex flex-col gap-3 sm:flex-row sm:items-center'
 const STATS = 'grid grid-cols-2 gap-x-4 gap-y-3 border-t border-hairline pt-4'
 const LINK = 'underline underline-offset-4 hover:text-foreground'
 
@@ -109,7 +111,7 @@ export function IronmanHero({ buckets, goals }: Props) {
     if (isEmpty(buckets, sport))
         return (
             <section data-testid="ironman-hero" aria-label="Training volume" className={SECTION}>
-                <SportTabs value={sport} onChange={setSport} />
+                <Toolbar value={sport} onChange={setSport} />
                 <IronmanEmpty sport={sport} />
             </section>
         )
@@ -127,7 +129,7 @@ export function IronmanHero({ buckets, goals }: Props) {
 
     return (
         <section data-testid="ironman-hero" aria-label="Training volume" className={SECTION}>
-            <SportTabs value={sport} onChange={setSport} />
+            <Toolbar value={sport} onChange={setSport} />
 
             <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 space-y-1">
@@ -258,6 +260,15 @@ function IronmanEmpty({ sport }: EmptyProps) {
     )
 }
 
+function Toolbar({ value, onChange }: SportTabsProps) {
+    return (
+        <div className={TOOLBAR}>
+            <SportTabs value={value} onChange={onChange} />
+            <RangeTabs testId="ironman-hero-range" label="Training volume" />
+        </div>
+    )
+}
+
 function SportTabs({ value, onChange }: SportTabsProps) {
     return (
         <Tabs
@@ -266,6 +277,7 @@ function SportTabs({ value, onChange }: SportTabsProps) {
                 const sport = asSport(next)
                 if (sport !== undefined) onChange?.(sport)
             }}
+            className="sm:flex-1"
         >
             <TabsList aria-label="Sport" className="grid h-auto w-full grid-cols-3">
                 {SPORTS.map((item) => (
@@ -304,7 +316,7 @@ function Stat({ id, label, value }: StatProps) {
 export function IronmanHeroLoading() {
     return (
         <section aria-label="Training volume" aria-busy className={SECTION}>
-            <SportTabs value="run" />
+            <Toolbar value="run" />
             <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 space-y-2">
                     <Skeleton className="h-3 w-20" />

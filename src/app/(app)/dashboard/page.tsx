@@ -27,17 +27,18 @@ export const metadata: Metadata = { title: 'Dashboard' }
 export default function DashboardPage({ searchParams }: Props) {
     return (
         <main className="main-container-lg">
-            <Suspense fallback={<DashboardContent />}>
+            <Suspense fallback={<DashboardContent loadingMode={null} />}>
                 <DashboardWithRememberedMode searchParams={searchParams} />
             </Suspense>
         </main>
     )
 }
 
-// The fallback is the dashboard itself, reading the client cache: a return visit shows the cached
-// data at once while the server prefetch streams in. With an empty cache it draws its loading
-// layout in the mode remembered by the cookie, which resolves at once (no query), so a strength
-// athlete does not see the running layout first.
+// The outer fallback is the static shell: the dashboard itself, reading the client cache, so a
+// return visit shows the cached data at once while the server prefetch streams in. With an empty
+// cache it draws only the header, since the mode is not known before the request. The cookie then
+// gives the mode at once (no query) and the loading layout of that mode follows, so a strength
+// athlete never sees the running layout first.
 async function DashboardWithRememberedMode({ searchParams }: RememberedModeProps) {
     const loadingMode =
         modeFromCookie((await cookies()).get(DASHBOARD_MODE_COOKIE)?.value) ??

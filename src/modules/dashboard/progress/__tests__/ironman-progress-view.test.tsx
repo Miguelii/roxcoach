@@ -1,5 +1,7 @@
+import type { ReactElement } from 'react'
 import { describe, expect, it } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
+import { withNuqsTestingAdapter } from 'nuqs/adapters/testing'
 import {
     DEFAULT_WEEKLY_GOALS,
     type WeeklyGoals,
@@ -10,6 +12,8 @@ import {
     IronmanProgressLoading,
     IronmanProgressView,
 } from '@/modules/dashboard/progress/ironman-progress-view'
+
+const renderWithUrl = (ui: ReactElement) => render(ui, { wrapper: withNuqsTestingAdapter() })
 
 const bucket = (start: string, overrides: Partial<IronmanBucketDTO> = {}): IronmanBucketDTO => ({
     start,
@@ -64,7 +68,9 @@ const GOALS: WeeklyGoals = {
 }
 
 const renderView = (goals: WeeklyGoals | undefined = GOALS, buckets = BUCKETS) =>
-    render(<IronmanProgressView data={{ buckets, nextRace: null }} goals={goals} items={[]} />)
+    renderWithUrl(
+        <IronmanProgressView data={{ buckets, nextRace: null }} goals={goals} items={[]} />
+    )
 
 describe('IronmanProgressView', () => {
     it('opens on the run tab with this week against the run goal', () => {
@@ -81,6 +87,10 @@ describe('IronmanProgressView', () => {
             'Against your current weekly goal'
         )
         expect(screen.getByTestId('ironman-stat-count')).toHaveTextContent('1')
+        expect(screen.getByTestId('ironman-hero-range-12m')).toHaveAttribute(
+            'aria-selected',
+            'true'
+        )
     })
 
     it('shows the bike week and its goal on the bike tab', () => {
@@ -114,7 +124,7 @@ describe('IronmanProgressView', () => {
     })
 
     it('shows neither a goal nor the set goal link while the goals load', () => {
-        render(
+        renderWithUrl(
             <IronmanProgressView
                 data={{ buckets: BUCKETS, nextRace: null }}
                 goals={undefined}
@@ -160,7 +170,7 @@ describe('IronmanProgressView', () => {
     })
 
     it('shows the next multisport race first, with its goal and type and no pace', () => {
-        render(
+        renderWithUrl(
             <IronmanProgressView
                 data={{
                     buckets: BUCKETS,
@@ -193,7 +203,7 @@ describe('IronmanProgressView', () => {
     })
 
     it('lists runs and rides in the recent activities', () => {
-        render(
+        renderWithUrl(
             <IronmanProgressView
                 data={{ buckets: BUCKETS, nextRace: null }}
                 goals={GOALS}
@@ -213,10 +223,11 @@ describe('IronmanProgressView', () => {
 
 describe('IronmanProgressLoading', () => {
     it('draws the headline with its tabs and no values', () => {
-        render(<IronmanProgressLoading />)
+        renderWithUrl(<IronmanProgressLoading />)
 
         expect(screen.getByTestId('ironman-progress-loading')).toHaveAttribute('aria-busy', 'true')
         expect(screen.getByTestId('ironman-sport-run')).toBeInTheDocument()
+        expect(screen.getByTestId('ironman-hero-range-12m')).toBeInTheDocument()
         expect(screen.queryByTestId('ironman-hero-value')).toBeNull()
         expect(screen.getByTestId('recent-activities-loading')).toHaveTextContent(
             'Recent activities'

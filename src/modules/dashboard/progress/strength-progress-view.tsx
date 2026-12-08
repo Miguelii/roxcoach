@@ -19,6 +19,7 @@ import {
     bucketRangeLabel,
     rangeLabel,
 } from '@/modules/dashboard/progress/progress-utils'
+import { RangeTabs } from '@/modules/dashboard/progress/range-tabs'
 import { FREQUENCY_COLOR, VOLUME_COLOR } from '@/modules/dashboard/progress/series-styles'
 
 type Props = {
@@ -46,7 +47,10 @@ function TopExercisesHeading({ filter }: HeadingProps) {
                     The heaviest set of every workout, for your most used lifts.
                 </p>
             </div>
-            {filter === null ? null : <div className="w-full sm:w-auto">{filter}</div>}
+            <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
+                {filter === null ? null : <div className="w-full sm:w-auto">{filter}</div>}
+                <RangeTabs testId="top-exercises-range" label="Top exercises" />
+            </div>
         </header>
     )
 }
@@ -65,19 +69,19 @@ export function StrengthProgressView({ data }: Props) {
 
     if (totalWorkouts === 0 && data.exercises.length === 0)
         return (
-            <p
-                data-testid="strength-progress-empty"
-                className="rounded-[var(--radius-surface)] shadow-soft bg-card p-5 text-sm text-muted-foreground"
-            >
-                <Link
-                    href="/integrations"
-                    data-testid="strength-progress-empty-link"
-                    className="underline"
-                >
-                    Sync Lyfta
-                </Link>{' '}
-                to see your progress.
-            </p>
+            <div className="flex flex-col gap-3 rounded-[var(--radius-surface)] shadow-soft bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
+                <p data-testid="strength-progress-empty" className="text-sm text-muted-foreground">
+                    <Link
+                        href="/integrations"
+                        data-testid="strength-progress-empty-link"
+                        className="underline"
+                    >
+                        Sync Lyfta
+                    </Link>{' '}
+                    to see your progress.
+                </p>
+                <RangeTabs testId="strength-progress-empty-range" label="Strength progress" />
+            </div>
         )
 
     return (

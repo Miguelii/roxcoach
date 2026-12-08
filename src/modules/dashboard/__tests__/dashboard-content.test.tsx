@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { withNuqsTestingAdapter } from 'nuqs/adapters/testing'
 import { DashboardContent } from '@/modules/dashboard/dashboard-content'
 import type { TrpcKeyed } from '@/lib/__mocks__/trpc-path'
@@ -112,12 +112,29 @@ describe('DashboardContent', () => {
         expect(screen.queryByTestId('next-race')).toBeNull()
     })
 
-    it('has the range control but no mode switch on the page', () => {
+    it('has no mode switch on the page', () => {
         renderContent()
 
-        expect(screen.getByTestId('range-tab-6m')).toBeInTheDocument()
         expect(screen.queryByTestId('mode-tab-run')).toBeNull()
         expect(screen.queryByTestId('mode-tab-strength')).toBeNull()
+    })
+
+    it('gives every chart its own range control, all following the one range', async () => {
+        render(<DashboardContent />, { wrapper: withNuqsTestingAdapter({ hasMemory: true }) })
+
+        expect(screen.getByTestId('progress-hero-range-12m')).toHaveAttribute(
+            'aria-selected',
+            'true'
+        )
+        fireEvent.click(screen.getByTestId('pace-chart-range-3m'))
+
+        await waitFor(() =>
+            expect(screen.getByTestId('progress-hero-range-3m')).toHaveAttribute(
+                'aria-selected',
+                'true'
+            )
+        )
+        expect(screen.getByTestId('zone-chart-range-3m')).toHaveAttribute('aria-selected', 'true')
     })
 
     it('draws the page with loading cards while the profile loads and only the header when it fails', () => {
@@ -130,7 +147,7 @@ describe('DashboardContent', () => {
         expect(screen.getByTestId('dashboard-content')).toHaveAttribute('aria-busy', 'true')
         expect(screen.getByTestId('dashboard-title-loading')).toBeInTheDocument()
         expect(screen.queryByTestId('dashboard-title')).toBeNull()
-        expect(screen.getByTestId('range-tab-6m')).toBeInTheDocument()
+        expect(screen.getByTestId('progress-hero-range-6m')).toBeInTheDocument()
         expect(screen.getByTestId('activity-actions')).toBeInTheDocument()
         expect(screen.getByTestId('week-strip')).toHaveAttribute('aria-busy', 'true')
         expect(screen.getByTestId('week-tile-time-loading')).toBeInTheDocument()
@@ -151,6 +168,21 @@ describe('DashboardContent', () => {
         expect(mocks.queryMeta.get(JSON.stringify(['athlete', 'getProfile']))).toEqual({
             errorMessage: 'Could not load your profile.',
         })
+    })
+
+    it('draws only the header while neither the profile nor the mode is known', () => {
+        mocks.getProfileQuery.mockReturnValue({
+            data: undefined,
+            isPending: true,
+            refetch: vi.fn(),
+        })
+        render(<DashboardContent loadingMode={null} />, { wrapper: withNuqsTestingAdapter() })
+
+        expect(screen.getByTestId('dashboard-title-loading')).toBeInTheDocument()
+        expect(screen.getByTestId('activity-actions')).toBeInTheDocument()
+        expect(screen.queryByTestId('week-strip')).toBeNull()
+        expect(screen.queryByTestId('run-progress-loading')).toBeNull()
+        expect(screen.queryByTestId('strength-progress-loading')).toBeNull()
     })
 
     it('draws the strength loading layout when the remembered mode is strength', () => {

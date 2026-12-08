@@ -1,5 +1,8 @@
+/* oxlint-disable max-lines -- one suite per module, one case per behavior */
+import type { ReactElement } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { withNuqsTestingAdapter } from 'nuqs/adapters/testing'
 import type {
     StrengthBucketDTO,
     StrengthProgressDTO,
@@ -7,6 +10,8 @@ import type {
 } from '@/_bff/modules/training/types/progress'
 import { ExerciseCard } from '@/modules/dashboard/progress/exercise-card'
 import { StrengthProgressView } from '@/modules/dashboard/progress/strength-progress-view'
+
+const renderWithUrl = (ui: ReactElement) => render(ui, { wrapper: withNuqsTestingAdapter() })
 
 const mocks = vi.hoisted(() => ({ isMobile: false }))
 
@@ -92,7 +97,7 @@ const data = (
 
 describe('ExerciseCard', () => {
     it('shows the picture, the latest top set, the change since the first and the best', () => {
-        render(<ExerciseCard exercise={SQUAT} />)
+        renderWithUrl(<ExerciseCard exercise={SQUAT} />)
 
         expect(screen.getByTestId('exercise-image-squat')).toHaveAttribute(
             'alt',
@@ -110,13 +115,13 @@ describe('ExerciseCard', () => {
     })
 
     it('uses a placeholder when the exercise has no picture', () => {
-        render(<ExerciseCard exercise={BENCH} />)
+        renderWithUrl(<ExerciseCard exercise={BENCH} />)
 
         expect(screen.getByTestId('exercise-image-placeholder-bench')).toBeInTheDocument()
     })
 
     it('always draws a chart, described for screen readers, and never shows a table', () => {
-        const { unmount } = render(<ExerciseCard exercise={BENCH} />)
+        const { unmount } = renderWithUrl(<ExerciseCard exercise={BENCH} />)
         expect(screen.getByTestId('exercise-chart-figure')).toHaveAttribute(
             'aria-label',
             'Bench press top set, from 70 kg for 5 reps to 80 kg for 5 reps over 2 workouts.'
@@ -124,7 +129,7 @@ describe('ExerciseCard', () => {
         expect(screen.queryByTestId('exercise-table-bench-toggle')).toBeNull()
         unmount()
 
-        render(<ExerciseCard exercise={CURL} />)
+        renderWithUrl(<ExerciseCard exercise={CURL} />)
         expect(screen.getByTestId('exercise-chart-figure')).toHaveAttribute(
             'aria-label',
             'Curl top set, 20 kg for 5 reps in 1 workout.'
@@ -134,7 +139,7 @@ describe('ExerciseCard', () => {
     })
 
     it('hides the change when the top set did not move', () => {
-        render(
+        renderWithUrl(
             <ExerciseCard
                 exercise={exercise('press', 'Press', [
                     ['2026-10-01', 40],
@@ -150,7 +155,7 @@ describe('ExerciseCard', () => {
 
 describe('StrengthProgressView', () => {
     it('opens with a progress summary of every lift before the top exercises', () => {
-        render(<StrengthProgressView data={data([SQUAT, BENCH, CURL])} />)
+        renderWithUrl(<StrengthProgressView data={data([SQUAT, BENCH, CURL])} />)
 
         expect(screen.getByTestId('strength-overview-takeaway')).toHaveTextContent(
             '2 progressing, 0 holding steady, 0 slipping across your 2 most used lifts.'
@@ -163,24 +168,28 @@ describe('StrengthProgressView', () => {
     })
 
     it('shows the picture of the lift with the heaviest top set, or a placeholder without one', () => {
-        const { unmount } = render(<StrengthProgressView data={data([SQUAT, BENCH, CURL])} />)
+        const { unmount } = renderWithUrl(
+            <StrengthProgressView data={data([SQUAT, BENCH, CURL])} />
+        )
 
         expect(screen.getByTestId('strength-overview-heaviest')).toHaveTextContent('105 kg x 5')
         expect(screen.getByTestId('strength-overview-heaviest-image')).toBeInTheDocument()
         unmount()
 
-        render(<StrengthProgressView data={data([BENCH])} />)
+        renderWithUrl(<StrengthProgressView data={data([BENCH])} />)
         expect(screen.getByTestId('strength-overview-heaviest-placeholder')).toBeInTheDocument()
     })
 
     it('has no segmented progress bar', () => {
-        render(<StrengthProgressView data={data([SQUAT, BENCH, CURL])} />)
+        renderWithUrl(<StrengthProgressView data={data([SQUAT, BENCH, CURL])} />)
 
         expect(screen.queryByTestId('strength-overview-bar')).toBeNull()
     })
 
     it('shows the picture of the lift with the biggest gain, or a placeholder without one', () => {
-        const { unmount } = render(<StrengthProgressView data={data([SQUAT, BENCH, CURL])} />)
+        const { unmount } = renderWithUrl(
+            <StrengthProgressView data={data([SQUAT, BENCH, CURL])} />
+        )
 
         expect(screen.getByTestId('strength-overview-best-gain')).toHaveTextContent(
             'Biggest gainBack squat+'
@@ -188,7 +197,7 @@ describe('StrengthProgressView', () => {
         expect(screen.getByTestId('strength-overview-best-gain-image')).toHaveAttribute('alt', '')
         unmount()
 
-        render(<StrengthProgressView data={data([BENCH])} />)
+        renderWithUrl(<StrengthProgressView data={data([BENCH])} />)
         expect(screen.getByTestId('strength-overview-best-gain-placeholder')).toBeInTheDocument()
     })
 
@@ -206,7 +215,7 @@ describe('StrengthProgressView', () => {
             ['2026-10-05', 20],
             ['2026-11-02', 10],
         ])
-        render(<StrengthProgressView data={data([SLIPPING, NO_PICTURE])} />)
+        renderWithUrl(<StrengthProgressView data={data([SLIPPING, NO_PICTURE])} />)
 
         expect(screen.getByTestId('strength-overview-slipping')).toHaveTextContent('Slipping')
         expect(screen.getByTestId('strength-overview-slipping-0')).toHaveTextContent('Barbell row')
@@ -216,7 +225,7 @@ describe('StrengthProgressView', () => {
     })
 
     it('shows the volume and workouts charts, then one chart card per exercise', () => {
-        render(<StrengthProgressView data={data([SQUAT, BENCH, CURL])} />)
+        renderWithUrl(<StrengthProgressView data={data([SQUAT, BENCH, CURL])} />)
 
         expect(screen.getByTestId('volume-chart-takeaway')).toHaveTextContent(
             '29,480 kg lifted over 3 months.'
@@ -229,7 +238,7 @@ describe('StrengthProgressView', () => {
     })
 
     it('always draws the volume and workouts charts, even with a single week of data', () => {
-        render(
+        renderWithUrl(
             <StrengthProgressView
                 data={data([SQUAT], [bucket('2026-10-05', 9000, 2), bucket('2026-10-12', 0, 0)])}
             />
@@ -239,26 +248,35 @@ describe('StrengthProgressView', () => {
         expect(screen.getByTestId('workouts-chart-figure')).toBeInTheDocument()
     })
 
+    it('puts a range control on the top exercises and on every chart', () => {
+        renderWithUrl(<StrengthProgressView data={data([SQUAT, BENCH, CURL])} />)
+
+        for (const id of ['top-exercises', 'volume-chart', 'workouts-chart'])
+            expect(screen.getByTestId(`${id}-range-12m`)).toHaveAttribute('aria-selected', 'true')
+    })
+
     it('never shows a table', () => {
-        render(<StrengthProgressView data={data([SQUAT, BENCH, CURL])} />)
+        renderWithUrl(<StrengthProgressView data={data([SQUAT, BENCH, CURL])} />)
 
         expect(screen.queryByTestId('volume-chart-table-toggle')).toBeNull()
         expect(screen.queryByTestId('workouts-chart-table-toggle')).toBeNull()
     })
 
     it('says so when workouts exist but no set has a load', () => {
-        render(<StrengthProgressView data={data([])} />)
+        renderWithUrl(<StrengthProgressView data={data([])} />)
 
         expect(screen.getByTestId('top-exercises-empty')).toHaveTextContent(
             'No weighted sets in this range.'
         )
+        expect(screen.getByTestId('top-exercises-range-6m')).toBeInTheDocument()
     })
 
     it('points to the Lyfta sync when there is nothing at all', () => {
-        render(<StrengthProgressView data={data([], [bucket('2026-10-05', 0, 0)])} />)
+        renderWithUrl(<StrengthProgressView data={data([], [bucket('2026-10-05', 0, 0)])} />)
         const empty = screen.getByTestId('strength-progress-empty')
         const link = screen.getByTestId('strength-progress-empty-link')
         expect(empty).toHaveTextContent('Sync Lyfta to see your progress.')
+        expect(screen.getByTestId('strength-progress-empty-range-6m')).toBeInTheDocument()
         expect(link).toHaveAttribute('href', '/integrations')
         expect(screen.queryByTestId('volume-chart')).toBeNull()
     })
@@ -277,7 +295,7 @@ describe('exercise filter', () => {
     })
 
     it('shows the top 4 by default and offers every exercise in the list', () => {
-        render(<StrengthProgressView data={data(MANY)} />)
+        renderWithUrl(<StrengthProgressView data={data(MANY)} />)
 
         expect(screen.getAllByTestId('exercise-card')).toHaveLength(4)
         expect(screen.getByTestId('exercise-filter')).toHaveTextContent('Top 4')
@@ -285,7 +303,7 @@ describe('exercise filter', () => {
     })
 
     it('on a wide screen picks one exercise from a dropdown whose first option is the top ones', async () => {
-        render(<StrengthProgressView data={data(MANY)} />)
+        renderWithUrl(<StrengthProgressView data={data(MANY)} />)
         fireEvent.click(screen.getByTestId('exercise-filter'))
 
         const options = await screen.findAllByRole('option')
@@ -299,7 +317,7 @@ describe('exercise filter', () => {
     })
 
     it('goes back to the top ones from the first option', async () => {
-        render(<StrengthProgressView data={data(MANY)} />)
+        renderWithUrl(<StrengthProgressView data={data(MANY)} />)
         fireEvent.click(screen.getByTestId('exercise-filter'))
         pick(await screen.findByTestId('exercise-filter-option-press'))
         await waitFor(() => expect(screen.getAllByTestId('exercise-card')).toHaveLength(1))
@@ -311,7 +329,7 @@ describe('exercise filter', () => {
 
     it('on a phone has no dropdown but a button that opens a list in a bottom drawer', async () => {
         mocks.isMobile = true
-        render(<StrengthProgressView data={data(MANY)} />)
+        renderWithUrl(<StrengthProgressView data={data(MANY)} />)
 
         expect(screen.queryByRole('combobox')).toBeNull()
         expect(screen.queryByTestId('exercise-filter-drawer')).toBeNull()
@@ -327,7 +345,7 @@ describe('exercise filter', () => {
 
     it('on a phone shows the chosen exercise from the drawer list', async () => {
         mocks.isMobile = true
-        render(<StrengthProgressView data={data(MANY)} />)
+        renderWithUrl(<StrengthProgressView data={data(MANY)} />)
         fireEvent.click(screen.getByTestId('exercise-filter'))
         fireEvent.click(await screen.findByTestId('exercise-filter-option-row'))
 
@@ -337,13 +355,13 @@ describe('exercise filter', () => {
     })
 
     it('has no filter when there are no exercises', () => {
-        render(<StrengthProgressView data={data([])} />)
+        renderWithUrl(<StrengthProgressView data={data([])} />)
 
         expect(screen.queryByTestId('exercise-filter')).toBeNull()
     })
 
     it('labels the first option with how many exercises it really shows', () => {
-        render(<StrengthProgressView data={data([SQUAT, BENCH])} />)
+        renderWithUrl(<StrengthProgressView data={data([SQUAT, BENCH])} />)
 
         expect(screen.getByTestId('exercise-filter')).toHaveTextContent('Top 2')
     })

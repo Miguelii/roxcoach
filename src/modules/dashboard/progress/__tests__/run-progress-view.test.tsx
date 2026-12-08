@@ -1,6 +1,8 @@
 /* oxlint-disable max-lines -- one suite per module, one case per behavior */
+import type { ReactElement } from 'react'
 import { describe, expect, it } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
+import { withNuqsTestingAdapter } from 'nuqs/adapters/testing'
 import { zoneBoundsBpm } from '@/_bff/core/constants/hr-zones.constants'
 import type { RunBucketDTO, RunProgressDTO } from '@/_bff/modules/training/types/progress'
 import { makeItem } from '@/modules/calendar/__tests__/fixtures'
@@ -8,6 +10,8 @@ import { GoalPaceCard } from '@/modules/dashboard/progress/goal-pace-card'
 import { RecentActivities } from '@/modules/dashboard/progress/recent-activities'
 import { RunProgressView } from '@/modules/dashboard/progress/run-progress-view'
 import { WeekDots } from '@/modules/dashboard/progress/week-dots'
+
+const renderWithUrl = (ui: ReactElement) => render(ui, { wrapper: withNuqsTestingAdapter() })
 
 const TODAY = '2026-11-20'
 
@@ -107,11 +111,11 @@ const ITEMS = [
 ]
 
 const view = (overrides: Partial<RunProgressDTO> = {}) =>
-    render(<RunProgressView data={data(overrides)} items={ITEMS} today={TODAY} />)
+    renderWithUrl(<RunProgressView data={data(overrides)} items={ITEMS} today={TODAY} />)
 
 describe('WeekDots', () => {
     it('fills the days with a run, rings today and totals the kilometres of the week', () => {
-        render(<WeekDots items={ITEMS} today={TODAY} />)
+        renderWithUrl(<WeekDots items={ITEMS} today={TODAY} />)
 
         expect(screen.getByTestId('week-dot-2026-11-16')).toHaveAttribute('data-ran', 'true')
         expect(screen.getByTestId('week-dot-2026-11-18')).toHaveAttribute('data-ran', 'true')
@@ -128,7 +132,7 @@ describe('WeekDots', () => {
     })
 
     it('shows an empty week as zero', () => {
-        render(<WeekDots items={[]} today={TODAY} />)
+        renderWithUrl(<WeekDots items={[]} today={TODAY} />)
 
         expect(screen.getByTestId('week-dots-total')).toHaveTextContent('0.0 km')
         expect(screen.getByTestId('week-dot-2026-11-20')).toHaveAttribute('data-ran', 'false')
@@ -137,7 +141,7 @@ describe('WeekDots', () => {
 
 describe('RecentActivities', () => {
     it('lists runs newest first, links to each, and leaves out other workouts', () => {
-        render(<RecentActivities items={ITEMS} categories={['run']} />)
+        renderWithUrl(<RecentActivities items={ITEMS} categories={['run']} />)
 
         const links = screen.getAllByRole('link')
         expect(links.map((link) => link.getAttribute('href'))).toEqual([
@@ -153,7 +157,7 @@ describe('RecentActivities', () => {
     })
 
     it('never lists a ride in the runs feed', () => {
-        render(
+        renderWithUrl(
             <RecentActivities
                 items={[
                     ...ITEMS,
@@ -168,7 +172,7 @@ describe('RecentActivities', () => {
     })
 
     it('lists rides with their speed in the activities feed', () => {
-        render(
+        renderWithUrl(
             <RecentActivities
                 items={[
                     ...ITEMS,
@@ -194,7 +198,7 @@ describe('RecentActivities', () => {
     })
 
     it('renders nothing without runs', () => {
-        render(<RecentActivities items={[]} categories={['run']} />)
+        renderWithUrl(<RecentActivities items={[]} categories={['run']} />)
 
         expect(screen.queryByTestId('recent-runs')).toBeNull()
     })
@@ -202,7 +206,7 @@ describe('RecentActivities', () => {
 
 describe('GoalPaceCard', () => {
     it('shows the goal pace, the race and the delta in text', () => {
-        render(<GoalPaceCard goal={data().goal} deltaSecPerKm={42} />)
+        renderWithUrl(<GoalPaceCard goal={data().goal} deltaSecPerKm={42} />)
 
         expect(screen.getByTestId('goal-pace-value')).toHaveTextContent('4:30 /km')
         expect(screen.getByTestId('goal-pace')).toHaveTextContent('Lisbon 10K, in 23 days')
@@ -211,13 +215,13 @@ describe('GoalPaceCard', () => {
     })
 
     it('says faster than goal for a negative delta', () => {
-        render(<GoalPaceCard goal={data().goal} deltaSecPerKm={-10} />)
+        renderWithUrl(<GoalPaceCard goal={data().goal} deltaSecPerKm={-10} />)
 
         expect(screen.getByTestId('goal-pace-delta-text')).toHaveTextContent('faster than goal')
     })
 
     it('asks for a running race when there is no goal', () => {
-        render(<GoalPaceCard goal={null} deltaSecPerKm={null} />)
+        renderWithUrl(<GoalPaceCard goal={null} deltaSecPerKm={null} />)
 
         expect(screen.getByTestId('goal-pace-empty')).toHaveTextContent(
             'Add a running event to see your goal pace'
@@ -279,8 +283,8 @@ describe('ProgressHero', () => {
 })
 
 describe('RunProgressView', () => {
-    it('asks for a run when the range has none', () => {
-        render(
+    it('asks for a run when the range has none, and keeps the range to pick another', () => {
+        renderWithUrl(
             <RunProgressView
                 data={data({
                     kpis: { ...data().kpis, runs: 0 },
@@ -294,7 +298,15 @@ describe('RunProgressView', () => {
         expect(screen.getByTestId('run-progress-empty')).toHaveTextContent(
             'Upload a run to see your pace'
         )
+        expect(screen.getByTestId('run-progress-empty-range-6m')).toBeInTheDocument()
         expect(screen.queryByTestId('progress-hero')).toBeNull()
+    })
+
+    it('puts a range control on the headline and on every chart', () => {
+        view()
+
+        for (const id of ['progress-hero', 'pace-chart', 'zone-chart'])
+            expect(screen.getByTestId(`${id}-range-12m`)).toHaveAttribute('aria-selected', 'true')
     })
 
     it('shows the cards in the order of a training app', () => {
