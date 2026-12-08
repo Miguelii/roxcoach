@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { ClientEnv } from '@/env/client'
+import { APPLE_STARTUP_IMAGES } from '@/lib/apple-splash'
 
 const SITE_NAME = 'Roxcoach'
 
@@ -33,7 +34,12 @@ export const SITE_METADATA: Metadata = {
     category: 'sports',
     robots: { index: true, follow: true },
     icons: { apple: '/apple-touch-icon.png' },
-    appleWebApp: { capable: true, title: SITE_NAME, statusBarStyle: 'default' },
+    appleWebApp: {
+        capable: true,
+        title: SITE_NAME,
+        statusBarStyle: 'default',
+        startupImage: APPLE_STARTUP_IMAGES,
+    },
     openGraph: {
         type: 'website',
         siteName: SITE_NAME,

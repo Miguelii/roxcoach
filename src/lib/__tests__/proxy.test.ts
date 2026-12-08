@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { NextRequest } from 'next/server'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { proxy } from '@/proxy'
+import { config, proxy } from '@/proxy'
 
 type Claims = { sub: string; app_metadata?: Record<string, boolean> } | null
 type SetAllHook = (
@@ -50,5 +50,21 @@ describe('proxy', () => {
         expect(response.headers.get('Cache-Control')).toBe(SUPABASE_NO_STORE)
         expect(response.headers.get('Cache-Control')).not.toContain('public')
         expect(response.headers.get('Content-Security-Policy')).toContain("default-src 'self'")
+    })
+})
+
+const matches = (path: string) =>
+    config.matcher.some((pattern) => new RegExp(`^${pattern}$`, 'u').test(path))
+
+describe('proxy matcher', () => {
+    it.each(['/apple-splash/1290x2796', '/apple-touch-icon.png', '/android-chrome-512x512.png'])(
+        'skips %s, so the home screen install reads it without a session',
+        (path) => {
+            expect(matches(path)).toBe(false)
+        }
+    )
+
+    it('runs on the app pages', () => {
+        expect(matches('/dashboard')).toBe(true)
     })
 })

@@ -154,6 +154,20 @@ respected, screen-reader labels on every icon-only control and on every calendar
   remembered. Out of scope on purpose: web push
   notifications (they need VAPID keys, a stored subscription and a sender) and offline caching with
   a service worker; neither is required to install the app.
+  Launch screen: every page is `no-store` and the proxy checks the session first, so an installed
+  app waits on the network before its first paint. Android covers that wait with the splash it
+  builds from the manifest (white background and the icon). iOS ignores the manifest splash and
+  shows white unless the page declares `apple-touch-startup-image` links, so the root metadata
+  (`appleWebApp.startupImage`, `APPLE_STARTUP_IMAGES` in `src/lib/apple-splash.ts`) lists one per
+  iPhone screen since the SE (portrait, an exact `device-width`, `device-height` and
+  `-webkit-device-pixel-ratio` media query each: iOS skips an image that does not match the phone
+  exactly). The images are generated at build by `src/app/apple-splash/[size]/route.tsx`
+  (`ImageResponse`, one per screen through `generateStaticParams`, 404 for any other size): the app
+  icon, 28% of the screen width with the rounded corners of the iOS icon mask, centred on the white
+  manifest background, so the launch flows into the white first paint. iOS fetches them when the
+  app is added to the home screen, so the proxy matcher skips `apple-splash`, and an app installed
+  before them only shows them once it is added to the home screen again. iPads are not listed (the
+  app is portrait, phone first).
   When the app runs installed (`display-mode: standalone`), it does not zoom, like a native app:
   `html` gets `touch-action: pan-x pan-y` (no pinch or double-tap zoom, Chrome), and
   `StandaloneZoomLock` (root layout) adds `maximum-scale=1, user-scalable=no` to the viewport and

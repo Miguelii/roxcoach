@@ -127,8 +127,9 @@ Constants in `src/_bff/core/constants/auth.constants.ts` (importable from client
 `ADMIN_PATHS = ['/logs']` (protected too, and also need the admin flag).
 
 The proxy matcher excludes `_next`, `api/` (route handlers there authenticate themselves),
-static assets (`public/assets/`, the PWA icons), the favicon, `robots.txt` and `sitemap.xml`, so
-crawlers and share-card scrapers read them without a session. It is defined in `src/proxy.ts`.
+static assets (`public/assets/`, the PWA icons and the iOS startup images under `/apple-splash`), the
+favicon, `robots.txt` and `sitemap.xml`, so crawlers, share-card scrapers and a home screen install
+read them without a session. It is defined in `src/proxy.ts`.
 
 `safeReturnTo(returnTo, fallback = DEFAULT_POST_AUTH_PATH)` in
 `src/_bff/core/helpers/safe-redirect.helper.ts` replaces BrewStock's `safeRedirectUrl`, so any return
