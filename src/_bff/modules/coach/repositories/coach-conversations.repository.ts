@@ -63,7 +63,6 @@ const toDTO = (row: ConversationRow): ConversationDTO => ({
 const maybeRow = z.preprocess((value) => value ?? null, conversationRowSchema.nullable())
 const rowList = z.preprocess((value) => value ?? [], z.array(conversationRowSchema))
 
-// Newest first. Every query carries the user_id filter.
 export const selectConversations = Effect.fn('selectConversations')(function* (
     supabase: CoachClient,
     userId: string,
@@ -84,7 +83,6 @@ export const selectConversations = Effect.fn('selectConversations')(function* (
     return rows.map((row) => toDTO(row))
 })
 
-// Null when no conversation with this id belongs to the user.
 export const selectConversation = Effect.fn('selectConversation')(function* (
     supabase: CoachClient,
     userId: string,

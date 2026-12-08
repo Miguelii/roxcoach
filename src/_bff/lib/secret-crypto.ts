@@ -3,9 +3,7 @@ import 'server-only'
 import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto'
 
 type SecretNames = {
-    // The integration the secret belongs to, used in error messages.
     provider: string
-    // What the secret is called, for example "API key".
     secret: string
 }
 

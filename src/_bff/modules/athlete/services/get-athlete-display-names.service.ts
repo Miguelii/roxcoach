@@ -12,7 +12,6 @@ type DisplayNamesDependencies = {
 
 const DEFAULT_DEPENDENCIES: DisplayNamesDependencies = { createAdminClient: createDBAdminClient }
 
-// Names of other athletes, for the logs page: read with the service-role client, one query.
 export const getAthleteDisplayNames = Effect.fn('getAthleteDisplayNames')(function* (
     userIds: string[],
     dependencies: DisplayNamesDependencies = DEFAULT_DEPENDENCIES

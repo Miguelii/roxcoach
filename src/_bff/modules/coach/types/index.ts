@@ -52,7 +52,6 @@ export type CoachContextInput = {
     activities: ActivityDTO[]
 }
 
-// The result is plain JSON data.
 export type ToolResult = object
 
 export type CoachTool = {

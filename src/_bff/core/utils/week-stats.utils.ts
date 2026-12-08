@@ -29,7 +29,6 @@ const activitiesIn = (items: StatsItem[], from: string, to: string): ActivityIte
 
 const minutesOf = (item: ActivityItem) => (activityDurationS(item.activity) ?? 0) / 60
 
-/** Totals of the activities from `from` to `to` (inclusive). */
 export const computeTotals = (items: StatsItem[], from: string, to: string): WeekTotals => {
     const totals: WeekTotals = { doneMinutes: 0, doneSessions: 0, runKm: 0, rideKm: 0 }
 

@@ -13,7 +13,6 @@ const inRange = (value: number, min: number, max: number) =>
 const optionalInRange = (value: number | null, min: number, max: number) =>
     value === null || inRange(value, min, max)
 
-// Returns the first field out of range, or { ok: true }. Mirrors the checks of the weekly_goals table.
 export const validateWeeklyGoals = (goals: WeeklyGoals): ValidationResult => {
     const { shortRunMaxM, longRunMinM, fastPaceSPerKm } = goals.runTypeRules
     const checks: Array<[GoalField, boolean]> = [

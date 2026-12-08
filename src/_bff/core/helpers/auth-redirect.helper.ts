@@ -17,7 +17,6 @@ const decodePath = (pathname: string): string => {
     }
 }
 
-// True when `pathname` is `prefix` itself or a path below it (`/plan/1` matches `/plan`, `/plans` does not).
 const isUnder = (pathname: string, prefix: string): boolean =>
     pathname === prefix || pathname.startsWith(`${prefix}/`)
 
@@ -28,10 +27,8 @@ const isProtected = (pathname: string): boolean =>
     isAdminPath(pathname) || PROTECTED_PATHS.some((prefix) => isUnder(pathname, prefix))
 
 /**
- * Decides where the proxy must redirect a request, or `null` to let it through.
  * A user without the roxcoach flag counts as signed out on protected paths, and a user without the
  * admin flag is sent away from admin paths.
- * @param input - The request pathname and whether the session carries the access and admin flags.
  */
 export const decideAuthRedirect = ({
     pathname,

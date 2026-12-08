@@ -178,7 +178,6 @@ export const syncLyftaWorkouts = Effect.fn('syncLyftaWorkouts')(function* (
     const runStart = dependencies.now()
     const today = runStart.toISOString().slice(0, 10)
     let from = yield* syncStart(connection.lastSyncedAt, runStart)
-    // The timezone and the service-role client are resolved once for the whole run.
     const context = yield* dependencies.createImportContext(userId)
     let pagesLeft = MAX_PAGES_PER_SYNC
     let firstWindow = true

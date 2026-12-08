@@ -8,7 +8,6 @@ import { ErrorCode } from '@/_bff/lib/error-codes'
 import { CreateSbClientError } from '@/_bff/lib/errors'
 import { updateDashboardMode } from '@/_bff/modules/athlete/repositories/athlete-profiles.repository'
 
-// Saves the dashboard mode and nothing else. Runs as the signed-in user (RLS applies).
 export const setDashboardMode = Effect.fn('setDashboardMode')(function* (
     user: User,
     mode: DashboardMode

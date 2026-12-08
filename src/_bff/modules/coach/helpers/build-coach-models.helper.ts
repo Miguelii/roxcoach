@@ -11,7 +11,6 @@ type Options = {
     log: (entry: { modelId: string; kind: 'rate_limited' | 'unavailable' }) => void
 }
 
-// One Gemini model per id, in order, wrapped with the fallback. Throws on an empty list.
 export const buildCoachModels = ({
     apiKey,
     modelIds,

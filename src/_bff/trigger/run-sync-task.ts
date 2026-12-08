@@ -40,7 +40,6 @@ const recordOutcome = async <A>(
     outcome: SyncOutcome<A>
 ): Promise<boolean> => Exit.isSuccess(await Effect.runPromiseExit(finish(payload, outcome)))
 
-// A log that cannot be written must never change what the task throws or returns.
 const logQuietly = async (log: NonNullable<SyncLogging['log']>, props: LogProps): Promise<void> => {
     try {
         await log(props)

@@ -97,7 +97,6 @@ const toDTO = (row: RaceRow): RaceDTO => ({
     notes: row.notes,
 })
 
-// Trims; empty or whitespace-only text is stored as NULL.
 const blankToNull = (value: string | null) => {
     const text = value?.trim() ?? ''
     return text === '' ? null : text
@@ -115,8 +114,6 @@ const toColumns = (input: RaceInput) => ({
     notes: blankToNull(input.notes),
 })
 
-// Runs one query, turns thrown and returned failures into RaceQueryError and parses the data
-// with `schema` at the boundary.
 const run = <Schema extends z.ZodType>(
     query: () => PromiseLike<QueryOutcome>,
     codes: Codes,
@@ -148,7 +145,6 @@ const idList = z.preprocess((value) => value ?? [], z.array(z.object({ id: z.str
 
 const toMaybeDTO = (row: RaceRow | null): RaceDTO | null => (row === null ? null : toDTO(row))
 
-// Ordered by date then id. Every query carries the user_id filter.
 export const selectRaces = Effect.fn('selectRaces')(function* (
     supabase: RacesClient,
     userId: string,
@@ -168,7 +164,6 @@ export const selectRaces = Effect.fn('selectRaces')(function* (
     return rows.map((row) => toDTO(row))
 })
 
-// Null when no race with this id belongs to the user.
 export const selectRaceById = Effect.fn('selectRaceById')(function* (
     supabase: RacesClient,
     userId: string,

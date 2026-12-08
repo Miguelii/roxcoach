@@ -74,7 +74,6 @@ const statusFrom = (
     ),
 })
 
-// True when the stored (encrypted) key decrypts to `apiKey`.
 const sameStoredKey = (storedEncrypted: string, apiKey: string, encryptionKey: string): boolean => {
     try {
         return decryptLyftaApiKey(storedEncrypted, encryptionKey) === apiKey

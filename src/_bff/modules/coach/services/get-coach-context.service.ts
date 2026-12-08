@@ -26,7 +26,6 @@ const REAL_DEPS: CoachContextDeps = {
     getActivityCalendar,
 }
 
-// Gathers the athlete data (as the signed-in user) and renders the always-sent context block.
 export const getCoachContext = Effect.fn('getCoachContext')(function* (
     user: User,
     { profile, timezone, today }: CoachContextBase,

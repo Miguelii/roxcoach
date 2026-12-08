@@ -3,7 +3,6 @@ import type { SyncState, SyncStateRow } from '@/_bff/core/helpers/sync-state.hel
 import type { ParsedActivity } from '@/_bff/modules/training/types'
 import type { HrSample } from '@/_bff/modules/training/types/progress'
 
-// A parsed JSON body, before any schema has looked at it.
 export type ZeppJson = null | boolean | number | string | ZeppJson[] | { [key: string]: ZeppJson }
 
 export type ZeppRunSummary = {

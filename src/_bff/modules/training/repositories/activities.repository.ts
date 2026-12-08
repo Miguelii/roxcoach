@@ -52,7 +52,6 @@ const isStoredRide = (category: string, sportType: string | null, hasTrack: bool
     !hasTrack &&
     RIDE_SPORT_NAMES.some((name) => name === sportType?.toLowerCase())
 
-// Ids per `in` filter when looking for activities without a track.
 const TRACK_ID_CHUNK_SIZE = 200
 
 const COLUMNS = selectColumns(DbTables.ACTIVITIES, [
@@ -412,7 +411,6 @@ export const updateHistograms = Effect.fn('updateHistograms')(function* (
     if (error) return yield* writeError(error, ErrorCode.TRAINING_HR_HISTOGRAM_UPDATE_ERR)
 })
 
-// Upserts a whole page of Lyfta workouts in one statement. Returns activity id by source id.
 export const upsertLyftaActivities = Effect.fn('upsertLyftaActivities')(function* (
     supabase: TrainingClient,
     userId: string,
@@ -885,7 +883,6 @@ export const insertZeppActivity = Effect.fn('insertZeppActivity')(function* (
     return { created: true as const, id: data.id }
 })
 
-// The activity id of each of these Zepp track ids the user already has.
 export const selectZeppActivityIds = Effect.fn('selectZeppActivityIds')(function* (
     supabase: TrainingClient,
     userId: string,
@@ -916,7 +913,6 @@ export const selectZeppActivityIds = Effect.fn('selectZeppActivityIds')(function
     return parsed.data.map((row) => ({ id: row.id, sourceId: row.source_id }))
 })
 
-// Of these activities of the user, the ones without a track, chunked so the `in` list stays short.
 export const selectActivityIdsWithoutTrack = Effect.fn('selectActivityIdsWithoutTrack')(function* (
     supabase: TrainingClient,
     userId: string,
@@ -973,7 +969,6 @@ export const updateTrack = Effect.fn('updateTrack')(function* (
     if (error) return yield* writeError(error, ErrorCode.TRAINING_TRACK_UPDATE_ERR)
 })
 
-// Which of these provider ids the user already has as activities of that source.
 export const selectSourceIds = Effect.fn('selectSourceIds')(function* (
     supabase: TrainingClient,
     userId: string,
@@ -1015,8 +1010,6 @@ const isoAround = (centre: string, windowSeconds: number) => {
     }
 }
 
-// The id of a live activity of the user that started within `windowSeconds` of that instant,
-// leaving out the activities of `excludeSource`.
 export const selectIdNearStartedAt = Effect.fn('selectIdNearStartedAt')(function* (
     supabase: TrainingClient,
     userId: string,
@@ -1050,7 +1043,6 @@ export const selectIdNearStartedAt = Effect.fn('selectIdNearStartedAt')(function
     return data === null ? null : data.id
 })
 
-// The start times of the live activities of the user inside a range, leaving out `excludeSource`.
 export const selectStartedAtsBetween = Effect.fn('selectStartedAtsBetween')(function* (
     supabase: TrainingClient,
     userId: string,
@@ -1167,7 +1159,6 @@ export const updateRunTypes = Effect.fn('updateRunTypes')(function* (
     }
 })
 
-// Returns false when no live run of the user has that id.
 export const setActivityRunType = Effect.fn('setActivityRunType')(function* (
     supabase: TrainingClient,
     userId: string,

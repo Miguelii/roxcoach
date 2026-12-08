@@ -1,13 +1,10 @@
 // Size cap of the always-sent context block (about 3000 tokens).
 export const CONTEXT_MAX_CHARS = 12000
 
-// Latest messages of a conversation returned by the API.
 export const MESSAGES_RETURNED = 200
 
-// Latest conversations returned by the API.
 export const CONVERSATIONS_RETURNED = 30
 
-// Longest message an athlete can send.
 export const MESSAGE_MAX_CHARS = 2000
 
 // User messages an athlete can send per local day.
@@ -28,7 +25,6 @@ export const FIRST_EVENT_TIMEOUT_MS = 15_000
 // A conversation is titled with the start of its first message.
 export const TITLE_MAX_CHARS = 60
 
-// Strength sets of one activity returned to the model by the getActivity tool.
 export const ACTIVITY_SETS_RETURNED = 200
 
 // Largest voice clip accepted. 60 seconds of browser audio is well under 1 MB.
@@ -43,7 +39,6 @@ export const AUDIO_MIME_TYPES = [
     'audio/wav',
 ] as const
 
-// Speech to text model of the coach voice input.
 export const TRANSCRIBE_MODEL_ID = 'gemini-3.5-transcribe'
 
 export const TRANSCRIBE_TIMEOUT_MS = 30_000

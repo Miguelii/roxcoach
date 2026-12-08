@@ -11,7 +11,6 @@ export const COACH_MODELS: ReadonlyArray<CoachModelEntry> = [
     { id: 'gemini-2.5-flash-lite', label: 'Gemini 2.5 Flash Lite' },
 ]
 
-// Friendly name of a listed model id, otherwise the raw id.
 export function coachModelLabel(id: string): string {
     return COACH_MODELS.find((model) => model.id === id)?.label ?? id
 }

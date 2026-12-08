@@ -11,7 +11,6 @@ import type { ProfileDTO, ProfileInput } from '@/_bff/modules/athlete/types'
 import { selectColumns } from '@/_bff/core/db/columns'
 import { DbTables } from '@/_bff/core/db/tables'
 
-// The service-role client (jobs, webhook) or the signed-in user's client.
 export type ProfilesClient =
     | ReturnType<typeof createDBAdminClient>
     | Awaited<ReturnType<typeof createDBServerClient>>

@@ -26,7 +26,6 @@ const isValidTimezone = (timezone: string): boolean => {
 const outOfRange = (value: number | null, min: number, max: number): boolean =>
     value !== null && (!Number.isInteger(value) || value < min || value > max)
 
-// Returns the first problem found, or { ok: true }.
 export const validateProfile = (input: ProfileInput): ValidationResult => {
     const nameLength = input.displayName.trim().length
     if (nameLength < 1 || nameLength > PROFILE_LIMITS.nameMaxLength)

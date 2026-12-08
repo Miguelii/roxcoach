@@ -29,7 +29,6 @@ type ConnectionOptions = {
     checkpointMatchesNothing?: boolean
 }
 
-// The value of a successful sync; a failure fails the test with its tag.
 export const succeeded = (exit: SyncExit) => {
     if (!Exit.isSuccess(exit)) throw new Error(`Sync failed: ${failureTag(exit)}`)
     return exit.value

@@ -30,7 +30,6 @@ const defaultDeps: StrengthProgressDeps = {
     now: () => new Date(),
 }
 
-// Runs as the signed-in user (publishable key). An empty history yields empty series.
 export const getStrengthProgress = Effect.fn('getStrengthProgress')(function* (
     user: User,
     range: ProgressRange,

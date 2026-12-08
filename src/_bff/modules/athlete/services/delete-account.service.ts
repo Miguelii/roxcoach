@@ -28,8 +28,6 @@ const defaultDeps = (): DeleteAccountDeps => ({
  * Deletes the signed-in user and everything they own. The storage files go first (storage objects
  * are not removed by a cascade), so a failure leaves the data in place and the user can retry. Then
  * the auth user is deleted and every table cascades from it. Finally the local session is cleared.
- * @param user - The signed-in user (from `protectedProcedure`).
- * @param deps - Client factories (defaults use the real clients).
  */
 export const deleteAccount = Effect.fn('deleteAccount')(function* (
     user: User,

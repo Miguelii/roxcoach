@@ -38,5 +38,4 @@ type LogRow = {
     user_id: string | null
 }
 
-// A log row with the display name of the athlete it belongs to, when it has a profile.
 export type LogEntry = LogRow & { display_name: string | null }

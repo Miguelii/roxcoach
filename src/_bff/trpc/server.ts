@@ -7,9 +7,6 @@ import type { Context } from '@/_bff/trpc/context'
 
 const t = initTRPC.context<Context>().create()
 
-/**
- * Unprotected procedure
- **/
 export const publicProcedure = t.procedure
 
 /**
@@ -40,9 +37,6 @@ const isAuthed = t.middleware(async ({ ctx, next }) => {
     return next({ ctx: { user } })
 })
 
-/**
- * Protected procedure: guarantees a non-null authenticated `ctx.user` with roxcoach access.
- **/
 export const protectedProcedure = t.procedure.use(isAuthed)
 
 /**

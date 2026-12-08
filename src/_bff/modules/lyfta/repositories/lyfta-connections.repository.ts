@@ -251,7 +251,6 @@ export const finishLyftaSync = Effect.fn('finishLyftaSync')(function* (
     if (error) return yield* syncStateWriteError(`${error.code}: ${error.message}`)
 })
 
-// Forgets the sync checkpoint, so the next sync imports the whole window again.
 export const resetLyftaCheckpoint = Effect.fn('resetLyftaCheckpoint')(function* (
     supabase: AdminClient,
     userId: string

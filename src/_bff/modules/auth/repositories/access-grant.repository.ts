@@ -11,9 +11,6 @@ type AdminClient = ReturnType<typeof createDBAdminClient>
  * Calls `roxcoach.grant_access`: sets the access flag and creates the athlete profile in one
  * transaction. This is the grant itself, so unlike other repositories it does not filter by
  * `user_id`; it takes the service-role client and the id of the user to grant.
- * @param supabase - The service-role client (the function is executable by the service role only).
- * @param userId - The user to grant access to.
- * @param displayName - The name shown in the app.
  */
 export const grantAccess = Effect.fn('grantAccess')(function* (
     supabase: AdminClient,

@@ -3,7 +3,6 @@ import type { RaceDTO } from '@/_bff/modules/races/types'
 
 const PRIORITY_ORDER = { A: 0, B: 1, C: 2 } as const
 
-// Priority A to C, then the earliest date, then name.
 const firstByPriority = (candidates: RaceDTO[]) =>
     candidates.toSorted(
         (a, b) =>
@@ -24,7 +23,6 @@ export function pickNextRace(races: RaceDTO[]): RaceDTO | null {
     )
 }
 
-// The upcoming triathlon, duathlon or Ironman the Ironman dashboard counts down to.
 export function pickNextMultisportRace(races: RaceDTO[]): RaceDTO | null {
     return firstByPriority(
         races.filter(

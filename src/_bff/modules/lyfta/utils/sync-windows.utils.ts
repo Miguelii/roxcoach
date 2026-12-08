@@ -10,7 +10,6 @@ const DAY_MS = 86_400_000
 
 const utcDate = (date: Date): string => date.toISOString().slice(0, 10)
 
-/** `YYYY-MM-DD` plus `days` calendar days (negative allowed), in UTC. */
 export const addUtcDays = (date: string, days: number): string =>
     utcDate(new Date(Date.parse(`${date}T00:00:00Z`) + days * DAY_MS))
 

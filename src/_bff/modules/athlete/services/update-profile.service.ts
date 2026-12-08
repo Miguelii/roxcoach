@@ -9,7 +9,6 @@ import { validateProfile } from '@/_bff/modules/athlete/helpers/profile-validati
 import { upsertProfile } from '@/_bff/modules/athlete/repositories/athlete-profiles.repository'
 import type { ProfileInput } from '@/_bff/modules/athlete/types'
 
-// Validates first and writes nothing on invalid input. Runs as the signed-in user (RLS applies).
 export const updateProfile = Effect.fn('updateProfile')(function* (
     user: User,
     input: ProfileInput

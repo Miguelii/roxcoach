@@ -21,7 +21,6 @@ export type ExerciseSummary = {
     volumeKg: number
     topSetKg: number | null
     topSetReps: number | null
-    // Best estimated one-rep max over the sets of 1 to 12 reps, rounded to 0.1 kg.
     e1rmKg: number | null
     avgRir: number | null
 }
@@ -41,11 +40,9 @@ const MAX_E1RM_REPS = 12
 export const exerciseKeyOf = (set: KeyInput) =>
     set.sourceExerciseId ?? set.exercise.trim().toLowerCase()
 
-// A set counts for load work only with at least one rep and a positive load.
 const isLoaded = (set: SetInput): set is { reps: number; loadKg: number } =>
     set.reps !== null && set.reps >= 1 && set.loadKg !== null && set.loadKg > 0
 
-// Epley estimate (one rep is the load itself) for a set of 1 to 12 reps, otherwise null.
 const estimateOneRepMax = (loadKg: number, reps: number) => {
     if (reps < 1 || reps > MAX_E1RM_REPS) return null
     return reps === 1 ? loadKg : loadKg * (1 + reps / 30)

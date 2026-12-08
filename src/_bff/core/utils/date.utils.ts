@@ -14,11 +14,9 @@ const getFormatter = (timezone: string) => {
     return created
 }
 
-/** The calendar date (`YYYY-MM-DD`) of `now` in the given IANA timezone. */
 export const todayIn = (timezone: string, now: Date = new Date()) =>
     getFormatter(timezone).format(now)
 
-/** The calendar date (`YYYY-MM-DD`) of an ISO instant in the given IANA timezone. */
 export const localDateIn = (isoInstant: string, timezone: string) =>
     getFormatter(timezone).format(new Date(isoInstant))
 
@@ -55,7 +53,6 @@ export const localDayBoundsUtc = (localDate: string, timezone: string) => {
     }
 }
 
-/** The timezone when it is a valid IANA name, else `UTC`, so a bad stored value cannot throw later. */
 export const validTimezoneOrUtc = (timezone: string): string => {
     try {
         // Throws a RangeError for an unknown timezone.

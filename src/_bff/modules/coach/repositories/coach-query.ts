@@ -44,12 +44,10 @@ const makeRunner =
             return parsed.data as z.infer<Schema>
         })
 
-// Reads fail with CoachQueryError.
 export const runCoachRead = makeRunner(
     (cause, error_hash) => new CoachQueryError({ cause, error_hash })
 )
 
-// Writes fail with CoachWriteError.
 export const runCoachWrite = makeRunner(
     (cause, error_hash) => new CoachWriteError({ cause, error_hash })
 )

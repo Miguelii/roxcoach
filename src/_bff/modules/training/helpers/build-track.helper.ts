@@ -38,7 +38,6 @@ const finiteOrNull = (value: number | null) =>
 const validHr = (hr: number | null): hr is number =>
     hr !== null && Number.isFinite(hr) && hr >= MIN_HR_BPM && hr <= MAX_HR_BPM
 
-// A GPS fix when both coordinates are finite and inside the valid ranges, else null.
 export function toPosition(lat: number | null, lon: number | null): LatLon | null {
     if (lat === null || lon === null || !Number.isFinite(lat) || !Number.isFinite(lon)) return null
     if (Math.abs(lat) > 90 || Math.abs(lon) > 180) return null

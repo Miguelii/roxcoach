@@ -13,7 +13,6 @@ import {
 import { selectActivitiesInRange } from '@/_bff/modules/training/repositories/activities.repository'
 import type { CalendarItem } from '@/_bff/modules/training/types'
 
-// Runs as the signed-in user (publishable key), so RLS applies on top of the explicit user filter.
 export const getCalendar = Effect.fn('getCalendar')(function* (user: User, range: DateRange) {
     yield* validateRange(range)
 

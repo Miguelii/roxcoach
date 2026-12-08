@@ -36,7 +36,6 @@ const BodySchema = z.object({ conversationId: z.uuid().nullable(), message: z.st
 
 const fail = (status: number, error: string) => Response.json({ error }, { status })
 
-// Reads the body, never more than MAX_BODY_BYTES. Null when it is larger.
 const readCapped = async (request: Request): Promise<string | null> => {
     const reader = request.body?.getReader()
     if (!reader) return ''

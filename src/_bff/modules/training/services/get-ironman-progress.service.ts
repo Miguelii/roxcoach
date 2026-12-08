@@ -39,8 +39,6 @@ const defaultDeps: IronmanProgressDeps = {
     now: () => new Date(),
 }
 
-// Runs as the signed-in user (publishable key). An empty history yields weeks of zeros, and no
-// upcoming multisport race a null next race.
 export const getIronmanProgress = Effect.fn('getIronmanProgress')(function* (
     user: User,
     range: ProgressRange,

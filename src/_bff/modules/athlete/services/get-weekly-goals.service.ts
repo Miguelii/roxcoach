@@ -11,8 +11,6 @@ import {
     type GoalsClient,
 } from '@/_bff/modules/athlete/repositories/weekly-goals.repository'
 
-// For callers that already hold a client (the background task uses the service-role one).
-// An athlete who never saved goals gets the defaults.
 export const getWeeklyGoalsWithClient = Effect.fn('getWeeklyGoalsWithClient')(function* (
     supabase: GoalsClient,
     userId: string
@@ -20,7 +18,6 @@ export const getWeeklyGoalsWithClient = Effect.fn('getWeeklyGoalsWithClient')(fu
     return (yield* selectWeeklyGoals(supabase, userId)) ?? DEFAULT_WEEKLY_GOALS
 })
 
-// Runs as the signed-in user (publishable key).
 export const getWeeklyGoals = Effect.fn('getWeeklyGoals')(function* (user: User) {
     const supabase = yield* Effect.tryPromise({
         try: () => createDBServerClient(),

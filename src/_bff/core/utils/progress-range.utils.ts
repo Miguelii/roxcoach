@@ -24,7 +24,6 @@ const nextBucketStart = (start: string, granularity: Granularity) => {
     return formatIsoDate(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1)))
 }
 
-/** Start date and bucket size of a progress range ending with the week that contains `today`. */
 export function rangeBounds(today: string, range: ProgressRange): RangeBounds {
     return {
         from: addDays(startOfWeek(today), -7 * (WEEKS_BY_RANGE[range] - 1)),
@@ -32,7 +31,6 @@ export function rangeBounds(today: string, range: ProgressRange): RangeBounds {
     }
 }
 
-/** Every bucket start from `from` through the bucket containing `today`, with no gaps. */
 export function bucketStarts(from: string, today: string, granularity: Granularity): string[] {
     const last = bucketStartOf(today, granularity)
     const starts: string[] = []

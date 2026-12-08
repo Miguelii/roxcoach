@@ -66,7 +66,6 @@ function describeWorkout(input: LyftaJsonValue, path: readonly PropertyKey[]): s
         : `workout ${id.data}`
 }
 
-// The name of the field a path ends in, or undefined for the whole body or an array element.
 export const fieldName = (path: readonly PropertyKey[]): string | undefined => {
     const last = z.string().safeParse(path.at(-1))
     return last.success ? last.data : undefined

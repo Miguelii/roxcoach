@@ -14,7 +14,6 @@ const WHOLE_NUMBER = 'a whole number >= 0, a string of digits, an empty string o
 const WEIGHT = 'a number >= 0, a numeric string such as "15.000", an empty string or null'
 const POSITIVE_ID = 'a positive whole number or a string of digits'
 
-// What each validated Lyfta field must hold, reported next to the received value when it fails.
 export const LYFTA_EXPECTED_VALUES = {
     status: 'true',
     total_pages: 'a whole number >= 0',

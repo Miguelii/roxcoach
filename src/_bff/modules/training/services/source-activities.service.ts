@@ -33,8 +33,6 @@ export const countSourceActivities = Effect.fn('countSourceActivities')(function
     return yield* countActivitiesBySource(supabase, user.id, source)
 })
 
-// Runs as the signed-in athlete, so the delete is bound to their own rows twice: by the
-// `user_id` filter and by RLS.
 export const clearSourceActivities = Effect.fn('clearSourceActivities')(function* (
     user: User,
     source: ClearableSource,

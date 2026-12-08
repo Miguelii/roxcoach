@@ -74,8 +74,6 @@ export const findZeppDuplicateTrackIds = Effect.fn('findZeppDuplicateTrackIds')(
     )
 })
 
-// Skips a run that starts within the duplicate window of an activity the athlete already has, for
-// example the same workout uploaded by hand from a Zepp file.
 export const importZeppActivity = Effect.fn('importZeppActivity')(function* (
     userId: string,
     summary: ZeppRunSummary,

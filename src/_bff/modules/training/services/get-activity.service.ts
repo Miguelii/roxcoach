@@ -28,8 +28,6 @@ type GetActivityDeps = {
 
 const defaultDeps: GetActivityDeps = { getProfile }
 
-// Runs as the signed-in user (publishable key). Returns null when the activity does not exist, is
-// soft-deleted or belongs to someone else.
 // Everything the page needs is read in one parallel round-trip: the activity row with its heart rate
 // series, histogram and track, its laps, its sets and the profile (for the zones). Every read is
 // filtered by `user_id`, so reading before the activity is confirmed leaks nothing; on a miss, or
@@ -68,7 +66,6 @@ export const getActivity = Effect.fn('getActivity')(function* (
     if (detail === null) return null
     const { activity } = detail
 
-    // A strength workout is compared with the athlete's earlier ones, exercise by exercise.
     let strengthComparisons: ExerciseComparisonDTO[] = []
     if (
         options.withComparisons !== false &&

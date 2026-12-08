@@ -43,7 +43,6 @@ const defaultDeps: RunProgressDeps = {
     now: () => new Date(),
 }
 
-// Runs as the signed-in user (publishable key). An empty history yields empty series.
 export const getRunProgress = Effect.fn('getRunProgress')(function* (
     user: User,
     range: ProgressRange,

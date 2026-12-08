@@ -61,15 +61,11 @@ export type StrengthSetDTO = {
     loadKg: number | null
     rir: number | null
     rpe: number | null
-    // Records Lyfta flagged on this set; empty for manual sets and sets without a record.
     lyftaRecords: StrengthSetRecord[]
 }
 
-// How one exercise of a strength workout compares with the athlete's earlier workouts.
 export type ExerciseComparisonDTO = {
-    // `exerciseKeyOf` of the exercise.
     key: string
-    // The most recent earlier workout with this exercise, or null the first time.
     previous: {
         localDate: string
         topSetKg: number | null
@@ -79,9 +75,7 @@ export type ExerciseComparisonDTO = {
     // The best of each measure over every earlier workout. A record needs a strictly higher value,
     // and a null (never measured before) can never be beaten, so a first time is no record.
     bestPriorTopSetKg: number | null
-    // Best estimated one-rep max.
     bestPriorE1rmKg: number | null
-    // Best volume of the exercise in a single workout.
     bestPriorVolumeKg: number | null
 }
 
@@ -133,12 +127,10 @@ export type ParsedActivity = {
     track: Track
 }
 
-// The service-role client (server-side admin work) or the signed-in user's client (queries).
 export type TrainingClient =
     | ReturnType<typeof createDBAdminClient>
     | Awaited<ReturnType<typeof createDBServerClient>>
 
-// Insert shape of a manually uploaded activity (source is always 'manual').
 export type NewActivityRow = {
     sport_type: string | null
     category: ActivityCategory
@@ -172,7 +164,6 @@ export type NewActivityFileRow = {
     error_code: string | null
 }
 
-// The part of the Supabase client the storage repository touches.
 export type StorageClient = {
     storage: {
         from(bucket: string): {
@@ -186,7 +177,6 @@ export type StorageClient = {
     }
 }
 
-// The part of the Supabase client the storage read touches.
 export type StorageReadClient = {
     storage: {
         from(bucket: string): {

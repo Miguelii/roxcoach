@@ -1,6 +1,5 @@
 import { z } from 'zod'
 
-// JSON-safe value printed to the console
 export type LogValue =
     | string
     | number
@@ -84,7 +83,6 @@ function serialize(cause: unknown, depth: number, seen: WeakSet<object>): LogVal
         }
     }
 
-    // Arrays and errors are handled above, so this is a plain or class-instance object
     return serializeEntries(Object.entries(cause), depth, seen)
 }
 

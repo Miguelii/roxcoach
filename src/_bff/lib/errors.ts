@@ -26,20 +26,17 @@ export class AccountDeletionError extends Data.TaggedError(
     'AccountDeletionError'
 )<ServiceErrorFields> {}
 export class ProfileQueryError extends Data.TaggedError('ProfileQueryError')<ServiceErrorFields> {}
-// `field` names the profile field that failed validation.
 export class ProfileValidationError extends Data.TaggedError('ProfileValidationError')<
     ServiceErrorFields & { field: string }
 > {}
 export class WeeklyGoalsQueryError extends Data.TaggedError(
     'WeeklyGoalsQueryError'
 )<ServiceErrorFields> {}
-// `field` names the goal or run type rule that failed validation.
 export class WeeklyGoalsValidationError extends Data.TaggedError('WeeklyGoalsValidationError')<
     ServiceErrorFields & { field: string }
 > {}
 
 export class RaceQueryError extends Data.TaggedError('RaceQueryError')<ServiceErrorFields> {}
-// `field` names the race field that failed validation.
 export class RaceValidationError extends Data.TaggedError('RaceValidationError')<
     ServiceErrorFields & { field: string }
 > {}

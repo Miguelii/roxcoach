@@ -32,7 +32,6 @@ type ExerciseAcc = {
     imageDate: string
     workouts: Set<string>
     totalSets: number
-    // The heaviest set per workout date.
     topSets: Map<string, { loadKg: number; reps: number }>
 }
 
@@ -102,7 +101,6 @@ export function buildStrengthProgress(input: Input): StrengthProgressDTO {
             acc.name = set.exercise
             acc.nameDate = date
         }
-        // The picture of the most recent workout that has one.
         if (set.exerciseImageUrl !== null && date >= acc.imageDate) {
             acc.imageUrl = set.exerciseImageUrl
             acc.imageDate = date

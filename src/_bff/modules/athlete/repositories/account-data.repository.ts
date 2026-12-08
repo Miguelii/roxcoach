@@ -19,8 +19,6 @@ const MAX_PAGES = 100
  * a page, removes it and lists again until the folder is empty, so it works for any number of
  * files. This runs before the user is deleted: a failure stops the deletion and the user can try
  * again.
- * @param supabase - The service-role client.
- * @param userId - The user whose files are removed.
  */
 export const removeAllActivityFiles = Effect.fn('removeAllActivityFiles')(function* (
     supabase: AdminClient,
@@ -67,8 +65,6 @@ export const removeAllActivityFiles = Effect.fn('removeAllActivityFiles')(functi
  * this removes all the user's rows (activities and their laps, sets and file rows, races,
  * goals, coach conversations and messages, the Lyfta connection, coach usage and the
  * profile) in one step, and any table added later is covered by its own foreign key.
- * @param supabase - The service-role client (the Auth admin API needs the service-role key).
- * @param userId - The signed-in user's id.
  */
 export const deleteAuthUser = Effect.fn('deleteAuthUser')(function* (
     supabase: AdminClient,

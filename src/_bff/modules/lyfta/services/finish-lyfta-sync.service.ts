@@ -21,7 +21,6 @@ const DEFAULT_DEPENDENCIES: FinishLyftaSyncDependencies = {
     now: () => new Date(),
 }
 
-// Records the outcome of the background run that holds the lease started at `payload.startedAt`.
 export const finishLyftaSyncRun = Effect.fn('finishLyftaSyncRun')(function* (
     payload: SyncTaskPayload,
     outcome: SyncOutcome<LyftaSyncResult>,

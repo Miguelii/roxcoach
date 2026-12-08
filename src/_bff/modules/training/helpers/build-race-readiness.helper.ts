@@ -62,7 +62,6 @@ const hasBackToBack = (dates: string[]) => {
     return sorted.some((date, index) => index > 0 && addDays(sorted[index - 1]!, 1) >= date)
 }
 
-// During the taper both verdicts turn neutral, whatever the numbers say.
 const withTaper = (state: ReadinessState, taper: boolean): ReadinessState =>
     taper && (state === 'on_track' || state === 'attention') ? 'taper' : state
 

@@ -17,25 +17,12 @@ export const createDBAdminClient = () =>
         db: { schema: DB_SCHEMA },
     })
 
-/**
- * Service-role client on the `public` schema, for the one table Roxcoach shares with the other app
- * (`public.logs`). Only the logger and the logs repository use it.
- */
 export const createDBPublicAdminClient = () =>
     createClient(ServerEnv.NEXT_SUPABASE_URL, ServerEnv.NEXT_SUPABASE_SERVICE_ROLE_KEY, {
         db: { schema: 'public' },
     })
 
-/**
- * Creates a DB server client with cookie-based session management.
- *
- * Always create a new client per request (required for Fluid compute).
- * @param useSecretKey - Use the service-role key instead of the publishable key.
- * @param hooks - Optional callbacks that run after the default cookie handlers.
- * @param hooks.onGetAll - Runs after reading all cookies from the cookie store.
- * @param hooks.onSetAll - Runs after writing cookies to the cookie store, receives the cookies that were set
- *   and the no-cache headers the response must carry alongside them.
- */
+// A new client per request: Fluid compute requires it.
 export async function createDBServerClient(
     useSecretKey?: boolean,
     hooks?: {

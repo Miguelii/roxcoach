@@ -97,7 +97,6 @@ export const selectStrengthSets = Effect.fn('selectStrengthSets')(function* (
     }))
 })
 
-// Deletes the sets of several activities of the user in one statement.
 export const deleteStrengthSets = Effect.fn('deleteStrengthSets')(function* (
     supabase: TrainingClient,
     userId: string,

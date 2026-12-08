@@ -1,5 +1,3 @@
-// Shared fixtures of the chat handler tests: an in-memory store behind the service ports and a
-// fake model.
 import type { User } from '@supabase/supabase-js'
 import { Effect } from 'effect'
 import { vi } from 'vitest'
@@ -57,7 +55,6 @@ export const script = (...events: CoachStreamEvent[]): Script =>
         yield* events
     }
 
-// A fake model that records every request it receives.
 const makeModel = (run: Script) => {
     const requests: CoachModelRequest[] = []
     const model: CoachModel = {

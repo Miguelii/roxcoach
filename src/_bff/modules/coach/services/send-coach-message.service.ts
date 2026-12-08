@@ -81,7 +81,6 @@ export type CoachPorts = {
     saveMessage: (user: User, input: MessageInput) => Ported<MessageDTO>
     latestMessages: (user: User, conversationId: string, limit: number) => Ported<MessageDTO[]>
     touch: (user: User, conversationId: string) => Ported<boolean>
-    // Atomically takes one slot of the athlete's local `day` (YYYY-MM-DD). False: the cap is reached.
     takeMessageSlot: (user: User, day: string, cap: number) => Ported<boolean>
     getContext: (
         user: User,

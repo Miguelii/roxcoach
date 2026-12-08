@@ -73,7 +73,6 @@ const activitySchema = z.object({
         .nullable(),
 })
 
-// Parses the first argument the chain's insert received.
 const insertedActivity = (chain: Chain | undefined) => {
     const calls: unknown[][] = chain?.insert.mock.calls ?? []
     return activitySchema.parse(calls[0]?.[0])

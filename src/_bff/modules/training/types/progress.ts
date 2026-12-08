@@ -74,7 +74,6 @@ type ExercisePointDTO = { date: string; topSetKg: number; topSetReps: number }
 export type TopExerciseDTO = {
     key: string
     name: string
-    // The exercise picture from the workout source, when it has one.
     imageUrl: string | null
     workouts: number
     points: ExercisePointDTO[]
@@ -82,7 +81,6 @@ export type TopExerciseDTO = {
 
 export type StrengthBucketDTO = {
     start: string
-    // Sum of reps times load over every set of the bucket.
     volumeKg: number
     workouts: number
     sets: number
@@ -107,7 +105,6 @@ export type HrSample = {
     position?: LatLon | null
 }
 
-// [bpm, timeS, distanceM]
 export type HrBin = [bpm: number, timeS: number, distanceM: number]
 
 export type HrHistogram = { v: 1; bins: HrBin[] }

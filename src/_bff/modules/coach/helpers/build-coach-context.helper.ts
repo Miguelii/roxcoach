@@ -227,7 +227,6 @@ const weeksSection = (input: CoachContextInput, shown: number): Section => {
     return { title: 'Last 4 weeks', lines: [...lines, ...omittedNote(WEEKS_SHOWN - shown)] }
 }
 
-// A run reads as a pace, a ride as a speed; the other categories show no speed.
 const SPEED_FORMATS = new Map([
     ['run', formatPace],
     ['ride', formatSpeed],

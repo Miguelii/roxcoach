@@ -57,7 +57,6 @@ const degrees = (v: Maybe<number>): number | null => {
 
 const INDOOR_CYCLING = new Set(['indoor_cycling', 'spin'])
 
-// Pure mapping from FIT sport and sub_sport to the app category.
 export function categoryFromSport(
     sport: string | null,
     subSport?: string | null

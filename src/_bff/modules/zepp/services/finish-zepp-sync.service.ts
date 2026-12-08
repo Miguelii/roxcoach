@@ -21,7 +21,6 @@ const DEFAULT_DEPENDENCIES: FinishZeppSyncDependencies = {
     now: () => new Date(),
 }
 
-// Records the outcome of the background run that holds the lease started at `payload.startedAt`.
 export const finishZeppSyncRun = Effect.fn('finishZeppSyncRun')(function* (
     payload: SyncTaskPayload,
     outcome: SyncOutcome<ZeppSyncResult>,

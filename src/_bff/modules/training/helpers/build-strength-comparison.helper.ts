@@ -16,7 +16,6 @@ type HistorySet = Row & { activityId: string }
 
 type Input = {
     current: CurrentSet[]
-    // Earlier workouts, most recent first.
     history: HistoryWorkout[]
     sets: HistorySet[]
 }

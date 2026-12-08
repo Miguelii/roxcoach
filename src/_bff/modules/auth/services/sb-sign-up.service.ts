@@ -57,8 +57,6 @@ const deleteOrphan = Effect.fn('deleteOrphanUser')(function* (admin: AdminClient
 /**
  * Creates a confirmed user while sign-up is open (`NEXT_SIGNUP_ACCESS_CODE` set), grants Roxcoach
  * access with `roxcoach.grant_access` and signs the user in. The access code check is disabled.
- * @param input - Name, email and password the user typed.
- * @param deps - The configured code (the open switch) and client factories (defaults read the env and the real clients).
  */
 export const sbSignUp = Effect.fn('sbSignUp')(function* (
     input: SignUpInput,
