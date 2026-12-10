@@ -1,14 +1,20 @@
 // @vitest-environment node
+import { Context, Effect, Exit, Layer, Scope } from 'effect'
 import { Redis } from 'ioredis'
 import { afterAll, describe, expect, it } from 'vitest'
+import { RedisConnection } from '@sync-engine/redis/redis'
 import {
     createSyncQueues,
     SYNC_JOB_OPTIONS,
     SYNC_QUEUE_NAMES,
+    SyncQueues,
+    SyncQueuesLive,
 } from '@sync-engine/queues/sync-queues'
 
+const createLazyConnection = () => new Redis({ lazyConnect: true, maxRetriesPerRequest: null })
+
 describe('createSyncQueues', () => {
-    const connection = new Redis({ lazyConnect: true, maxRetriesPerRequest: null })
+    const connection = createLazyConnection()
     const queues = createSyncQueues(connection)
 
     afterAll(async () => {
@@ -30,5 +36,39 @@ describe('createSyncQueues', () => {
             removeOnComplete: { count: 1000 },
             removeOnFail: { age: 7 * 24 * 60 * 60 },
         })
+    })
+})
+
+describe('SyncQueuesLive', () => {
+    const connection = createLazyConnection()
+    const layer = SyncQueuesLive.pipe(Layer.provide(Layer.succeed(RedisConnection, connection)))
+
+    afterAll(() => {
+        connection.disconnect()
+    })
+
+    const buildSyncQueues = Effect.gen(function* () {
+        const scope = yield* Scope.make()
+        const context = yield* Layer.buildWithScope(layer, scope)
+        return { scope, syncQueues: Context.get(context, SyncQueues) }
+    })
+
+    it('builds one queue per provider with the sync job options and closes them with the scope', async () => {
+        const { scope, syncQueues } = await Effect.runPromise(buildSyncQueues)
+
+        expect(syncQueues.boardQueues.map((queue) => queue.name)).toEqual([
+            'sync-lyfta',
+            'sync-zepp',
+        ])
+        for (const queue of syncQueues.boardQueues) {
+            expect(queue.defaultJobOptions).toMatchObject(SYNC_JOB_OPTIONS)
+            expect(queue.closing).toBeUndefined()
+        }
+
+        await Effect.runPromise(Scope.close(scope, Exit.void))
+
+        for (const queue of syncQueues.boardQueues) {
+            expect(queue.closing).toBeInstanceOf(Promise)
+        }
     })
 })

@@ -31,6 +31,8 @@ export default defineConfig({
             NEXT_SUPABASE_URL: 'http://localhost:54321',
             NEXT_SUPABASE_PUBLISHABLE_KEY: 'test-publishable-key',
             NEXT_SUPABASE_SERVICE_ROLE_KEY: 'test-service-role-key',
+            REDIS_URL: 'redis://localhost:6379',
+            SYNC_API_TOKEN: 'test-sync-api-token-0123456789abcdef',
         },
     },
 
