@@ -16,6 +16,7 @@
             ]
         },
         "packages/bff": {
+            "includeSubpathExports": true,
             "entry": ["src/modules/*/tasks/*.task.ts"]
         }
     }
