@@ -17,7 +17,7 @@ permissions:
     contents: read
 
 # Placeholders only: the checks never reach Supabase or Gemini. They satisfy the env validation
-# in src/env (build) and the test setup.
+# in packages/bff/src/env and apps/web/src/env (build) and the test setup.
 env:
     FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
     NEXT_TELEMETRY_DISABLED: 1
@@ -53,9 +53,12 @@ jobs:
             # only what changed. A new key per commit, restored from the latest one.
             - uses: actions/cache@v6
               with:
-                  path: tsconfig.tsbuildinfo
-                  key: tsc-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'tsconfig.json') }}-${{ github.sha }}
-                  restore-keys: tsc-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'tsconfig.json') }}-
+                  path: |
+                      tsconfig.tsbuildinfo
+                      apps/*/tsconfig.tsbuildinfo
+                      packages/*/tsconfig.tsbuildinfo
+                  key: tsc-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'tsconfig*.json', 'apps/*/tsconfig.json', 'packages/*/tsconfig.json') }}-${{ github.sha }}
+                  restore-keys: tsc-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'tsconfig*.json', 'apps/*/tsconfig.json', 'packages/*/tsconfig.json') }}-
             - run: node --run typecheck
 
     unit:
@@ -78,8 +81,8 @@ jobs:
             - uses: ./.github/actions/setup
             - uses: actions/cache@v6
               with:
-                  path: .next/cache
-                  key: nextjs-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('next.config.ts', 'src/**/*.[jt]s', 'src/**/*.[jt]sx', 'src/**/*.css') }}
+                  path: apps/web/.next/cache
+                  key: nextjs-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('apps/web/next.config.ts', 'apps/web/src/**/*.[jt]s', 'apps/web/src/**/*.[jt]sx', 'apps/web/src/**/*.css', 'packages/bff/src/**/*.ts') }}
                   restore-keys: |
                       nextjs-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
                       nextjs-${{ runner.os }}-

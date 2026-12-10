@@ -222,7 +222,7 @@ logs, error payloads or the client. Errors never carry the upstream message.
 ## Errors
 
 Codes `zepp001` to `zepp020` in `error-codes.ts`. The tRPC message is the error code and the client
-maps it to copy (`src/modules/zepp/zepp-ui.utils.ts`).
+maps it to copy (`apps/web/src/modules/zepp/zepp-ui.utils.ts`).
 
 ## Open questions
 

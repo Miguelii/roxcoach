@@ -4,8 +4,9 @@
 // Prints one line per model, `<id>: OK` or `<id>: <status>` (number, no-key or network): never the
 // key, the response body or the prompt.
 
+import { fileURLToPath } from 'node:url'
 import { loadEnvConfig } from '@next/env'
-import { COACH_MODELS } from '@/_bff/core/constants/coach-models.constants'
+import { COACH_MODELS } from '@roxcoach/bff/core/constants/coach-models.constants'
 
 type SmokeOptions = {
     apiKey: string | undefined
@@ -85,7 +86,7 @@ async function main() {
         process.exitCode = 1
         return
     }
-    loadEnvConfig(process.cwd())
+    loadEnvConfig(fileURLToPath(new URL('../apps/web/', import.meta.url)))
     const allOk = await runModelChecks({
         apiKey: process.env.NEXT_GEMINI_API_KEY,
         modelId: parsed.modelId,

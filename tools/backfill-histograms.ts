@@ -7,6 +7,7 @@
 // .env). Output is the counts and one line per failure with the activity id and error code only:
 // never a path, a file name, file content or a key.
 
+import { fileURLToPath } from 'node:url'
 import { loadEnvConfig } from '@next/env'
 
 type UserIdArg = { ok: true; userId: string } | { ok: false }
@@ -39,11 +40,11 @@ async function main() {
         process.exitCode = 1
         return
     }
-    loadEnvConfig(process.cwd())
+    loadEnvConfig(fileURLToPath(new URL('../apps/web/', import.meta.url)))
     const { Effect } = await import('effect')
-    const { createDBAdminClient } = await import('@/_bff/core/db/admin')
+    const { createDBAdminClient } = await import('@roxcoach/bff/core/db/admin')
     const { backfillHistograms } =
-        await import('@/_bff/modules/training/services/backfill-histograms.service')
+        await import('@roxcoach/bff/modules/training/services/backfill-histograms.service')
 
     const summary = await Effect.runPromise(
         backfillHistograms(createDBAdminClient(), parsed.userId)

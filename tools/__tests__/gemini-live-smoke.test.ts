@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { liveTokenRequestBody } from '@/_bff/core/constants/transcribe-live.constants'
+import { liveTokenRequestBody } from '@roxcoach/bff/core/constants/transcribe-live.constants'
 import { createLiveToken, pcmChunksFromWav, redact } from '../gemini-live-smoke'
 
 type Call = { url: string; init: RequestInit | undefined }

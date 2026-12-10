@@ -91,7 +91,7 @@ request runs both buttons are disabled; a failure keeps the dialog open and show
 - **Sync feedback:** the sync runs in the background (see
   [2026-11-23-background-sync-design.md](../initiatives/2026-11-23-background-sync/tech-spec.md)). `useLyftaSync`
   starts it, then invalidates `lyfta.getConnectionStatus`. Every `getConnectionStatus` query polls
-  every 5 seconds (`SYNC_POLL_INTERVAL_MS`, `pollWhileSyncing` in `src/lib/sync-state.ts`) only while
+  every 5 seconds (`SYNC_POLL_INTERVAL_MS`, `pollWhileSyncing` in `apps/web/src/lib/sync-state.ts`) only while
   `sync.status` is `running`. The button shows a spinner and stays disabled while the stored state is
   `running` (not stale), so a reload keeps the spinner. `useSyncCompletion` remembers the
   `startedAt` the tab saw `running`; when the same run turns `succeeded` or `failed`, the hook
@@ -324,7 +324,7 @@ route, webhook, or automatic sync on page load.
 
 ## Backend layout
 
-Add `src/_bff/modules/lyfta/` with a router, protected controllers, Effect v4 services, a
+Add `packages/bff/src/modules/lyfta/` with a router, protected controllers, Effect v4 services, a
 `lyfta_connections` repository, Lyfta API client/parser helpers and focused tests. The module owns
 connection management, encryption and API calls. Importing activities and sets must go through
 the `training` service, not directly into training repositories from the Lyfta module. Keep
@@ -336,8 +336,8 @@ connecting/replacing a key, starting a sync and disconnecting. Connection status
 result and error code, with a stale `running` row reported as `failed` with `lyfta021`).
 `syncWorkouts` returns `{ startedAt }`.
 
-Add optional server environment variable `NEXT_LYFTA_ENCRYPTION_KEY` to `src/env/server.ts`,
-`.env.example`, and the environment table in [architecture.md](architecture.md). Never read
+Add optional server environment variable `NEXT_LYFTA_ENCRYPTION_KEY` to `packages/bff/src/env/server.ts`,
+`apps/web/.env.example`, and the environment table in [architecture.md](architecture.md). Never read
 `process.env` outside the env modules.
 
 ## Tests

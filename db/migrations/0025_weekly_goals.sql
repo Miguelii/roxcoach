@@ -9,7 +9,7 @@ alter table roxcoach.activities
         check (category = 'run' or (run_type is null and run_type_manual = false));
 
 -- The default run classification. Its twin in TypeScript is
--- src/_bff/modules/training/helpers/classify-run.helper.ts: keep both rules identical.
+-- packages/bff/src/modules/training/helpers/classify-run.helper.ts: keep both rules identical.
 -- Time is the moving time, falling back to the elapsed time. Runs under 3000 m get no type.
 create function roxcoach.classify_run_default(
     distance_m numeric,

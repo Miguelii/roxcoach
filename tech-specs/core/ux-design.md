@@ -10,7 +10,7 @@ summary and wins where they differ.
 
 ## Tokens in use
 
-All tokens live in `src/styles/theme.css` (values) and `src/styles/tone.css` (contextual tones).
+All tokens live in `apps/web/src/styles/theme.css` (values) and `apps/web/src/styles/tone.css` (contextual tones).
 Never hardcode colors: use semantic tokens (`bg-primary`, `text-muted-foreground`, `bg-sunken`) and
 `cn()` for class merging.
 
@@ -68,7 +68,7 @@ is white like the page.
 
 ## Buttons
 
-`Button` (`src/components/ui/button.tsx`): every size is a full pill, 48px tall on mobile and 40px
+`Button` (`apps/web/src/components/ui/button.tsx`): every size is a full pill, 48px tall on mobile and 40px
 from `md:` up for the default size. `default` is ink, `signal` is `signal-strong` with white text
 (one primary action per screen), `white` and `outline` are card colour with a soft shadow and a
 hairline ring, `secondary` is sunken, `destructive` is `red-soft` with `red-deep` text. Pressing
@@ -114,13 +114,13 @@ respected, screen-reader labels on every icon-only control and on every calendar
 - App shell loading: the authenticated layout never awaits the request. It starts `loadShellSession` (after `connection()`: the claims for the admin flag, and the `coach_enabled` and `dashboard_mode` cookies) and passes the promise down, so `AppShell` and each page's own static parts and loading states are in the prerendered static shell: a cold load paints the sidebar with its active item and the page frame at once, never an empty main area. Only the parts that show the session wait for it, each behind its own `Suspense`: the Logs link (nothing meanwhile), the coach toggle (a switch-sized skeleton; `useCoachEnabled` reads the promise unless the athlete changed it), the coach chat island, and the sidebar mode switch and phone mode drawer (the plain `DashboardModeToggle` meanwhile). A page that reads the URL above its own boundaries (`usePathname` suspends on a dynamic param such as `/activities/[id]`, and `useSearchParams` in a prerender) falls back to `AppShellSkeleton` (logo and primary links, no active item, admin link or coach toggle), the outer boundary of the layout.
   plus a Log out button at its bottom (a direct button, not a dropdown). On a phone the top bar
   shows the logo and, on its right, an outlined dashboard icon button ("Change dashboard") that opens
-  `DashboardModeDrawer` (`src/modules/dashboard/dashboard-mode-drawer.tsx`, a bottom `DrawerFormLayout`
+  `DashboardModeDrawer` (`apps/web/src/modules/dashboard/dashboard-mode-drawer.tsx`, a bottom `DrawerFormLayout`
   without a footer) with the dashboard mode switch; picking a mode saves it and closes the drawer. On mobile use a compact top bar and a floating bottom
-  navigation pill (`MobileNav` in `src/components/mobile-nav.tsx`, the `GlassTabBar` of `@glass-sdk/liquid-glass`
+  navigation pill (`MobileNav` in `apps/web/src/components/mobile-nav.tsx`, the `GlassTabBar` of `@glass-sdk/liquid-glass`
   inside the `GlassScene` that `AppShell` renders as its root: light glass that refracts the page, a solid card under
   `prefers-reduced-transparency`; the selection lifts into a lens that can be dragged across the tabs) with five slots (thin 1.5 stroke icons and regular weight labels, like Instagram on iOS): Dashboard, Calendar, the coach button (centered,
   filled, opens the coach panel), Integrations and More. More is an action, not a route: it opens
-  `MoreNavDrawer` (`src/components/more-nav-drawer.tsx`, a bottom `DrawerFormLayout` without a footer) with
+  `MoreNavDrawer` (`apps/web/src/components/more-nav-drawer.tsx`, a bottom `DrawerFormLayout` without a footer) with
   links to Events, Goals and Settings and a Log out button; choosing a link closes it. More is selected
   while its drawer is open or the route is one of those destinations (`/races/...` included), Coach while its panel
   is open, and a page without a tab (an activity) keeps the last one selected. Releasing the lens on Coach or More
@@ -131,7 +131,7 @@ respected, screen-reader labels on every icon-only control and on every calendar
   `main-container-lg`, so they all share one width.
 - Light only: there is no dark theme.
 - Mobile first: the athlete will mostly check this on a phone.
-- Installable app (PWA), following the Next.js PWA guide: `src/app/manifest.ts` (name Roxcoach,
+- Installable app (PWA), following the Next.js PWA guide: `apps/web/src/app/manifest.ts` (name Roxcoach,
   `start_url` `/dashboard`, `standalone`, white (`#FFFFFF`) for background and theme, 192 and 512 icons
   plus a maskable one), the icons in `public/` (`android-chrome-192x192.png`,
   `android-chrome-512x512.png`, `apple-touch-icon.png`; the proxy matcher already lets these names
@@ -158,12 +158,12 @@ respected, screen-reader labels on every icon-only control and on every calendar
   app waits on the network before its first paint. Android covers that wait with the splash it
   builds from the manifest (white background and the icon). iOS ignores the manifest splash and
   shows white unless the page declares `apple-touch-startup-image` links, so the root metadata
-  (`appleWebApp.startupImage`, `APPLE_STARTUP_IMAGES` in `src/lib/apple-splash.ts`; `appleWebApp.capable`
+  (`appleWebApp.startupImage`, `APPLE_STARTUP_IMAGES` in `apps/web/src/lib/apple-splash.ts`; `appleWebApp.capable`
   only writes `mobile-web-app-capable`, so `other` adds `apple-mobile-web-app-capable`, the name
   Safari reads before it shows a startup image) lists one per
   iPhone screen since the SE (portrait, an exact `device-width`, `device-height` and
   `-webkit-device-pixel-ratio` media query each: iOS skips an image that does not match the phone
-  exactly). The images are generated at build by `src/app/apple-splash/[size]/route.tsx`
+  exactly). The images are generated at build by `apps/web/src/app/apple-splash/[size]/route.tsx`
   (`ImageResponse`, one per screen through `generateStaticParams`, 404 for any other size): the app
   icon, 28% of the screen width with the rounded corners of the iOS icon mask, centred on the white
   manifest background, so the launch flows into the white first paint. iOS fetches them when the
@@ -181,7 +181,7 @@ respected, screen-reader labels on every icon-only control and on every calendar
 The app is open source and its only public, indexable page is `/login`; every other page needs a
 session (the proxy sends crawlers to `/login`) and `/signup` stays `noindex` (access code only).
 
-- **Defaults** live in `SITE_METADATA` (`src/lib/seo.ts`), exported as the root layout's
+- **Defaults** live in `SITE_METADATA` (`apps/web/src/lib/seo.ts`), exported as the root layout's
   `metadata`: title template `%s | Roxcoach`, a description under 160 characters, keywords,
   `robots: index, follow`, and `metadataBase` from `NEXT_PUBLIC_WEBSITE_URL`, so relative URLs
   resolve to the deployed origin.
@@ -190,9 +190,9 @@ session (the proxy sends crawlers to `/login`) and `/signup` stays `noindex` (ac
   `public/assets/brag.mp4`. Replacing the poster means replacing that file, same name and size.
 - **`/login`** sets `alternates.canonical: '/login'`, since protected pages redirect there with a
   `?returnTo=` that would otherwise create duplicate URLs.
-- **`robots.txt`** (`src/app/robots.ts`) allows everything except `/api/` and links the sitemap.
-  **`sitemap.xml`** (`src/app/sitemap.ts`) lists only `/login`. Both are outside the proxy matcher.
-- Tests: `src/app/__tests__/seo.test.ts`.
+- **`robots.txt`** (`apps/web/src/app/robots.ts`) allows everything except `/api/` and links the sitemap.
+  **`sitemap.xml`** (`apps/web/src/app/sitemap.ts`) lists only `/login`. Both are outside the proxy matcher.
+- Tests: `apps/web/src/app/__tests__/seo.test.ts`.
 
 ## Screens
 
@@ -212,14 +212,14 @@ session (the proxy sends crawlers to `/login`) and `/signup` stays `noindex` (ac
 
 ### Auth layout (login and sign-up)
 
-`src/app/(auth)/layout.tsx` splits both pages side by side from `lg` (1024 px): on the left (3/5 of
+`apps/web/src/app/(auth)/layout.tsx` splits both pages side by side from `lg` (1024 px): on the left (3/5 of
 the width) the brand video `public/assets/brag.mp4` on the `--sidebar` ground, sticky at full viewport
 height and shown whole (`object-contain`; its own background, `#F5F5F3`, is close enough to blend); on the
 right a white panel with a hairline border and the form centered. Below `lg` the video panel is
 hidden and the form is the bordered card centered on the white page; from `lg` the card drops its border and
 padding, since the white panel already frames it.
 
-The video (`AuthVideo`, `src/modules/auth/auth-video.tsx`) is muted, looping, inline, decorative
+The video (`AuthVideo`, `apps/web/src/modules/auth/auth-video.tsx`) is muted, looping, inline, decorative
 (`aria-hidden`) and has `preload="none"` with `brag.jpg` as the poster. It only plays while its panel
 is visible (the `lg` media query) and the user has not asked to reduce motion, so a phone never
 downloads it; a refused play leaves the poster. A ghost icon button in the bottom left corner
@@ -232,7 +232,7 @@ errors, a single generic failure message, a loading state on submit. No link to 
 a link to `/signup` shows only while sign-up is open. Uses the shadcn form pattern (`Form`, `FormField`, `FormControl`, `FormMessage`).
 
 Every secret field (login and sign-up password, Zepp password, Lyfta API key) is a `PasswordInput`
-(`src/components/ui/password-input.tsx`): an eye button at the right end of the field shows and
+(`apps/web/src/components/ui/password-input.tsx`): an eye button at the right end of the field shows and
 hides what was typed. It is a `type="button"` with `aria-pressed` and a "Show password" / "Hide
 password" label (`secretName` changes the noun, "Show API key" for Lyfta), disabled with the input.
 Its test id is the input's plus `-toggle`.
@@ -285,7 +285,7 @@ row per connected integration (name, last sync, a sync icon) and the athlete pic
 integration the athlete has not connected is not listed; with none connected the list says so and
 links to Settings. The list is a popover under the button on a wide screen and a drawer from the bottom on
 a phone (the shared `PopoverDrawer`). Each integration reports through toasts and exposes a
-`use-sync-<name>` hook that returns a `SyncSource` (`src/types/sync-source.ts`); a new integration is
+`use-sync-<name>` hook that returns a `SyncSource` (`apps/web/src/types/sync-source.ts`); a new integration is
 one more hook in the list. A sync runs in the background (see
 [2026-11-23-background-sync-design.md](../initiatives/2026-11-23-background-sync/tech-spec.md)): pressing a row shows
 the info toast "Syncing your activities. They will be available shortly."; while the stored sync
@@ -378,7 +378,7 @@ merged and ordered by date. Every switch on `type` is exhaustive (`Match.exhaust
   rest timers. Legacy sets without exercise order fall back to exercise name; missing images or
   values remain honest. An activity without sets gets an empty state.
 - Strength detail, all derived from stored sets (helpers in
-  `src/_bff/core/helpers/strength-detail.helper.ts`, used by the server and the UI):
+  `packages/bff/src/core/helpers/strength-detail.helper.ts`, used by the server and the UI):
     - The workout summary is a set of separate tiles, like the run metrics (white card,
       soft shadow, label and a large value): the headline numbers (duration, total volume, body weight, calories when stored,
       heart rate and effort when present), then what was done (exercises, sets, total reps, heaviest
@@ -435,7 +435,7 @@ merged and ordered by date. Every switch on `type` is exhaustive (`Match.exhaust
       in the browser's router cache for 5 minutes, which is what lets a link prefetch the whole
       page. `generateMetadata` reads the same function. The content sits behind one `Suspense`
       whose fallback is the page skeleton.
-    - Every link to the page is an `ActivityLink` (`src/components/activity-link.tsx`) with
+    - Every link to the page is an `ActivityLink` (`apps/web/src/components/activity-link.tsx`) with
       `prefetchOn`: `viewport` prefetches the full page as soon as the link shows (week agenda,
       day panel, dashboard recent runs: at most about 14 links), `intent` keeps only the route's
       shared App Shell until the link is pointed at, focused or touched (month grid, 25 to 40
@@ -542,7 +542,7 @@ states are specified in [lyfta.md](lyfta.md) and [zepp.md](zepp.md).
   the saved zone is kept when it is not listed), max and resting heart rate, Hyrox division, weekly
   hours cap and notes for the coach. Number fields are entered as text and converted; an empty
   optional field is saved as null. Ranges come from `PROFILE_LIMITS`
-  (`src/_bff/core/constants/athlete.constants.ts`), shared with the server. Below the form,
+  (`packages/bff/src/core/constants/athlete.constants.ts`), shared with the server. Below the form,
   `DeleteProfileSection` has a **Delete profile** button that opens a `ConfirmDialog` ("Keep my
   profile" or "Delete everything"). Confirming deletes the account and all the athlete's data (see
   [athlete-races.md](athlete-races.md), "Delete profile"), clears the query cache and goes to
@@ -558,7 +558,7 @@ states are specified in [lyfta.md](lyfta.md) and [zepp.md](zepp.md).
 
 ### Logs
 
-The `/logs` page (`LogsExplorer` in `src/modules/logs`) reads the Roxcoach rows of the shared log
+The `/logs` page (`LogsExplorer` in `apps/web/src/modules/logs`) reads the Roxcoach rows of the shared log
 table (see [logs.md](logs.md)). A toolbar has the range pills (`30m`, `1h`, `24h`, `7d`, `30d`, default `30d`) and a
 debounced search; both live in the URL. Under it a stacked histogram (30 buckets, one series per
 level) in a white card, then pill filters for level (always the four levels, with counts) and for
@@ -586,7 +586,7 @@ and a success closes it with a toast. The backend behaviour is in [lyfta.md](lyf
 
 Reuse shadcn components on base-ui only: Button, Card, Dialog, Sheet, Form, Input, Select, Tabs,
 Tooltip, Skeleton, Badge, Sonner for toasts. Selects take their label from the
-`SelectValue` children. New project-specific components live in `src/modules/<feature>/`:
+`SelectValue` children. New project-specific components live in `apps/web/src/modules/<feature>/`:
 
 Dialogs are centered on desktop and open as bottom sheets on mobile, using the shared `Dialog`
 component. Dialogs inherit this behavior without page-specific positioning.
@@ -617,13 +617,13 @@ Loading (skeletons shaped like the final content), empty (explains why and offer
 action, for example "No events yet. Add one so your coach knows your goal."), error (an error toast saying what
 failed, never inline text, a `role="alert"` block or a retry button; a part whose data failed renders
 nothing or keeps its last data; query load errors are toasted once by the `QueryCache` `onError` in
-`src/providers/query-client.ts` with the query's `meta.errorMessage`, or "Could not load your data.",
+`apps/web/src/providers/query-client.ts` with the query's `meta.errorMessage`, or "Could not load your data.",
 and the query hash as toast id; only form field validation stays inline) and offline or stale (a muted "Updated 2 hours ago" line where sync matters).
 
 ## Copy rules
 
 English, direct, no hype. Numbers use the shared formatters in
-`src/_bff/core/utils/formatters.utils.ts`: pace as `m:ss /km`, durations as `h:mm:ss` or
+`packages/bff/src/core/utils/formatters.utils.ts`: pace as `m:ss /km`, durations as `h:mm:ss` or
 `mm:ss`, distances in km with one decimal, loads in kg. A missing value renders as a dash or is
 omitted, never as "N/A" text from the database.
 

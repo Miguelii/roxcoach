@@ -97,7 +97,7 @@ Time has at most one decimal, distance is rounded to whole meters, bpm is an int
 A run has at most a few dozen bins. The shape is validated with zod when read; a value that does not
 parse is treated as "not computed".
 
-How it is built (pure helper `buildHrHistogram(samples)` in `_bff/modules/training/helpers`):
+How it is built (pure helper `buildHrHistogram(samples)` in `packages/bff/src/modules/training/helpers`):
 
 - Input: ordered track points `{ t, hr, distanceM?, speedMps? }`. Each parser (FIT records, TCX
   trackpoints, GPX with the heart rate extension) maps its points to this shape.
@@ -115,7 +115,7 @@ How it is built (pure helper `buildHrHistogram(samples)` in `_bff/modules/traini
   category; only `run` activities feed the charts.
 
 `ParsedActivity` gains `hrHistogram`; the upload service saves it with the activity row. Constants
-live in `_bff/core/constants/hr-histogram.constants.ts`.
+live in `packages/bff/src/core/constants/hr-histogram.constants.ts`.
 
 ### Backfill
 
@@ -143,7 +143,7 @@ profile: `bpm = resting + percent * (max - resting)`.
 
 A heart rate belongs to the last zone whose floor is at or below it, so Z1 includes everything under
 60% and Z5 everything above 90% (including values over the stored max). The table lives in
-`_bff/core/constants/hr-zones.constants.ts` with the pure function `zoneBoundsBpm(profile)` and
+`packages/bff/src/core/constants/hr-zones.constants.ts` with the pure function `zoneBoundsBpm(profile)` and
 `zoneOfHeartRate(bpm, bounds)`, importable from the client for legends and tooltips.
 
 Both `max_hr` and `resting_hr` are required. Without them the zone chart shows an empty state that
@@ -237,7 +237,7 @@ no data are present in the response with `null` values so the x axis is continuo
   `next.config` `images.remotePatterns`).
 - There is no body weight series and no estimated 1RM: the dashboard does not use them.
 
-All aggregation lives in pure helpers under `_bff/modules/training/helpers`, fed by repository
+All aggregation lives in pure helpers under `packages/bff/src/modules/training/helpers`, fed by repository
 queries that always filter by `user_id`. Queries select only the columns they need and are bounded
 by the range.
 
@@ -315,7 +315,7 @@ distance tile. Ironman mode adds a bike distance tile: three tiles from `lg` in 
 Strength mode, four in Ironman mode. There is no Load tile (removed on 2026-12-01, with the acute to chronic
 load ratio it showed; the readiness card keeps its own Load row). See
 [2026-12-01-ironman-dashboard-design.md](../initiatives/2026-12-01-ironman-dashboard/tech-spec.md).
-Each tile shows a round `ToneIcon` (`src/components/tone-icon.tsx`) at its top right, next to the eyebrow:
+Each tile shows a round `ToneIcon` (`apps/web/src/components/tone-icon.tsx`) at its top right, next to the eyebrow:
 time is a clock on amber, sessions a calendar check on signal, run and bike distance use the `KINDS`
 icon and tone of their sport (blue, green).
 

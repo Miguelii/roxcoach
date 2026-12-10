@@ -1,9 +1,9 @@
 // @vitest-environment node
 import { readFile } from 'node:fs/promises'
 import { describe, expect, it } from 'vitest'
-import { generateDbTypes } from '@/../tools/generate-db-types'
+import { generateDbTypes } from '../../tools/generate-db-types'
 
-const COMMITTED = new URL('../../src/_bff/core/db/database.types.ts', import.meta.url)
+const COMMITTED = new URL('../../packages/bff/src/core/db/database.types.ts', import.meta.url)
 
 // The formatter wraps long unions with a leading `|` and changes whitespace, neither is meaning.
 const normalize = (source: string) => source.replaceAll(/\s+/gu, '').replaceAll(':|', ':')

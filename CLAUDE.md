@@ -61,40 +61,44 @@ These preferences override the default paths of the superpowers skills (brainsto
   just the plan).
 - A plan names its spec by its `tech-specs/` path.
 
-## Imports: ALWAYS use the `@/` alias
+## Imports: ALWAYS use the aliases
 
-Never use relative imports (`./`, `../`) for anything under `src/`.
+Never use relative imports (`./`, `../`) for anything under a workspace `src/`.
+
+- Domain code (`packages/bff/src`, the `@roxcoach/bff` package): `@roxcoach/bff/...`, inside the package and from the apps.
+- The web's own code (`apps/web/src`): `@/...`.
+- The sync API's own code (`apps/api/src`): `@api/...`.
 
 ```tsx
 // Wrong
 import { getSession } from './get-session'
 // Correct
-import { getSession } from '@/_bff/modules/auth/services/get-session.service'
+import { getSession } from '@roxcoach/bff/modules/auth/services/get-session.service'
 ```
 
 ## Code placement
 
 Ownership follows usage.
 
-| Consumers           | Where it lives                                                          |
-| ------------------- | ----------------------------------------------------------------------- |
-| Frontend and `_bff` | `src/_bff/core/{constants,helpers,utils}/<theme>.<kind>.ts`, one per theme |
-| 2+ frontend modules | `src/lib/constants.ts`, `src/lib/formatters.ts`                         |
-| A single module     | Colocated `utils.ts` or `constants.ts` next to the deepest consumer     |
+| Consumers              | Where it lives                                                                     |
+| ---------------------- | ---------------------------------------------------------------------------------- |
+| Frontend and `bff`     | `packages/bff/src/core/{constants,helpers,utils}/<theme>.<kind>.ts`, one per theme |
+| 2+ frontend modules    | `apps/web/src/lib/constants.ts`, `apps/web/src/lib/formatters.ts`                  |
+| A single module        | Colocated `utils.ts` or `constants.ts` next to the deepest consumer                |
 
-- `_bff` never imports from `src/lib`, `src/modules`, `src/components`, `src/hooks` or `src/app`. Anything the frontend and `_bff` both need goes in `src/_bff/core/`, and those files must stay importable from client components (no `server-only`, except `core/db/index.ts`).
-- Never duplicate a formatter: read `src/_bff/core/utils/formatters.utils.ts`, `src/lib/formatters.ts` and the module's own `utils.ts` first.
+- `packages/bff` never imports from `apps/web` (`@/lib`, `@/modules`, `@/components`, `@/hooks` or `@/app`). Anything the frontend and `bff` both need goes in `packages/bff/src/core/`, and those files must stay importable from client components (no `server-only`, except `core/db/server.ts`).
+- Never duplicate a formatter: read `packages/bff/src/core/utils/formatters.utils.ts`, `apps/web/src/lib/formatters.ts` and the module's own `utils.ts` first.
 - Formatters are pure and null-safe, and their name says what they format and how.
 
-## Backend (`src/_bff`)
+## Backend (`packages/bff/src`)
 
 Controller to service to (repository | processor | helper). Full layout in `tech-specs/core/architecture.md`.
 
 - **Controller** (`controllers/<name>.controller.ts`): thin tRPC binding with a zod input, `runEffect(...)` and an exhaustive `Match.tag` error map. One file per route exporting exactly one constant `<NAME>_PROTECTED_CONTROLLER` or `<NAME>_PUBLIC_CONTROLLER`. No business logic, no Supabase access.
 - **Service** (`services/<name>.service.ts`): exported `Effect.fn('name')` function on Effect v4. Creates the Supabase client (publishable or service-role key) and passes it to repositories.
 - **Repository** (`repositories/<table>.repository.ts`): exported `Effect.fn` functions, one file per table, never imported across modules. First parameters are `supabase` then `userId`. Every query filters by `user_id` and every insert sets it, even when RLS also enforces it. Check both the `Effect.tryPromise` catch and the returned `error`.
-- **Router** (`<module>.router.ts`): the only files that `import 'server-only'`. `src/_bff/trpc/router.ts` composes module routers by namespace.
-- **Errors**: `Data.TaggedError` classes in `src/_bff/lib/errors.ts`, each with `cause: unknown` and `error_hash: ErrorCode`. Codes live in `src/_bff/lib/error-codes.ts`.
+- **Router** (`<module>.router.ts`): the only files that `import 'server-only'`. `packages/bff/src/trpc/router.ts` composes module routers by namespace.
+- **Errors**: `Data.TaggedError` classes in `packages/bff/src/lib/errors.ts`, each with `cause: unknown` and `error_hash: ErrorCode`. Codes live in `packages/bff/src/lib/error-codes.ts`.
 - Use `return yield*` when failing. Never use try/catch inside `Effect.gen`.
 - `protectedProcedure` guarantees `ctx.user`. Never map `UnauthenticatedError` or `GetUserError` in a controller `Match`.
 - Cross-module imports only through `services/` or `processors/`.
@@ -104,16 +108,16 @@ Controller to service to (repository | processor | helper). Full layout in `tech
 
 - Every Supabase client is created with `db: { schema: 'roxcoach' }`. Nothing is created in the `public` schema (the Supabase project is shared with another app). The one exception is `public.logs`, the log table shared with the other app: it is told apart by its `project` column (`'roxcoach'` for our rows), only the service-role client touches it, and only the logger module and the logs page code use a client on the `public` schema.
 - Access flag is exactly `app_metadata.roxcoach === true` (strict boolean). Admin flag (admin-only pages such as `/logs`) is exactly `app_metadata.roxcoach_admin === true` on top of it, checked by `isRoxcoachAdmin` and enforced by `adminProcedure` and `ADMIN_PATHS` in the proxy.
-- Table names are never string literals: use `DbTables` (`PublicDbTables.LOGS` for `public.logs`) from `src/_bff/core/db/tables.ts`, and give every new table a member. No `const TABLE = '...'` in a repository.
-- Every column list of a `select()` goes through `selectColumns(DbTables.X, [...])` (`src/_bff/core/db/columns.ts`) so a column that does not exist fails the build. Always do this when touching a repository. Selects with joins or `*` are the only exception.
-- `src/_bff/core/db/database.types.ts` is generated, never edited. Run `pnpm db:types` in the same change as every migration (`db/tests/database-types.test.ts` fails when it is stale).
+- Table names are never string literals: use `DbTables` (`PublicDbTables.LOGS` for `public.logs`) from `packages/bff/src/core/db/tables.ts`, and give every new table a member. No `const TABLE = '...'` in a repository.
+- Every column list of a `select()` goes through `selectColumns(DbTables.X, [...])` (`packages/bff/src/core/db/columns.ts`) so a column that does not exist fails the build. Always do this when touching a repository. Selects with joins or `*` are the only exception.
+- `packages/bff/src/core/db/database.types.ts` is generated, never edited. Run `pnpm db:types` in the same change as every migration (`db/tests/database-types.test.ts` fails when it is stale).
 - Login failure shows one generic message for a wrong password and for an account without the flag: "Invalid email or password".
 - Secrets, tokens and passwords never reach logs or error payloads.
 - Read `tech-specs/core/database.md` and `tech-specs/core/auth-security.md` before touching schema, RLS or auth.
 
 ## Env
 
-Variables are declared and validated in `src/env/server.ts` and `src/env/client.ts` with `@t3-oss/env-nextjs`. Never read `process.env` elsewhere. Add every new variable to `.env.example` and to the table in `tech-specs/core/architecture.md`.
+Server variables are declared and validated in `packages/bff/src/env/server.ts` (`@t3-oss/env-core`), client variables in `apps/web/src/env/client.ts` (`@t3-oss/env-nextjs`). Never read `process.env` elsewhere. Add every new variable to `apps/web/.env.example` and to the table in `tech-specs/core/architecture.md`.
 
 ## Frontend
 
@@ -132,7 +136,7 @@ export function Card({ title }: Props) {}
 
 ### Next.js page and layout props
 
-Use only the generated helpers, never hand-written `params` / `searchParams` types. The string is the route path relative to `src/app/`, without the filename.
+Use only the generated helpers, never hand-written `params` / `searchParams` types. The string is the route path relative to `apps/web/src/app/`, without the filename.
 
 ```tsx
 type Props = PageProps<'/dashboard/[id]'>
@@ -143,14 +147,14 @@ type Props = LayoutProps<'/dashboard'>
 
 - Every error (a query that fails to load, a mutation that fails, a sign-in or sign-up that fails, a dialog action that fails, a coach request that fails or hits its limit) is shown with `toast.error(...)` from `sonner`, never as text or a block in the layout.
 - No inline error messages, no `role="alert"` error blocks, no "Try again" / "Retry" buttons, no `text-destructive` error copy. A part of the page whose data failed to load simply renders nothing (or keeps its last data).
-- Query load errors are toasted globally, once, by the `QueryCache` `onError` in the provider (`makeQueryClient`, `src/providers/query-client.ts`), with the query hash as toast id. A query sets its copy with `meta: { errorMessage }` in its options (typed in `src/types/query-meta.d.ts`); without it the toast says "Could not load your data.". Never toast a query error by hand. Mutations toast in their own handlers.
+- Query load errors are toasted globally, once, by the `QueryCache` `onError` in the provider (`makeQueryClient`, `apps/web/src/providers/query-client.ts`), with the query hash as toast id. A query sets its copy with `meta: { errorMessage }` in its options (typed in `apps/web/src/types/query-meta.d.ts`); without it the toast says "Could not load your data.". Never toast a query error by hand. Mutations toast in their own handlers.
 - The only inline errors allowed are form field validation messages (`FormMessage` under the field they belong to).
 
 ### Dialogs and drawers: ALWAYS the shared components
 
-- To confirm an action (delete, cancel, disconnect, a short yes/no or a one-field prompt) use `ConfirmDialog` (`src/components/ui/confirm-dialog.tsx`). It is a popup on desktop and the `DrawerFormLayout` drawer on mobile. Pass `form` when it holds a field.
-- For forms in a drawer use `DrawerFormLayout` (`src/components/ui/drawer-form-layout.tsx`) inside `Drawer` + `DrawerContent`.
-- NEVER compose the base `Dialog*` or `Drawer*` primitives directly in a module to build a new dialog or sheet. If neither shared component fits, extend it instead of bypassing it. The only code that may use the primitives is `src/components/ui/` itself.
+- To confirm an action (delete, cancel, disconnect, a short yes/no or a one-field prompt) use `ConfirmDialog` (`apps/web/src/components/ui/confirm-dialog.tsx`). It is a popup on desktop and the `DrawerFormLayout` drawer on mobile. Pass `form` when it holds a field.
+- For forms in a drawer use `DrawerFormLayout` (`apps/web/src/components/ui/drawer-form-layout.tsx`) inside `Drawer` + `DrawerContent`.
+- NEVER compose the base `Dialog*` or `Drawer*` primitives directly in a module to build a new dialog or sheet. If neither shared component fits, extend it instead of bypassing it. The only code that may use the primitives is `apps/web/src/components/ui/` itself.
 
 ### Forms (react-hook-form + shadcn)
 
@@ -166,7 +170,7 @@ Logic lives in a hook, UI in the component.
 `mocks/lyfta_mock.json` is a real response of `GET /workouts` from the Lyfta personal API (personal
 data anonymized). It is the source of truth for the payload shape.
 
-- Before touching anything in the Lyfta integration (`src/_bff/modules/lyfta`, the Lyfta import in
+- Before touching anything in the Lyfta integration (`packages/bff/src/modules/lyfta`, the Lyfta import in
   the `training` module, `tech-specs/core/lyfta.md`), read this mock first.
 - Before using a Lyfta field that is not imported yet, check that it exists in the mock and how it
   looks (types, string numbers, empty strings, comma separated lists). Never invent or assume a
@@ -180,7 +184,7 @@ data anonymized). It is the source of truth for the payload shape.
 `mocks/zepp_ride_detail_mock.json` (an outdoor ride) are real responses of the Zepp (Amazfit) cloud
 API, anonymized. The API is not public, so they are the source of truth for the payload shape.
 
-- Before touching anything in the Zepp integration (`src/_bff/modules/zepp`, the Zepp import in the
+- Before touching anything in the Zepp integration (`packages/bff/src/modules/zepp`, the Zepp import in the
   `training` module, `tech-specs/core/zepp.md`), read the mocks first.
 - Never invent or assume a field. If a field or workout type is not in a mock, ask the user for a
   real sample instead of guessing.

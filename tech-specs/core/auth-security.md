@@ -41,7 +41,7 @@ Being signed in is not enough. Every entry point checks the flag:
 
 Some pages are for admins only (today `/logs`, see [logs.md](logs.md)). An admin is a user with
 access whose `app_metadata.roxcoach_admin === true` (strict boolean), checked by
-`isRoxcoachAdmin` in `src/_bff/core/helpers/access.helper.ts` (it also requires the access flag).
+`isRoxcoachAdmin` in `packages/bff/src/core/helpers/access.helper.ts` (it also requires the access flag).
 Like the access flag, only the service role can write it, so a user cannot make themselves an
 admin, and `user_metadata` is never read. It is granted with `db/seed/grant-admin.sql` (steps in
 `db/README.md`), never by the app.
@@ -93,12 +93,12 @@ while the variable is set, sign-up is open to anyone (see the note at the top of
 
 ## Session and proxy
 
-`src/proxy.ts` composes two steps, in order:
+`apps/web/src/proxy.ts` composes two steps, in order:
 
-1. `sbProxy(request)` (in `src/lib/utils.server.ts`): creates a per-request Supabase client with
+1. `sbProxy(request)` (in `apps/web/src/lib/utils.server.ts`): creates a per-request Supabase client with
    cookie handlers, calls `supabase.auth.getClaims()` to refresh the session, and syncs cookies
    between request and response. Nothing may run between creating the client and `getClaims()`.
-2. `setCSP(response)` (`src/lib/set-csp.ts`): sets the Content-Security-Policy header. It keeps any
+2. `setCSP(response)` (`apps/web/src/lib/set-csp.ts`): sets the Content-Security-Policy header. It keeps any
    Cache-Control already on the response (Supabase's `private, no-cache, no-store` when the session was
    refreshed) and otherwise sets `private, no-cache, no-store, must-revalidate`, because every page
    except `/login` is per-user and there are no public pages. A response is never marked `public`.
@@ -115,12 +115,12 @@ Redirect rules in `sbProxy`:
 | Anything else                                          | pass through with refreshed cookies |
 
 The decision is the pure function `decideAuthRedirect` in
-`src/_bff/core/helpers/auth-redirect.helper.ts`. A protected prefix only matches on a path-segment
+`packages/bff/src/core/helpers/auth-redirect.helper.ts`. A protected prefix only matches on a path-segment
 boundary (`/calendar` and `/calendar/1` match, `/calendarx` does not). Redirects carry the refreshed
 session cookies and Supabase's no-cache headers, like the pass-through response, and `setCSP` keeps
 those headers, so a response that sets a session cookie is never cacheable.
 
-Constants in `src/_bff/core/constants/auth.constants.ts` (importable from client code):
+Constants in `packages/bff/src/core/constants/auth.constants.ts` (importable from client code):
 `AUTH_PAGE_PATH = '/login'`, `SIGNUP_PAGE_PATH = '/signup'`,
 `PUBLIC_AUTH_PATHS = [AUTH_PAGE_PATH, SIGNUP_PAGE_PATH]`, `DEFAULT_POST_AUTH_PATH = '/dashboard'`,
 `PROTECTED_PATHS = ['/dashboard', '/calendar', '/activities', '/races', '/settings', '/goals', '/integrations']`,
@@ -129,10 +129,10 @@ Constants in `src/_bff/core/constants/auth.constants.ts` (importable from client
 The proxy matcher excludes `_next`, `api/` (route handlers there authenticate themselves),
 static assets (`public/assets/`, the PWA icons and the iOS startup images under `/apple-splash`), the
 favicon, `robots.txt` and `sitemap.xml`, so crawlers, share-card scrapers and a home screen install
-read them without a session. It is defined in `src/proxy.ts`.
+read them without a session. It is defined in `apps/web/src/proxy.ts`.
 
 `safeReturnTo(returnTo, fallback = DEFAULT_POST_AUTH_PATH)` in
-`src/_bff/core/helpers/safe-redirect.helper.ts` replaces BrewStock's `safeRedirectUrl`, so any return
+`packages/bff/src/core/helpers/safe-redirect.helper.ts` replaces BrewStock's `safeRedirectUrl`, so any return
 parameter cannot redirect off-origin. It fully decodes the value first and accepts it only when both
 the raw and decoded forms are same-site absolute paths: protocol-relative, backslash, absolute,
 `javascript:` and control-character forms (including percent-encoded and double-encoded variants),
@@ -141,8 +141,8 @@ dot segments that resolve to a protocol-relative path (`/.//evil.com`) and non-s
 
 ## Supabase clients
 
-`src/_bff/core/db/server.ts` (server only, `next/headers` for the cookies) holds
-`createDBServerClient`; `src/_bff/core/db/admin.ts` (no Next.js import, so code that runs outside
+`packages/bff/src/core/db/server.ts` (server only, `next/headers` for the cookies) holds
+`createDBServerClient`; `packages/bff/src/core/db/admin.ts` (no Next.js import, so code that runs outside
 Next.js can use it) holds `createDBAdminClient` and `createDBPublicAdminClient`. Identical to
 BrewStock:
 
@@ -161,7 +161,7 @@ Every client is created with `db: { schema: 'roxcoach' }` so table names resolve
 Roxcoach schema and never in `public`. A new client is created on every request. Services pick the key and pass the client into
 repositories.
 
-## Auth module (`src/_bff/modules/auth/`)
+## Auth module (`packages/bff/src/modules/auth/`)
 
 | File                                      | Purpose                                                                |
 | ----------------------------------------- | ---------------------------------------------------------------------- |
@@ -177,7 +177,7 @@ repositories.
 | `services/get-cached-claims.service.ts`   | `getClaims()` for rendering UI without a network call                  |
 
 Copied from BrewStock, minus the OTP services and the OAuth callback route. `protectedProcedure`
-in `src/_bff/trpc/server.ts` matches BrewStock's (it runs `getSession()`, returns 401 without a
+in `packages/bff/src/trpc/server.ts` matches BrewStock's (it runs `getSession()`, returns 401 without a
 user and 500 on infrastructure failure) and adds one check: it returns 403 (`FORBIDDEN`) when the
 signed-in user lacks `app_metadata.roxcoach === true`.
 
@@ -194,7 +194,7 @@ and of every other device. Local scope ends only this browser's session.
 
 ## Content Security Policy
 
-Already implemented in `src/lib/set-csp.ts`: `default-src 'self'`, `frame-ancestors 'none'`,
+Already implemented in `apps/web/src/lib/set-csp.ts`: `default-src 'self'`, `frame-ancestors 'none'`,
 `object-src 'none'`, `upgrade-insecure-requests`, `'unsafe-eval'` in development only.
 
 Gemini calls are server-side, with one exception: the coach voice input streams audio from the
@@ -225,4 +225,4 @@ see [2026-11-26-coach-voice-input-design.md](../initiatives/2026-11-26-coach-voi
 ## Secrets
 
 - All secrets in env vars (see [architecture.md](architecture.md)), validated at startup by
-  `@t3-oss/env-nextjs`.
+  `@t3-oss/env-core` (server, `packages/bff/src/env/server.ts`) and `@t3-oss/env-nextjs` (client).

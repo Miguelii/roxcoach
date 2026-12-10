@@ -8,7 +8,7 @@ these inputs through the services of each module: `getProfile`, `getWeeklyGoals`
 
 Edited in Settings (Profile tab). One row in `athlete_profiles` (see [database.md](database.md)).
 Validation lives in `helpers/profile-validation.helper.ts`; the numeric limits are in
-`PROFILE_LIMITS` (`src/_bff/core/constants/athlete.constants.ts`), shared by the helper, the
+`PROFILE_LIMITS` (`packages/bff/src/core/constants/athlete.constants.ts`), shared by the helper, the
 controller input and the form.
 
 | Field              | Required | Rules                                                      |
@@ -42,7 +42,7 @@ input and upserts the row for the signed-in user.
 One optional row per athlete in `weekly_goals` (see [database.md](database.md) and the design in
 [2026-11-27-weekly-goals-design.md](../initiatives/2026-11-27-weekly-goals/tech-spec.md)). The type `WeeklyGoals`,
 `DEFAULT_WEEKLY_GOALS`, `DEFAULT_RUN_TYPE_RULES` and `WEEKLY_GOAL_LIMITS` live in
-`src/_bff/core/constants/weekly-goals.constants.ts` so the client can use them.
+`packages/bff/src/core/constants/weekly-goals.constants.ts` so the client can use them.
 
 | Field                         | Rules                                         |
 | ----------------------------- | --------------------------------------------- |
@@ -73,7 +73,7 @@ and the runs keep the never-saved rules until the rules change again. It returns
 `CreateSbClientError`, `WeeklyGoalsQueryError`, `ActivityQueryError` and `ActivityWriteError` map to
 `INTERNAL_SERVER_ERROR`.
 
-The rules classify a run with `classifyRun` (`src/_bff/modules/training/helpers/classify-run.helper.ts`,
+The rules classify a run with `classifyRun` (`packages/bff/src/modules/training/helpers/classify-run.helper.ts`,
 twin of the SQL `roxcoach.classify_run_default`): no type below `shortRunMaxM` or without a
 positive distance and time (moving time, else elapsed time); `long` above `longRunMinM`; otherwise
 `fast` when the pace is under `fastPaceSPerKm`, else `chill`. Chill runs (shown as "Z2 run" in the UI, enum value stays `chill`) count toward the chill runs goal
