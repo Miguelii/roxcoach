@@ -8,16 +8,19 @@ import {
 import type { LogProps } from '@roxcoach/bff/lib/log-writer'
 import { persistLog } from '@roxcoach/bff/lib/server-logger'
 
-type SyncTaskError = { _tag: string; error_hash: string }
+export type SyncTaskError = { _tag: string; error_hash: string }
 
 type SyncLogging = {
     prefix: 'lyftaSync' | 'zeppSync'
     log?: (props: LogProps) => Promise<void>
 }
 
-type SyncJobDependencies<A, E extends SyncTaskError> = SyncLogging & {
+export type SyncJobDependencies<A, E extends SyncTaskError> = SyncLogging & {
     sync: (payload: SyncTaskPayload) => Effect.Effect<A, E>
-    finish: (payload: SyncTaskPayload, outcome: SyncOutcome<A>) => Effect.Effect<void, unknown>
+    finish: (
+        payload: SyncTaskPayload,
+        outcome: SyncOutcome<A>
+    ) => Effect.Effect<void, SyncTaskError>
     isPermanent: (error: E) => boolean
     failedErrorCode: string
     maxDurationMs?: number

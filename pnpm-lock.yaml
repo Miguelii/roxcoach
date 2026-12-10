@@ -86,6 +86,9 @@ importers:
       bullmq:
         specifier: ^6.7.13
         version: 6.7.13(ioredis@6.1.1)
+      effect:
+        specifier: ^4.1.4
+        version: 4.1.4
       fastify:
         specifier: ^5.12.8
         version: 5.12.8
@@ -137,7 +140,7 @@ importers:
         version: 11.29.5(@trpc/server@11.29.5(fastify@5.12.8)(next@16.4.6(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(typescript@5.9.3))(typescript@5.9.3)
       '@trpc/server':
         specifier: ^11.29.5
-        version: 11.29.5(fastify@5.12.8)(next@16.4.6(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(typescript@5.9.3)
+        version: 11.29.5(fastify@5.12.8)(next@16.4.6(@opentelemetry/api@1.9.1)(@types/node@24.19.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(typescript@5.9.3)
       '@trpc/tanstack-react-query':
         specifier: 11.29.5
         version: 11.29.5(@tanstack/react-query@5.108.1(@types/react@19.3.0)(react@19.3.0))(@trpc/client@11.29.5(@trpc/server@11.29.5(fastify@5.12.8)(next@16.4.6(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(typescript@5.9.3))(typescript@5.9.3))(@trpc/server@11.29.5(fastify@5.12.8)(next@16.4.6(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(typescript@5.9.3))(react@19.3.0)(typescript@5.9.3)
@@ -246,7 +249,7 @@ importers:
         version: 4.8.8(ai@7.0.178(zod@4.6.7))(react@19.3.0)(zod@4.6.7)
       '@trpc/server':
         specifier: ^11.29.5
-        version: 11.29.5(fastify@5.12.8)(next@16.4.6(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(typescript@5.9.3)
+        version: 11.29.5(fastify@5.12.8)(next@16.4.6(@opentelemetry/api@1.9.1)(@types/node@24.19.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(typescript@5.9.3)
       ai:
         specifier: ^7.0.178
         version: 7.0.178(zod@4.6.7)
@@ -7927,10 +7930,10 @@ snapshots:
 
   '@trpc/client@11.29.5(@trpc/server@11.29.5(fastify@5.12.8)(next@16.4.6(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(typescript@5.9.3))(typescript@5.9.3)':
     dependencies:
-      '@trpc/server': 11.29.5(fastify@5.12.8)(next@16.4.6(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(typescript@5.9.3)
+      '@trpc/server': 11.29.5(fastify@5.12.8)(next@16.4.6(@opentelemetry/api@1.9.1)(@types/node@24.19.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(typescript@5.9.3)
       typescript: 5.9.3
 
-  '@trpc/server@11.29.5(fastify@5.12.8)(next@16.4.6(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(typescript@5.9.3)':
+  '@trpc/server@11.29.5(fastify@5.12.8)(next@16.4.6(@opentelemetry/api@1.9.1)(@types/node@24.19.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(typescript@5.9.3)':
     dependencies:
       typescript: 5.9.3
     optionalDependencies:
@@ -7941,7 +7944,7 @@ snapshots:
     dependencies:
       '@tanstack/react-query': 5.108.1(@types/react@19.3.0)(react@19.3.0)
       '@trpc/client': 11.29.5(@trpc/server@11.29.5(fastify@5.12.8)(next@16.4.6(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(typescript@5.9.3))(typescript@5.9.3)
-      '@trpc/server': 11.29.5(fastify@5.12.8)(next@16.4.6(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(typescript@5.9.3)
+      '@trpc/server': 11.29.5(fastify@5.12.8)(next@16.4.6(@opentelemetry/api@1.9.1)(@types/node@24.19.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(typescript@5.9.3)
       react: 19.3.0
       typescript: 5.9.3
 
