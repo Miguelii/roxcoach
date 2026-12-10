@@ -13,7 +13,6 @@ import {
 import { ZEPP_SYNC_IN_PROGRESS_MESSAGE } from '@roxcoach/bff/core/constants/zepp.constants'
 import {
     ownsSyncLease,
-    syncIdempotencyKey,
     syncTaskPayloadSchema,
     toSyncState,
     type SyncOutcome,
@@ -99,12 +98,6 @@ describe('toSyncState', () => {
 
     it('returns idle for an unknown status', () => {
         expect(toSyncState(row({ sync_status: 'weird' }), schema, 'stale', NOW).status).toBe('idle')
-    })
-})
-
-describe('syncIdempotencyKey', () => {
-    it('joins provider, user and start time', () => {
-        expect(syncIdempotencyKey('zepp', { userId: 'u', startedAt: 't' })).toBe('zepp:u:t')
     })
 })
 

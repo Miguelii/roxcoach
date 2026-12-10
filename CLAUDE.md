@@ -104,6 +104,17 @@ Controller to service to (repository | processor | helper). Full layout in `tech
 - Cross-module imports only through `services/` or `processors/`.
 - Effect v4 translations: `Effect.catchAll` / `Effect.orElse` become `Effect.catch`, `Effect.catchAllCause` becomes `Effect.catchCause`, `Effect.fork` becomes `Effect.forkChild`, `Effect.zipRight` becomes `Effect.andThen`, `Either` / `Effect.either` become `Result` / `Effect.result`. `Cause` is a flat `cause.reasons` array.
 
+## Sync API (`apps/api`)
+
+Fastify enqueue API (`server.ts`) and BullMQ workers (`worker.ts`) that run the Lyfta and Zepp syncs. Full layout in the "Background tasks" section of `tech-specs/core/architecture.md`.
+
+- **Routes** (`routes/<name>.route.ts`): thin like controllers. Auth, parse with the domain's zod schema, call one queue or ping, map to a status and `{ error: '<code>' }`. No business logic.
+- **Jobs** (`jobs/<provider>.job.ts`): bindings like controllers. They wire the module's sync, finish service, permanent error classifier and `*_SYNC_FAILED` code into `runSyncJob` (`packages/bff/src/sync-jobs/`). No business logic, no Supabase access.
+- Domain code stays in `packages/bff`. `runSyncJob` imports no queue library; only `jobs/sync-job-binding.ts` knows BullMQ.
+- Build guard: `build.mjs` (esbuild) fails when the bundle reaches `next`, `react` or `react-dom`. Code the worker runs uses `createDBAdminClient` and `persistLog`, never `createDBServerClient` or `Logger`.
+- Env in `apps/api/src/env.ts` (`ApiEnv`), listed in `apps/api/.env.example`. The web reaches the API only through `enqueueSync` (`packages/bff/src/lib/sync-api-client.ts`).
+- Tests: `// @vitest-environment node` first line. The server is built with `buildServer({ queues, pingRedis, token, ... })` and driven with `inject`, with fake queues and a fake Redis ping. Tests never need a running Redis and never mock modules.
+
 ## Database and auth
 
 - Every Supabase client is created with `db: { schema: 'roxcoach' }`. Nothing is created in the `public` schema (the Supabase project is shared with another app). The one exception is `public.logs`, the log table shared with the other app: it is told apart by its `project` column (`'roxcoach'` for our rows), only the service-role client touches it, and only the logger module and the logs page code use a client on the `public` schema.
@@ -117,7 +128,7 @@ Controller to service to (repository | processor | helper). Full layout in `tech
 
 ## Env
 
-Server variables are declared and validated in `packages/bff/src/env/server.ts` (`@t3-oss/env-core`), client variables in `apps/web/src/env/client.ts` (`@t3-oss/env-nextjs`). Never read `process.env` elsewhere. Add every new variable to `apps/web/.env.example` and to the table in `tech-specs/core/architecture.md`.
+Server variables are declared and validated in `packages/bff/src/env/server.ts` (`@t3-oss/env-core`), client variables in `apps/web/src/env/client.ts` (`@t3-oss/env-nextjs`). Never read `process.env` elsewhere. Add every new variable to `apps/web/.env.example` and to the table in `tech-specs/core/architecture.md`. The sync API validates its own variables in `apps/api/src/env.ts` and lists them in `apps/api/.env.example`.
 
 ## Frontend
 

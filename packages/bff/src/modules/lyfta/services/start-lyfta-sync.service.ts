@@ -3,10 +3,7 @@ import 'server-only'
 import { Effect } from 'effect'
 import { SYNC_LEASE_STALE_MS } from '@roxcoach/bff/core/constants/sync.constants'
 import { createDBAdminClient } from '@roxcoach/bff/core/db/admin'
-import {
-    syncIdempotencyKey,
-    type SyncTaskPayload,
-} from '@roxcoach/bff/core/helpers/sync-state.helper'
+import type { SyncTaskPayload } from '@roxcoach/bff/core/helpers/sync-state.helper'
 import { ErrorCode } from '@roxcoach/bff/lib/error-codes'
 import type { LogProps } from '@roxcoach/bff/lib/log-writer'
 import { Logger } from '@roxcoach/bff/lib/request-logger'
@@ -16,8 +13,7 @@ import {
     LyftaSyncEnqueueError,
     LyftaSyncInProgressError,
 } from '@roxcoach/bff/lib/errors'
-import { triggerTask } from '@roxcoach/bff/lib/trigger-client'
-import { LYFTA_SYNC_TASK_ID } from '@roxcoach/bff/modules/lyfta/constants'
+import { enqueueSync } from '@roxcoach/bff/lib/sync-api-client'
 import {
     finishLyftaSync,
     selectLyftaConnection,
@@ -27,14 +23,14 @@ import {
 
 type StartLyftaSyncDependencies = {
     createAdminClient: () => ReturnType<typeof createDBAdminClient>
-    triggerTask: typeof triggerTask
+    enqueueSync: typeof enqueueSync
     now: () => Date
     log?: (props: LogProps) => void
 }
 
 const DEFAULT_DEPENDENCIES: StartLyftaSyncDependencies = {
     createAdminClient: createDBAdminClient,
-    triggerTask,
+    enqueueSync,
     now: () => new Date(),
 }
 
@@ -71,15 +67,10 @@ export const startLyftaSync = Effect.fn('startLyftaSync')(function* (
 
     const payload: SyncTaskPayload = { userId, startedAt }
     const handle = yield* Effect.tryPromise({
-        try: () =>
-            dependencies.triggerTask(
-                LYFTA_SYNC_TASK_ID,
-                payload,
-                syncIdempotencyKey('lyfta', payload)
-            ),
+        try: () => dependencies.enqueueSync('lyfta', payload),
         catch: () =>
             new LyftaSyncEnqueueError({
-                cause: 'Could not enqueue the Lyfta sync task',
+                cause: 'Could not enqueue the Lyfta sync job',
                 error_hash: ErrorCode.LYFTA_SYNC_ENQUEUE,
             }),
     }).pipe(
@@ -94,7 +85,7 @@ export const startLyftaSync = Effect.fn('startLyftaSync')(function* (
         )
     )
 
-    // The run ID only helps support find the run: the task is already enqueued, so a failed write
+    // The job ID only helps support find the job: it is already enqueued, so a failed write
     // must not fail the start.
     yield* setLyftaSyncRunId(supabase, userId, startedAt, handle.id).pipe(Effect.ignore)
     yield* Effect.try(() =>

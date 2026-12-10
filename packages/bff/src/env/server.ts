@@ -3,7 +3,7 @@ import { z } from 'zod'
 
 export const ServerEnv = createEnv({
     server: {
-        // true writes logs to the shared table outside production (for example in `trigger dev`),
+        // true writes logs to the shared table outside production (for example from a local worker),
         // false stops them in production. Unset: persisted in production only.
         NEXT_LOGS_PERSIST: z.stringbool().optional(),
         NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
@@ -29,8 +29,8 @@ export const ServerEnv = createEnv({
             .optional(),
         // Identifies the deployed build (the install prompt is offered again after a new one).
         NEXT_BUILD_ID: z.string().min(1).optional(),
-        // Trigger.dev secret key of the environment the start services enqueue runs in.
-        TRIGGER_SECRET_KEY: z.string().min(1).optional(),
+        SYNC_API_URL: z.url().optional(),
+        SYNC_API_TOKEN: z.string().min(32).optional(),
     },
     runtimeEnv: {
         ...process.env,

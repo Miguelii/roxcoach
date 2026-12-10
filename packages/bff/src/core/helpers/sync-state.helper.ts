@@ -73,10 +73,6 @@ export function ownsSyncLease(row: SyncStateRow | null, startedAt: string): bool
     return !Number.isNaN(rowMs) && rowMs === Date.parse(startedAt)
 }
 
-export function syncIdempotencyKey(provider: 'lyfta' | 'zepp', payload: SyncTaskPayload): string {
-    return `${provider}:${payload.userId}:${payload.startedAt}`
-}
-
 export function syncJobId(provider: SyncProvider, payload: SyncTaskPayload): string {
     return [provider, payload.userId, payload.startedAt].join('_').replaceAll(':', '_')
 }

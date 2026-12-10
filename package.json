@@ -14,9 +14,7 @@
         "db:types": "pnpm dlx tsx tools/generate-db-types.ts && vp fmt packages/bff/src/core/db/database.types.ts",
         "prepare": "husky",
         "test": "vp test run",
-        "test:watch": "vp test",
-        "trigger:dev": "pnpm --filter @roxcoach/web trigger:dev",
-        "trigger:deploy": "pnpm --filter @roxcoach/web trigger:deploy"
+        "test:watch": "vp test"
     },
     "devDependencies": {
         "@electric-sql/pglite": "0.5.15",

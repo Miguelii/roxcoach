@@ -1,7 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest'
 import { Effect, Predicate } from 'effect'
-import { SYNC_PROVIDERS } from '@roxcoach/bff/core/constants/sync.constants'
 import { LyftaApiError, LyftaResponseError } from '@roxcoach/bff/lib/errors'
 import { ErrorCode } from '@roxcoach/bff/lib/error-codes'
 import {
@@ -220,10 +219,6 @@ describe('runSyncJob', () => {
         expect(syncJobId('zepp', PAYLOAD)).toBe(
             'zepp_6f1c2c1e-6a35-4f1b-9d0e-6a7a3c0f4b21_2026-11-23T10_00_00.000Z'
         )
-    })
-
-    it.each(SYNC_PROVIDERS)('prefixes the %s job id with its provider', (provider) => {
-        expect(syncJobId(provider, PAYLOAD)).toMatch(new RegExp(`^${provider}_[^:]+$`, 'u'))
     })
 })
 

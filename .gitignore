@@ -42,6 +42,5 @@ yarn-error.log*
 next-env.d.ts
 
 certificates
-.trigger
 # api bundle
 /apps/api/dist

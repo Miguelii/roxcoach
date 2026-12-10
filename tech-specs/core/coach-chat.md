@@ -386,14 +386,14 @@ A client island, `CoachChat` (`apps/web/src/modules/coach/`), mounted in the aut
 
 ## What this replaced
 
-- `coach.md` (weekly report, memory, cron, Trigger.dev job) and `plan.md` (stored plan, matching)
+- `coach.md` (weekly report, memory, cron, scheduled background job) and `plan.md` (stored plan, matching)
   are deleted. The README index, `architecture.md`, `ux-design.md` and `database.md` describe the
   chat instead.
 - The `/coach` and `/plan` pages and their navigation entries are gone. The Races page stays. The
   auth constant `PROTECTED_PATHS` still lists the two prefixes (harmless, the routes 404).
 - `NEXT_ANTHROPIC_AI_KEY` is replaced by `NEXT_GEMINI_API_KEY`, optional at
   startup (the route answers 503 when the key is missing). `NEXT_CRON_SECRET`, the
-  cron route, `TRIGGER_SECRET_KEY`, the Trigger.dev SDK and `trigger.config.ts` were removed.
+  cron route and the scheduled job's SDK, secret key and config file were removed.
 
 ## Env and smoke script
 

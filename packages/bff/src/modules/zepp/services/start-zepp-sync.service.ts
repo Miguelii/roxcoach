@@ -3,10 +3,7 @@ import 'server-only'
 import { Effect } from 'effect'
 import { SYNC_LEASE_STALE_MS } from '@roxcoach/bff/core/constants/sync.constants'
 import { createDBAdminClient } from '@roxcoach/bff/core/db/admin'
-import {
-    syncIdempotencyKey,
-    type SyncTaskPayload,
-} from '@roxcoach/bff/core/helpers/sync-state.helper'
+import type { SyncTaskPayload } from '@roxcoach/bff/core/helpers/sync-state.helper'
 import { ErrorCode } from '@roxcoach/bff/lib/error-codes'
 import type { LogProps } from '@roxcoach/bff/lib/log-writer'
 import { Logger } from '@roxcoach/bff/lib/request-logger'
@@ -16,8 +13,7 @@ import {
     ZeppSyncEnqueueError,
     ZeppSyncInProgressError,
 } from '@roxcoach/bff/lib/errors'
-import { triggerTask } from '@roxcoach/bff/lib/trigger-client'
-import { ZEPP_SYNC_TASK_ID } from '@roxcoach/bff/modules/zepp/constants'
+import { enqueueSync } from '@roxcoach/bff/lib/sync-api-client'
 import {
     finishZeppSync,
     selectZeppConnection,
@@ -27,14 +23,14 @@ import {
 
 type StartZeppSyncDependencies = {
     createAdminClient: () => ReturnType<typeof createDBAdminClient>
-    triggerTask: typeof triggerTask
+    enqueueSync: typeof enqueueSync
     now: () => Date
     log?: (props: LogProps) => void
 }
 
 const DEFAULT_DEPENDENCIES: StartZeppSyncDependencies = {
     createAdminClient: createDBAdminClient,
-    triggerTask,
+    enqueueSync,
     now: () => new Date(),
 }
 
@@ -71,15 +67,10 @@ export const startZeppSync = Effect.fn('startZeppSync')(function* (
 
     const payload: SyncTaskPayload = { userId, startedAt }
     const handle = yield* Effect.tryPromise({
-        try: () =>
-            dependencies.triggerTask(
-                ZEPP_SYNC_TASK_ID,
-                payload,
-                syncIdempotencyKey('zepp', payload)
-            ),
+        try: () => dependencies.enqueueSync('zepp', payload),
         catch: () =>
             new ZeppSyncEnqueueError({
-                cause: 'Could not enqueue the Zepp sync task',
+                cause: 'Could not enqueue the Zepp sync job',
                 error_hash: ErrorCode.ZEPP_SYNC_ENQUEUE,
             }),
     }).pipe(
@@ -94,7 +85,7 @@ export const startZeppSync = Effect.fn('startZeppSync')(function* (
         )
     )
 
-    // The run ID only helps support find the run: the task is already enqueued, so a failed write
+    // The job ID only helps support find the job: it is already enqueued, so a failed write
     // must not fail the start.
     yield* setZeppSyncRunId(supabase, userId, startedAt, handle.id).pipe(Effect.ignore)
     yield* Effect.try(() =>

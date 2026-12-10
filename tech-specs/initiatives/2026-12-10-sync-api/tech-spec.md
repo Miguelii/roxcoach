@@ -176,8 +176,8 @@ its own `src` and `@roxcoach/bff/...` for the domain, tests with fakes instead o
 - Auth: `Authorization: Bearer <SYNC_API_TOKEN>`, compared in constant time. Missing or wrong: 401.
 - Body (zod, the existing `syncTaskPayloadSchema`): `{ userId, startedAt }`. Invalid: 400. Unknown
   provider: 404.
-- Adds a job to the provider queue with `jobId` from `syncIdempotencyKey` with `_` instead of `:`
-  (for example `zepp_<userId>_<startedAt>`). A duplicate add returns the existing job.
+- Adds a job to the provider queue with `jobId` from `syncJobId` (provider, user and start time
+  joined by `_`, with `:` replaced by `_`, for example `zepp_<userId>_<startedAt>`). A duplicate add returns the existing job.
 - Answers `202 { jobId }`. Redis unavailable: 503.
 
 In the web, `triggerTask` is replaced by `enqueueSync(provider, payload)` in `packages/bff/src/lib/`,
@@ -205,7 +205,7 @@ may tune).
   records the provider's `*_SYNC_FAILED` (our call: Trigger.dev kills the process, this is the
   closest in-process equivalent).
 - `onFailure` maps to the worker's `failed` event: when the job will not run again (unrecoverable or
-  `attemptsMade >= attempts`), it calls `recordFailedSyncTask` with `LYFTA_SYNC_FAILED` /
+  `attemptsMade >= attempts`), it calls `recordFailedSyncJob` with `LYFTA_SYNC_FAILED` /
   `ZEPP_SYNC_FAILED`, which writes only over a `running` lease, as today.
 - A worker that dies mid-job: BullMQ's stalled-job check puts the job back once
   (`maxStalledCount: 1`). Past that, the next worker that picks it up fails it as unrecoverable,
@@ -254,7 +254,7 @@ Every new variable goes in `.env.example` and the env table in `tech-specs/core/
 
 #### Removing Trigger.dev
 
-Delete `trigger.config.ts`, `src/_bff/lib/trigger-client.ts`, the `tasks/` folders,
+Delete `trigger.config.ts`, `packages/bff/src/lib/trigger-client.ts`, `packages/bff/src/trigger/`, the `tasks/` folders,
 `@trigger.dev/sdk`, `@trigger.dev/build`, `TRIGGER_SECRET_KEY`, the `trigger:*` scripts and the knip
 entries.
 
@@ -288,7 +288,7 @@ step 5).
 ## Testing
 
 - Phase 1: the existing suite passes unchanged in behavior, only imports move.
-- `runSyncJob` and `recordFailedSyncTask`: the current `run-sync-task` tests, ported.
+- `runSyncJob` and `recordFailedSyncJob`: the current `run-sync-task` tests, ported.
 - Enqueue route: 401 without or with a wrong token, 400 on an invalid body, 404 on an unknown
   provider, 202 with the expected `jobId`, idempotent on a repeated call, 503 when Redis fails. Uses
   Fastify `inject` with a fake queue passed in.

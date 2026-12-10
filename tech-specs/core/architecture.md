@@ -12,7 +12,7 @@ repositories on top of Supabase.
 | Language          | TypeScript, all code and identifiers in English                                                              |
 | Backend style     | tRPC controllers, Effect v4 services, Supabase repositories                                                  |
 | Database and auth | Supabase, an existing project shared with another app, own schema `roxcoach`                                 |
-| Background work   | Trigger.dev v4 tasks in `packages/bff/src/modules/<module>/tasks/` (Lyfta and Zepp sync)                     |
+| Background work   | Own sync API in `apps/api`: Fastify enqueue API and BullMQ workers on Redis (Lyfta and Zepp sync)            |
 | AI                | AI SDK with `@ai-sdk/google` (Gemini), added with the coach chat                                             |
 | UI                | Tailwind v4, shadcn on `base-ui` (never Radix), nuqs for URL-backed UI state                                 |
 | Env               | `@t3-oss/env-core` in `packages/bff/src/env/server.ts`, `@t3-oss/env-nextjs` in `apps/web/src/env/client.ts` |
@@ -28,6 +28,7 @@ package and from the apps, is `@roxcoach/bff/...`. The web keeps `@/` for its ow
 ```
 apps/
   web/           the Next.js app (@roxcoach/web), reads its .env files from apps/web/
+  api/           the sync API and worker (@roxcoach/api), reads apps/api/.env in development
 packages/
   bff/           @roxcoach/bff
 db/              migrations, seed, PGlite tests
@@ -39,22 +40,22 @@ One root `vite.config.ts` runs lint, format and tests for the whole repo, with a
 `tsconfig.json` extending the root `tsconfig.base.json` (the root `tsconfig.json` covers `tools/` and
 `db/`), with `paths` for `@roxcoach/bff/*` so `tsc`, Turbopack and the package self-imports resolve
 the same folder. `knip.json` runs in workspace mode. The root scripts (`pnpm test`, `pnpm check`,
-`pnpm knip`, `pnpm fmt`) work from the root; `pnpm dev` and `pnpm build` filter to `@roxcoach/web`,
-which lists `@roxcoach/bff` in `transpilePackages`.
+`pnpm knip`, `pnpm fmt`) work from the root; `pnpm dev` and `pnpm build` run every workspace
+(`pnpm -r`): the web, which lists `@roxcoach/bff` in `transpilePackages`, and the API. The vite
+config also aliases `@api` to `apps/api/src`.
 
 ```
 packages/bff/src/
     core/        constants, helpers, utils importable by frontend and bff; db/ (server only)
     lib/         errors.ts, error-codes.ts, server-logger.ts, request-logger.ts, tests-utils.ts
     trpc/        server.ts, utils.ts, context.ts, router.ts, caller.ts
-    trigger/     run-sync-task.ts, the generic Trigger.dev task run shared by module tasks
+    sync-jobs/   run-sync-job.ts, the queue-agnostic sync job run shared by the API job bindings
     modules/<module>/
       <module>.router.ts
       controllers/<name>.controller.ts
       services/<name>.service.ts
       repositories/<table>.repository.ts
       processors/<name>.processor.ts
-      tasks/<name>.task.ts (Trigger.dev tasks, scanned by trigger.config.ts)
       helpers/<name>.helper.ts
       constants/index.ts
       knowledge/<topic>.knowledge.ts (coach only: the prompt's coaching content, plain text data)
@@ -189,53 +190,94 @@ These are plain route handlers because tRPC carries neither multipart bodies nor
 
 ## Background tasks
 
-The Lyfta and Zepp syncs run as Trigger.dev v4 tasks (see
-[2026-11-23-background-sync-design.md](../initiatives/2026-11-23-background-sync/tech-spec.md)). There is still no
-cron or scheduled job: a task only runs when a sync mutation enqueues it.
+The Lyfta and Zepp syncs run as BullMQ jobs in our own sync service, `apps/api` (see
+[2026-12-10-sync-api](../initiatives/2026-12-10-sync-api/tech-spec.md), which replaced the hosted
+task runner of
+[2026-11-23-background-sync](../initiatives/2026-11-23-background-sync/tech-spec.md)). There is
+still no cron or scheduled job: a job only runs when a sync mutation enqueues it.
 
-- `packages/bff/src/modules/lyfta/tasks/sync-lyfta-workouts.task.ts` (`sync-lyfta-workouts`) and
-  `packages/bff/src/modules/zepp/tasks/sync-zepp-activities.task.ts` (`sync-zepp-activities`) are thin bindings, like
-  controllers: they wire the module's sync service, its `finish*SyncRun` service and its permanent
-  error classifier into `runSyncTask`, with `maxDuration: SYNC_TASK_MAX_DURATION_S`. No business
-  logic and no Supabase calls in a task file.
-- `packages/bff/src/trigger/run-sync-task.ts` holds the generic run: it validates the payload
-  (`syncTaskPayloadSchema`, an invalid one aborts with `AbortTaskRunError`), runs the sync, records
-  `succeeded` with the result, records `failed` with the `error_hash` and aborts (no retry) on a
-  permanent error, and throws a plain `Error` with only the tag and code on a transient error so
-  Trigger.dev retries (3 attempts, `trigger.config.ts` defaults). Messages never carry the error
-  `cause`. A defect is rethrown.
-- Each task's `onFailure` hook writes `failed` with `LYFTA_SYNC_FAILED` / `ZEPP_SYNC_FAILED` when
-  the attempts run out or the run dies. The finish write only matches a `running` lease, so it
-  never overwrites a code already written.
-- Runs are enqueued from Next.js with `triggerTask` (`packages/bff/src/lib/trigger-client.ts`), which
-  configures the SDK with `ServerEnv.TRIGGER_SECRET_KEY` and passes the idempotency key
-  `<provider>:<userId>:<startedAt>`.
-- The task code runs outside Next.js. `trigger.config.ts` builds with
-  `build.conditions: ['react-server']` so packages resolve the way Next.js server code does. The
-  Trigger.dev CLI also replaces `server-only` with a no-op module, so the existing
-  `import 'server-only'` lines are harmless. The task path never imports `next/*` or `react`: it
-  uses `createDBAdminClient` (`packages/bff/src/core/db/admin.ts`) and `persistLog`
-  (`packages/bff/src/lib/server-logger.ts`), never `createDBServerClient` (`core/db/server.ts`, which
-  reads `next/headers`) or `Logger` (`lib/request-logger.ts`, which uses `after`). The
-  services that a task shares with request code keep their Next.js-free part in its own file (for
+```
+apps/api/src/
+  server.ts        Fastify entry (start:api): enqueue route, health, Bull Board
+  worker.ts        BullMQ workers entry (start:worker), one worker per provider queue
+  build-server.ts  buildServer(dependencies): the Fastify app, with queues, Redis ping and token passed in
+  env.ts           ApiEnv (env-core)
+  auth/            constant time secret comparison
+  queues/          queue names, job options, backoff, the Redis connection
+  routes/          enqueue-sync, health, bull-board
+  jobs/            one binding per provider (lyfta.job.ts, zepp.job.ts) and sync-job-binding.ts
+```
+
+- **Enqueue contract.** The web's start services take the sync lease and call `enqueueSync`
+  (`packages/bff/src/lib/sync-api-client.ts`, web only), which posts `{ userId, startedAt }` to
+  `POST <SYNC_API_URL>/syncs/<provider>` (`lyfta` or `zepp`) with
+  `Authorization: Bearer <SYNC_API_TOKEN>` and a 5 s timeout. The API compares the header in
+  constant time (401 `unauthorized` when missing or wrong), answers 404 `unknown_provider` for
+  another provider and 400 `invalid_body` when `syncTaskPayloadSchema` rejects the body, then adds
+  the job with `jobId` from `syncJobId` (`<provider>_<userId>_<startedAt>` with `:` replaced by `_`)
+  and answers `202 { jobId }`. A duplicate add returns the existing job. Redis unavailable: 503
+  `queue_unavailable`. `enqueueSync` returns `{ id: jobId }`, stored in `sync_run_id` and logged as
+  `runId` in `Sync started`. A non-2xx answer, a network error, a timeout or an unset
+  `SYNC_API_URL` / `SYNC_API_TOKEN` rejects (the message carries at most the status code, never the
+  token or the URL), and the start service records the provider's `*_SYNC_ENQUEUE` failure.
+- **Queues.** One queue per provider, `sync-lyfta` and `sync-zepp`, job name `sync`. Job options:
+  `attempts: 3`, the custom `sync` backoff (exponential from 1 s, factor 2, with jitter, capped at
+  10 s), `removeOnComplete: { count: 1000 }`, `removeOnFail: { age: 7 days }`. The worker runs
+  concurrency 5 per queue.
+- **Job bindings.** `apps/api/src/jobs/<provider>.job.ts` are thin bindings, like controllers: they
+  wire the module's sync service, its `finish*SyncRun` service, its permanent error classifier, its
+  `*_SYNC_FAILED` code and log prefix into `runSyncJob`. No business logic and no Supabase calls in
+  a job file. `sync-job-binding.ts` turns a binding into the BullMQ processor and the `failed`
+  handler.
+- **Run.** `packages/bff/src/sync-jobs/run-sync-job.ts` imports no queue library. It validates the
+  payload (`syncTaskPayloadSchema`, an invalid one is permanent), runs the sync, records `succeeded`
+  with the result, records `failed` with the `error_hash` on a permanent error and throws
+  `PermanentSyncJobError`, which the binding converts to BullMQ's `UnrecoverableError` (no retry). A
+  transient error throws a plain `Error` with only the tag and code, so BullMQ retries it. Messages
+  never carry the error `cause` (BullMQ stores the `failedReason` of every attempt). A defect is
+  rethrown.
+- **Timeout.** `runSyncJob` applies `Effect.timeoutOption` of `SYNC_TASK_MAX_DURATION_S` (900 s) to
+  the sync Effect itself, so the fiber is interrupted at its next step and frees its slot. A timeout
+  logs `Sync timed out`, records `*_SYNC_FAILED` and is permanent.
+- **Failed handler.** The worker's `failed` event calls `handleFailedSyncJob`: when the job will not
+  run again (unrecoverable, or `attemptsMade >= attempts`) it calls `recordFailedSyncJob`, which
+  writes `failed` with `LYFTA_SYNC_FAILED` / `ZEPP_SYNC_FAILED` only over a `running` lease, so it
+  never overwrites a code already written, and logs it unless the run already did. A worker that
+  dies mid-job leaves a stalled job: BullMQ puts it back once (`maxStalledCount: 1`), and past that
+  fails it as unrecoverable, which reaches the same handler. The stale lease only covers the case
+  where no worker comes back.
+- **Operations.** `GET /health` answers 200 when Redis answers a `PING`, 503 otherwise, without
+  auth. Bull Board is served at `/admin/queues` behind HTTP Basic auth with `BULL_BOARD_USER` /
+  `BULL_BOARD_PASSWORD` (both unset disables the board). On `SIGTERM` or `SIGINT` the API closes
+  Fastify, the queues and the Redis connection; the worker stops taking jobs, waits for active ones
+  (`worker.close()`) and closes Redis. HTTP logs go to Fastify's pino logger, job outcomes to
+  `persistLog`.
+- **Build guard.** `apps/api/build.mjs` bundles `src/server.ts` and `src/worker.ts` with esbuild
+  into `dist/server.js` and `dist/worker.js`, `@roxcoach/bff` resolved from source and
+  `server-only` replaced by a no-op module. The build fails when the bundle reaches `next`,
+  `react` or `react-dom`, so the domain code the worker runs never imports them: it uses
+  `createDBAdminClient` (`packages/bff/src/core/db/admin.ts`) and `persistLog`
+  (`packages/bff/src/lib/server-logger.ts`), never `createDBServerClient` (`core/db/server.ts`,
+  which reads `next/headers`) or `Logger` (`lib/request-logger.ts`, which uses `after`). The
+  services a job shares with request code keep their Next.js-free part in its own file (for
   example `getAthleteTimezoneWithClient` and `getWeeklyGoalsWithClient`).
-- The Trigger.dev project needs every variable `ServerEnv` requires, set in the Trigger.dev
-  dashboard for both the dev and prod environments: `NEXT_SUPABASE_URL`,
-  `NEXT_SUPABASE_PUBLISHABLE_KEY`, `NEXT_SUPABASE_SERVICE_ROLE_KEY` and `NEXT_LYFTA_ENCRYPTION_KEY`
-  (which also decrypts the Zepp tokens). `TRIGGER_SECRET_KEY` is only needed by Next.js.
+- **Deploy.** `apps/api/Dockerfile` is one multi-stage image. Railway runs two services from it, `api`
+  (`node dist/server.js`) and `worker` (`node dist/worker.js`), plus a Railway Redis. The web stays
+  on Vercel with Root Directory `apps/web`.
 
-Local development runs `pnpm trigger:dev` next to `pnpm dev`; without it a sync stays `running`
-until its lease goes stale. Production deploys the tasks with `pnpm trigger:deploy` whenever the
-sync code changes, alongside the Vercel deploy. Both scripts run the Trigger.dev CLI pinned to the
-SDK version (`pnpm dlx trigger.dev@4.8.8`).
+Local development: `docker compose up -d redis` (the root `docker-compose.yml`), then copy
+`apps/api/.env.example` to `apps/api/.env` and fill it (`REDIS_URL=redis://localhost:6379`, the same
+`SYNC_API_TOKEN` as the web, the Supabase and Lyfta variables). Root `pnpm dev` starts the web, the
+API (`tsx watch`, port 3001) and the worker together; the API and the worker need Redis and their
+`.env`. Without the worker a sync stays `running` until its lease goes stale.
 
 ## Persistent logs
 
 `Logger` (`packages/bff/src/lib/request-logger.ts`) always prints to the console and, when
 `NODE_ENV === 'production'` (or `NEXT_LOGS_PERSIST=true`; `false` turns it off), also inserts a row into `public.logs` with `project: 'roxcoach'`
 (`packages/bff/src/lib/log-writer.ts`). Request code uses `Logger` (fire and forget, `after()` inside a
-request scope); Trigger.dev tasks use `persistLog` (`packages/bff/src/lib/server-logger.ts`, no Next.js import), which awaits the insert because the process can
-end right after the task returns. Metadata and the error pass through the logger's serializer
+request scope); the sync jobs in `apps/api` use `persistLog` (`packages/bff/src/lib/server-logger.ts`, no Next.js import), which awaits the insert so the row
+is written before the job settles and before the worker shuts down. Metadata and the error pass through the logger's serializer
 (`log-serializer.ts`), so keys such as `password`, `token`, `apiKey` or `cookie` are stored as
 `[redacted]`. Persisting never throws: a failed insert only prints its message. The `public` schema
 client is `createDBPublicAdminClient()` in `core/db/admin.ts`, used by the logger and the logs repository only.
@@ -243,20 +285,21 @@ Database side: [database.md](database.md).
 
 ## Environment variables
 
-| Name                             | Scope  | Used by                                                                                                |
-| -------------------------------- | ------ | ------------------------------------------------------------------------------------------------------ |
-| `NEXT_SUPABASE_URL`              | server | all Supabase clients                                                                                   |
-| `NEXT_SUPABASE_PUBLISHABLE_KEY`  | server | session-bound client                                                                                   |
-| `NEXT_SUPABASE_SERVICE_ROLE_KEY` | server | admin work                                                                                             |
-| `NEXT_GEMINI_API_KEY`            | server | coach (Gemini)                                                                                         |
-| `NEXT_SIGNUP_ACCESS_CODE`        | server | `/signup` switch, optional (unset closes sign-up); the code itself is not checked for now              |
-| `NEXT_LYFTA_ENCRYPTION_KEY`      | server | Lyfta API key encryption                                                                               |
-| `NEXT_ZEPP_ENCRYPTION_KEY`       | server | Zepp app token encryption                                                                              |
-| `NEXT_BUILD_ID`                  | server | install prompt build check, optional (falls back to `VERCEL_GIT_COMMIT_SHA`)                           |
-| `TRIGGER_SECRET_KEY`             | server | enqueueing the sync tasks, optional (unset makes a sync start fail)                                    |
-| `NODE_ENV`                       | server | set by Next.js and the Trigger.dev runtime; logs are persisted in `production` by default              |
-| `NEXT_LOGS_PERSIST`              | server | optional `true` or `false`: persist logs outside production (`trigger dev`) or stop them in production |
-| `NEXT_PUBLIC_WEBSITE_URL`        | client | absolute URLs, OAuth redirect                                                                          |
+| Name                             | Scope  | Used by                                                                                                 |
+| -------------------------------- | ------ | ------------------------------------------------------------------------------------------------------- |
+| `NEXT_SUPABASE_URL`              | server | all Supabase clients                                                                                    |
+| `NEXT_SUPABASE_PUBLISHABLE_KEY`  | server | session-bound client                                                                                    |
+| `NEXT_SUPABASE_SERVICE_ROLE_KEY` | server | admin work                                                                                              |
+| `NEXT_GEMINI_API_KEY`            | server | coach (Gemini)                                                                                          |
+| `NEXT_SIGNUP_ACCESS_CODE`        | server | `/signup` switch, optional (unset closes sign-up); the code itself is not checked for now               |
+| `NEXT_LYFTA_ENCRYPTION_KEY`      | server | Lyfta API key encryption                                                                                |
+| `NEXT_ZEPP_ENCRYPTION_KEY`       | server | Zepp app token encryption                                                                               |
+| `NEXT_BUILD_ID`                  | server | install prompt build check, optional (falls back to `VERCEL_GIT_COMMIT_SHA`)                            |
+| `SYNC_API_URL`                   | server | base URL of the sync API, optional (unset makes a sync start fail)                                      |
+| `SYNC_API_TOKEN`                 | server | bearer token of the sync API, optional, at least 32 characters when set (unset makes a sync start fail) |
+| `NODE_ENV`                       | server | set by Next.js and the API image; logs are persisted in `production` by default                         |
+| `NEXT_LOGS_PERSIST`              | server | optional `true` or `false`: persist logs outside production (a local worker) or stop them in production |
+| `NEXT_PUBLIC_WEBSITE_URL`        | client | absolute URLs, OAuth redirect                                                                           |
 
 In `packages/bff/src/env/server.ts` only the three Supabase variables are required. The Gemini
 variables are optional at startup (the chat route answers 503 when the key is missing), and an empty value reads as unset (`emptyStringAsUndefined`).
@@ -265,13 +308,24 @@ be a valid base64-encoded 32-byte key when set. Lyfta and Zepp connection and sy
 explicitly when their key is absent.
 `NEXT_BUILD_ID` identifies the deployed build and defaults to Vercel's `VERCEL_GIT_COMMIT_SHA`; when
 both are unset the install prompt only uses its 72 hour expiry.
-`TRIGGER_SECRET_KEY` is the secret key of the Trigger.dev environment (dev or prod) the sync
-mutations enqueue runs in; without it the start services fail with the enqueue error.
+`SYNC_API_URL` and `SYNC_API_TOKEN` point the web at the sync API; `SYNC_API_TOKEN` is the same
+value as the API's. Without either one the start services fail with the enqueue error.
 `NEXT_PUBLIC_WEBSITE_URL` is validated as an absolute URL in `apps/web/src/env/client.ts` and defaults to
 `http://localhost:3000` when unset or empty. `apps/web/.env.example` lists every variable of the table above
 with an empty value (`NEXT_ZEPP_ENCRYPTION_KEY` is read from `NEXT_LYFTA_ENCRYPTION_KEY`). Next.js
 and the `tools/` scripts read the local `.env*` files from `apps/web/`. `ServerEnv` is built on `@t3-oss/env-core` with
 `runtimeEnv: process.env` (plus the two derived values above), so it does not depend on Next.js.
+
+`apps/api` validates its own variables in `apps/api/src/env.ts` (`ApiEnv`, env-core, empty reads as
+unset) and lists them in `apps/api/.env.example`:
+
+| Name                                                                                                                | Used by                                                                                    |
+| ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `REDIS_URL`                                                                                                         | API and worker, required                                                                   |
+| `SYNC_API_TOKEN`                                                                                                    | API, required, at least 32 characters (the worker validates it too, as it shares `ApiEnv`) |
+| `PORT`                                                                                                              | API, optional, defaults to 3001                                                            |
+| `BULL_BOARD_USER`, `BULL_BOARD_PASSWORD`                                                                            | API, optional; both set enables Bull Board                                                 |
+| `NEXT_SUPABASE_URL`, `NEXT_SUPABASE_PUBLISHABLE_KEY`, `NEXT_SUPABASE_SERVICE_ROLE_KEY`, `NEXT_LYFTA_ENCRYPTION_KEY` | worker, through `ServerEnv` (the Lyfta key also decrypts the Zepp tokens)                  |
 
 ## Code placement
 
