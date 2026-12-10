@@ -2,6 +2,7 @@ import { z } from 'zod'
 import {
     SYNC_LEASE_STALE_MS,
     SYNC_STATUSES,
+    type SyncProvider,
     type SyncStatus,
 } from '@roxcoach/bff/core/constants/sync.constants'
 
@@ -74,4 +75,8 @@ export function ownsSyncLease(row: SyncStateRow | null, startedAt: string): bool
 
 export function syncIdempotencyKey(provider: 'lyfta' | 'zepp', payload: SyncTaskPayload): string {
     return `${provider}:${payload.userId}:${payload.startedAt}`
+}
+
+export function syncJobId(provider: SyncProvider, payload: SyncTaskPayload): string {
+    return [provider, payload.userId, payload.startedAt].join('_').replaceAll(':', '_')
 }
