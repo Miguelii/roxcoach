@@ -27,6 +27,7 @@ env:
     NEXT_PUBLIC_WEBSITE_URL: http://localhost:3000
 
 # Scripts run with `node --run` instead of `pnpm run`: no package manager start-up per step.
+# Typecheck is the exception: it runs `typecheck` in every workspace through pnpm.
 # The four jobs run in parallel, so the wall time is the slowest one (the build).
 jobs:
     lint:
@@ -59,7 +60,7 @@ jobs:
                       packages/*/tsconfig.tsbuildinfo
                   key: tsc-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'tsconfig*.json', 'apps/*/tsconfig.json', 'packages/*/tsconfig.json') }}-${{ github.sha }}
                   restore-keys: tsc-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'tsconfig*.json', 'apps/*/tsconfig.json', 'packages/*/tsconfig.json') }}-
-            - run: node --run typecheck
+            - run: pnpm -r --include-workspace-root typecheck
 
     unit:
         name: Unit Tests

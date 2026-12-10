@@ -8,7 +8,7 @@ FROM base AS build
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm fetch
 COPY . .
-RUN pnpm install --offline --frozen-lockfile --filter "@roxcoach/api..."
+RUN pnpm install --offline --frozen-lockfile --ignore-scripts --filter "@roxcoach/api..."
 RUN pnpm --filter @roxcoach/api build
 RUN pnpm --filter @roxcoach/api deploy --prod --legacy /deploy
 

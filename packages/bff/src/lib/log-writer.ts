@@ -60,8 +60,8 @@ export const buildLogRow = ({
     }
 }
 
-// Production persists by default. The flag turns it on elsewhere (a `trigger dev` or local run
-// that should write to the shared table) or off in production.
+// Production persists by default. The flag turns it on elsewhere (a local worker or run that
+// should write to the shared table) or off in production.
 export const shouldPersistLogs = (nodeEnv: string, flag?: boolean): boolean =>
     flag ?? nodeEnv === 'production'
 

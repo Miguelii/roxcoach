@@ -248,7 +248,7 @@ apps/api/src/
   where no worker comes back.
 - **Operations.** `GET /health` answers 200 when Redis answers a `PING`, 503 otherwise, without
   auth. Bull Board is served at `/admin/queues` behind HTTP Basic auth with `BULL_BOARD_USER` /
-  `BULL_BOARD_PASSWORD` (both unset disables the board). On `SIGTERM` or `SIGINT` the API closes
+  `BULL_BOARD_PASSWORD` (the board is enabled only when both are set). On `SIGTERM` or `SIGINT` the API closes
   Fastify, the queues and the Redis connection; the worker stops taking jobs, waits for active ones
   (`worker.close()`) and closes Redis. HTTP logs go to Fastify's pino logger, job outcomes to
   `persistLog`.
@@ -264,12 +264,22 @@ apps/api/src/
 - **Deploy.** `apps/api/Dockerfile` is one multi-stage image. Railway runs two services from it, `api`
   (`node dist/server.js`) and `worker` (`node dist/worker.js`), plus a Railway Redis. The web stays
   on Vercel with Root Directory `apps/web`.
+    - Both services build from this repo with the repo root as build context and
+      `RAILWAY_DOCKERFILE_PATH=apps/api/Dockerfile`; only the start command differs. No `railway.json`.
+    - `api`: healthcheck path `/health`. Env: `REDIS_URL`, `SYNC_API_TOKEN`, optional `PORT`,
+      `BULL_BOARD_USER` and `BULL_BOARD_PASSWORD`.
+    - `worker`: `REDIS_URL`, `SYNC_API_TOKEN` (it validates `ApiEnv` too), the three
+      `NEXT_SUPABASE_*` variables and `NEXT_LYFTA_ENCRYPTION_KEY`.
+    - `REDIS_URL` of both is the Railway Redis URL. `NODE_ENV=production` comes from the image.
+    - `worker.close()` waits for active jobs, up to the 900 s run limit. Raise the worker's
+      `RAILWAY_DEPLOYMENT_DRAINING_SECONDS` to cover it, or a deploy stops in-flight jobs (BullMQ
+      re-runs a stalled job once).
 
 Local development: `docker compose up -d redis` (the root `docker-compose.yml`), then copy
 `apps/api/.env.example` to `apps/api/.env` and fill it (`REDIS_URL=redis://localhost:6379`, the same
 `SYNC_API_TOKEN` as the web, the Supabase and Lyfta variables). Root `pnpm dev` starts the web, the
-API (`tsx watch`, port 3001) and the worker together; the API and the worker need Redis and their
-`.env`. Without the worker a sync stays `running` until its lease goes stale.
+API (`tsx watch`, port 3001) and the worker together; the API and the worker need Redis and
+`apps/api/.env`. `pnpm dev:web` runs the web alone. Without the worker a sync stays `running` until its lease goes stale.
 
 ## Persistent logs
 

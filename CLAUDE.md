@@ -110,7 +110,7 @@ Fastify enqueue API (`server.ts`) and BullMQ workers (`worker.ts`) that run the 
 
 - **Routes** (`routes/<name>.route.ts`): thin like controllers. Auth, parse with the domain's zod schema, call one queue or ping, map to a status and `{ error: '<code>' }`. No business logic.
 - **Jobs** (`jobs/<provider>.job.ts`): bindings like controllers. They wire the module's sync, finish service, permanent error classifier and `*_SYNC_FAILED` code into `runSyncJob` (`packages/bff/src/sync-jobs/`). No business logic, no Supabase access.
-- Domain code stays in `packages/bff`. `runSyncJob` imports no queue library; only `jobs/sync-job-binding.ts` knows BullMQ.
+- Domain code stays in `packages/bff`. `runSyncJob` imports no queue library; among the job bindings only `jobs/sync-job-binding.ts` knows BullMQ (the provider bindings `lyfta.job.ts` and `zepp.job.ts` do not).
 - Build guard: `build.mjs` (esbuild) fails when the bundle reaches `next`, `react` or `react-dom`. Code the worker runs uses `createDBAdminClient` and `persistLog`, never `createDBServerClient` or `Logger`.
 - Env in `apps/api/src/env.ts` (`ApiEnv`), listed in `apps/api/.env.example`. The web reaches the API only through `enqueueSync` (`packages/bff/src/lib/sync-api-client.ts`).
 - Tests: `// @vitest-environment node` first line. The server is built with `buildServer({ queues, pingRedis, token, ... })` and driven with `inject`, with fake queues and a fake Redis ping. Tests never need a running Redis and never mock modules.
