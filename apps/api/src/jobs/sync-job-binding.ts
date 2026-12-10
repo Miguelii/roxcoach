@@ -21,6 +21,10 @@ type SyncJob = { data: unknown }
 
 type FailedSyncJob = { data: unknown; attemptsMade: number; opts: { attempts?: number } }
 
+export class LoggedSyncJobError extends UnrecoverableError {
+    override readonly name = 'LoggedSyncJobError'
+}
+
 const willRunAgain = (job: FailedSyncJob, error: Error): boolean =>
     !(error instanceof UnrecoverableError) && job.attemptsMade < (job.opts.attempts ?? 1)
 
@@ -30,7 +34,7 @@ export const createSyncJobProcessor =
         try {
             return await runSyncJob(job.data, { ...binding, ...options })
         } catch (error) {
-            if (error instanceof PermanentSyncJobError) throw new UnrecoverableError(error.message)
+            if (error instanceof PermanentSyncJobError) throw new LoggedSyncJobError(error.message)
             throw error
         }
     }
@@ -46,6 +50,6 @@ export async function handleFailedSyncJob<A, E extends SyncTaskError>(
     await recordFailedSyncJob(job.data, binding.finish, binding.failedErrorCode, {
         prefix: binding.prefix,
         log,
-        alreadyLogged: error instanceof UnrecoverableError,
+        alreadyLogged: error instanceof LoggedSyncJobError,
     })
 }

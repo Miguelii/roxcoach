@@ -208,7 +208,9 @@ may tune).
   `attemptsMade >= attempts`), it calls `recordFailedSyncTask` with `LYFTA_SYNC_FAILED` /
   `ZEPP_SYNC_FAILED`, which writes only over a `running` lease, as today.
 - A worker that dies mid-job: BullMQ's stalled-job check puts the job back once
-  (`maxStalledCount: 1`). Past that it fails, and the stale lease covers the rest.
+  (`maxStalledCount: 1`). Past that, the next worker that picks it up fails it as unrecoverable,
+  and the `failed` handler records `*_SYNC_FAILED` and logs it. The stale lease only covers the case
+  where no worker comes back.
 - Overlap with the lease: retries plus a stalled re-run can outlast the 20 min stale lease, after
   which the athlete may start a second sync. Trigger.dev allows the same today, both syncs are
   idempotent (Lyfta checkpoints, Zepp skips known tracks) and the finish write only matches its own

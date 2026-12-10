@@ -7,6 +7,7 @@ import type { LogProps } from '@roxcoach/bff/lib/log-writer'
 import {
     createSyncJobProcessor,
     handleFailedSyncJob,
+    LoggedSyncJobError,
     type SyncJobBinding,
 } from '@api/jobs/sync-job-binding'
 
@@ -58,6 +59,7 @@ describe('createSyncJobProcessor', () => {
             Effect.fail(new FakePermanentError({ cause: SECRET_CAUSE, error_hash: 'FAKE_CODE' }))
         )
 
+        await expect(process({ data: PAYLOAD })).rejects.toBeInstanceOf(LoggedSyncJobError)
         await expect(process({ data: PAYLOAD })).rejects.toBeInstanceOf(UnrecoverableError)
         await expect(process({ data: PAYLOAD })).rejects.toHaveProperty(
             'message',
@@ -113,13 +115,13 @@ describe('handleFailedSyncJob', () => {
         expect(logs[0]).toMatchObject({ level: 'error', prefix: 'lyftaSync' })
     })
 
-    it('records failed without logging again on UnrecoverableError', async () => {
+    it('records failed without logging again on a LoggedSyncJobError', async () => {
         const { binding, finishCalls, logs, log } = setup(() => Effect.succeed({ created: 0 }))
 
         await handleFailedSyncJob(
             binding,
             { data: PAYLOAD, attemptsMade: 1, opts: { attempts: 3 } },
-            new UnrecoverableError('FakePermanentError'),
+            new LoggedSyncJobError('FakePermanentError'),
             { log }
         )
 
@@ -127,6 +129,23 @@ describe('handleFailedSyncJob', () => {
             { payload: PAYLOAD, outcome: { status: 'failed', errorCode: FAILED_ERROR_CODE } },
         ])
         expect(logs).toEqual([])
+    })
+
+    it('records and logs failed once when BullMQ fails a stalled job as unrecoverable', async () => {
+        const { binding, finishCalls, logs, log } = setup(() => Effect.succeed({ created: 0 }))
+
+        await handleFailedSyncJob(
+            binding,
+            { data: PAYLOAD, attemptsMade: 1, opts: { attempts: 3 } },
+            new UnrecoverableError('job stalled more than allowable limit'),
+            { log }
+        )
+
+        expect(finishCalls).toEqual([
+            { payload: PAYLOAD, outcome: { status: 'failed', errorCode: FAILED_ERROR_CODE } },
+        ])
+        expect(logs).toHaveLength(1)
+        expect(logs[0]).toMatchObject({ level: 'error', prefix: 'lyftaSync' })
     })
 
     it('does nothing when the job is undefined', async () => {
