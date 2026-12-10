@@ -3,7 +3,7 @@ import 'server-only'
 import type { User } from '@supabase/supabase-js'
 import { Effect } from 'effect'
 import { SYNC_LEASE_STALE_MS } from '@/_bff/core/constants/sync.constants'
-import { createDBAdminClient } from '@/_bff/core/db'
+import { createDBAdminClient } from '@/_bff/core/db/admin'
 import { ErrorCode } from '@/_bff/lib/error-codes'
 import {
     CreateSbClientError,

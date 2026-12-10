@@ -2,7 +2,7 @@ import 'server-only'
 
 import type { User } from '@supabase/supabase-js'
 import { hasRoxcoachAccess } from '@/_bff/core/helpers/access.helper'
-import { Logger } from '@/_bff/lib/server-logger'
+import { Logger } from '@/_bff/lib/request-logger'
 import type { LiveTokenOutcome } from '@/_bff/modules/coach/providers/gemini-live-token'
 
 type TranscribeTokenHandlerDeps = {

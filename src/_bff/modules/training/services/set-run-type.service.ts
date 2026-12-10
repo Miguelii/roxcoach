@@ -3,7 +3,7 @@ import 'server-only'
 import type { User } from '@supabase/supabase-js'
 import { Effect } from 'effect'
 import type { RunType, RunTypeRules } from '@/_bff/core/constants/weekly-goals.constants'
-import { createDBServerClient } from '@/_bff/core/db'
+import { createDBServerClient } from '@/_bff/core/db/server'
 import { ErrorCode } from '@/_bff/lib/error-codes'
 import {
     ActivityNotFoundError,

@@ -2,7 +2,7 @@ import 'server-only'
 
 import type { User } from '@supabase/supabase-js'
 import { Effect } from 'effect'
-import { createDBServerClient } from '@/_bff/core/db'
+import { createDBServerClient } from '@/_bff/core/db/server'
 import type { ProgressRange } from '@/_bff/core/constants/progress.constants'
 import { todayIn } from '@/_bff/core/utils/date.utils'
 import { rangeBounds } from '@/_bff/core/utils/progress-range.utils'

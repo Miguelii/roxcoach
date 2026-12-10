@@ -2,7 +2,7 @@ import 'server-only'
 
 import type { User } from '@supabase/supabase-js'
 import { hasRoxcoachAccess } from '@/_bff/core/helpers/access.helper'
-import { Logger } from '@/_bff/lib/server-logger'
+import { Logger } from '@/_bff/lib/request-logger'
 import { AUDIO_MAX_BYTES, AUDIO_MIME_TYPES } from '@/_bff/modules/coach/constants'
 import type { Transcriber } from '@/_bff/modules/coach/providers/transcriber'
 

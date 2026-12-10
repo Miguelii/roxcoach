@@ -18,7 +18,7 @@ import type { RaceInput } from '@/_bff/modules/races/types'
 
 const { createDBServerClientMock } = vi.hoisted(() => ({ createDBServerClientMock: vi.fn() }))
 
-vi.mock('@/_bff/core/db', () => ({ createDBServerClient: createDBServerClientMock }))
+vi.mock('@/_bff/core/db/server', () => ({ createDBServerClient: createDBServerClientMock }))
 
 // SAFETY: the services only read `user.id`.
 const USER = { id: 'user-1' } as User

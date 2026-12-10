@@ -2,10 +2,11 @@ import 'server-only'
 
 import type { User } from '@supabase/supabase-js'
 import { Effect } from 'effect'
-import { createDBAdminClient, createDBServerClient } from '@/_bff/core/db'
+import { createDBAdminClient } from '@/_bff/core/db/admin'
+import { createDBServerClient } from '@/_bff/core/db/server'
 import { ErrorCode } from '@/_bff/lib/error-codes'
 import { CreateSbClientError } from '@/_bff/lib/errors'
-import { Logger } from '@/_bff/lib/server-logger'
+import { Logger } from '@/_bff/lib/request-logger'
 import {
     deleteAuthUser,
     removeAllActivityFiles,

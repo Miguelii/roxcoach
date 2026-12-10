@@ -2,7 +2,7 @@ import 'server-only'
 
 import { Effect } from 'effect'
 import { revalidatePath } from 'next/cache'
-import { createDBServerClient } from '@/_bff/core/db'
+import { createDBServerClient } from '@/_bff/core/db/server'
 import { CreateSbClientError, LogoutError } from '@/_bff/lib/errors'
 import { ErrorCode } from '@/_bff/lib/error-codes'
 

@@ -1,7 +1,7 @@
 import 'server-only'
 
 import { Effect } from 'effect'
-import { createDBAdminClient } from '@/_bff/core/db'
+import { createDBAdminClient } from '@/_bff/core/db/admin'
 import { ErrorCode } from '@/_bff/lib/error-codes'
 import { CreateSbClientError } from '@/_bff/lib/errors'
 import { selectDisplayNames } from '@/_bff/modules/athlete/repositories/athlete-profiles.repository'

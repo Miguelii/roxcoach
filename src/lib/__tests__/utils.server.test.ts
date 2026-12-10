@@ -12,7 +12,7 @@ type Hooks = { onSetAll?: SetAllHook }
 
 const { createDBServerClientMock } = vi.hoisted(() => ({ createDBServerClientMock: vi.fn() }))
 
-vi.mock('@/_bff/core/db', () => ({ createDBServerClient: createDBServerClientMock }))
+vi.mock('@/_bff/core/db/server', () => ({ createDBServerClient: createDBServerClientMock }))
 
 const REFRESHED_COOKIE = { name: 'sb-test-auth-token', value: 'refreshed', options: { path: '/' } }
 const NO_CACHE_HEADERS = { 'Cache-Control': 'private, no-cache, no-store, must-revalidate' }

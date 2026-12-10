@@ -1,7 +1,7 @@
 import { initTRPC, TRPCError } from '@trpc/server'
 import { Effect, Exit } from 'effect'
 import { hasRoxcoachAccess, isRoxcoachAdmin } from '@/_bff/core/helpers/access.helper'
-import { Logger } from '@/_bff/lib/server-logger'
+import { Logger } from '@/_bff/lib/request-logger'
 import { getSession } from '@/_bff/modules/auth/services/get-session.service'
 import type { Context } from '@/_bff/trpc/context'
 

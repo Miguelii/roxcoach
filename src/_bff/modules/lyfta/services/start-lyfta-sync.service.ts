@@ -2,11 +2,11 @@ import 'server-only'
 
 import { Effect } from 'effect'
 import { SYNC_LEASE_STALE_MS } from '@/_bff/core/constants/sync.constants'
-import { createDBAdminClient } from '@/_bff/core/db'
+import { createDBAdminClient } from '@/_bff/core/db/admin'
 import { syncIdempotencyKey, type SyncTaskPayload } from '@/_bff/core/helpers/sync-state.helper'
 import { ErrorCode } from '@/_bff/lib/error-codes'
 import type { LogProps } from '@/_bff/lib/log-writer'
-import { Logger } from '@/_bff/lib/server-logger'
+import { Logger } from '@/_bff/lib/request-logger'
 import {
     CreateSbClientError,
     LyftaConnectionNotFoundError,

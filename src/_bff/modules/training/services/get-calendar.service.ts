@@ -2,7 +2,7 @@ import 'server-only'
 
 import type { User } from '@supabase/supabase-js'
 import { Effect } from 'effect'
-import { createDBServerClient } from '@/_bff/core/db'
+import { createDBServerClient } from '@/_bff/core/db/server'
 import { ErrorCode } from '@/_bff/lib/error-codes'
 import { CreateSbClientError } from '@/_bff/lib/errors'
 import { listRacesInRange } from '@/_bff/modules/races/services/list-races-in-range.service'

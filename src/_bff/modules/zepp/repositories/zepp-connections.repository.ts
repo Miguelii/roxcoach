@@ -2,7 +2,7 @@ import 'server-only'
 
 import { Effect } from 'effect'
 import { z } from 'zod'
-import type { createDBAdminClient } from '@/_bff/core/db'
+import type { createDBAdminClient } from '@/_bff/core/db/admin'
 import { ErrorCode } from '@/_bff/lib/error-codes'
 import {
     ZeppConnectionParseError,

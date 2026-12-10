@@ -1,7 +1,7 @@
 import 'server-only'
 
 import { Effect } from 'effect'
-import type { createDBAdminClient } from '@/_bff/core/db'
+import type { createDBAdminClient } from '@/_bff/core/db/admin'
 import { ErrorCode } from '@/_bff/lib/error-codes'
 import { GrantAccessError } from '@/_bff/lib/errors'
 

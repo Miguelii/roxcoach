@@ -5,12 +5,12 @@ import {
     DEFAULT_RUN_TYPE_RULES,
     type RunTypeRules,
 } from '@/_bff/core/constants/weekly-goals.constants'
-import { createDBAdminClient } from '@/_bff/core/db'
+import { createDBAdminClient } from '@/_bff/core/db/admin'
 import { validTimezoneOrUtc } from '@/_bff/core/utils/date.utils'
 import { ErrorCode } from '@/_bff/lib/error-codes'
 import { CreateSbClientError } from '@/_bff/lib/errors'
-import { getWeeklyGoalsWithClient } from '@/_bff/modules/athlete/services/get-weekly-goals.service'
-import { getAthleteTimezoneWithClient } from '@/_bff/modules/athlete/services/get-athlete-timezone.service'
+import { getWeeklyGoalsWithClient } from '@/_bff/modules/athlete/services/get-weekly-goals-with-client.service'
+import { getAthleteTimezoneWithClient } from '@/_bff/modules/athlete/services/get-athlete-timezone-with-client.service'
 import type { TrainingClient } from '@/_bff/modules/training/types'
 
 type ImportDependencies = {

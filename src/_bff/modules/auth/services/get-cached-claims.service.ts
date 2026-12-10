@@ -2,7 +2,7 @@ import 'server-only'
 
 import { cache } from 'react'
 import { z } from 'zod'
-import { createDBServerClient } from '@/_bff/core/db'
+import { createDBServerClient } from '@/_bff/core/db/server'
 import { hasRoxcoachAccess, isRoxcoachAdmin } from '@/_bff/core/helpers/access.helper'
 
 export type SessionClaims = {

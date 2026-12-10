@@ -1,5 +1,5 @@
 import { Cause, Exit, Option } from 'effect'
-import type { createDBAdminClient, createDBPublicAdminClient } from '@/_bff/core/db'
+import type { createDBAdminClient, createDBPublicAdminClient } from '@/_bff/core/db/admin'
 
 export const failureTag = <E>(exit: Exit.Exit<unknown, E>): string | null => {
     if (!Exit.isFailure(exit)) return null

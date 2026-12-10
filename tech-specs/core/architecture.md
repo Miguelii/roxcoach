@@ -24,7 +24,7 @@ repositories on top of Supabase.
 src/
   _bff/
     core/        constants, helpers, utils importable by frontend and _bff; db/ (server only)
-    lib/         errors.ts, error-codes.ts, server-logger.ts, tests-utils.ts
+    lib/         errors.ts, error-codes.ts, server-logger.ts, request-logger.ts, tests-utils.ts
     trpc/        server.ts, utils.ts, context.ts, router.ts, caller.ts
     trigger/     run-sync-task.ts, the generic Trigger.dev task run shared by module tasks
     modules/<module>/
@@ -49,7 +49,7 @@ src/
 
 `_bff` never imports from `src/lib`, `src/modules`, `src/components`, `src/hooks` or `src/app`.
 Anything shared with the frontend lives in `src/_bff/core/`, and files there must stay importable
-from client components (no `server-only`, except `core/db/index.ts` and constants whose consumers
+from client components (no `server-only`, except `core/db/server.ts` and constants whose consumers
 are all server-side).
 
 ## Backend modules
@@ -189,9 +189,12 @@ cron or scheduled job: a task only runs when a sync mutation enqueues it.
 - The task code runs outside Next.js. `trigger.config.ts` builds with
   `build.conditions: ['react-server']` so packages resolve the way Next.js server code does. The
   Trigger.dev CLI also replaces `server-only` with a no-op module, so the existing
-  `import 'server-only'` lines are harmless. `next/headers` is bundled (through
-  `src/_bff/core/db/index.ts`) but never called on the task path, which only uses
-  `createDBAdminClient`.
+  `import 'server-only'` lines are harmless. The task path never imports `next/*` or `react`: it
+  uses `createDBAdminClient` (`src/_bff/core/db/admin.ts`) and `persistLog`
+  (`src/_bff/lib/server-logger.ts`), never `createDBServerClient` (`core/db/server.ts`, which
+  reads `next/headers`) or `Logger` (`lib/request-logger.ts`, which uses `after`). The
+  services that a task shares with request code keep their Next.js-free part in its own file (for
+  example `getAthleteTimezoneWithClient` and `getWeeklyGoalsWithClient`).
 - The Trigger.dev project needs every variable `ServerEnv` requires, set in the Trigger.dev
   dashboard for both the dev and prod environments: `NEXT_SUPABASE_URL`,
   `NEXT_SUPABASE_PUBLISHABLE_KEY`, `NEXT_SUPABASE_SERVICE_ROLE_KEY` and `NEXT_LYFTA_ENCRYPTION_KEY`
@@ -204,14 +207,14 @@ SDK version (`pnpm dlx trigger.dev@4.8.8`).
 
 ## Persistent logs
 
-`Logger` (`src/_bff/lib/server-logger.ts`) always prints to the console and, when
+`Logger` (`src/_bff/lib/request-logger.ts`) always prints to the console and, when
 `NODE_ENV === 'production'` (or `NEXT_LOGS_PERSIST=true`; `false` turns it off), also inserts a row into `public.logs` with `project: 'roxcoach'`
 (`src/_bff/lib/log-writer.ts`). Request code uses `Logger` (fire and forget, `after()` inside a
-request scope); Trigger.dev tasks use `persistLog`, which awaits the insert because the process can
+request scope); Trigger.dev tasks use `persistLog` (`src/_bff/lib/server-logger.ts`, no Next.js import), which awaits the insert because the process can
 end right after the task returns. Metadata and the error pass through the logger's serializer
 (`log-serializer.ts`), so keys such as `password`, `token`, `apiKey` or `cookie` are stored as
 `[redacted]`. Persisting never throws: a failed insert only prints its message. The `public` schema
-client is `createDBPublicAdminClient()` in `core/db`, used by the logger and the logs repository only.
+client is `createDBPublicAdminClient()` in `core/db/admin.ts`, used by the logger and the logs repository only.
 Database side: [database.md](database.md).
 
 ## Environment variables

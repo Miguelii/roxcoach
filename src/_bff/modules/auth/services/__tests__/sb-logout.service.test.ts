@@ -8,7 +8,7 @@ const { createDBServerClientMock, revalidatePathMock } = vi.hoisted(() => ({
     revalidatePathMock: vi.fn(),
 }))
 
-vi.mock('@/_bff/core/db', () => ({
+vi.mock('@/_bff/core/db/server', () => ({
     createDBServerClient: createDBServerClientMock,
 }))
 vi.mock('next/cache', () => ({ revalidatePath: revalidatePathMock }))

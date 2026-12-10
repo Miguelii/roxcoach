@@ -9,16 +9,14 @@ import {
 import { ActivityWriteError } from '@/_bff/lib/errors'
 import { ErrorCode } from '@/_bff/lib/error-codes'
 import { failureTag } from '@/_bff/lib/tests-utils'
-import {
-    getWeeklyGoals,
-    getWeeklyGoalsWithClient,
-} from '@/_bff/modules/athlete/services/get-weekly-goals.service'
+import { getWeeklyGoals } from '@/_bff/modules/athlete/services/get-weekly-goals.service'
+import { getWeeklyGoalsWithClient } from '@/_bff/modules/athlete/services/get-weekly-goals-with-client.service'
 import { saveWeeklyGoals } from '@/_bff/modules/athlete/services/save-weekly-goals.service'
 import { makeFakeAdminDb, ok } from '@/_bff/lib/fake-admin-db'
 
 const { createDBServerClientMock } = vi.hoisted(() => ({ createDBServerClientMock: vi.fn() }))
 
-vi.mock('@/_bff/core/db', () => ({ createDBServerClient: createDBServerClientMock }))
+vi.mock('@/_bff/core/db/server', () => ({ createDBServerClient: createDBServerClientMock }))
 
 // SAFETY: the services only read `user.id`.
 const USER = { id: 'user-1' } as User

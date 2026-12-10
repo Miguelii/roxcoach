@@ -2,7 +2,8 @@ import 'server-only'
 
 import { Effect } from 'effect'
 import { z } from 'zod'
-import type { createDBAdminClient, createDBServerClient } from '@/_bff/core/db'
+import type { createDBAdminClient } from '@/_bff/core/db/admin'
+import type { createDBServerClient } from '@/_bff/core/db/server'
 import { ErrorCode } from '@/_bff/lib/error-codes'
 import { CoachQueryError, CoachWriteError } from '@/_bff/lib/errors'
 

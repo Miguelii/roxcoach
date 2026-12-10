@@ -1,7 +1,7 @@
 import 'server-only'
 
 import { type NextRequest, NextResponse } from 'next/server'
-import { createDBServerClient } from '@/_bff/core/db'
+import { createDBServerClient } from '@/_bff/core/db/server'
 import { hasRoxcoachAccess, isRoxcoachAdmin } from '@/_bff/core/helpers/access.helper'
 import { decideAuthRedirect } from '@/_bff/core/helpers/auth-redirect.helper'
 

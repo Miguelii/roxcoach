@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { Logger } from '@/_bff/lib/server-logger'
+import { Logger } from '@/_bff/lib/request-logger'
 import type { ToolResult } from '@/_bff/modules/coach/types'
 
 type ToolError = { error: string }

@@ -9,7 +9,7 @@ import {
     LyftaConnectionWriteError,
 } from '@/_bff/lib/errors'
 import type { LyftaConnectionRecord } from '@/_bff/modules/lyfta/types'
-import type { createDBAdminClient } from '@/_bff/core/db'
+import type { createDBAdminClient } from '@/_bff/core/db/admin'
 import type { SyncOutcome } from '@/_bff/core/helpers/sync-state.helper'
 import type { LyftaSyncResult } from '@/_bff/core/constants/lyfta.constants'
 import { selectColumns } from '@/_bff/core/db/columns'

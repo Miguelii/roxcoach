@@ -12,7 +12,7 @@ type Hooks = { onSetAll?: SetAllHook }
 
 const { createDBServerClientMock } = vi.hoisted(() => ({ createDBServerClientMock: vi.fn() }))
 
-vi.mock('@/_bff/core/db', () => ({ createDBServerClient: createDBServerClientMock }))
+vi.mock('@/_bff/core/db/server', () => ({ createDBServerClient: createDBServerClientMock }))
 
 const SUPABASE_NO_STORE = 'private, no-cache, no-store, must-revalidate, max-age=0'
 

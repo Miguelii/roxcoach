@@ -1,7 +1,8 @@
 import 'server-only'
 
 import { Effect } from 'effect'
-import { createDBAdminClient, createDBServerClient } from '@/_bff/core/db'
+import { createDBAdminClient } from '@/_bff/core/db/admin'
+import { createDBServerClient } from '@/_bff/core/db/server'
 import { ErrorCode } from '@/_bff/lib/error-codes'
 import {
     CreateSbClientError,
@@ -10,7 +11,7 @@ import {
     SignInWithPasswordError,
     SignUpClosedError,
 } from '@/_bff/lib/errors'
-import { Logger } from '@/_bff/lib/server-logger'
+import { Logger } from '@/_bff/lib/request-logger'
 // import { isValidAccessCode } from '@/_bff/modules/auth/helpers/access-code.helper'
 import { grantAccess } from '@/_bff/modules/auth/repositories/access-grant.repository'
 import { ServerEnv } from '@/env/server'

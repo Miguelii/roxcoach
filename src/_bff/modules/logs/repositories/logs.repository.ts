@@ -1,6 +1,6 @@
 import 'server-only'
 
-import type { createDBPublicAdminClient } from '@/_bff/core/db'
+import type { createDBPublicAdminClient } from '@/_bff/core/db/admin'
 import { LOGS_FETCH_LIMIT } from '@/_bff/core/constants/logs.constants'
 import { buildLogSearchFilter } from '@/_bff/modules/logs/helpers/log-search-filter.helper'
 import { PublicDbTables } from '@/_bff/core/db/tables'

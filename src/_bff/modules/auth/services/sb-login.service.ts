@@ -1,11 +1,11 @@
 import 'server-only'
 
 import { Effect } from 'effect'
-import { createDBServerClient } from '@/_bff/core/db'
+import { createDBServerClient } from '@/_bff/core/db/server'
 import { hasRoxcoachAccess } from '@/_bff/core/helpers/access.helper'
 import { AccessDeniedError, CreateSbClientError, SignInWithPasswordError } from '@/_bff/lib/errors'
 import { ErrorCode } from '@/_bff/lib/error-codes'
-import { Logger } from '@/_bff/lib/server-logger'
+import { Logger } from '@/_bff/lib/request-logger'
 
 export const sbLogin = Effect.fn('sbLogin')(function* (email: string, password: string) {
     const supabase = yield* Effect.tryPromise({

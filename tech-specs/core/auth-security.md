@@ -141,7 +141,10 @@ dot segments that resolve to a protocol-relative path (`/.//evil.com`) and non-s
 
 ## Supabase clients
 
-`src/_bff/core/db/index.ts` (server only), identical to BrewStock:
+`src/_bff/core/db/server.ts` (server only, `next/headers` for the cookies) holds
+`createDBServerClient`; `src/_bff/core/db/admin.ts` (no Next.js import, so code that runs outside
+Next.js can use it) holds `createDBAdminClient` and `createDBPublicAdminClient`. Identical to
+BrewStock:
 
 | Function                     | Key                              | Used for                                                 |
 | ---------------------------- | -------------------------------- | -------------------------------------------------------- |

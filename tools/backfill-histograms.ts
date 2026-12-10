@@ -41,7 +41,7 @@ async function main() {
     }
     loadEnvConfig(process.cwd())
     const { Effect } = await import('effect')
-    const { createDBAdminClient } = await import('@/_bff/core/db')
+    const { createDBAdminClient } = await import('@/_bff/core/db/admin')
     const { backfillHistograms } =
         await import('@/_bff/modules/training/services/backfill-histograms.service')
 

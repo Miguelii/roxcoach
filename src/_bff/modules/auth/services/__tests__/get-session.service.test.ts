@@ -5,7 +5,7 @@ import { failureTag } from '@/_bff/lib/tests-utils'
 
 const { createDBServerClientMock } = vi.hoisted(() => ({ createDBServerClientMock: vi.fn() }))
 
-vi.mock('@/_bff/core/db', () => ({
+vi.mock('@/_bff/core/db/server', () => ({
     createDBServerClient: createDBServerClientMock,
 }))
 // The request cache is a pass-through here so each test sees a fresh lookup

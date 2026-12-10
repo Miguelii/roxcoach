@@ -7,7 +7,7 @@ import {
     DEFAULT_RUN_TYPE_RULES,
     type RunTypeRules,
 } from '@/_bff/core/constants/weekly-goals.constants'
-import { createDBServerClient } from '@/_bff/core/db'
+import { createDBServerClient } from '@/_bff/core/db/server'
 import { localDateIn } from '@/_bff/core/utils/date.utils'
 import { DUPLICATE_WINDOW_SECONDS } from '@/_bff/core/constants/import.constants'
 import { ErrorCode } from '@/_bff/lib/error-codes'

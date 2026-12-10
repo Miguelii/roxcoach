@@ -1,6 +1,6 @@
 import { Cause, Effect, Exit } from 'effect'
 import { ServerEnv } from '@/env/server'
-import { Logger } from '@/_bff/lib/server-logger'
+import { Logger } from '@/_bff/lib/request-logger'
 import { getSession } from '@/_bff/modules/auth/services/get-session.service'
 import { COACH_MODELS } from '@/_bff/core/constants/coach-models.constants'
 import { FALLBACK_DEADLINE_MS, FIRST_EVENT_TIMEOUT_MS } from '@/_bff/modules/coach/constants'

@@ -2,7 +2,7 @@ import 'server-only'
 
 import type { User } from '@supabase/supabase-js'
 import { Effect } from 'effect'
-import { createDBServerClient } from '@/_bff/core/db'
+import { createDBServerClient } from '@/_bff/core/db/server'
 import { zoneBoundsBpm } from '@/_bff/core/constants/hr-zones.constants'
 import type { ProgressRange } from '@/_bff/core/constants/progress.constants'
 import { RACE_READINESS } from '@/_bff/core/constants/race-readiness.constants'

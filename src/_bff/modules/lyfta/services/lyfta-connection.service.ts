@@ -3,7 +3,7 @@ import 'server-only'
 import type { User } from '@supabase/supabase-js'
 import { Effect } from 'effect'
 import { lyftaSyncResultSchema } from '@/_bff/core/constants/lyfta.constants'
-import { createDBAdminClient } from '@/_bff/core/db'
+import { createDBAdminClient } from '@/_bff/core/db/admin'
 import { toSyncState } from '@/_bff/core/helpers/sync-state.helper'
 import { ErrorCode } from '@/_bff/lib/error-codes'
 import {

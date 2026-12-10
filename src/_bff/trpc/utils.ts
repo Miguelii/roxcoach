@@ -1,6 +1,6 @@
 import { TRPCError } from '@trpc/server'
 import { Cause, Effect, Exit, Option } from 'effect'
-import { Logger } from '@/_bff/lib/server-logger'
+import { Logger } from '@/_bff/lib/request-logger'
 import { getCachedClaims } from '@/_bff/modules/auth/services/get-cached-claims.service'
 
 /**

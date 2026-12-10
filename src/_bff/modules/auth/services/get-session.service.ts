@@ -2,7 +2,7 @@ import 'server-only'
 
 import { cache } from 'react'
 import { Effect } from 'effect'
-import { createDBServerClient } from '@/_bff/core/db'
+import { createDBServerClient } from '@/_bff/core/db/server'
 import { CreateSbClientError, GetUserError } from '@/_bff/lib/errors'
 import { ErrorCode } from '@/_bff/lib/error-codes'
 import type { User } from '@supabase/supabase-js'

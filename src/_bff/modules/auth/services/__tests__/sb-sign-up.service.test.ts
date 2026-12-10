@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { Effect } from 'effect'
 import { failureTag } from '@/_bff/lib/tests-utils'
-import { Logger } from '@/_bff/lib/server-logger'
+import { Logger } from '@/_bff/lib/request-logger'
 import { sbSignUp, type SignUpDeps } from '@/_bff/modules/auth/services/sb-sign-up.service'
 
-vi.mock('@/_bff/lib/server-logger', () => ({ Logger: vi.fn() }))
+vi.mock('@/_bff/lib/request-logger', () => ({ Logger: vi.fn() }))
 
 const CODE = 'a-very-long-access-code'
 const input = {

@@ -2,7 +2,7 @@ import 'server-only'
 
 import { Effect } from 'effect'
 import { ACTIVITY_FILES_BUCKET } from '@/_bff/core/constants/storage.constants'
-import type { createDBAdminClient } from '@/_bff/core/db'
+import type { createDBAdminClient } from '@/_bff/core/db/admin'
 import { ErrorCode } from '@/_bff/lib/error-codes'
 import { AccountDeletionError } from '@/_bff/lib/errors'
 

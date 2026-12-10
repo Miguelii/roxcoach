@@ -2,7 +2,7 @@ import 'server-only'
 
 import { Effect } from 'effect'
 import { LOG_RANGE_MS, LOGS_FETCH_LIMIT, type LogEntry } from '@/_bff/core/constants/logs.constants'
-import { createDBPublicAdminClient } from '@/_bff/core/db'
+import { createDBPublicAdminClient } from '@/_bff/core/db/admin'
 import { ErrorCode } from '@/_bff/lib/error-codes'
 import { LogsClientError, LogsQueryError } from '@/_bff/lib/errors'
 import { getAthleteDisplayNames } from '@/_bff/modules/athlete/services/get-athlete-display-names.service'

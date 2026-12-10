@@ -2,14 +2,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { Effect } from 'effect'
 import { sbLogin } from '@/_bff/modules/auth/services/sb-login.service'
 import { failureTag } from '@/_bff/lib/tests-utils'
-import { Logger } from '@/_bff/lib/server-logger'
+import { Logger } from '@/_bff/lib/request-logger'
 
 const { createDBServerClientMock } = vi.hoisted(() => ({ createDBServerClientMock: vi.fn() }))
 
-vi.mock('@/_bff/core/db', () => ({
+vi.mock('@/_bff/core/db/server', () => ({
     createDBServerClient: createDBServerClientMock,
 }))
-vi.mock('@/_bff/lib/server-logger', () => ({ Logger: vi.fn() }))
+vi.mock('@/_bff/lib/request-logger', () => ({ Logger: vi.fn() }))
 
 const signInWithPassword = vi.fn()
 const signOut = vi.fn()

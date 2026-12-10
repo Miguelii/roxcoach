@@ -2,7 +2,7 @@ import 'server-only'
 
 import { Effect } from 'effect'
 import type { LyftaSyncResult } from '@/_bff/core/constants/lyfta.constants'
-import { createDBAdminClient } from '@/_bff/core/db'
+import { createDBAdminClient } from '@/_bff/core/db/admin'
 import type { SyncOutcome, SyncTaskPayload } from '@/_bff/core/helpers/sync-state.helper'
 import { ErrorCode } from '@/_bff/lib/error-codes'
 import type { LogProps } from '@/_bff/lib/log-writer'

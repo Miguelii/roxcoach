@@ -1,7 +1,4 @@
-import 'server-only'
-
-import { after } from 'next/server'
-import { createDBPublicAdminClient } from '@/_bff/core/db'
+import { createDBPublicAdminClient } from '@/_bff/core/db/admin'
 import { PublicDbTables } from '@/_bff/core/db/tables'
 import {
     serializeLogMetadata,
@@ -42,7 +39,7 @@ function buildDetails(props: LogProps): LogDetails {
 // Never throws: it runs inside the error path of runEffect, where a throw would replace the mapped
 // TRPCError with a different, distinguishable failure. When the payload cannot be serialized (a
 // throwing getter or Proxy) only the header is printed, never the payload.
-function logToConsole(props: LogProps): void {
+export function logToConsole(props: LogProps): void {
     const { level, prefix, message } = props
     const header = message ? `[${prefix}] ${message}` : `[${prefix}]`
 
@@ -62,28 +59,19 @@ const insertLogRow = async (row: LogRow) => {
     if (error) throw new Error(error.message)
 }
 
-// `after` only exists inside a request scope; tasks and instrumentation insert directly.
-const scheduleInsert = (run: () => Promise<void>) => {
-    try {
-        after(run)
-    } catch {
-        void run()
-    }
-}
+export const createServerLogWriter = (schedule: (run: () => Promise<void>) => void) =>
+    createLogWriter({
+        enabled: shouldPersistLogs(ServerEnv.NODE_ENV, ServerEnv.NEXT_LOGS_PERSIST),
+        insert: insertLogRow,
+        schedule,
+        reportFailure: (message) => {
+            console.error('[Logger] persist failed', message)
+        },
+    })
 
-const writer = createLogWriter({
-    enabled: shouldPersistLogs(ServerEnv.NODE_ENV, ServerEnv.NEXT_LOGS_PERSIST),
-    insert: insertLogRow,
-    schedule: scheduleInsert,
-    reportFailure: (message) => {
-        console.error('[Logger] persist failed', message)
-    },
+const writer = createServerLogWriter((run) => {
+    void run()
 })
-
-export function Logger(props: LogProps): void {
-    logToConsole(props)
-    writer.log(props)
-}
 
 export async function persistLog(props: LogProps): Promise<void> {
     logToConsole(props)

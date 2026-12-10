@@ -1,6 +1,6 @@
 import { Cause, Effect, Exit } from 'effect'
 import { ServerEnv } from '@/env/server'
-import { Logger } from '@/_bff/lib/server-logger'
+import { Logger } from '@/_bff/lib/request-logger'
 import { getSession } from '@/_bff/modules/auth/services/get-session.service'
 import { TRANSCRIBE_TIMEOUT_MS } from '@/_bff/modules/coach/constants'
 import { createTranscribeHandler } from '@/_bff/modules/coach/helpers/transcribe-handler.helper'

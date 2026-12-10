@@ -5,7 +5,7 @@ import { AsyncLocalStorage } from 'node:async_hooks'
 import { Cause, Effect, Exit, Match } from 'effect'
 import { z } from 'zod'
 import { hasRoxcoachAccess } from '@/_bff/core/helpers/access.helper'
-import { Logger } from '@/_bff/lib/server-logger'
+import { Logger } from '@/_bff/lib/request-logger'
 import { MESSAGE_MAX_CHARS } from '@/_bff/modules/coach/constants'
 import type {
     ChatEvent,

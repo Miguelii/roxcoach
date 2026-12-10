@@ -16,7 +16,7 @@ import {
     type RaceQueryError,
     type WeeklyGoalsQueryError,
 } from '@/_bff/lib/errors'
-import { Logger } from '@/_bff/lib/server-logger'
+import { Logger } from '@/_bff/lib/request-logger'
 import { getProfile } from '@/_bff/modules/athlete/services/get-profile.service'
 import type { ProfileDTO } from '@/_bff/modules/athlete/types'
 import {

@@ -1,4 +1,5 @@
-import type { createDBAdminClient, createDBServerClient } from '@/_bff/core/db'
+import type { createDBAdminClient } from '@/_bff/core/db/admin'
+import type { createDBServerClient } from '@/_bff/core/db/server'
 import type { RunType } from '@/_bff/core/constants/weekly-goals.constants'
 import type { HyroxStation } from '@/_bff/core/constants/hyrox.constants'
 import type { RaceDTO } from '@/_bff/modules/races/types'

@@ -3,15 +3,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { Effect } from 'effect'
 import type { User } from '@supabase/supabase-js'
 import { failureTag } from '@/_bff/lib/tests-utils'
-import {
-    getAthleteTimezone,
-    getAthleteTimezoneWithClient,
-} from '@/_bff/modules/athlete/services/get-athlete-timezone.service'
+import { getAthleteTimezone } from '@/_bff/modules/athlete/services/get-athlete-timezone.service'
+import { getAthleteTimezoneWithClient } from '@/_bff/modules/athlete/services/get-athlete-timezone-with-client.service'
 import { makeFakeAdminDb, ok } from '@/_bff/lib/fake-admin-db'
 
 const { createDBServerClientMock } = vi.hoisted(() => ({ createDBServerClientMock: vi.fn() }))
 
-vi.mock('@/_bff/core/db', () => ({ createDBServerClient: createDBServerClientMock }))
+vi.mock('@/_bff/core/db/server', () => ({ createDBServerClient: createDBServerClientMock }))
 
 // SAFETY: the service only reads `user.id`.
 const USER = { id: 'user-1' } as User

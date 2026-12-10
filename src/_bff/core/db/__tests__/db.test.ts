@@ -3,7 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createServerClient } from '@supabase/ssr'
 import { createClient } from '@supabase/supabase-js'
 import { DB_SCHEMA } from '@/_bff/core/constants/db.constants'
-import { createDBAdminClient, createDBServerClient } from '@/_bff/core/db'
+import { createDBAdminClient } from '@/_bff/core/db/admin'
+import { createDBServerClient } from '@/_bff/core/db/server'
 
 vi.mock('@supabase/ssr', () => ({ createServerClient: vi.fn(() => ({ kind: 'server' })) }))
 vi.mock('@supabase/supabase-js', () => ({ createClient: vi.fn(() => ({ kind: 'admin' })) }))

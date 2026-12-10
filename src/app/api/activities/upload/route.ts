@@ -1,5 +1,5 @@
 import { Cause, Effect, Exit } from 'effect'
-import { Logger } from '@/_bff/lib/server-logger'
+import { Logger } from '@/_bff/lib/request-logger'
 import { getSession } from '@/_bff/modules/auth/services/get-session.service'
 import { createUploadHandler } from '@/_bff/modules/training/helpers/upload-handler.helper'
 import { uploadActivity } from '@/_bff/modules/training/services/upload-activity.service'

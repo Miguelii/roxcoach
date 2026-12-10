@@ -2,13 +2,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { Effect } from 'effect'
 import type { User } from '@supabase/supabase-js'
 import { failureTag } from '@/_bff/lib/tests-utils'
-import { Logger } from '@/_bff/lib/server-logger'
+import { Logger } from '@/_bff/lib/request-logger'
 import {
     deleteAccount,
     type DeleteAccountDeps,
 } from '@/_bff/modules/athlete/services/delete-account.service'
 
-vi.mock('@/_bff/lib/server-logger', () => ({ Logger: vi.fn() }))
+vi.mock('@/_bff/lib/request-logger', () => ({ Logger: vi.fn() }))
 
 // SAFETY: the test only needs the id of the user.
 const USER = { id: 'user-1' } as User
