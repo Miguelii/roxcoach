@@ -220,7 +220,7 @@ is logged, as everywhere else in the chat.
 ## Configuration changes
 
 - `NEXT_COACH_MODEL` and the default model id `DEFAULT_COACH_MODEL` (`gemini-2.5-flash`) are gone:
-  removed from `packages/bff/src/env/server.ts`, the architecture env table, the README setup note, the route and
+  removed from the server env, the architecture env table, the README setup note, the route and
   the smoke script. `NEXT_GEMINI_API_KEY` is the only coach variable.
 - The route builds the list from `COACH_MODELS` and the key with `buildCoachModels`. The 503 "coach
   not configured" answer stays tied to the missing API key only.
@@ -286,7 +286,7 @@ without a spend limit (not applicable to the free tier).
   service ports with a fake fallback.
 - Gemini provider: the SDK retry count is zero and no thinking option is set; a rate limit as a
   thrown error and as an `error` part both map to `rate_limited`.
-- Config: `NEXT_COACH_MODEL` is gone from `ServerEnv`; the route builds the list from the constant;
+- Config: `NEXT_COACH_MODEL` is gone from the server env; the route builds the list from the constant;
   the smoke script checks each listed model, validates its argument and never prints the key (fake
   `fetch`).
 - Manual: for each model of the list, the five-question check above, and one forced fallback by

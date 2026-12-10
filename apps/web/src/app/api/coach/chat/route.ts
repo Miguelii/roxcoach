@@ -1,5 +1,5 @@
 import { Cause, Effect, Exit } from 'effect'
-import { ServerEnv } from '@roxcoach/bff/env/server'
+import { WebEnv } from '@roxcoach/env/presets/web.env'
 import { Logger } from '@roxcoach/bff/lib/request-logger'
 import { getSession } from '@roxcoach/bff/modules/auth/services/get-session.service'
 import { COACH_MODELS } from '@roxcoach/bff/core/constants/coach-models.constants'
@@ -12,7 +12,7 @@ import { sendCoachMessage } from '@roxcoach/bff/modules/coach/services/send-coac
 // The Gemini key is read here only; helpers receive the built model.
 export const maxDuration = 60
 
-const apiKey = ServerEnv.NEXT_GEMINI_API_KEY
+const apiKey = WebEnv.NEXT_GEMINI_API_KEY
 const model = apiKey
     ? buildCoachModels({
           apiKey,

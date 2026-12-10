@@ -1,7 +1,7 @@
 import type { NextConfig } from 'next'
 
 const nextConfig: NextConfig = {
-    transpilePackages: ['@roxcoach/bff'],
+    transpilePackages: ['@roxcoach/bff', '@roxcoach/env'],
     cacheComponents: true,
     partialPrefetching: true,
     reactCompiler: true,

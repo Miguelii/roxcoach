@@ -2,7 +2,8 @@
     "extends": "../../tsconfig.base.json",
     "compilerOptions": {
         "paths": {
-            "@roxcoach/bff/*": ["./src/*"]
+            "@roxcoach/bff/*": ["./src/*"],
+            "@roxcoach/env/*": ["../env/src/*"]
         }
     },
     "include": ["src/**/*.ts"],

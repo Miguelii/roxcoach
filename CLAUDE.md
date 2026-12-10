@@ -68,6 +68,7 @@ Never use relative imports (`./`, `../`) for anything under a workspace `src/`.
 - Domain code (`packages/bff/src`, the `@roxcoach/bff` package): `@roxcoach/bff/...`, inside the package and from the apps.
 - The web's own code (`apps/web/src`): `@/...`.
 - The sync API's own code (`apps/api/src`): `@api/...`.
+- Env presets (`packages/env/src`, the `@roxcoach/env` package): `@roxcoach/env/...`.
 
 ```tsx
 // Wrong
@@ -128,7 +129,7 @@ Fastify enqueue API (`server.ts`) and BullMQ workers (`worker.ts`) that run the 
 
 ## Env
 
-Server variables are declared and validated in `packages/bff/src/env/server.ts` (`@t3-oss/env-core`), client variables in `apps/web/src/env/client.ts` (`@t3-oss/env-nextjs`). Never read `process.env` elsewhere. Add every new variable to `apps/web/.env.example` and to the table in `tech-specs/core/architecture.md`. The sync API validates its own variables in `apps/api/src/env.ts` and lists them in `apps/api/.env.example`.
+Server variables are declared and validated in `packages/env/src/presets/` (`@roxcoach/env`, `@t3-oss/env-core`), one preset per theme (`<theme>.env.ts` exporting `create<Theme>Env(source)` and `<Theme>Env`); import the narrowest preset that holds what you read. Client variables stay in `apps/web/src/env/client.ts` (`@t3-oss/env-nextjs`). Never read `process.env` elsewhere. Add every new variable to `apps/web/.env.example` and to the table in `tech-specs/core/architecture.md`. The sync API validates its own variables in `apps/api/src/env.ts` and lists them in `apps/api/.env.example`.
 
 ## Frontend
 

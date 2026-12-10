@@ -5,7 +5,8 @@
         "types": ["node"],
         "paths": {
             "@api/*": ["./src/*"],
-            "@roxcoach/bff/*": ["../../packages/bff/src/*"]
+            "@roxcoach/bff/*": ["../../packages/bff/src/*"],
+            "@roxcoach/env/*": ["../../packages/env/src/*"]
         }
     },
     "include": ["src/**/*.ts"],

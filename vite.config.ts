@@ -9,6 +9,7 @@ export default defineConfig({
             '@': path.resolve(__dirname, './apps/web/src'),
             '@api': path.resolve(__dirname, './apps/api/src'),
             '@roxcoach/bff': path.resolve(__dirname, './packages/bff/src'),
+            '@roxcoach/env': path.resolve(__dirname, './packages/env/src'),
             '@db': path.resolve(__dirname, './db'),
             'server-only': path.resolve(__dirname, './apps/web/src/lib/__mocks__/server-only.ts'),
         },

@@ -6,6 +6,7 @@ import { build } from 'esbuild'
 
 const API_ROOT = import.meta.dirname
 const BFF_SOURCE = path.resolve(API_ROOT, '../../packages/bff/src')
+const ENV_SOURCE = path.resolve(API_ROOT, '../../packages/env/src')
 const FORBIDDEN_PACKAGE = /^(next|react|react-dom)(\/.*)?$/
 
 const apiPackage = JSON.parse(await readFile(path.join(API_ROOT, 'package.json'), 'utf8'))
@@ -57,6 +58,7 @@ await build({
     alias: {
         '@api': path.join(API_ROOT, 'src'),
         '@roxcoach/bff': BFF_SOURCE,
+        '@roxcoach/env': ENV_SOURCE,
     },
     external: runtimeDependencies,
     banner: { js: ESM_REQUIRE_SHIM },

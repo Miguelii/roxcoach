@@ -6,17 +6,17 @@ repositories on top of Supabase.
 
 ## Stack
 
-| Concern           | Choice                                                                                                       |
-| ----------------- | ------------------------------------------------------------------------------------------------------------ |
-| Framework         | Next.js (App Router), React 19 with the React Compiler                                                       |
-| Language          | TypeScript, all code and identifiers in English                                                              |
-| Backend style     | tRPC controllers, Effect v4 services, Supabase repositories                                                  |
-| Database and auth | Supabase, an existing project shared with another app, own schema `roxcoach`                                 |
-| Background work   | Own sync API in `apps/api`: Fastify enqueue API and BullMQ workers on Redis (Lyfta and Zepp sync)            |
-| AI                | AI SDK with `@ai-sdk/google` (Gemini), added with the coach chat                                             |
-| UI                | Tailwind v4, shadcn on `base-ui` (never Radix), nuqs for URL-backed UI state                                 |
-| Env               | `@t3-oss/env-core` in `packages/bff/src/env/server.ts`, `@t3-oss/env-nextjs` in `apps/web/src/env/client.ts` |
-| Tooling           | pnpm workspaces, vite-plus (`vp lint`, `vp fmt`, `vp test`), knip, husky, anti-slop                          |
+| Concern           | Choice                                                                                                          |
+| ----------------- | --------------------------------------------------------------------------------------------------------------- |
+| Framework         | Next.js (App Router), React 19 with the React Compiler                                                          |
+| Language          | TypeScript, all code and identifiers in English                                                                 |
+| Backend style     | tRPC controllers, Effect v4 services, Supabase repositories                                                     |
+| Database and auth | Supabase, an existing project shared with another app, own schema `roxcoach`                                    |
+| Background work   | Own sync API in `apps/api`: Fastify enqueue API and BullMQ workers on Redis (Lyfta and Zepp sync)               |
+| AI                | AI SDK with `@ai-sdk/google` (Gemini), added with the coach chat                                                |
+| UI                | Tailwind v4, shadcn on `base-ui` (never Radix), nuqs for URL-backed UI state                                    |
+| Env               | `@t3-oss/env-core` presets in `packages/env/src/presets/`, `@t3-oss/env-nextjs` in `apps/web/src/env/client.ts` |
+| Tooling           | pnpm workspaces, vite-plus (`vp lint`, `vp fmt`, `vp test`), knip, husky, anti-slop                             |
 
 ## Directory layout
 
@@ -31,17 +31,18 @@ apps/
   api/           the sync API and worker (@roxcoach/api), reads apps/api/.env in development
 packages/
   bff/           @roxcoach/bff
+  env/           @roxcoach/env, one env preset per theme (presets/<theme>.env.ts)
 db/              migrations, seed, PGlite tests
 tools/           scripts and oxlint plugins
 ```
 
 One root `vite.config.ts` runs lint, format and tests for the whole repo, with aliases `@` (web
-`src`), `@roxcoach/bff` (package `src`), `@db` and the `server-only` no-op. Each workspace has a
+`src`), `@roxcoach/bff` and `@roxcoach/env` (package `src`), `@db` and the `server-only` no-op. Each workspace has a
 `tsconfig.json` extending the root `tsconfig.base.json` (the root `tsconfig.json` covers `tools/` and
-`db/`), with `paths` for `@roxcoach/bff/*` so `tsc`, Turbopack and the package self-imports resolve
+`db/`), with `paths` for `@roxcoach/bff/*` and `@roxcoach/env/*` so `tsc`, Turbopack and the package self-imports resolve
 the same folder. `knip.json` runs in workspace mode. The root scripts (`pnpm test`, `pnpm check`,
 `pnpm knip`, `pnpm fmt`) work from the root; `pnpm dev` and `pnpm build` run every workspace
-(`pnpm -r`): the web, which lists `@roxcoach/bff` in `transpilePackages`, and the API. The vite
+(`pnpm -r`): the web, which lists `@roxcoach/bff` and `@roxcoach/env` in `transpilePackages`, and the API. The vite
 config also aliases `@api` to `apps/api/src`.
 
 ```
@@ -60,7 +61,6 @@ packages/bff/src/
       constants/index.ts
       knowledge/<topic>.knowledge.ts (coach only: the prompt's coaching content, plain text data)
       types/index.ts
-    env/         server.ts (ServerEnv)
 
 apps/web/src/
   app/           routes
@@ -295,23 +295,28 @@ Database side: [database.md](database.md).
 
 ## Environment variables
 
-| Name                             | Scope  | Used by                                                                                                 |
-| -------------------------------- | ------ | ------------------------------------------------------------------------------------------------------- |
-| `NEXT_SUPABASE_URL`              | server | all Supabase clients                                                                                    |
-| `NEXT_SUPABASE_PUBLISHABLE_KEY`  | server | session-bound client                                                                                    |
-| `NEXT_SUPABASE_SERVICE_ROLE_KEY` | server | admin work                                                                                              |
-| `NEXT_GEMINI_API_KEY`            | server | coach (Gemini)                                                                                          |
-| `NEXT_SIGNUP_ACCESS_CODE`        | server | `/signup` switch, optional (unset closes sign-up); the code itself is not checked for now               |
-| `NEXT_LYFTA_ENCRYPTION_KEY`      | server | Lyfta API key encryption                                                                                |
-| `NEXT_ZEPP_ENCRYPTION_KEY`       | server | Zepp app token encryption                                                                               |
-| `NEXT_BUILD_ID`                  | server | install prompt build check, optional (falls back to `VERCEL_GIT_COMMIT_SHA`)                            |
-| `SYNC_API_URL`                   | server | base URL of the sync API, optional (unset makes a sync start fail)                                      |
-| `SYNC_API_TOKEN`                 | server | bearer token of the sync API, optional, at least 32 characters when set (unset makes a sync start fail) |
-| `NODE_ENV`                       | server | set by Next.js and the API image; logs are persisted in `production` by default                         |
-| `NEXT_LOGS_PERSIST`              | server | optional `true` or `false`: persist logs outside production (a local worker) or stop them in production |
-| `NEXT_PUBLIC_WEBSITE_URL`        | client | absolute URLs, OAuth redirect                                                                           |
+Server variables are declared in `packages/env` (`@roxcoach/env`, source `packages/env/src`, alias
+`@roxcoach/env/*`, no build step, no `exports` field, resolved like `@roxcoach/bff`), one `@t3-oss/env-core` preset per
+theme in `presets/<theme>.env.ts`. Each preset exports `create<Theme>Env(source)` and `<Theme>Env`, built from
+`process.env`; every consumer imports the narrowest preset it reads. The Preset column names the file.
 
-In `packages/bff/src/env/server.ts` only the three Supabase variables are required. The Gemini
+| Name                             | Scope  | Preset                | Used by                                                                                                 |
+| -------------------------------- | ------ | --------------------- | ------------------------------------------------------------------------------------------------------- |
+| `NEXT_SUPABASE_URL`              | server | `supabase`            | all Supabase clients                                                                                    |
+| `NEXT_SUPABASE_PUBLISHABLE_KEY`  | server | `supabase`            | session-bound client                                                                                    |
+| `NEXT_SUPABASE_SERVICE_ROLE_KEY` | server | `supabase`            | admin work                                                                                              |
+| `NEXT_GEMINI_API_KEY`            | server | `web`                 | coach (Gemini)                                                                                          |
+| `NEXT_SIGNUP_ACCESS_CODE`        | server | `web`                 | `/signup` switch, optional (unset closes sign-up); the code itself is not checked for now               |
+| `NEXT_LYFTA_ENCRYPTION_KEY`      | server | `provider-encryption` | Lyfta API key encryption                                                                                |
+| `NEXT_ZEPP_ENCRYPTION_KEY`       | server | `provider-encryption` | Zepp app token encryption                                                                               |
+| `NEXT_BUILD_ID`                  | server | `web`                 | install prompt build check, optional (falls back to `VERCEL_GIT_COMMIT_SHA`)                            |
+| `SYNC_API_URL`                   | server | `sync-api-client`     | base URL of the sync API, optional (unset makes a sync start fail)                                      |
+| `SYNC_API_TOKEN`                 | server | `sync-api-client`     | bearer token of the sync API, optional, at least 32 characters when set (unset makes a sync start fail) |
+| `NODE_ENV`                       | server | `runtime`             | set by Next.js and the API image; logs are persisted in `production` by default                         |
+| `NEXT_LOGS_PERSIST`              | server | `runtime`             | optional `true` or `false`: persist logs outside production (a local worker) or stop them in production |
+| `NEXT_PUBLIC_WEBSITE_URL`        | client | none (`ClientEnv`)    | absolute URLs, OAuth redirect                                                                           |
+
+Only the three Supabase variables are required. The Gemini
 variables are optional at startup (the chat route answers 503 when the key is missing), and an empty value reads as unset (`emptyStringAsUndefined`).
 `NEXT_LYFTA_ENCRYPTION_KEY` and `NEXT_ZEPP_ENCRYPTION_KEY` are also optional at startup, but must
 be a valid base64-encoded 32-byte key when set. Lyfta and Zepp connection and sync operations fail
@@ -323,19 +328,19 @@ value as the API's. Without either one the start services fail with the enqueue 
 `NEXT_PUBLIC_WEBSITE_URL` is validated as an absolute URL in `apps/web/src/env/client.ts` and defaults to
 `http://localhost:3000` when unset or empty. `apps/web/.env.example` lists every variable of the table above
 with an empty value (`NEXT_ZEPP_ENCRYPTION_KEY` is read from `NEXT_LYFTA_ENCRYPTION_KEY`). Next.js
-and the `tools/` scripts read the local `.env*` files from `apps/web/`. `ServerEnv` is built on `@t3-oss/env-core` with
-`runtimeEnv: process.env` (plus the two derived values above), so it does not depend on Next.js.
+and the `tools/` scripts read the local `.env*` files from `apps/web/`. The presets are built on `@t3-oss/env-core` with
+`runtimeEnv: process.env` (plus the two derived values above), so they do not depend on Next.js.
 
 `apps/api` validates its own variables in `apps/api/src/env.ts` (`ApiEnv`, env-core, empty reads as
 unset) and lists them in `apps/api/.env.example`:
 
-| Name                                                                                                                | Used by                                                                                    |
-| ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `REDIS_URL`                                                                                                         | API and worker, required                                                                   |
-| `SYNC_API_TOKEN`                                                                                                    | API, required, at least 32 characters (the worker validates it too, as it shares `ApiEnv`) |
-| `PORT`                                                                                                              | API, optional, defaults to 3001                                                            |
-| `BULL_BOARD_USER`, `BULL_BOARD_PASSWORD`                                                                            | API, optional; both set enables Bull Board                                                 |
-| `NEXT_SUPABASE_URL`, `NEXT_SUPABASE_PUBLISHABLE_KEY`, `NEXT_SUPABASE_SERVICE_ROLE_KEY`, `NEXT_LYFTA_ENCRYPTION_KEY` | worker, through `ServerEnv` (the Lyfta key also decrypts the Zepp tokens)                  |
+| Name                                                                                                                | Used by                                                                                                        |
+| ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `REDIS_URL`                                                                                                         | API and worker, required                                                                                       |
+| `SYNC_API_TOKEN`                                                                                                    | API, required, at least 32 characters (the worker validates it too, as it shares `ApiEnv`)                     |
+| `PORT`                                                                                                              | API, optional, defaults to 3001                                                                                |
+| `BULL_BOARD_USER`, `BULL_BOARD_PASSWORD`                                                                            | API, optional; both set enables Bull Board                                                                     |
+| `NEXT_SUPABASE_URL`, `NEXT_SUPABASE_PUBLISHABLE_KEY`, `NEXT_SUPABASE_SERVICE_ROLE_KEY`, `NEXT_LYFTA_ENCRYPTION_KEY` | worker, through the `supabase` and `provider-encryption` presets (the Lyfta key also decrypts the Zepp tokens) |
 
 ## Code placement
 

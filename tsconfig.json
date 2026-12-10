@@ -3,6 +3,7 @@
     "compilerOptions": {
         "paths": {
             "@roxcoach/bff/*": ["./packages/bff/src/*"],
+            "@roxcoach/env/*": ["./packages/env/src/*"],
             "@db/*": ["./db/*"]
         }
     },

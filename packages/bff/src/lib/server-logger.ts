@@ -12,7 +12,7 @@ import {
     type LogProps,
     type LogRow,
 } from '@roxcoach/bff/lib/log-writer'
-import { ServerEnv } from '@roxcoach/bff/env/server'
+import { RuntimeEnv } from '@roxcoach/env/presets/runtime.env'
 
 export type { LogProps } from '@roxcoach/bff/lib/log-writer'
 
@@ -61,7 +61,7 @@ const insertLogRow = async (row: LogRow) => {
 
 export const createServerLogWriter = (schedule: (run: () => Promise<void>) => void) =>
     createLogWriter({
-        enabled: shouldPersistLogs(ServerEnv.NODE_ENV, ServerEnv.NEXT_LOGS_PERSIST),
+        enabled: shouldPersistLogs(RuntimeEnv.NODE_ENV, RuntimeEnv.NEXT_LOGS_PERSIST),
         insert: insertLogRow,
         schedule,
         reportFailure: (message) => {

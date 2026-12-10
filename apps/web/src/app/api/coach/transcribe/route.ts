@@ -1,5 +1,5 @@
 import { Cause, Effect, Exit } from 'effect'
-import { ServerEnv } from '@roxcoach/bff/env/server'
+import { WebEnv } from '@roxcoach/env/presets/web.env'
 import { Logger } from '@roxcoach/bff/lib/request-logger'
 import { getSession } from '@roxcoach/bff/modules/auth/services/get-session.service'
 import { TRANSCRIBE_TIMEOUT_MS } from '@roxcoach/bff/modules/coach/constants'
@@ -10,7 +10,7 @@ import { createGeminiTranscriber } from '@roxcoach/bff/modules/coach/providers/g
 // The Gemini key is read here only; the handler receives the built transcriber.
 export const maxDuration = 60
 
-const apiKey = ServerEnv.NEXT_GEMINI_API_KEY
+const apiKey = WebEnv.NEXT_GEMINI_API_KEY
 const transcriber = apiKey
     ? createGeminiTranscriber({ apiKey, timeoutMs: TRANSCRIBE_TIMEOUT_MS })
     : null

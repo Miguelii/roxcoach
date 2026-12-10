@@ -3,7 +3,7 @@ import 'server-only'
 import { z } from 'zod'
 import type { SyncProvider } from '@roxcoach/bff/core/constants/sync.constants'
 import type { SyncTaskPayload } from '@roxcoach/bff/core/helpers/sync-state.helper'
-import { ServerEnv } from '@roxcoach/bff/env/server'
+import { SyncApiClientEnv } from '@roxcoach/env/presets/sync-api-client.env'
 
 type EnqueueSyncDependencies = {
     fetch?: typeof fetch
@@ -40,8 +40,8 @@ export async function enqueueSync(
     payload: SyncTaskPayload,
     dependencies: EnqueueSyncDependencies = {}
 ): Promise<{ id: string }> {
-    const baseUrl = dependencies.url ?? ServerEnv.SYNC_API_URL
-    const token = dependencies.token ?? ServerEnv.SYNC_API_TOKEN
+    const baseUrl = dependencies.url ?? SyncApiClientEnv.SYNC_API_URL
+    const token = dependencies.token ?? SyncApiClientEnv.SYNC_API_TOKEN
     if (baseUrl === undefined) throw new Error('SYNC_API_URL is not configured')
     if (token === undefined) throw new Error('SYNC_API_TOKEN is not configured')
 

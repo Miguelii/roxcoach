@@ -225,4 +225,4 @@ see [2026-11-26-coach-voice-input-design.md](../initiatives/2026-11-26-coach-voi
 ## Secrets
 
 - All secrets in env vars (see [architecture.md](architecture.md)), validated at startup by
-  `@t3-oss/env-core` (server, `packages/bff/src/env/server.ts`) and `@t3-oss/env-nextjs` (client).
+  `@t3-oss/env-core` (server, presets in `packages/env/src/presets/`) and `@t3-oss/env-nextjs` (client).

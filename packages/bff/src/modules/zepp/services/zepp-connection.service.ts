@@ -26,7 +26,7 @@ import {
     decryptZeppToken,
     encryptZeppToken,
 } from '@roxcoach/bff/modules/zepp/utils/credentials.utils'
-import { ServerEnv } from '@roxcoach/bff/env/server'
+import { ProviderEncryptionEnv } from '@roxcoach/env/presets/provider-encryption.env'
 
 type AdminClient = ReturnType<typeof createDBAdminClient>
 
@@ -41,7 +41,7 @@ type ConnectInput = { email: string; password: string }
 
 export const DEFAULT_ZEPP_CONNECTION_DEPENDENCIES: ZeppConnectionDependencies = {
     createAdminClient: createDBAdminClient,
-    encryptionKey: ServerEnv.NEXT_ZEPP_ENCRYPTION_KEY,
+    encryptionKey: ProviderEncryptionEnv.NEXT_ZEPP_ENCRYPTION_KEY,
     api: DEFAULT_ZEPP_DEPS,
 }
 

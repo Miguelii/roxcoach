@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import { connection } from 'next/server'
 import { Suspense } from 'react'
 import { SignupCard } from '@/modules/auth/signup-card'
-import { ServerEnv } from '@roxcoach/bff/env/server'
+import { WebEnv } from '@roxcoach/env/presets/web.env'
 
 export const metadata: Metadata = {
     title: 'Create account',
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 // Sign-up is closed (a 404) until NEXT_SIGNUP_ACCESS_CODE is set. The env is read per request.
 async function SignupContent() {
     await connection()
-    if (ServerEnv.NEXT_SIGNUP_ACCESS_CODE === undefined) notFound()
+    if (WebEnv.NEXT_SIGNUP_ACCESS_CODE === undefined) notFound()
     return <SignupCard />
 }
 

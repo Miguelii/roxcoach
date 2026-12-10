@@ -20,7 +20,7 @@ const jsonResponse = (status: number, body: SyncApiAnswer) =>
 
 const fakeFetch = (answer: () => Promise<Response>) => vi.fn<typeof fetch>(answer)
 
-// ServerEnv reads the environment when it is first imported, so the URL is unset before a fresh
+// SyncApiClientEnv reads the environment when it is first imported, so the URL is unset before a fresh
 // import: the test never depends on a local value.
 const importWithoutSyncApiUrl = async () => {
     vi.stubEnv('SYNC_API_URL', '')

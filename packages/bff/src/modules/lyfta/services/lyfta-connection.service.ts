@@ -25,7 +25,7 @@ import {
     encryptLyftaApiKey,
 } from '@roxcoach/bff/modules/lyfta/utils/credentials.utils'
 import { validateLyftaApiKey } from '@roxcoach/bff/modules/lyfta/services/lyfta-api.service'
-import { ServerEnv } from '@roxcoach/bff/env/server'
+import { ProviderEncryptionEnv } from '@roxcoach/env/presets/provider-encryption.env'
 
 type AdminClient = ReturnType<typeof createDBAdminClient>
 export type LyftaConnectionDependencies = {
@@ -37,7 +37,7 @@ export type LyftaConnectionDependencies = {
 
 export const DEFAULT_LYFTA_CONNECTION_DEPENDENCIES: LyftaConnectionDependencies = {
     createAdminClient: createDBAdminClient,
-    encryptionKey: ServerEnv.NEXT_LYFTA_ENCRYPTION_KEY,
+    encryptionKey: ProviderEncryptionEnv.NEXT_LYFTA_ENCRYPTION_KEY,
     fetcher: fetch,
 }
 

@@ -14,7 +14,7 @@ import {
 import { Logger } from '@roxcoach/bff/lib/request-logger'
 // import { isValidAccessCode } from '@roxcoach/bff/modules/auth/helpers/access-code.helper'
 import { grantAccess } from '@roxcoach/bff/modules/auth/repositories/access-grant.repository'
-import { ServerEnv } from '@roxcoach/bff/env/server'
+import { WebEnv } from '@roxcoach/env/presets/web.env'
 
 type AdminClient = ReturnType<typeof createDBAdminClient>
 type ServerClient = Awaited<ReturnType<typeof createDBServerClient>>
@@ -33,7 +33,7 @@ export type SignUpDeps = {
 }
 
 const defaultDeps = (): SignUpDeps => ({
-    expectedCode: ServerEnv.NEXT_SIGNUP_ACCESS_CODE,
+    expectedCode: WebEnv.NEXT_SIGNUP_ACCESS_CODE,
     createAdminClient: createDBAdminClient,
     createServerClient: () => createDBServerClient(),
 })

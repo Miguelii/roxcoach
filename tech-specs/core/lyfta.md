@@ -338,7 +338,7 @@ connecting/replacing a key, starting a sync and disconnecting. Connection status
 result and error code, with a stale `running` row reported as `failed` with `lyfta021`).
 `syncWorkouts` returns `{ startedAt }`.
 
-Add optional server environment variable `NEXT_LYFTA_ENCRYPTION_KEY` to `packages/bff/src/env/server.ts`,
+Add optional server environment variable `NEXT_LYFTA_ENCRYPTION_KEY` to `packages/env/src/presets/provider-encryption.env.ts`,
 `apps/web/.env.example`, and the environment table in [architecture.md](architecture.md). Never read
 `process.env` outside the env modules.
 

@@ -3,7 +3,7 @@ import { Geist, Geist_Mono } from 'next/font/google'
 import '@/styles/globals.css'
 import { NuqsAdapter } from 'nuqs/adapters/next/app'
 import { Toaster } from '@/components/ui/sonner'
-import { ServerEnv } from '@roxcoach/bff/env/server'
+import { WebEnv } from '@roxcoach/env/presets/web.env'
 import { SITE_METADATA } from '@/lib/seo'
 import { cn } from '@/lib/utils'
 import { InstallPrompt } from '@/modules/pwa/install-prompt'
@@ -46,7 +46,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
                 </NuqsAdapter>
                 <Toaster />
                 {/* In the root layout so it is offered on the login page too, before signing in. */}
-                <InstallPrompt buildId={ServerEnv.NEXT_BUILD_ID ?? null} />
+                <InstallPrompt buildId={WebEnv.NEXT_BUILD_ID ?? null} />
                 <StandaloneZoomLock />
             </body>
         </html>

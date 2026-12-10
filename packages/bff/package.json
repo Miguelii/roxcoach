@@ -9,9 +9,9 @@
     "dependencies": {
         "@ai-sdk/google": "^4.0.123",
         "@garmin/fitsdk": "^21.222.0",
+        "@roxcoach/env": "workspace:*",
         "@supabase/ssr": "^0.12.7",
         "@supabase/supabase-js": "^2.119.2",
-        "@t3-oss/env-core": "^0.13.11",
         "@trpc/server": "^11.29.5",
         "ai": "^7.0.178",
         "effect": "^4.1.4",
