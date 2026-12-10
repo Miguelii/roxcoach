@@ -120,8 +120,8 @@ db/               migrations, seed, PGlite tests (stays at the root)
 tools/            scripts and oxlint plugins (stay at the root)
 ```
 
-- `packages/bff` is `@roxcoach/bff`, consumed as TypeScript source (no build step), with
-  `"exports": { "./*": "./src/*.ts" }`. Every import of domain code, inside the package and from the
+- `packages/bff` is `@roxcoach/bff`, consumed as TypeScript source (no build step) through tsconfig `paths` and bundler aliases (no
+  `exports` field, so knip checks unused exports in the package). Every import of domain code, inside the package and from the
   apps, uses `@roxcoach/bff/...` (for example `@roxcoach/bff/modules/zepp/services/...`). The web
   keeps `@/` for its own `src`. `next.config.ts` lists the package in `transpilePackages`.
 - The Next.js-bound files split so the API never reaches them:

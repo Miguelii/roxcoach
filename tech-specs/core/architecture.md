@@ -21,7 +21,8 @@ repositories on top of Supabase.
 ## Directory layout
 
 A pnpm monorepo. `packages/bff` is the `@roxcoach/bff` package, consumed as TypeScript source (no
-build step) through `"exports": { "./*": "./src/*.ts" }`: every import of domain code, inside the
+build step) through tsconfig `paths` and bundler aliases, with no `exports` field (with one, knip
+would treat every imported file as public API and skip its unused exports): every import of domain code, inside the
 package and from the apps, is `@roxcoach/bff/...`. The web keeps `@/` for its own `src`.
 
 ```
