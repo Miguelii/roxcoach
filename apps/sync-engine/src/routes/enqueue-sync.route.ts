@@ -1,8 +1,8 @@
 import type { FastifyInstance } from 'fastify'
 import { SYNC_PROVIDERS, type SyncProvider } from '@roxcoach/bff/core/constants/sync.constants'
 import { syncJobId, syncTaskPayloadSchema } from '@roxcoach/bff/core/helpers/sync-state.helper'
-import { matchesSecretDigest, secretDigest } from '@api/auth/secret-digest'
-import { SYNC_JOB_NAME, type SyncQueue } from '@api/queues/sync-queues'
+import { matchesSecretDigest, secretDigest } from '@sync-engine/auth/secret-digest'
+import { SYNC_JOB_NAME, type SyncQueue } from '@sync-engine/queues/sync-queues'
 
 type EnqueueSyncRoute = { Params: { provider: string } }
 

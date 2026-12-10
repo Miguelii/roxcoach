@@ -9,7 +9,7 @@ import {
     handleFailedSyncJob,
     LoggedSyncJobError,
     type SyncJobBinding,
-} from '@api/jobs/sync-job-binding'
+} from '@sync-engine/jobs/sync-job-binding'
 
 type Result = { created: number }
 type FinishCall = { payload: SyncTaskPayload; outcome: SyncOutcome<Result> }

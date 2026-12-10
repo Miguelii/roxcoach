@@ -4,7 +4,7 @@
         "lib": ["dom", "esnext"],
         "types": ["node"],
         "paths": {
-            "@api/*": ["./src/*"],
+            "@sync-engine/*": ["./src/*"],
             "@roxcoach/bff/*": ["../../packages/bff/src/*"],
             "@roxcoach/env/*": ["../../packages/env/src/*"]
         }

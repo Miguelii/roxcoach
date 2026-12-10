@@ -1,7 +1,11 @@
 // @vitest-environment node
 import { Redis } from 'ioredis'
 import { afterAll, describe, expect, it } from 'vitest'
-import { createSyncQueues, SYNC_JOB_OPTIONS, SYNC_QUEUE_NAMES } from '@api/queues/sync-queues'
+import {
+    createSyncQueues,
+    SYNC_JOB_OPTIONS,
+    SYNC_QUEUE_NAMES,
+} from '@sync-engine/queues/sync-queues'
 
 describe('createSyncQueues', () => {
     const connection = new Redis({ lazyConnect: true, maxRetriesPerRequest: null })

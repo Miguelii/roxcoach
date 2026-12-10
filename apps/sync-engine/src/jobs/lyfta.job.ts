@@ -3,7 +3,7 @@ import { ErrorCode } from '@roxcoach/bff/lib/error-codes'
 import { finishLyftaSyncRun } from '@roxcoach/bff/modules/lyfta/services/finish-lyfta-sync.service'
 import { syncLyftaWorkouts } from '@roxcoach/bff/modules/lyfta/services/sync-lyfta-workouts.service'
 import { isPermanentLyftaSyncError } from '@roxcoach/bff/modules/lyfta/utils/sync-errors.utils'
-import type { SyncJobBinding } from '@api/jobs/sync-job-binding'
+import type { SyncJobBinding } from '@sync-engine/jobs/sync-job-binding'
 
 type LyftaSyncJobBinding = SyncJobBinding<
     Effect.Success<ReturnType<typeof syncLyftaWorkouts>>,

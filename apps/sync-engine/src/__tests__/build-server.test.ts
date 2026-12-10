@@ -4,8 +4,8 @@ import { Redis } from 'ioredis'
 import { afterAll, describe, expect, it } from 'vitest'
 import { syncJobId, type SyncTaskPayload } from '@roxcoach/bff/core/helpers/sync-state.helper'
 import type { SyncProvider } from '@roxcoach/bff/core/constants/sync.constants'
-import { buildServer } from '@api/build-server'
-import type { SyncQueue } from '@api/queues/sync-queues'
+import { buildServer } from '@sync-engine/build-server'
+import type { SyncQueue } from '@sync-engine/queues/sync-queues'
 
 type AddCall = { name: string; data: SyncTaskPayload; options: { jobId: string } }
 

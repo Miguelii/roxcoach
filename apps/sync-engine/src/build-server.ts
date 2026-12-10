@@ -1,9 +1,12 @@
 import Fastify, { type FastifyError, type FastifyInstance } from 'fastify'
 import type { SyncProvider } from '@roxcoach/bff/core/constants/sync.constants'
-import type { SyncQueue } from '@api/queues/sync-queues'
-import { registerHealthRoute, type RedisPing } from '@api/routes/health.route'
-import { registerBullBoardRoute, type BullBoardSettings } from '@api/routes/bull-board.route'
-import { registerEnqueueSyncRoute } from '@api/routes/enqueue-sync.route'
+import type { SyncQueue } from '@sync-engine/queues/sync-queues'
+import { registerHealthRoute, type RedisPing } from '@sync-engine/routes/health.route'
+import {
+    registerBullBoardRoute,
+    type BullBoardSettings,
+} from '@sync-engine/routes/bull-board.route'
+import { registerEnqueueSyncRoute } from '@sync-engine/routes/enqueue-sync.route'
 
 type ServerDependencies = {
     queues: Record<SyncProvider, SyncQueue>

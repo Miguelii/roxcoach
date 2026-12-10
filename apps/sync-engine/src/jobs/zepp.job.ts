@@ -3,7 +3,7 @@ import { ErrorCode } from '@roxcoach/bff/lib/error-codes'
 import { finishZeppSyncRun } from '@roxcoach/bff/modules/zepp/services/finish-zepp-sync.service'
 import { syncZeppActivities } from '@roxcoach/bff/modules/zepp/services/sync-zepp-activities.service'
 import { isPermanentZeppSyncError } from '@roxcoach/bff/modules/zepp/utils/sync-errors.utils'
-import type { SyncJobBinding } from '@api/jobs/sync-job-binding'
+import type { SyncJobBinding } from '@sync-engine/jobs/sync-job-binding'
 
 type ZeppSyncJobBinding = SyncJobBinding<
     Effect.Success<ReturnType<typeof syncZeppActivities>>,

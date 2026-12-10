@@ -8,7 +8,7 @@ the `/logs` page. The decision and the reasoning are in
 ## What is logged
 
 - **Errors:** every `Logger({ level: 'error' })` call, including the `runEffect` boundary, the
-  failures of the sync jobs in `apps/api` (one `warn` row per retried attempt, one `error` row for a
+  failures of the sync jobs in `apps/sync-engine` (one `warn` row per retried attempt, one `error` row for a
   permanent failure or a timeout, or one `error` row when every attempt failed or the job stalled for good) and the errors Next reports through
   `onRequestError` (`apps/web/src/instrumentation.ts`, prefix `request`), except tRPC errors, which `runEffect` already logged. A row
   without a message takes the tag of its error as the message.
@@ -16,7 +16,7 @@ the `/logs` page. The decision and the reasoning are in
   enqueues the job (metadata `runId`, the BullMQ job id) and `Sync succeeded` when the job finishes (the stored
   result counts and `durationMs`).
 - Rows are written when `NODE_ENV === 'production'`, or when `NEXT_LOGS_PERSIST=true` (set it in
-  `apps/api/.env` to log the runs of a local worker); `NEXT_LOGS_PERSIST=false` stops them in
+  `apps/sync-engine/.env` to log the runs of a local worker); `NEXT_LOGS_PERSIST=false` stops them in
   production. Every row carries `project: 'roxcoach'`
   and, when known, the athlete's `user_id`. Secrets are redacted by the logger's serializer.
 

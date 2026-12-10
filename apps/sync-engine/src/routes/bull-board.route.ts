@@ -4,7 +4,7 @@ import { FastifyAdapter } from '@bull-board/fastify'
 import fastifyBasicAuth from '@fastify/basic-auth'
 import type { Queue } from 'bullmq'
 import type { FastifyInstance } from 'fastify'
-import { matchesSecretDigest, secretDigest } from '@api/auth/secret-digest'
+import { matchesSecretDigest, secretDigest } from '@sync-engine/auth/secret-digest'
 
 export type BullBoardSettings = { queues: Queue[]; user: string; password: string }
 

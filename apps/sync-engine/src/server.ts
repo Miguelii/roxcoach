@@ -1,7 +1,7 @@
-import { buildServer } from '@api/build-server'
-import { ApiEnv } from '@api/env'
-import { createRedisConnection } from '@api/queues/redis-connection'
-import { createSyncQueues } from '@api/queues/sync-queues'
+import { buildServer } from '@sync-engine/build-server'
+import { ApiEnv } from '@sync-engine/env'
+import { createRedisConnection } from '@sync-engine/queues/redis-connection'
+import { createSyncQueues } from '@sync-engine/queues/sync-queues'
 
 const LISTEN_HOST = '::'
 

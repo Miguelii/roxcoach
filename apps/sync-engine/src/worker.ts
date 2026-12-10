@@ -1,17 +1,17 @@
 import { Worker } from 'bullmq'
 import type { SyncProvider } from '@roxcoach/bff/core/constants/sync.constants'
 import type { SyncTaskError } from '@roxcoach/bff/sync-jobs/run-sync-job'
-import { ApiEnv } from '@api/env'
-import { LYFTA_SYNC_JOB } from '@api/jobs/lyfta.job'
+import { ApiEnv } from '@sync-engine/env'
+import { LYFTA_SYNC_JOB } from '@sync-engine/jobs/lyfta.job'
 import {
     createSyncJobProcessor,
     handleFailedSyncJob,
     type SyncJobBinding,
-} from '@api/jobs/sync-job-binding'
-import { ZEPP_SYNC_JOB } from '@api/jobs/zepp.job'
-import { createRedisConnection } from '@api/queues/redis-connection'
-import { syncBackoffDelay } from '@api/queues/sync-backoff'
-import { SYNC_QUEUE_NAMES } from '@api/queues/sync-queues'
+} from '@sync-engine/jobs/sync-job-binding'
+import { ZEPP_SYNC_JOB } from '@sync-engine/jobs/zepp.job'
+import { createRedisConnection } from '@sync-engine/queues/redis-connection'
+import { syncBackoffDelay } from '@sync-engine/queues/sync-backoff'
+import { SYNC_QUEUE_NAMES } from '@sync-engine/queues/sync-queues'
 
 const WORKER_CONCURRENCY = 5
 const WORKER_MAX_STALLED_COUNT = 1

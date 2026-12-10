@@ -12,7 +12,7 @@ repositories on top of Supabase.
 | Language          | TypeScript, all code and identifiers in English                                                                 |
 | Backend style     | tRPC controllers, Effect v4 services, Supabase repositories                                                     |
 | Database and auth | Supabase, an existing project shared with another app, own schema `roxcoach`                                    |
-| Background work   | Own sync API in `apps/api`: Fastify enqueue API and BullMQ workers on Redis (Lyfta and Zepp sync)               |
+| Background work   | Own sync API in `apps/sync-engine`: Fastify enqueue API and BullMQ workers on Redis (Lyfta and Zepp sync)       |
 | AI                | AI SDK with `@ai-sdk/google` (Gemini), added with the coach chat                                                |
 | UI                | Tailwind v4, shadcn on `base-ui` (never Radix), nuqs for URL-backed UI state                                    |
 | Env               | `@t3-oss/env-core` presets in `packages/env/src/presets/`, `@t3-oss/env-nextjs` in `apps/web/src/env/client.ts` |
@@ -28,7 +28,7 @@ package and from the apps, is `@roxcoach/bff/...`. The web keeps `@/` for its ow
 ```
 apps/
   web/           the Next.js app (@roxcoach/web), reads its .env files from apps/web/
-  api/           the sync API and worker (@roxcoach/api), reads apps/api/.env in development
+  sync-engine/   the sync engine and worker (@roxcoach/sync-engine), reads apps/sync-engine/.env in development
 packages/
   bff/           @roxcoach/bff
   env/           @roxcoach/env, one env preset per theme (presets/<theme>.env.ts)
@@ -43,7 +43,7 @@ One root `vite.config.ts` runs lint, format and tests for the whole repo, with a
 the same folder. `knip.json` runs in workspace mode. The root scripts (`pnpm test`, `pnpm check`,
 `pnpm knip`, `pnpm fmt`) work from the root; `pnpm dev` and `pnpm build` run every workspace
 (`pnpm -r`): the web, which lists `@roxcoach/bff` and `@roxcoach/env` in `transpilePackages`, and the API. The vite
-config also aliases `@api` to `apps/api/src`.
+config also aliases `@sync-engine` to `apps/sync-engine/src`.
 
 ```
 packages/bff/src/
@@ -190,14 +190,14 @@ These are plain route handlers because tRPC carries neither multipart bodies nor
 
 ## Background tasks
 
-The Lyfta and Zepp syncs run as BullMQ jobs in our own sync service, `apps/api` (see
+The Lyfta and Zepp syncs run as BullMQ jobs in our own sync service, `apps/sync-engine` (see
 [2026-12-10-sync-api](../initiatives/2026-12-10-sync-api/tech-spec.md), which replaced the hosted
 task runner of
 [2026-11-23-background-sync](../initiatives/2026-11-23-background-sync/tech-spec.md)). There is
 still no cron or scheduled job: a job only runs when a sync mutation enqueues it.
 
 ```
-apps/api/src/
+apps/sync-engine/src/
   server.ts        Fastify entry (start:api): enqueue route, health, Bull Board
   worker.ts        BullMQ workers entry (start:worker), one worker per provider queue
   build-server.ts  buildServer(dependencies): the Fastify app, with queues, Redis ping and token passed in
@@ -224,7 +224,7 @@ apps/api/src/
   `attempts: 3`, the custom `sync` backoff (exponential from 1 s, factor 2, with jitter, capped at
   10 s), `removeOnComplete: { count: 1000 }`, `removeOnFail: { age: 7 days }`. The worker runs
   concurrency 5 per queue.
-- **Job bindings.** `apps/api/src/jobs/<provider>.job.ts` are thin bindings, like controllers: they
+- **Job bindings.** `apps/sync-engine/src/jobs/<provider>.job.ts` are thin bindings, like controllers: they
   wire the module's sync service, its `finish*SyncRun` service, its permanent error classifier, its
   `*_SYNC_FAILED` code and log prefix into `runSyncJob`. No business logic and no Supabase calls in
   a job file. `sync-job-binding.ts` turns a binding into the BullMQ processor and the `failed`
@@ -252,7 +252,7 @@ apps/api/src/
   Fastify, the queues and the Redis connection; the worker stops taking jobs, waits for active ones
   (`worker.close()`) and closes Redis. HTTP logs go to Fastify's pino logger, job outcomes to
   `persistLog`.
-- **Build guard.** `apps/api/build.mjs` bundles `src/server.ts` and `src/worker.ts` with esbuild
+- **Build guard.** `apps/sync-engine/build.mjs` bundles `src/server.ts` and `src/worker.ts` with esbuild
   into `dist/server.js` and `dist/worker.js`, `@roxcoach/bff` resolved from source and
   `server-only` replaced by a no-op module. The build fails when the bundle reaches `next`,
   `react` or `react-dom`, so the domain code the worker runs never imports them: it uses
@@ -261,11 +261,11 @@ apps/api/src/
   which reads `next/headers`) or `Logger` (`lib/request-logger.ts`, which uses `after`). The
   services a job shares with request code keep their Next.js-free part in its own file (for
   example `getAthleteTimezoneWithClient` and `getWeeklyGoalsWithClient`).
-- **Deploy.** `apps/api/Dockerfile` is one multi-stage image. Railway runs two services from it, `api`
+- **Deploy.** `apps/sync-engine/Dockerfile` is one multi-stage image. Railway runs two services from it, `api`
   (`node dist/server.js`) and `worker` (`node dist/worker.js`), plus a Railway Redis. The web stays
   on Vercel with Root Directory `apps/web`.
     - Both services build from this repo with the repo root as build context and
-      `RAILWAY_DOCKERFILE_PATH=apps/api/Dockerfile`; only the start command differs. No `railway.json`.
+      `RAILWAY_DOCKERFILE_PATH=apps/sync-engine/Dockerfile`; only the start command differs. No `railway.json`.
     - `api`: healthcheck path `/health`. Env: `REDIS_URL`, `SYNC_API_TOKEN`, optional `PORT`,
       `BULL_BOARD_USER` and `BULL_BOARD_PASSWORD`.
     - `worker`: `REDIS_URL`, `SYNC_API_TOKEN` (it validates `ApiEnv` too), the three
@@ -276,17 +276,17 @@ apps/api/src/
       re-runs a stalled job once).
 
 Local development: `docker compose up -d redis` (the root `docker-compose.yml`), then copy
-`apps/api/.env.example` to `apps/api/.env` and fill it (`REDIS_URL=redis://localhost:6379`, the same
+`apps/sync-engine/.env.example` to `apps/sync-engine/.env` and fill it (`REDIS_URL=redis://localhost:6379`, the same
 `SYNC_API_TOKEN` as the web, the Supabase and Lyfta variables). Root `pnpm dev` starts the web, the
 API (`tsx watch`, port 3001) and the worker together; the API and the worker need Redis and
-`apps/api/.env`. `pnpm dev:web` runs the web alone. Without the worker a sync stays `running` until its lease goes stale.
+`apps/sync-engine/.env`. `pnpm dev:web` runs the web alone. Without the worker a sync stays `running` until its lease goes stale.
 
 ## Persistent logs
 
 `Logger` (`packages/bff/src/lib/request-logger.ts`) always prints to the console and, when
 `NODE_ENV === 'production'` (or `NEXT_LOGS_PERSIST=true`; `false` turns it off), also inserts a row into `public.logs` with `project: 'roxcoach'`
 (`packages/bff/src/lib/log-writer.ts`). Request code uses `Logger` (fire and forget, `after()` inside a
-request scope); the sync jobs in `apps/api` use `persistLog` (`packages/bff/src/lib/server-logger.ts`, no Next.js import), which awaits the insert so the row
+request scope); the sync jobs in `apps/sync-engine` use `persistLog` (`packages/bff/src/lib/server-logger.ts`, no Next.js import), which awaits the insert so the row
 is written before the job settles and before the worker shuts down. Metadata and the error pass through the logger's serializer
 (`log-serializer.ts`), so keys such as `password`, `token`, `apiKey` or `cookie` are stored as
 `[redacted]`. Persisting never throws: a failed insert only prints its message. The `public` schema
@@ -331,8 +331,8 @@ with an empty value (`NEXT_ZEPP_ENCRYPTION_KEY` is read from `NEXT_LYFTA_ENCRYPT
 and the `tools/` scripts read the local `.env*` files from `apps/web/`. The presets are built on `@t3-oss/env-core` with
 `runtimeEnv: process.env` (plus the two derived values above), so they do not depend on Next.js.
 
-`apps/api` validates its own variables in `apps/api/src/env.ts` (`ApiEnv`, env-core, empty reads as
-unset) and lists them in `apps/api/.env.example`:
+`apps/sync-engine` validates its own variables in `apps/sync-engine/src/env.ts` (`ApiEnv`, env-core, empty reads as
+unset) and lists them in `apps/sync-engine/.env.example`:
 
 | Name                                                                                                                | Used by                                                                                                        |
 | ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |

@@ -4,13 +4,15 @@ import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { build } from 'esbuild'
 
-const API_ROOT = import.meta.dirname
-const BFF_SOURCE = path.resolve(API_ROOT, '../../packages/bff/src')
-const ENV_SOURCE = path.resolve(API_ROOT, '../../packages/env/src')
+const SYNC_ENGINE_ROOT = import.meta.dirname
+const BFF_SOURCE = path.resolve(SYNC_ENGINE_ROOT, '../../packages/bff/src')
+const ENV_SOURCE = path.resolve(SYNC_ENGINE_ROOT, '../../packages/env/src')
 const FORBIDDEN_PACKAGE = /^(next|react|react-dom)(\/.*)?$/
 
-const apiPackage = JSON.parse(await readFile(path.join(API_ROOT, 'package.json'), 'utf8'))
-const runtimeDependencies = Object.keys(apiPackage.dependencies)
+const syncEnginePackage = JSON.parse(
+    await readFile(path.join(SYNC_ENGINE_ROOT, 'package.json'), 'utf8')
+)
+const runtimeDependencies = Object.keys(syncEnginePackage.dependencies)
 
 const forbidNextAndReact = {
     name: 'forbid-next-and-react',
@@ -18,7 +20,7 @@ const forbidNextAndReact = {
         pluginBuild.onResolve({ filter: FORBIDDEN_PACKAGE }, (args) => ({
             errors: [
                 {
-                    text: `"${args.path}" reached the API bundle from ${args.importer}. Domain code run by the API must not depend on Next.js or React.`,
+                    text: `"${args.path}" reached the sync engine bundle from ${args.importer}. Domain code run by the sync engine must not depend on Next.js or React.`,
                 },
             ],
         }))
@@ -46,7 +48,7 @@ const ESM_REQUIRE_SHIM = [
 ].join('\n')
 
 await build({
-    absWorkingDir: API_ROOT,
+    absWorkingDir: SYNC_ENGINE_ROOT,
     entryPoints: { server: 'src/server.ts', worker: 'src/worker.ts' },
     outdir: 'dist',
     bundle: true,
@@ -56,7 +58,7 @@ await build({
     sourcemap: true,
     logLevel: 'info',
     alias: {
-        '@api': path.join(API_ROOT, 'src'),
+        '@sync-engine': path.join(SYNC_ENGINE_ROOT, 'src'),
         '@roxcoach/bff': BFF_SOURCE,
         '@roxcoach/env': ENV_SOURCE,
     },

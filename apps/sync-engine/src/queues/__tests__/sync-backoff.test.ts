@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
-import { syncBackoffDelay } from '@api/queues/sync-backoff'
+import { syncBackoffDelay } from '@sync-engine/queues/sync-backoff'
 
 describe('syncBackoffDelay', () => {
     it('waits 1 s after the first attempt without jitter', () => {

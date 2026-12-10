@@ -7,7 +7,7 @@ export default defineConfig({
     resolve: {
         alias: {
             '@': path.resolve(__dirname, './apps/web/src'),
-            '@api': path.resolve(__dirname, './apps/api/src'),
+            '@sync-engine': path.resolve(__dirname, './apps/sync-engine/src'),
             '@roxcoach/bff': path.resolve(__dirname, './packages/bff/src'),
             '@roxcoach/env': path.resolve(__dirname, './packages/env/src'),
             '@db': path.resolve(__dirname, './db'),

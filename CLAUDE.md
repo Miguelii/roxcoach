@@ -67,7 +67,7 @@ Never use relative imports (`./`, `../`) for anything under a workspace `src/`.
 
 - Domain code (`packages/bff/src`, the `@roxcoach/bff` package): `@roxcoach/bff/...`, inside the package and from the apps.
 - The web's own code (`apps/web/src`): `@/...`.
-- The sync API's own code (`apps/api/src`): `@api/...`.
+- The sync engine's own code (`apps/sync-engine/src`): `@sync-engine/...`.
 - Env presets (`packages/env/src`, the `@roxcoach/env` package): `@roxcoach/env/...`.
 
 ```tsx
@@ -105,7 +105,7 @@ Controller to service to (repository | processor | helper). Full layout in `tech
 - Cross-module imports only through `services/` or `processors/`.
 - Effect v4 translations: `Effect.catchAll` / `Effect.orElse` become `Effect.catch`, `Effect.catchAllCause` becomes `Effect.catchCause`, `Effect.fork` becomes `Effect.forkChild`, `Effect.zipRight` becomes `Effect.andThen`, `Either` / `Effect.either` become `Result` / `Effect.result`. `Cause` is a flat `cause.reasons` array.
 
-## Sync API (`apps/api`)
+## Sync engine (`apps/sync-engine`)
 
 Fastify enqueue API (`server.ts`) and BullMQ workers (`worker.ts`) that run the Lyfta and Zepp syncs. Full layout in the "Background tasks" section of `tech-specs/core/architecture.md`.
 
@@ -113,7 +113,7 @@ Fastify enqueue API (`server.ts`) and BullMQ workers (`worker.ts`) that run the 
 - **Jobs** (`jobs/<provider>.job.ts`): bindings like controllers. They wire the module's sync, finish service, permanent error classifier and `*_SYNC_FAILED` code into `runSyncJob` (`packages/bff/src/sync-jobs/`). No business logic, no Supabase access.
 - Domain code stays in `packages/bff`. `runSyncJob` imports no queue library; among the job bindings only `jobs/sync-job-binding.ts` knows BullMQ (the provider bindings `lyfta.job.ts` and `zepp.job.ts` do not).
 - Build guard: `build.mjs` (esbuild) fails when the bundle reaches `next`, `react` or `react-dom`. Code the worker runs uses `createDBAdminClient` and `persistLog`, never `createDBServerClient` or `Logger`.
-- Env in `apps/api/src/env.ts` (`ApiEnv`), listed in `apps/api/.env.example`. The web reaches the API only through `enqueueSync` (`packages/bff/src/lib/sync-api-client.ts`).
+- Env in `apps/sync-engine/src/env.ts` (`ApiEnv`), listed in `apps/sync-engine/.env.example`. The web reaches the API only through `enqueueSync` (`packages/bff/src/lib/sync-api-client.ts`).
 - Tests: `// @vitest-environment node` first line. The server is built with `buildServer({ queues, pingRedis, token, ... })` and driven with `inject`, with fake queues and a fake Redis ping. Tests never need a running Redis and never mock modules.
 
 ## Database and auth
@@ -129,7 +129,7 @@ Fastify enqueue API (`server.ts`) and BullMQ workers (`worker.ts`) that run the 
 
 ## Env
 
-Server variables are declared and validated in `packages/env/src/presets/` (`@roxcoach/env`, `@t3-oss/env-core`), one preset per theme (`<theme>.env.ts` exporting `create<Theme>Env(source)` and `<Theme>Env`); import the narrowest preset that holds what you read. Client variables stay in `apps/web/src/env/client.ts` (`@t3-oss/env-nextjs`). Never read `process.env` elsewhere. Add every new variable to `apps/web/.env.example` and to the table in `tech-specs/core/architecture.md`. The sync API validates its own variables in `apps/api/src/env.ts` and lists them in `apps/api/.env.example`.
+Server variables are declared and validated in `packages/env/src/presets/` (`@roxcoach/env`, `@t3-oss/env-core`), one preset per theme (`<theme>.env.ts` exporting `create<Theme>Env(source)` and `<Theme>Env`); import the narrowest preset that holds what you read. Client variables stay in `apps/web/src/env/client.ts` (`@t3-oss/env-nextjs`). Never read `process.env` elsewhere. Add every new variable to `apps/web/.env.example` and to the table in `tech-specs/core/architecture.md`. The sync engine validates its own variables in `apps/sync-engine/src/env.ts` and lists them in `apps/sync-engine/.env.example`.
 
 ## Frontend
 
