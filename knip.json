@@ -17,9 +17,6 @@
         },
         "packages/bff": {
             "entry": ["src/modules/*/tasks/*.task.ts"]
-        },
-        "apps/api": {
-            "entry": ["src/worker.ts"]
         }
     }
 }

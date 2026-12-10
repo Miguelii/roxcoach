@@ -77,9 +77,6 @@ importers:
       '@fastify/basic-auth':
         specifier: ^6.3.1
         version: 6.3.1
-      '@roxcoach/bff':
-        specifier: workspace:*
-        version: link:../../packages/bff
       '@t3-oss/env-core':
         specifier: ^0.13.11
         version: 0.13.11(typescript@5.9.3)(valibot@1.6.0(typescript@5.9.3))(zod@4.6.7)
@@ -99,9 +96,15 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
     devDependencies:
+      '@roxcoach/bff':
+        specifier: workspace:*
+        version: link:../../packages/bff
       '@types/node':
         specifier: ^24.19.2
         version: 24.19.2
+      esbuild:
+        specifier: ^0.28.2
+        version: 0.28.2
       tsx:
         specifier: ^4.23.15
         version: 4.23.15

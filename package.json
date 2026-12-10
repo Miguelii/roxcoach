@@ -3,8 +3,8 @@
     "version": "1.0.0",
     "private": true,
     "scripts": {
-        "dev": "pnpm --filter @roxcoach/web dev",
-        "build": "pnpm --filter @roxcoach/web build",
+        "dev": "pnpm -r --parallel dev",
+        "build": "pnpm -r build",
         "start": "pnpm --filter @roxcoach/web start",
         "lint": "vp lint",
         "fmt": "vp fmt",
