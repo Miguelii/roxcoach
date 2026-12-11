@@ -1,15 +1,23 @@
 // @vitest-environment node
-import { Context, Effect, Exit, Layer, Redacted, Scope } from 'effect'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import { Context, Duration, Effect, Exit, Layer, Logger, Redacted, Scope } from 'effect'
 import { Redis } from 'ioredis'
-import { describe, expect, it } from 'vitest'
+import { afterAll, describe, expect, it } from 'vitest'
 import {
     RedisConnection,
     RedisPing,
     RedisPingLive,
     redisConnectionLayer,
+    releaseRedisConnection,
 } from '@sync-engine/redis/redis'
 
 const LAZY_REDIS_URL = Redacted.make('redis://localhost:6379/?lazyConnect=true')
+
+const QUIT_TIMEOUT = Duration.millis(50)
+
+const socketDirectory = mkdtempSync(path.join(tmpdir(), 'sync-engine-redis-'))
 
 const buildRedisConnection = (failFast: boolean) =>
     Effect.gen(function* () {
@@ -54,5 +62,64 @@ describe('RedisPingLive', () => {
         )
 
         expect(error._tag).toBe('RedisUnavailableError')
+    })
+})
+
+const recordingLogger = (messages: unknown[]) =>
+    Logger.layer([
+        Logger.make(({ message }) => {
+            messages.push(message)
+        }),
+    ])
+
+const createUnreachableConnection = () => {
+    const connection = new Redis({
+        path: path.join(socketDirectory, 'missing.sock'),
+        lazyConnect: true,
+        maxRetriesPerRequest: null,
+    })
+    connection.on('error', () => {})
+    return connection
+}
+
+describe('releaseRedisConnection', () => {
+    afterAll(() => {
+        rmSync(socketDirectory, { recursive: true, force: true })
+    })
+
+    it('disconnects when quit does not settle within the timeout, even as a scope finalizer', async () => {
+        const connection = createUnreachableConnection()
+        const pendingCommand = connection.get('pending').catch((error: Error) => error.message)
+        const messages: unknown[] = []
+
+        await Effect.runPromise(
+            Effect.scoped(
+                Effect.acquireRelease(Effect.succeed(connection), (acquired) =>
+                    releaseRedisConnection(acquired, QUIT_TIMEOUT)
+                )
+            ).pipe(Effect.provide(recordingLogger(messages)))
+        )
+
+        expect(connection.status).toBe('end')
+        expect(await pendingCommand).toBe('Connection is closed.')
+        expect(JSON.stringify(messages)).toContain('Redis did not quit')
+    })
+
+    it('quits without logging when nothing is pending', async () => {
+        const connection = createUnreachableConnection()
+        const ended = new Promise((resolve) => {
+            connection.once('end', resolve)
+        })
+        const messages: unknown[] = []
+
+        await Effect.runPromise(
+            releaseRedisConnection(connection, QUIT_TIMEOUT).pipe(
+                Effect.provide(recordingLogger(messages))
+            )
+        )
+
+        await ended
+        expect(connection.status).toBe('end')
+        expect(messages).toEqual([])
     })
 })

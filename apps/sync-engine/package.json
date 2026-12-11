@@ -18,7 +18,6 @@
         "@effect/platform-node": "4.1.4",
         "@hono/node-server": "^1.19.19",
         "@roxcoach/env": "workspace:*",
-        "@t3-oss/env-core": "^0.13.11",
         "bullmq": "^6.7.13",
         "effect": "^4.1.4",
         "hono": "^4.13.24",

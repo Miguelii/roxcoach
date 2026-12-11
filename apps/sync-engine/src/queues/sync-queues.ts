@@ -4,6 +4,7 @@ import type { Redis } from 'ioredis'
 import type { SyncProvider } from '@roxcoach/bff/core/constants/sync.constants'
 import type { SyncTaskPayload } from '@roxcoach/bff/core/helpers/sync-state.helper'
 import { QueueUnavailableError } from '@sync-engine/errors'
+import { releaseOrLog } from '@sync-engine/lifecycle/release-or-log'
 import { RedisConnection } from '@sync-engine/redis/redis'
 
 type SyncQueuesByProvider = Record<SyncProvider, Queue<SyncTaskPayload>>
@@ -50,7 +51,11 @@ export class SyncQueues extends Context.Service<
 >()('sync-engine/SyncQueues') {}
 
 const closeSyncQueues = (queues: SyncQueuesByProvider) =>
-    Effect.promise(() => Promise.all(Object.values(queues).map((queue) => queue.close())))
+    Effect.forEach(
+        Object.values(queues),
+        (queue) => releaseOrLog(`the ${queue.name} queue`, () => queue.close()),
+        { concurrency: 'unbounded', discard: true }
+    )
 
 export const SyncQueuesLive = Layer.effect(
     SyncQueues,
