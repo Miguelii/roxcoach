@@ -2,10 +2,12 @@ import type { Metadata } from 'next'
 import { connection } from 'next/server'
 import { Suspense } from 'react'
 import { createCaller } from '@roxcoach/bff/trpc/caller'
+import { SyncApiClientEnv } from '@roxcoach/env/sync-api-client.env'
 import { LogsExplorer } from '@/modules/logs/logs-explorer'
 import { logsSearchParamsCache } from '@/modules/logs/logs-search-params'
 import { LogsSkeleton } from '@/modules/logs/logs-skeleton'
 import { MAX_SEARCH_LENGTH } from '@/modules/logs/logs-ui.constants'
+import { SyncEngineLinks } from '@/modules/logs/sync-engine-links'
 import { PageTitle } from '@/components/ui/page-title'
 
 type Props = PageProps<'/logs'>
@@ -18,7 +20,10 @@ export default function LogsPage({ searchParams }: Props) {
     return (
         <main className="main-container-lg">
             <div className="space-y-6">
-                <PageTitle>Logs</PageTitle>
+                <div className="space-y-2">
+                    <PageTitle>Logs</PageTitle>
+                    <SyncEngineLinks syncApiUrl={SyncApiClientEnv.SYNC_API_URL} />
+                </div>
                 <Suspense fallback={<LogsSkeleton />}>
                     <LogsContent searchParams={searchParams} />
                 </Suspense>

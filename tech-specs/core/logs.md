@@ -40,3 +40,8 @@ with the server caller and renders `LogsExplorer` with the rows, `isTruncated` a
 over the fetched rows. Details and design: [ux-design.md](ux-design.md#logs). The link to `/logs` is
 a sidebar item on desktop only, shown only to admins (the layout reads `isAdmin` from
 `getCachedClaims()`), with no phone entry point.
+
+Under the title, `SyncEngineLinks` shows two external links built from `SYNC_API_URL` (the `sync-api-client`
+preset), trailing slash dropped: "BullMQ Dashboard:" to `<SYNC_API_URL>/admin/queues` and "API docs:" to
+`<SYNC_API_URL>/docs`. Both pages sit behind the sync engine's Basic auth. Without `SYNC_API_URL` the line is not
+rendered. Only admins reach `/logs`, so the sync engine URL is not shown to other athletes.
