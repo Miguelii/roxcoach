@@ -4,7 +4,7 @@ import type { GetAllCookies, SetAllCookies } from '@supabase/ssr/dist/main/types
 import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { DB_SCHEMA } from '@roxcoach/bff/core/constants/db.constants'
-import { SupabaseEnv } from '@roxcoach/env/presets/supabase.env'
+import { SupabaseEnv } from '@roxcoach/env/supabase.env'
 
 // A new client per request: Fluid compute requires it.
 export async function createDBServerClient(

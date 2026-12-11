@@ -12,7 +12,7 @@ import {
     type LogProps,
     type LogRow,
 } from '@roxcoach/bff/lib/log-writer'
-import { RuntimeEnv } from '@roxcoach/env/presets/runtime.env'
+import { RuntimeEnv } from '@roxcoach/env/runtime.env'
 
 export type { LogProps } from '@roxcoach/bff/lib/log-writer'
 

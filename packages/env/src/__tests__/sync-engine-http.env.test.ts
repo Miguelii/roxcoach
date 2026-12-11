@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
-import { createSyncEngineHttpEnv } from '@roxcoach/env/presets/sync-engine-http.env'
+import { createSyncEngineHttpEnv } from '@roxcoach/env/sync-engine-http.env'
 
 const VALID_SOURCE = {
     REDIS_URL: 'redis://localhost:6379',

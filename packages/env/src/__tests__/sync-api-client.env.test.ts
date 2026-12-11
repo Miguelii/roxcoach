@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
-import { createSyncApiClientEnv } from '@roxcoach/env/presets/sync-api-client.env'
+import { createSyncApiClientEnv } from '@roxcoach/env/sync-api-client.env'
 
 describe('createSyncApiClientEnv', () => {
     it('leaves both variables unset when they are empty', () => {

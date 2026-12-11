@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
-import { createWebEnv } from '@roxcoach/env/presets/web.env'
+import { createWebEnv } from '@roxcoach/env/web.env'
 
 describe('createWebEnv', () => {
     it('falls back to the Vercel commit for NEXT_BUILD_ID', () => {

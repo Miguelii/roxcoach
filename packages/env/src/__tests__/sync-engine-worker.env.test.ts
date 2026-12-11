@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
-import { createSyncEngineWorkerEnv } from '@roxcoach/env/presets/sync-engine-worker.env'
+import { createSyncEngineWorkerEnv } from '@roxcoach/env/sync-engine-worker.env'
 
 describe('createSyncEngineWorkerEnv', () => {
     it('reads REDIS_URL', () => {

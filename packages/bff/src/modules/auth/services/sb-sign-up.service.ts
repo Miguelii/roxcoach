@@ -14,7 +14,7 @@ import {
 import { Logger } from '@roxcoach/bff/lib/request-logger'
 // import { isValidAccessCode } from '@roxcoach/bff/modules/auth/helpers/access-code.helper'
 import { grantAccess } from '@roxcoach/bff/modules/auth/repositories/access-grant.repository'
-import { WebEnv } from '@roxcoach/env/presets/web.env'
+import { WebEnv } from '@roxcoach/env/web.env'
 
 type AdminClient = ReturnType<typeof createDBAdminClient>
 type ServerClient = Awaited<ReturnType<typeof createDBServerClient>>

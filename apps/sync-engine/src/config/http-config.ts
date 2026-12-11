@@ -1,5 +1,5 @@
 import { Context, Layer, Option, Redacted } from 'effect'
-import { createSyncEngineHttpEnv } from '@roxcoach/env/presets/sync-engine-http.env'
+import { createSyncEngineHttpEnv } from '@roxcoach/env/sync-engine-http.env'
 
 type SyncEngineHttpEnvValues = ReturnType<typeof createSyncEngineHttpEnv>
 

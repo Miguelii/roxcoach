@@ -15,7 +15,7 @@ repositories on top of Supabase.
 | Background work   | Sync engine in `apps/sync-engine` on Effect: `HttpApi` enqueue API and BullMQ workers on Redis (Lyfta and Zepp) |
 | AI                | AI SDK with `@ai-sdk/google` (Gemini), added with the coach chat                                                |
 | UI                | Tailwind v4, shadcn on `base-ui` (never Radix), nuqs for URL-backed UI state                                    |
-| Env               | `@t3-oss/env-core` presets in `packages/env/src/presets/`, `@t3-oss/env-nextjs` in `apps/web/src/env/client.ts` |
+| Env               | `@t3-oss/env-core` presets in `packages/env/src/`, `@t3-oss/env-nextjs` in `apps/web/src/env/client.ts`         |
 | Tooling           | pnpm workspaces, vite-plus (`vp lint`, `vp fmt`, `vp test`), knip, husky, anti-slop                             |
 
 ## Directory layout
@@ -31,7 +31,7 @@ apps/
   sync-engine/   the sync engine, HTTP and worker processes (@roxcoach/sync-engine), reads the root .env files in development
 packages/
   bff/           @roxcoach/bff
-  env/           @roxcoach/env, one env preset per theme (presets/<theme>.env.ts)
+  env/           @roxcoach/env, one env preset per theme (src/<theme>.env.ts)
 db/              migrations, seed, PGlite tests
 tools/           scripts and oxlint plugins
 ```
@@ -330,7 +330,7 @@ Database side: [database.md](database.md).
 
 Server variables are declared in `packages/env` (`@roxcoach/env`, source `packages/env/src`, alias
 `@roxcoach/env/*`, no build step, no `exports` field, resolved like `@roxcoach/bff`), one `@t3-oss/env-core` preset per
-theme in `presets/<theme>.env.ts`. Each preset exports `create<Theme>Env(source)` and `<Theme>Env`, built from
+theme in `src/<theme>.env.ts`. Each preset exports `create<Theme>Env(source)` and `<Theme>Env`, built from
 `process.env`; every consumer imports the narrowest preset it reads. The two sync engine presets are factory-only
 (`createSyncEngineHttpEnv`, `createSyncEngineWorkerEnv`, no eager instance): `HttpConfigLive` and `WorkerConfigLive`
 call them with `process.env` when the layer is built, so importing the config modules never validates the sync

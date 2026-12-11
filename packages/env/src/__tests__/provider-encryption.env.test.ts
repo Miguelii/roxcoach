@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
-import { createProviderEncryptionEnv } from '@roxcoach/env/presets/provider-encryption.env'
+import { createProviderEncryptionEnv } from '@roxcoach/env/provider-encryption.env'
 
 const VALID_KEY = Buffer.alloc(32, 7).toString('base64')
 const SHORT_KEY = Buffer.alloc(16, 7).toString('base64')

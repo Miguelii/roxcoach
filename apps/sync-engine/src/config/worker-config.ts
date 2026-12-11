@@ -1,5 +1,5 @@
 import { Context, Layer, Redacted } from 'effect'
-import { createSyncEngineWorkerEnv } from '@roxcoach/env/presets/sync-engine-worker.env'
+import { createSyncEngineWorkerEnv } from '@roxcoach/env/sync-engine-worker.env'
 
 export class WorkerConfig extends Context.Service<
     WorkerConfig,

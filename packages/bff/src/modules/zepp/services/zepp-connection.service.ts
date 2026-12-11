@@ -26,7 +26,7 @@ import {
     decryptZeppToken,
     encryptZeppToken,
 } from '@roxcoach/bff/modules/zepp/utils/credentials.utils'
-import { ProviderEncryptionEnv } from '@roxcoach/env/presets/provider-encryption.env'
+import { ProviderEncryptionEnv } from '@roxcoach/env/provider-encryption.env'
 
 type AdminClient = ReturnType<typeof createDBAdminClient>
 

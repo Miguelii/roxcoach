@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
-import { createRuntimeEnv } from '@roxcoach/env/presets/runtime.env'
+import { createRuntimeEnv } from '@roxcoach/env/runtime.env'
 
 describe('createRuntimeEnv', () => {
     it('defaults NODE_ENV to development and leaves NEXT_LOGS_PERSIST unset', () => {

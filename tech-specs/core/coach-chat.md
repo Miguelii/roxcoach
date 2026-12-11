@@ -253,7 +253,7 @@ written.
   through it. Only the save, touch and slot ports of the chat service share one Supabase client
   created before streaming, for the same reason. The context and the tools create their own
   session-bound clients while the stream is consumed (see Known limitations).
-- **Secrets.** The API key is read only on the server through `packages/env/src/presets/web.env.ts`. It never
+- **Secrets.** The API key is read only on the server through `packages/env/src/web.env.ts`. It never
   reaches the client, logs or error payloads. Logs carry a tag and an error hash only (plus the
   `coachModelFallback` warn line with `{ modelId, kind }`): never the message, the model output, the
   context or the key.
@@ -397,7 +397,7 @@ A client island, `CoachChat` (`apps/web/src/modules/coach/`), mounted in the aut
 
 ## Env and smoke script
 
-`NEXT_GEMINI_API_KEY` is declared in `packages/env/src/presets/web.env.ts` (optional string). `tools/gemini-smoke.ts`
+`NEXT_GEMINI_API_KEY` is declared in `packages/env/src/web.env.ts` (optional string). `tools/gemini-smoke.ts`
 makes one non-streaming `generateContent` call per model with plain `fetch` (no SDK) using the key.
 It checks each listed model, or the one id given as an argument, and prints one line per model:
 `<id>: OK` or `<id>: <status>` (an HTTP status, `no-key` or `network` when it never got a

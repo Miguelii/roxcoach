@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
-import { createSupabaseEnv } from '@roxcoach/env/presets/supabase.env'
+import { createSupabaseEnv } from '@roxcoach/env/supabase.env'
 
 const SUPABASE_SOURCE = {
     NEXT_SUPABASE_URL: 'http://localhost:54321',

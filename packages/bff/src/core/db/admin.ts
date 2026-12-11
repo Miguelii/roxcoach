@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { DB_SCHEMA } from '@roxcoach/bff/core/constants/db.constants'
-import { SupabaseEnv } from '@roxcoach/env/presets/supabase.env'
+import { SupabaseEnv } from '@roxcoach/env/supabase.env'
 
 /**
  * Creates a DB client without cookie-based session management and with the SERVICE_ROLE_KEY.

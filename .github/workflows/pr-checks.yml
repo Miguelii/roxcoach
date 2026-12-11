@@ -17,7 +17,7 @@ permissions:
     contents: read
 
 # Placeholders only: the checks never reach Supabase or Gemini. They satisfy the env validation
-# in packages/env/src/presets and apps/web/src/env (build) and the test setup.
+# in packages/env/src and apps/web/src/env (build) and the test setup.
 env:
     FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
     NEXT_TELEMETRY_DISABLED: 1

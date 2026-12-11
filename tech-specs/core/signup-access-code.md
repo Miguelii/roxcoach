@@ -61,7 +61,7 @@ rewritten to call the function (see Database).
 ## Access code
 
 - A single shared secret in `NEXT_SIGNUP_ACCESS_CODE` (server env, never exposed to the client).
-- Declared in `packages/env/src/presets/web.env.ts` as `z.string().min(1).optional()`. **Unset means sign-up is
+- Declared in `packages/env/src/web.env.ts` as `z.string().min(1).optional()`. **Unset means sign-up is
   closed**: the page calls `notFound()` and `auth.signUp` always returns the generic failure. This
   is the default, so deploying the code without setting the variable opens nothing.
 - Compared in constant time: both sides are hashed with SHA-256 and the digests are compared with
@@ -173,9 +173,9 @@ grant execute on function roxcoach.grant_access(uuid, text) to service_role;
 
 ## Env
 
-| Variable                  | Where                                 | Notes                                                                                                          |
-| ------------------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `NEXT_SIGNUP_ACCESS_CODE` | `packages/env/src/presets/web.env.ts` | optional, any length, unset closes sign-up; add to the root `.env.example` and the `architecture.md` env table |
+| Variable                  | Where                         | Notes                                                                                                          |
+| ------------------------- | ----------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `NEXT_SIGNUP_ACCESS_CODE` | `packages/env/src/web.env.ts` | optional, any length, unset closes sign-up; add to the root `.env.example` and the `architecture.md` env table |
 
 ## Security
 

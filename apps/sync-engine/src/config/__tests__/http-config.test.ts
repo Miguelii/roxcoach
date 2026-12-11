@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { Effect, Exit, Option, Redacted } from 'effect'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createSyncEngineHttpEnv } from '@roxcoach/env/presets/sync-engine-http.env'
+import { createSyncEngineHttpEnv } from '@roxcoach/env/sync-engine-http.env'
 import { HttpConfig, HttpConfigLive, httpConfigFromEnv } from '@sync-engine/config/http-config'
 
 const TOKEN = 'sync-api-token-0123456789abcdefghij'

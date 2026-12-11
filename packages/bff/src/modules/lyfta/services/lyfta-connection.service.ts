@@ -25,7 +25,7 @@ import {
     encryptLyftaApiKey,
 } from '@roxcoach/bff/modules/lyfta/utils/credentials.utils'
 import { validateLyftaApiKey } from '@roxcoach/bff/modules/lyfta/services/lyfta-api.service'
-import { ProviderEncryptionEnv } from '@roxcoach/env/presets/provider-encryption.env'
+import { ProviderEncryptionEnv } from '@roxcoach/env/provider-encryption.env'
 
 type AdminClient = ReturnType<typeof createDBAdminClient>
 export type LyftaConnectionDependencies = {

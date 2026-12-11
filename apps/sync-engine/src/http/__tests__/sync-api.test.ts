@@ -2,7 +2,7 @@
 import { Effect, Layer, Logger } from 'effect'
 import { HttpRouter, HttpServer } from 'effect/http'
 import { afterEach, describe, expect, it } from 'vitest'
-import { createSyncEngineHttpEnv } from '@roxcoach/env/presets/sync-engine-http.env'
+import { createSyncEngineHttpEnv } from '@roxcoach/env/sync-engine-http.env'
 import type { SyncProvider } from '@roxcoach/bff/core/constants/sync.constants'
 import { syncJobId, type SyncTaskPayload } from '@roxcoach/bff/core/helpers/sync-state.helper'
 import { HttpConfig, httpConfigFromEnv } from '@sync-engine/config/http-config'

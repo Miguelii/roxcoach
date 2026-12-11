@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { connection } from 'next/server'
 import { SIGNUP_PAGE_PATH } from '@roxcoach/bff/core/constants/auth.constants'
-import { WebEnv } from '@roxcoach/env/presets/web.env'
+import { WebEnv } from '@roxcoach/env/web.env'
 
 // Sign-up opens when NEXT_SIGNUP_ACCESS_CODE is set (the code itself is not checked for now), read per request like the sign-up page, so this
 // stays out of the static shell of the login page.

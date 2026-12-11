@@ -3,7 +3,7 @@ import 'server-only'
 import { z } from 'zod'
 import type { SyncProvider } from '@roxcoach/bff/core/constants/sync.constants'
 import type { SyncTaskPayload } from '@roxcoach/bff/core/helpers/sync-state.helper'
-import { SyncApiClientEnv } from '@roxcoach/env/presets/sync-api-client.env'
+import { SyncApiClientEnv } from '@roxcoach/env/sync-api-client.env'
 
 type EnqueueSyncDependencies = {
     fetch?: typeof fetch
