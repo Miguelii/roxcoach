@@ -285,19 +285,25 @@ password) are held as `Redacted<string>`.
   which reads `next/headers`) or `Logger` (`lib/request-logger.ts`, which uses `after`). The
   services a job shares with request code keep their Next.js-free part in its own file (for
   example `getAthleteTimezoneWithClient` and `getWeeklyGoalsWithClient`).
-- **Deploy.** `apps/sync-engine/Dockerfile` is one multi-stage image. Railway runs two services from it, `api`
-  (`node dist/main.js`, the image default) and `worker` (`node dist/worker.js`), plus a Railway Redis. The web
-  stays on Vercel with Root Directory `apps/web`.
-    - Both services build from this repo with the repo root as build context and
-      `RAILWAY_DOCKERFILE_PATH=apps/sync-engine/Dockerfile`; only the start command differs. No `railway.json`.
-    - `api`: healthcheck path `/health`. Env: `REDIS_URL`, `SYNC_API_TOKEN`, optional `PORT`,
-      `BULL_BOARD_USER` and `BULL_BOARD_PASSWORD`. It never holds the Supabase or encryption secrets.
-    - `worker`: `REDIS_URL`, the three `NEXT_SUPABASE_*` variables, `NEXT_LYFTA_ENCRYPTION_KEY` and optionally
-      `NEXT_LOGS_PERSIST`. It does not need `SYNC_API_TOKEN`.
-    - `REDIS_URL` of both is the Railway Redis URL. `NODE_ENV=production` comes from the image.
-    - `worker.close()` waits for active jobs, up to the 900 s run limit. Raise the worker's
-      `RAILWAY_DEPLOYMENT_DRAINING_SECONDS` to cover it, or a deploy stops in-flight jobs (BullMQ
-      re-runs a stalled job once).
+- **Deploy.** `apps/sync-engine/Dockerfile` is one multi-stage image. Fly.io runs it as one app, configured by
+  the root `fly.toml`, with two process groups: `api` (`node dist/main.js`) and `worker` (`node dist/worker.js`).
+  Redis is an Upstash database. The web stays on Vercel with Root Directory `apps/web`, and its `SYNC_API_URL` is
+  `https://<app>.fly.dev`.
+    - The build context is the repo root (Working directory `./`, Config path `fly.toml`): the Dockerfile
+      installs the sync engine from the pnpm workspace.
+    - `api` serves `http_service` on port 3001 with a `/health` check. It never stops (`auto_stop_machines =
+      "off"`, one machine minimum), because the web gives up on an enqueue after 5 s, less than a stopped
+      machine takes to start. `worker` has no service, so nothing stops it.
+    - Secrets are set on the app (`fly secrets set`) and every process group gets all of them: `REDIS_URL`,
+      `SYNC_API_TOKEN`, `BULL_BOARD_USER`, `BULL_BOARD_PASSWORD`, the three `NEXT_SUPABASE_*` variables,
+      `NEXT_LYFTA_ENCRYPTION_KEY` and optionally `NEXT_LOGS_PERSIST`. Each process still validates and reads only
+      its own preset, so the HTTP process holds the Supabase and encryption secrets in its environment without
+      reading them (separating them would take a second Fly app). `NODE_ENV=production` comes from the image.
+    - `primary_region` sits next to the Upstash database's region: the worker talks to Redis far more than
+      anything talks to the sync engine.
+    - `kill_signal = "SIGTERM"` and `kill_timeout = 300`, the most Fly allows. `worker.close()` waits for active
+      jobs up to the 900 s run limit, so a deploy during a job longer than 300 s stops it, and BullMQ re-runs the
+      stalled job once.
 
 Local development uses its own Upstash Redis database, never the production one: the queues live in Redis, so a local
 worker on the production database would run production jobs with local code. Copy the root `.env.example` to `.env` and
