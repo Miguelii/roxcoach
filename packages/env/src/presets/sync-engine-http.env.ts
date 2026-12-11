@@ -14,5 +14,3 @@ export const createSyncEngineHttpEnv = (source: NodeJS.ProcessEnv) =>
         // An empty value copied from .env.example reads as unset.
         emptyStringAsUndefined: true,
     })
-
-export const SyncEngineHttpEnv = createSyncEngineHttpEnv(process.env)

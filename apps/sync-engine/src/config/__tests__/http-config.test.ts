@@ -1,6 +1,6 @@
 // @vitest-environment node
-import { Effect, Option, Redacted } from 'effect'
-import { describe, expect, it } from 'vitest'
+import { Effect, Exit, Option, Redacted } from 'effect'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createSyncEngineHttpEnv } from '@roxcoach/env/presets/sync-engine-http.env'
 import { HttpConfig, HttpConfigLive, httpConfigFromEnv } from '@sync-engine/config/http-config'
 
@@ -51,10 +51,26 @@ describe('httpConfigFromEnv', () => {
 })
 
 describe('HttpConfigLive', () => {
-    it('provides the config read from the process env', async () => {
+    afterEach(() => {
+        vi.unstubAllEnvs()
+    })
+
+    it('provides the config read from the process env when the layer is built', async () => {
+        vi.stubEnv('REDIS_URL', REDIS_URL)
+        vi.stubEnv('SYNC_API_TOKEN', TOKEN)
+
         const config = await Effect.runPromise(Effect.provide(HttpConfig, HttpConfigLive))
 
-        expect(Redacted.value(config.redisUrl)).toBe(process.env.REDIS_URL)
-        expect(Redacted.value(config.syncApiToken)).toBe(process.env.SYNC_API_TOKEN)
+        expect(Redacted.value(config.redisUrl)).toBe(REDIS_URL)
+        expect(Redacted.value(config.syncApiToken)).toBe(TOKEN)
+    })
+
+    it('validates the process env when the layer is built', async () => {
+        vi.stubEnv('REDIS_URL', '')
+        vi.stubEnv('SYNC_API_TOKEN', '')
+
+        const exit = await Effect.runPromiseExit(Effect.provide(HttpConfig, HttpConfigLive))
+
+        expect(Exit.isFailure(exit)).toBe(true)
     })
 })

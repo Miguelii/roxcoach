@@ -1,12 +1,9 @@
 import { Context, Layer, Option, Redacted } from 'effect'
-import {
-    type createSyncEngineHttpEnv,
-    SyncEngineHttpEnv,
-} from '@roxcoach/env/presets/sync-engine-http.env'
+import { createSyncEngineHttpEnv } from '@roxcoach/env/presets/sync-engine-http.env'
 
 type SyncEngineHttpEnvValues = ReturnType<typeof createSyncEngineHttpEnv>
 
-type BullBoardCredentials = {
+export type BullBoardCredentials = {
     readonly user: string
     readonly password: Redacted.Redacted<string>
 }
@@ -36,4 +33,6 @@ export const httpConfigFromEnv = (env: SyncEngineHttpEnvValues): HttpConfig['Ser
     bullBoard: bullBoardFromEnv(env),
 })
 
-export const HttpConfigLive = Layer.sync(HttpConfig, () => httpConfigFromEnv(SyncEngineHttpEnv))
+export const HttpConfigLive = Layer.sync(HttpConfig, () =>
+    httpConfigFromEnv(createSyncEngineHttpEnv(process.env))
+)

@@ -6,19 +6,11 @@ import type { SyncTaskPayload } from '@roxcoach/bff/core/helpers/sync-state.help
 import { QueueUnavailableError } from '@sync-engine/errors'
 import { RedisConnection } from '@sync-engine/redis/redis'
 
-export type SyncQueue = {
-    add: (
-        name: string,
-        data: SyncTaskPayload,
-        options: { jobId: string }
-    ) => Promise<{ id?: string }>
-}
-
 type SyncQueuesByProvider = Record<SyncProvider, Queue<SyncTaskPayload>>
 
 const SEVEN_DAYS_S = 7 * 24 * 60 * 60
 
-export const SYNC_JOB_NAME = 'sync'
+const SYNC_JOB_NAME = 'sync'
 
 export const SYNC_QUEUE_NAMES: Record<SyncProvider, string> = {
     lyfta: 'sync-lyfta',

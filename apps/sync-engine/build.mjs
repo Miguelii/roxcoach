@@ -49,7 +49,7 @@ const ESM_REQUIRE_SHIM = [
 
 await build({
     absWorkingDir: SYNC_ENGINE_ROOT,
-    entryPoints: { server: 'src/server.ts', worker: 'src/worker.ts' },
+    entryPoints: { main: 'src/main.ts', worker: 'src/worker.ts' },
     outdir: 'dist',
     bundle: true,
     platform: 'node',

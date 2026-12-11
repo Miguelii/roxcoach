@@ -20,4 +20,4 @@ COPY --from=build /deploy/node_modules ./node_modules
 COPY --from=build /repo/apps/sync-engine/dist ./dist
 USER node
 EXPOSE 3001
-CMD ["node", "dist/server.js"]
+CMD ["node", "dist/main.js"]

@@ -1,5 +1,12 @@
 import { Schema } from 'effect'
-import { HttpApi, HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from 'effect/http-api'
+import {
+    HttpApi,
+    HttpApiEndpoint,
+    HttpApiError,
+    HttpApiGroup,
+    HttpApiSchema,
+    OpenApi,
+} from 'effect/http-api'
 import { SYNC_PROVIDERS } from '@roxcoach/bff/core/constants/sync.constants'
 import { SyncApiAuth } from '@sync-engine/http/bearer-auth'
 import { KnownSyncProvider } from '@sync-engine/http/known-sync-provider'
@@ -33,7 +40,8 @@ const SyncsGroup = HttpApiGroup.make('syncs')
             params: { provider: Schema.String },
             payload: SyncTaskPayloadSchema,
             success: Schema.Struct({ jobId: Schema.String }).pipe(HttpApiSchema.status(202)),
-            error: QueueUnavailable,
+            // A body that does not decode answers an empty 400 that OpenAPI would not list unless it is declared.
+            error: [QueueUnavailable, HttpApiError.BadRequestNoContent],
         }).annotate(
             OpenApi.Description,
             `Enqueues a sync job. Providers: ${SYNC_PROVIDERS.join(', ')}.`

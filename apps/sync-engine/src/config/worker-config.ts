@@ -1,5 +1,5 @@
 import { Context, Layer, Redacted } from 'effect'
-import { SyncEngineWorkerEnv } from '@roxcoach/env/presets/sync-engine-worker.env'
+import { createSyncEngineWorkerEnv } from '@roxcoach/env/presets/sync-engine-worker.env'
 
 export class WorkerConfig extends Context.Service<
     WorkerConfig,
@@ -7,5 +7,5 @@ export class WorkerConfig extends Context.Service<
 >()('sync-engine/WorkerConfig') {}
 
 export const WorkerConfigLive = Layer.sync(WorkerConfig, () => ({
-    redisUrl: Redacted.make(SyncEngineWorkerEnv.REDIS_URL),
+    redisUrl: Redacted.make(createSyncEngineWorkerEnv(process.env).REDIS_URL),
 }))
