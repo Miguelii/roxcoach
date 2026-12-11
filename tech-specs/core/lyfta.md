@@ -241,7 +241,7 @@ services; do not create a parallel workout model.
 
 The `lyfta.syncWorkouts` protected tRPC mutation takes the sync lease and enqueues a job on the
 sync engine (`enqueueSync('lyfta', payload)`, job id stored in `sync_run_id`); the sync engine worker binding
-`apps/sync-engine/src/jobs/lyfta.job.ts` runs `syncLyftaWorkouts(userId, startedAt)` without a request session. All Lyfta
+`apps/sync-engine/src/worker/jobs/lyfta.job.ts` runs `syncLyftaWorkouts(userId, startedAt)` without a request session. All Lyfta
 network calls stay in the server-side `lyfta` module.
 
 1. Require an existing connection. Decrypt its key on the server.

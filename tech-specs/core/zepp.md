@@ -149,7 +149,7 @@ the activity is deleted, so the next sync tries the run again.
 `zepp.getConnectionStatus` returns `connected`, `lastSyncedAt` and `sync` (`SyncState`), where a
 stale `running` row reads as `failed` with `zepp020`.
 
-Sync (`syncZeppActivities(userId, startedAt)`, run by the sync engine worker binding `apps/sync-engine/src/jobs/zepp.job.ts`, no request session: it uses the service-role client): read the
+Sync (`syncZeppActivities(userId, startedAt)`, run by the sync engine worker binding `apps/sync-engine/src/worker/jobs/zepp.job.ts`, no request session: it uses the service-role client): read the
 connection, fetch the history, keep type 1 with distance above zero whose start is within the last
 360 days (`Number(trackid) * 1000 >= now - 360 days`, `ZEPP_SYNC_HISTORY_DAYS`), newest first. The
 filter runs before anything else is computed, so an older run is neither imported nor backfilled.

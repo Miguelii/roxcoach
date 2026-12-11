@@ -204,17 +204,22 @@ Stack: Effect (`effect/http`, `effect/http-api`) on `@effect/platform-node`, Bul
 apps/sync-engine/src/
   main.ts            HTTP process entry (start:api): NodeRuntime.runMain(Layer.launch(HttpLive))
   worker.ts          worker process entry (start:worker): NodeRuntime.runMain(Layer.launch(WorkersLive))
-  config/            HttpConfig and WorkerConfig services, built from the sync-engine-http / -worker presets
-  redis/             RedisConnection (scoped ioredis connection) and RedisPing services
-  queues/            SyncQueues service (one BullMQ Queue per provider), queue names, job options, backoff
-  http/              sync-api.ts (HttpApi declaration), sync-api-handlers.ts, bearer-auth.ts and
-                     known-sync-provider.ts (HttpApiMiddleware), basic-auth.ts, bull-board.ts, api-docs.ts,
-                     sync-task-payload.schema.ts, http-live.ts (composition, also used by tests)
-  jobs/              one binding per provider (lyfta.job.ts, zepp.job.ts), sync-job-binding.ts, and
-                     sync-workers.ts (SyncWorkerFactory service and the scoped workers)
-  lifecycle/         releaseOrLog: a failed close is logged, never thrown
-  auth/              constant time secret comparison
-  errors.ts          RedisUnavailableError, QueueUnavailableError
+  api/               only the HTTP process
+    http-config.ts   HttpConfig service, built from the sync-engine-http preset
+    sync-queues.ts   SyncQueues service (one BullMQ Queue per provider), QueueUnavailableError
+    secret-digest.ts constant time secret comparison (bearer and Basic auth)
+    routes.ts        HttpRoutesLive: the API, Bull Board and the docs (also used by tests)
+    sync-api/        sync-api.ts (HttpApi declaration), sync-api-handlers.ts, sync-task-payload.schema.ts,
+                     bearer-auth.ts and known-sync-provider.ts (HttpApiMiddleware)
+    admin/           bull-board.ts, api-docs.ts, basic-auth.ts
+  worker/            only the worker process
+    worker-config.ts WorkerConfig service, built from the sync-engine-worker preset
+    sync-workers.ts  SyncWorkerFactory service and the scoped workers
+    jobs/            one binding per provider (lyfta.job.ts, zepp.job.ts) and sync-job-binding.ts
+  shared/            imported by both, imports neither
+    redis.ts         RedisConnection (scoped ioredis connection), RedisPing, RedisUnavailableError
+    sync-queue.ts    the queue contract: queue names, job name, job options, the sync backoff
+    release-or-log.ts  releaseOrLog: a failed close is logged, never thrown
 ```
 
 Every dependency is a `Context.Service` with a live layer, and tests replace it with a fake layer
@@ -240,7 +245,7 @@ password) are held as `Redacted<string>`.
   `attempts: 3`, the custom `sync` backoff (exponential from 1 s, factor 2, with jitter, capped at
   10 s), `removeOnComplete: { count: 1000 }`, `removeOnFail: { age: 7 days }`. The worker runs
   concurrency 5 per queue.
-- **Job bindings.** `apps/sync-engine/src/jobs/<provider>.job.ts` are thin bindings, like controllers: they
+- **Job bindings.** `apps/sync-engine/src/worker/jobs/<provider>.job.ts` are thin bindings, like controllers: they
   wire the module's sync service, its `finish*SyncRun` service, its permanent error classifier, its
   `*_SYNC_FAILED` code and log prefix into `runSyncJob`. No business logic and no Supabase calls in
   a job file. `sync-job-binding.ts` turns a binding into the BullMQ processor and the `failed`
