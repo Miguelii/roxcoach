@@ -137,6 +137,7 @@ export default defineConfig({
             '.windsurf/**',
             'tools/oxlint/anti-slop/**',
             'apps/web/public/assets/maplibre-gl-worker.mjs',
+            'fly.toml',
         ],
     },
 })
