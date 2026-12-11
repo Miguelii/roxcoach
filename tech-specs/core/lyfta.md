@@ -3,9 +3,10 @@
 Lyfta is a read-only source for the athlete's completed gym workouts. The athlete connects a
 personal Lyfta API key in Settings and starts each sync manually. Imported workouts become normal
 Roxcoach strength activities, so they appear in the calendar, activity detail and coach context.
-Each sync the athlete starts runs as a background job in the sync API, `apps/sync-engine` (see
+Each sync the athlete starts runs as a background job on the sync engine, `apps/sync-engine` (see
 [2026-11-23-background-sync-design.md](../initiatives/2026-11-23-background-sync/tech-spec.md) for the sync state and
-[2026-12-10-sync-api](../initiatives/2026-12-10-sync-api/tech-spec.md) for the queue); there is no scheduled
+[2026-12-10-sync-api](../initiatives/2026-12-10-sync-api/tech-spec.md) for the queue, amended by
+[2026-12-10-sync-engine-effect](../initiatives/2026-12-10-sync-engine-effect/tech-spec.md)); there is no scheduled
 or automatic sync.
 
 ## Goals and scope
@@ -239,7 +240,7 @@ services; do not create a parallel workout model.
 ## Manual sync behavior
 
 The `lyfta.syncWorkouts` protected tRPC mutation takes the sync lease and enqueues a job on the
-sync API (`enqueueSync('lyfta', payload)`, job id stored in `sync_run_id`); the worker's binding
+sync engine (`enqueueSync('lyfta', payload)`, job id stored in `sync_run_id`); the sync engine worker binding
 `apps/sync-engine/src/jobs/lyfta.job.ts` runs `syncLyftaWorkouts(userId, startedAt)` without a request session. All Lyfta
 network calls stay in the server-side `lyfta` module.
 
