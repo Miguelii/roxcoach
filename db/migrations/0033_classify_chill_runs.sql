@@ -1,13 +1,13 @@
 begin;
 
 -- New default run type rules: no type under 1000 m, long over 7000 m, fast under 300 s/km
--- (DEFAULT_RUN_TYPE_RULES in src/_bff/core/constants/weekly-goals.constants.ts).
+-- (DEFAULT_RUN_TYPE_RULES in packages/bff/src/core/constants/weekly-goals.constants.ts).
 alter table roxcoach.weekly_goals
     alter column short_run_max_m set default 1000,
     alter column long_run_min_m set default 7000;
 
 -- The default run classification with chill runs and the new default rules. Its twin in TypeScript
--- is src/_bff/modules/training/helpers/classify-run.helper.ts: keep both rules identical.
+-- is packages/bff/src/modules/training/helpers/classify-run.helper.ts: keep both rules identical.
 -- Time is the moving time, falling back to the elapsed time.
 create or replace function roxcoach.classify_run_default(
     distance_m numeric,

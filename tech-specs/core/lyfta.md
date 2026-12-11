@@ -3,8 +3,10 @@
 Lyfta is a read-only source for the athlete's completed gym workouts. The athlete connects a
 personal Lyfta API key in Settings and starts each sync manually. Imported workouts become normal
 Roxcoach strength activities, so they appear in the calendar, activity detail and coach context.
-Each sync the athlete starts runs as a Trigger.dev background task (see
-[2026-11-23-background-sync-design.md](../initiatives/2026-11-23-background-sync/tech-spec.md)); there is no scheduled
+Each sync the athlete starts runs as a background job on the sync engine, `apps/sync-engine` (see
+[2026-11-23-background-sync-design.md](../initiatives/2026-11-23-background-sync/tech-spec.md) for the sync state and
+[2026-12-10-sync-api](../initiatives/2026-12-10-sync-api/tech-spec.md) for the queue, amended by
+[2026-12-10-sync-engine-effect](../initiatives/2026-12-10-sync-engine-effect/tech-spec.md)); there is no scheduled
 or automatic sync.
 
 ## Goals and scope
@@ -91,7 +93,7 @@ request runs both buttons are disabled; a failure keeps the dialog open and show
 - **Sync feedback:** the sync runs in the background (see
   [2026-11-23-background-sync-design.md](../initiatives/2026-11-23-background-sync/tech-spec.md)). `useLyftaSync`
   starts it, then invalidates `lyfta.getConnectionStatus`. Every `getConnectionStatus` query polls
-  every 5 seconds (`SYNC_POLL_INTERVAL_MS`, `pollWhileSyncing` in `src/lib/sync-state.ts`) only while
+  every 5 seconds (`SYNC_POLL_INTERVAL_MS`, `pollWhileSyncing` in `apps/web/src/lib/sync-state.ts`) only while
   `sync.status` is `running`. The button shows a spinner and stays disabled while the stored state is
   `running` (not stale), so a reload keeps the spinner. `useSyncCompletion` remembers the
   `startedAt` the tab saw `running`; when the same run turns `succeeded` or `failed`, the hook
@@ -105,7 +107,7 @@ request runs both buttons are disabled; a failure keeps the dialog open and show
   card loads, with the same toast id as a fresh failure. Connect, disconnect and clear failures are
   toasts too; nothing is shown inline except field validation. A refused overlap
   ("A Lyfta sync is already running") is not an error: the hook refreshes the status and follows the
-  running sync. "Could not start the Lyfta sync. Try again." (`lyfta020`) means the task could not
+  running sync. "Could not start the Lyfta sync. Try again." (`lyfta020`) means the job could not
   be enqueued, and "The Lyfta sync stopped before finishing. Try again." (`lyfta021`) is a run that
   failed without a specific code or went stale. On failure the connection is kept and a retry is
   safe.
@@ -155,7 +157,7 @@ Every repository query filters by `user_id`; inserts set `user_id` explicitly. T
 not be able to read encrypted credential material. This table has RLS enabled, no authenticated
 policies and no `authenticated` or `anon` table privileges. Only protected Lyfta service
 operations may access it, always with the `userId` supplied by the authenticated procedure (or by
-the background task payload, which the authenticated start mutation built). The training data
+the background job payload, which the authenticated start mutation built). The training data
 path of a sync uses the service-role client, so its explicit `user_id` filters are the only tenant
 guard there. The API key is decrypted
 only in the server-side service immediately before an outbound request.
@@ -237,8 +239,9 @@ services; do not create a parallel workout model.
 
 ## Manual sync behavior
 
-The `lyfta.syncWorkouts` protected tRPC mutation takes the sync lease and enqueues a Trigger.dev
-background task, which runs `syncLyftaWorkouts(userId, startedAt)` without a request session. All Lyfta
+The `lyfta.syncWorkouts` protected tRPC mutation takes the sync lease and enqueues a job on the
+sync engine (`enqueueSync('lyfta', payload)`, job id stored in `sync_run_id`); the sync engine worker binding
+`apps/sync-engine/src/jobs/lyfta.job.ts` runs `syncLyftaWorkouts(userId, startedAt)` without a request session. All Lyfta
 network calls stay in the server-side `lyfta` module.
 
 1. Require an existing connection. Decrypt its key on the server.
@@ -254,8 +257,8 @@ network calls stay in the server-side `lyfta` module.
    delayed entries) but never earlier than that 360 day floor. The last window ends today (UTC).
    Lyfta does not document a modification-time filter, so edits to workouts older than the window
    are not discovered.
-4. **Ceiling, no time budget.** There is no time budget: the background task's `maxDuration`
-   bounds the run. A run never fetches more than `MAX_PAGES_PER_SYNC` (200 pages, 20,000
+4. **Ceiling, no time budget.** There is no time budget: the job's 15 minute timeout
+   (`SYNC_TASK_MAX_DURATION_S`, applied by `runSyncJob`) bounds the run. A run never fetches more than `MAX_PAGES_PER_SYNC` (200 pages, 20,000
    workouts) in total, a safety ceiling rather than a working limit; reaching it ends the run with
    `hasMore: true`.
    **Stop on disconnect.** Before every window after the first, the connection row is read again.
@@ -285,18 +288,18 @@ network calls stay in the server-side `lyfta` module.
    safe because each workout upsert is idempotent. Do not report the run as successful or advance
    the checkpoint past the failed window.
 8. Return only aggregate created/updated counts, `hasMore` and the checkpoint. Never return the
-   API key or raw Lyfta response. The task stores `{ created, updated, hasMore }`
+   API key or raw Lyfta response. The job stores `{ created, updated, hasMore }`
    (`lyftaSyncResultSchema`) in `sync_result`.
 9. **Error classification.** `isPermanentLyftaSyncError` marks connection not found,
    configuration, credential (401/403), connection parse, response validation and checkpoint
-   errors as permanent: the task writes `failed` with the code and does not retry. Every other
-   error (network, timeout, 5xx, 429, database write) is transient and the task retries it.
+   errors as permanent: the job writes `failed` with the code and does not retry. Every other
+   error (network, timeout, 5xx, 429, database write) is transient and the queue retries it.
 
 **Sync lease.** Two overlapping syncs could both delete and insert the sets of a workout and
 duplicate them (no unique key, two calls). The lease is `sync_status` with `sync_started_at`
 (migration `0021`): `takeLyftaSyncLease` is one compare-and-set update filtered by `user_id` that
 succeeds only when `sync_status` is not `running` or `sync_started_at` is older than
-`SYNC_LEASE_STALE_MS` (20 minutes, longer than the task's 15 minute `maxDuration`, so a crashed run
+`SYNC_LEASE_STALE_MS` (20 minutes, longer than the job's 15 minute timeout, so a crashed run
 frees itself). It sets `running` and the start time and clears `sync_finished_at`, `sync_run_id`,
 `sync_result` and `sync_error`. When no row is updated the start fails with
 `LyftaSyncInProgressError` (`CONFLICT`, fixed message "A Lyfta sync is already running"). There is
@@ -319,12 +322,12 @@ database errors explicitly. Do not silently skip malformed workouts. A failed ma
 restarted by the athlete without cleaning up previously imported data.
 
 Disconnect deletes only the user's `lyfta_connections` row. It does not delete imported activities.
-The only background job is the sync task the athlete starts. There is no scheduled task, cron
+The only background job is the sync job the athlete starts. There is no scheduled job, cron
 route, webhook, or automatic sync on page load.
 
 ## Backend layout
 
-Add `src/_bff/modules/lyfta/` with a router, protected controllers, Effect v4 services, a
+Add `packages/bff/src/modules/lyfta/` with a router, protected controllers, Effect v4 services, a
 `lyfta_connections` repository, Lyfta API client/parser helpers and focused tests. The module owns
 connection management, encryption and API calls. Importing activities and sets must go through
 the `training` service, not directly into training repositories from the Lyfta module. Keep
@@ -336,8 +339,8 @@ connecting/replacing a key, starting a sync and disconnecting. Connection status
 result and error code, with a stale `running` row reported as `failed` with `lyfta021`).
 `syncWorkouts` returns `{ startedAt }`.
 
-Add optional server environment variable `NEXT_LYFTA_ENCRYPTION_KEY` to `src/env/server.ts`,
-`.env.example`, and the environment table in [architecture.md](architecture.md). Never read
+Add optional server environment variable `NEXT_LYFTA_ENCRYPTION_KEY` to `packages/env/src/provider-encryption.env.ts`,
+the root `.env.example`, and the environment table in [architecture.md](architecture.md). Never read
 `process.env` outside the env modules.
 
 ## Tests

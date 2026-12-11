@@ -15,7 +15,10 @@ runs:
         - uses: actions/cache@v6
           id: node-modules
           with:
-              path: node_modules
+              path: |
+                  node_modules
+                  apps/*/node_modules
+                  packages/*/node_modules
               key: node-modules-${{ runner.os }}-${{ runner.arch }}-node${{ steps.node.outputs.node-version }}-${{ hashFiles('pnpm-lock.yaml') }}
         # Only on a miss: the pnpm store cache makes that install mostly offline.
         - if: steps.node-modules.outputs.cache-hit != 'true'

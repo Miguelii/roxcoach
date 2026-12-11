@@ -176,7 +176,7 @@ Check `activities_run_type_category_check`: `category = 'run' or (run_type is nu
 
 `roxcoach.classify_run_default(distance_m numeric, moving_time_s numeric, elapsed_time_s numeric) returns run_type`
 (`0025`, replaced by `0033`, immutable, no client execute) is the default run rule, the SQL twin of
-`src/_bff/modules/training/helpers/classify-run.helper.ts`. Time is `coalesce(moving_time_s, elapsed_time_s)`. It returns
+`packages/bff/src/modules/training/helpers/classify-run.helper.ts`. Time is `coalesce(moving_time_s, elapsed_time_s)`. It returns
 null when distance or time is missing or not positive, or distance is under 1000 m; `long` above 7000 m; `fast` under
 300 s/km; otherwise `chill` (`0025` had 3000 m, 6000 m and no `chill`). `0025` used it to classify
 every existing, not deleted run. `0033` classified again every live run typed by the rules, with the
@@ -405,9 +405,9 @@ deletes rows older than 30 days, ours included. The logs repository is a deliber
 ## Table names and generated types
 
 Repositories never write a table name as a string: they use `DbTables` (and `PublicDbTables.LOGS`
-for `public.logs`) from `src/_bff/core/db/tables.ts`. Column lists of a `select()` are built with
+for `public.logs`) from `packages/bff/src/core/db/tables.ts`. Column lists of a `select()` are built with
 `selectColumns(DbTables.X, [...])` (`core/db/columns.ts`), which checks every column against
-`src/_bff/core/db/database.types.ts` and fails the build for one that does not exist.
+`packages/bff/src/core/db/database.types.ts` and fails the build for one that does not exist.
 
 `database.types.ts` is generated, never edited: `pnpm db:types` applies `db/migrations` to an
 in-memory PGlite and writes the `Row`, `Insert` and `Update` types and the enums

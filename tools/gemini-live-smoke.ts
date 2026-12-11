@@ -5,13 +5,14 @@
 // prints. `main()` loads the Next env files itself (importing this file loads nothing).
 
 import { readFile } from 'node:fs/promises'
+import { fileURLToPath } from 'node:url'
 import { loadEnvConfig } from '@next/env'
 import { z } from 'zod'
 import {
     liveSetupMessage,
     liveSocketUrl,
     liveTokenRequestBody,
-} from '@/_bff/core/constants/transcribe-live.constants'
+} from '@roxcoach/bff/core/constants/transcribe-live.constants'
 
 type TokenOptions = { apiKey: string | undefined; now: Date; fetch?: typeof fetch }
 
@@ -76,7 +77,7 @@ async function main() {
         process.exitCode = 1
         return
     }
-    loadEnvConfig(process.cwd())
+    loadEnvConfig(fileURLToPath(new URL('../', import.meta.url)))
     const token = await createLiveToken({
         apiKey: process.env.NEXT_GEMINI_API_KEY,
         now: new Date(),

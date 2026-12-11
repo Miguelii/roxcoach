@@ -1,0 +1,14 @@
+{
+    "extends": "../../tsconfig.base.json",
+    "compilerOptions": {
+        "lib": ["dom", "esnext"],
+        "types": ["node"],
+        "paths": {
+            "@sync-engine/*": ["./src/*"],
+            "@roxcoach/bff/*": ["../../packages/bff/src/*"],
+            "@roxcoach/env/*": ["../../packages/env/src/*"]
+        }
+    },
+    "include": ["src/**/*.ts"],
+    "exclude": ["node_modules"]
+}

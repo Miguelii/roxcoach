@@ -6,6 +6,7 @@
 
 import { readFile } from 'node:fs/promises'
 import { extname } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { loadEnvConfig } from '@next/env'
 
 type SmokeOptions = {
@@ -70,7 +71,7 @@ async function main() {
         process.exitCode = 1
         return
     }
-    loadEnvConfig(process.cwd())
+    loadEnvConfig(fileURLToPath(new URL('../', import.meta.url)))
     const result = await runTranscribeSmoke({
         apiKey: process.env.NEXT_GEMINI_API_KEY,
         bytes: new Uint8Array(await readFile(file)),

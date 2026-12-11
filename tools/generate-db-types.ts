@@ -1,6 +1,6 @@
 // Run with: pnpm db:types
 // Applies db/migrations to an in-memory Postgres (PGlite) and writes the table, column and enum
-// types to src/_bff/core/db/database.types.ts. No Supabase access is needed, the migrations are the
+// types to packages/bff/src/core/db/database.types.ts. No Supabase access is needed, the migrations are the
 // source of truth. db/tests/database-types.test.ts fails when the committed file is stale.
 
 import { writeFile } from 'node:fs/promises'
@@ -25,7 +25,9 @@ type EnumRow = { schema: string; name: string; labels: string[] }
 type Column = { name: string; type: string; nullable: boolean; optionalOnInsert: boolean }
 
 const SCHEMAS = ['roxcoach', 'public']
-const OUTPUT = fileURLToPath(new URL('../src/_bff/core/db/database.types.ts', import.meta.url))
+const OUTPUT = fileURLToPath(
+    new URL('../packages/bff/src/core/db/database.types.ts', import.meta.url)
+)
 
 const SCALARS = new Map<string, string>([
     ['uuid', 'string'],

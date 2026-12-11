@@ -6,9 +6,12 @@ const __dirname = import.meta.dirname
 export default defineConfig({
     resolve: {
         alias: {
-            '@': path.resolve(__dirname, './src'),
+            '@': path.resolve(__dirname, './apps/web/src'),
+            '@sync-engine': path.resolve(__dirname, './apps/sync-engine/src'),
+            '@roxcoach/bff': path.resolve(__dirname, './packages/bff/src'),
+            '@roxcoach/env': path.resolve(__dirname, './packages/env/src'),
             '@db': path.resolve(__dirname, './db'),
-            'server-only': path.resolve(__dirname, './src/lib/__mocks__/server-only.ts'),
+            'server-only': path.resolve(__dirname, './apps/web/src/lib/__mocks__/server-only.ts'),
         },
     },
 
@@ -18,7 +21,12 @@ export default defineConfig({
         // Each db suite boots a PGlite and applies every migration, slow when many run at once.
         hookTimeout: 60_000,
         testTimeout: 20_000,
-        include: ['src/**/*.test.{ts,tsx}', 'tools/__tests__/*.test.ts', 'db/tests/**/*.test.ts'],
+        include: [
+            'apps/*/src/**/*.test.{ts,tsx}',
+            'packages/*/src/**/*.test.{ts,tsx}',
+            'tools/__tests__/*.test.ts',
+            'db/tests/**/*.test.ts',
+        ],
         env: {
             NEXT_SUPABASE_URL: 'http://localhost:54321',
             NEXT_SUPABASE_PUBLISHABLE_KEY: 'test-publishable-key',
@@ -88,8 +96,8 @@ export default defineConfig({
             'out',
             'build',
             'node_modules',
-            'src/components/ui',
-            'src/_bff/core/db/database.types.ts',
+            'apps/web/src/components/ui',
+            'packages/bff/src/core/db/database.types.ts',
             '.agent/**',
             '.agents/**',
             '.claude/**',
@@ -102,7 +110,7 @@ export default defineConfig({
             '.roo/**',
             '.windsurf/**',
             'tools/oxlint/anti-slop/**',
-            'public/assets/maplibre-gl-worker.mjs',
+            'apps/web/public/assets/maplibre-gl-worker.mjs',
         ],
     },
 
@@ -128,7 +136,8 @@ export default defineConfig({
             '.roo/**',
             '.windsurf/**',
             'tools/oxlint/anti-slop/**',
-            'public/assets/maplibre-gl-worker.mjs',
+            'apps/web/public/assets/maplibre-gl-worker.mjs',
+            'fly.toml',
         ],
     },
 })

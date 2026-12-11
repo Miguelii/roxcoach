@@ -1,37 +1,12 @@
 {
+    "extends": "./tsconfig.base.json",
     "compilerOptions": {
-        "target": "ES2017",
-        "lib": ["dom", "dom.iterable", "esnext"],
-        "allowJs": true,
-        "skipLibCheck": true,
-        "strict": true,
-        "noEmit": true,
-        "esModuleInterop": true,
-        "module": "esnext",
-        "moduleResolution": "bundler",
-        "resolveJsonModule": true,
-        "isolatedModules": true,
-        "jsx": "react-jsx",
-        "incremental": true,
-        "verbatimModuleSyntax": true,
-        "plugins": [
-            {
-                "name": "next"
-            }
-        ],
         "paths": {
-            "@/*": ["./src/*"],
+            "@roxcoach/bff/*": ["./packages/bff/src/*"],
+            "@roxcoach/env/*": ["./packages/env/src/*"],
             "@db/*": ["./db/*"]
         }
     },
-    "include": [
-        "next-env.d.ts",
-        "**/*.ts",
-        "**/*.tsx",
-        ".next/types/**/*.ts",
-        ".next/dev/types/**/*.ts",
-        "**/*.mts",
-        "trigger.config.ts"
-    ],
+    "include": ["tools/**/*.ts", "db/**/*.ts", "vite.config.ts", "vitest.setup.ts"],
     "exclude": ["node_modules", "tools/oxlint/anti-slop"]
 }

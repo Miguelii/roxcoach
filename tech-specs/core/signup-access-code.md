@@ -61,7 +61,7 @@ rewritten to call the function (see Database).
 ## Access code
 
 - A single shared secret in `NEXT_SIGNUP_ACCESS_CODE` (server env, never exposed to the client).
-- Declared in `src/env/server.ts` as `z.string().min(1).optional()`. **Unset means sign-up is
+- Declared in `packages/env/src/web.env.ts` as `z.string().min(1).optional()`. **Unset means sign-up is
   closed**: the page calls `notFound()` and `auth.signUp` always returns the generic failure. This
   is the default, so deploying the code without setting the variable opens nothing.
 - Compared in constant time: both sides are hashed with SHA-256 and the digests are compared with
@@ -116,7 +116,7 @@ grant execute on function roxcoach.grant_access(uuid, text) to service_role;
   query. The existing `db/tests/seed.test.ts` keeps passing: it still finds both placeholders. Its header keeps the sign-out and sign-in note (the manual path still
   needs it) and says that new users do not need it.
 
-## Backend (`src/_bff/modules/auth/`)
+## Backend (`packages/bff/src/modules/auth/`)
 
 | File                                      | Purpose                                                                                                       |
 | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
@@ -132,7 +132,7 @@ grant execute on function roxcoach.grant_access(uuid, text) to service_role;
   `athlete_profiles.display_name`. The user can change it later in Settings.
 - The repository takes the admin client then the new user's id. It does not filter by `user_id`
   like other repositories because it is the grant itself (documented in the file).
-- Errors (`src/_bff/lib/errors.ts`, codes in `error-codes.ts`): `SignUpClosedError` (env unset),
+- Errors (`packages/bff/src/lib/errors.ts`, codes in `error-codes.ts`): `SignUpClosedError` (env unset),
   `InvalidAccessCodeError`, `CreateUserError`, `GrantAccessError`. The controller maps all of
   them to `UNAUTHORIZED` and logs the distinct `error_hash`. The tRPC message is one constant code
   (`AUTH_SIGNUP_FAILED`) and the UI shows one constant copy ("Could not create your account. Check
@@ -145,8 +145,8 @@ grant execute on function roxcoach.grant_access(uuid, text) to service_role;
 
 | Item              | Spec                                                                                                                                                                                                                               |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Route             | `/signup`, public, `src/app/(auth)/signup/page.tsx`                                                                                                                                                                                |
-| Component         | `src/modules/auth/signup-card.tsx`, hook `use-signup-form.ts` (zod schema and `FormValues`)                                                                                                                                        |
+| Route             | `/signup`, public, `apps/web/src/app/(auth)/signup/page.tsx`                                                                                                                                                                       |
+| Component         | `apps/web/src/modules/auth/signup-card.tsx`, hook `use-signup-form.ts` (zod schema and `FormValues`)                                                                                                                               |
 | Fields            | name, email, password, access code (all required), submit button                                                                                                                                                                   |
 | Submit            | `useMutation(trpc.auth.signUp.mutationOptions())`, then `queryClient.clear()`, `router.replace('/dashboard')`, `router.refresh()`, like `LoginCard`                                                                                |
 | Failure           | one generic error toast (above); the form keeps its values                                                                                                                                                                         |
@@ -164,18 +164,18 @@ grant execute on function roxcoach.grant_access(uuid, text) to service_role;
 
 ## Proxy and constants
 
-- `src/_bff/core/constants/auth.constants.ts`: add `SIGNUP_PAGE_PATH = '/signup'` and
+- `packages/bff/src/core/constants/auth.constants.ts`: add `SIGNUP_PAGE_PATH = '/signup'` and
   `PUBLIC_AUTH_PATHS = [AUTH_PAGE_PATH, SIGNUP_PAGE_PATH]`.
 - `decideAuthRedirect`: a request with access on a path under any public auth path goes to
   `DEFAULT_POST_AUTH_PATH`. `/signup` is not protected, so an anonymous visitor passes through.
   Tested with the same encoded-path cases as `/login`.
-- The `src/proxy.ts` matcher is unchanged (it already covers `/signup`).
+- The `apps/web/src/proxy.ts` matcher is unchanged (it already covers `/signup`).
 
 ## Env
 
-| Variable                  | Where               | Notes                                                                                                 |
-| ------------------------- | ------------------- | ----------------------------------------------------------------------------------------------------- |
-| `NEXT_SIGNUP_ACCESS_CODE` | `src/env/server.ts` | optional, any length, unset closes sign-up; add to `.env.example` and the `architecture.md` env table |
+| Variable                  | Where                         | Notes                                                                                                          |
+| ------------------------- | ----------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `NEXT_SIGNUP_ACCESS_CODE` | `packages/env/src/web.env.ts` | optional, any length, unset closes sign-up; add to the root `.env.example` and the `architecture.md` env table |
 
 ## Security
 
@@ -214,7 +214,7 @@ grant execute on function roxcoach.grant_access(uuid, text) to service_role;
   across cases, zod rejects a short password and a bad email.
 - `decideAuthRedirect`: `/signup` redirects when signed in with access, passes when anonymous,
   encoded variants.
-- `SignupCard` with the fake tRPC (`src/lib/__mocks__/trpc.ts`): renders, validates required
+- `SignupCard` with the fake tRPC (`apps/web/src/lib/__mocks__/trpc.ts`): renders, validates required
   fields, shows the generic error on rejection, redirects on success, locators only by test id.
 - DB (PGlite suites in `db/tests/`): `grant_access` sets the flag and creates the profile, merges
   into existing `app_metadata`, is idempotent, raises for an unknown user, and is **not**

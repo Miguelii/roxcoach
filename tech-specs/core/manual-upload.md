@@ -128,7 +128,7 @@ see Known limitations).
 
 ## Upload drawer
 
-Component `UploadActivityDrawer` in `src/modules/dashboard/upload-activity-drawer.tsx` (rendered by
+Component `UploadActivityDrawer` in `apps/web/src/modules/dashboard/upload-activity-drawer.tsx` (rendered by
 the shared `ActivityActions` component on Dashboard and Calendar). It opens from the right on
 desktop and from the bottom on mobile, using
 the shared `Drawer` default. Its title, close control, scrollable form body, Cancel button and
@@ -167,8 +167,8 @@ readable. Client-side checks
 ## Upload flow
 
 1. The shared "Upload activity" action on Dashboard or Calendar opens a drawer
-   (`src/components/ui/drawer.tsx`). See "Upload drawer" above.
-2. The browser posts `FormData` to a route handler `src/app/api/activities/upload/route.ts`. tRPC
+   (`apps/web/src/components/ui/drawer.tsx`). See "Upload drawer" above.
+2. The browser posts `FormData` to a route handler `apps/web/src/app/api/activities/upload/route.ts`. tRPC
    does not carry multipart bodies, so this is the one non-tRPC entry point. The handler only
    checks the session and the access flag itself (the proxy matcher excludes `api/`), reads the
    file, and calls the `training` upload service. It holds no other logic.
@@ -196,7 +196,7 @@ readable. Client-side checks
 
 ### Route behavior
 
-`src/app/api/activities/upload/route.ts` exports `POST` and `maxDuration = 60`. The handler is built
+`apps/web/src/app/api/activities/upload/route.ts` exports `POST` and `maxDuration = 60`. The handler is built
 by `createUploadHandler` in `helpers/upload-handler.helper.ts` (a Next route file may export only
 HTTP verbs); the route wires in `getSession()` and `uploadActivity`. Checks run in this order, and
 every error body is `{ "error": "<fixed message>" }`:
@@ -240,7 +240,7 @@ Everything runs with the session-bound client, so RLS applies. No service-role c
 
 ## Normalized parse result
 
-One type shared by all parsers, in `src/_bff/modules/training/types`:
+One type shared by all parsers, in `packages/bff/src/modules/training/types`:
 
 | Field                                      | FIT source              | TCX and GPX source                    |
 | ------------------------------------------ | ----------------------- | ------------------------------------- |
@@ -315,7 +315,7 @@ Parsing is server-only and runs in Node, never in the browser.
 
 ## Errors
 
-Tagged errors in `src/_bff/lib/errors.ts` (codes `TRAINING_FILE_*` in `error-codes.ts`):
+Tagged errors in `packages/bff/src/lib/errors.ts` (codes `TRAINING_FILE_*` in `error-codes.ts`):
 `UnsupportedActivityFileError`, `ActivityFileParseError`, `DuplicateActivityFileError`,
 `ActivityFileTooLargeError`, `ActivityFileStorageError`, plus `ActivityWriteError` for database
 writes. The user sees only the fixed messages in "Route behavior" (415 and 422 share "This file is

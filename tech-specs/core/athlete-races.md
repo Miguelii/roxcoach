@@ -8,7 +8,7 @@ these inputs through the services of each module: `getProfile`, `getWeeklyGoals`
 
 Edited in Settings (Profile tab). One row in `athlete_profiles` (see [database.md](database.md)).
 Validation lives in `helpers/profile-validation.helper.ts`; the numeric limits are in
-`PROFILE_LIMITS` (`src/_bff/core/constants/athlete.constants.ts`), shared by the helper, the
+`PROFILE_LIMITS` (`packages/bff/src/core/constants/athlete.constants.ts`), shared by the helper, the
 controller input and the form.
 
 | Field              | Required | Rules                                                      |
@@ -42,7 +42,7 @@ input and upserts the row for the signed-in user.
 One optional row per athlete in `weekly_goals` (see [database.md](database.md) and the design in
 [2026-11-27-weekly-goals-design.md](../initiatives/2026-11-27-weekly-goals/tech-spec.md)). The type `WeeklyGoals`,
 `DEFAULT_WEEKLY_GOALS`, `DEFAULT_RUN_TYPE_RULES` and `WEEKLY_GOAL_LIMITS` live in
-`src/_bff/core/constants/weekly-goals.constants.ts` so the client can use them.
+`packages/bff/src/core/constants/weekly-goals.constants.ts` so the client can use them.
 
 | Field                         | Rules                                         |
 | ----------------------------- | --------------------------------------------- |
@@ -73,7 +73,7 @@ and the runs keep the never-saved rules until the rules change again. It returns
 `CreateSbClientError`, `WeeklyGoalsQueryError`, `ActivityQueryError` and `ActivityWriteError` map to
 `INTERNAL_SERVER_ERROR`.
 
-The rules classify a run with `classifyRun` (`src/_bff/modules/training/helpers/classify-run.helper.ts`,
+The rules classify a run with `classifyRun` (`packages/bff/src/modules/training/helpers/classify-run.helper.ts`,
 twin of the SQL `roxcoach.classify_run_default`): no type below `shortRunMaxM` or without a
 positive distance and time (moving time, else elapsed time); `long` above `longRunMinM`; otherwise
 `fast` when the pace is under `fastPaceSPerKm`, else `chill`. Chill runs (shown as "Z2 run" in the UI, enum value stays `chill`) count toward the chill runs goal
@@ -184,10 +184,12 @@ Module `athlete` (`athlete.router.ts` is the namespace `athlete`):
 | `services/delete-account.service.ts`, `repositories/account-data.repository.ts`        | storage files, then the auth user (cascade), then local sign-out (service-role client)              |
 | `services/get-profile`, `update-profile`                                               | business logic and validation, run as the signed-in user                                            |
 | `services/get-athlete-timezone.service.ts`                                             | the timezone, used by the controller and by the races services                                      |
+| `services/get-athlete-timezone-with-client.service.ts`                                 | the timezone with a given client (no Next.js import), used by the sync import context               |
 | `helpers/profile-validation.helper.ts`                                                 | pure validation                                                                                     |
 | `repositories/athlete-profiles.repository.ts`                                          | data access                                                                                         |
 | `controllers/get-weekly-goals.controller.ts`                                           | protected query `athlete.getWeeklyGoals`                                                            |
 | `services/get-weekly-goals.service.ts`, `repositories/weekly-goals.repository.ts`      | goals read (defaults without a row) and upsert on `user_id`                                         |
+| `services/get-weekly-goals-with-client.service.ts`                                     | goals read with a given client (no Next.js import), used by the sync import context and the save    |
 | `controllers/save-weekly-goals.controller.ts`, `services/save-weekly-goals.service.ts` | protected mutation `athlete.saveWeeklyGoals`: validate, reclassify when a threshold changed, upsert |
 | `helpers/weekly-goals-validation.helper.ts`                                            | pure validation of the goal ranges and of `shortRunMaxM < longRunMinM`                              |
 

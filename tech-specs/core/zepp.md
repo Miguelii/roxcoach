@@ -4,8 +4,10 @@ Zepp (the app of the Amazfit watches) is a read-only source for the athlete's ou
 athlete signs in once with the Zepp email and password on the Integrations page (the password field
 has an eye button to show what was typed, `PasswordInput`), and starts each sync manually. Imported runs and rides become normal Roxcoach run and ride activities, so they appear in the calendar,
 the activity detail, the run dashboard and the coach context. Each sync the athlete starts runs as a
-Trigger.dev background task (see
-[2026-11-23-background-sync-design.md](../initiatives/2026-11-23-background-sync/tech-spec.md)); there is no scheduled
+background job on the sync engine, `apps/sync-engine` (see
+[2026-11-23-background-sync-design.md](../initiatives/2026-11-23-background-sync/tech-spec.md) for the sync state and
+[2026-12-10-sync-api](../initiatives/2026-12-10-sync-api/tech-spec.md) for the queue, amended by
+[2026-12-10-sync-engine-effect](../initiatives/2026-12-10-sync-engine-effect/tech-spec.md)); there is no scheduled
 or automatic sync. Binding mocks: `mocks/zepp_history_mock.json`, `mocks/zepp_detail_mock.json` (the
 run) and `mocks/zepp_ride_detail_mock.json` (an outdoor ride), all real, anonymized responses. Read
 them before touching the integration or reading a new field.
@@ -140,13 +142,14 @@ gets one lap for the whole run. The laps are written right after the activity; i
 the activity is deleted, so the next sync tries the run again.
 
 `zepp.syncActivities` (protected mutation) only starts the sync: `startZeppSync` takes the lease
-(below), enqueues the Trigger.dev task and returns `{ startedAt }`. A refused lease is
+(below), enqueues a job on the sync engine (`enqueueSync('zepp', payload)`, job id stored in
+`sync_run_id`) and returns `{ startedAt }`. A refused lease is
 `ZeppSyncInProgressError` (`CONFLICT`, fixed message "A Zepp sync is already running",
 `ZEPP_SYNC_IN_PROGRESS_MESSAGE`), and a failed enqueue marks the run `failed` with `zepp018`.
 `zepp.getConnectionStatus` returns `connected`, `lastSyncedAt` and `sync` (`SyncState`), where a
 stale `running` row reads as `failed` with `zepp020`.
 
-Sync (`syncZeppActivities(userId, startedAt)`, run by the task, no request session: it uses the service-role client): read the
+Sync (`syncZeppActivities(userId, startedAt)`, run by the sync engine worker binding `apps/sync-engine/src/jobs/zepp.job.ts`, no request session: it uses the service-role client): read the
 connection, fetch the history, keep type 1 with distance above zero whose start is within the last
 360 days (`Number(trackid) * 1000 >= now - 360 days`, `ZEPP_SYNC_HISTORY_DAYS`), newest first. The
 filter runs before anything else is computed, so an older run is neither imported nor backfilled.
@@ -222,7 +225,7 @@ logs, error payloads or the client. Errors never carry the upstream message.
 ## Errors
 
 Codes `zepp001` to `zepp020` in `error-codes.ts`. The tRPC message is the error code and the client
-maps it to copy (`src/modules/zepp/zepp-ui.utils.ts`).
+maps it to copy (`apps/web/src/modules/zepp/zepp-ui.utils.ts`).
 
 ## Open questions
 

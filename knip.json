@@ -1,18 +1,17 @@
 {
-    "$schema": "https://unpkg.com/knip@5/schema.json",
-    "entry": [
-        "tools/gemini-smoke.ts",
-        "trigger.config.ts",
-
-        "src/_bff/modules/*/tasks/*.task.ts"
-    ],
-    "ignoreDependencies": ["@trigger.dev/build"],
+    "$schema": "https://unpkg.com/knip@6/schema.json",
     "tags": ["-lintignore"],
-    "ignore": [
-        "src/env/client.ts",
-        "src/components/ui/**",
-        "tools/oxlint/anti-slop/**",
-        "public/assets/coach-pcm-worklet.js",
-        "public/assets/maplibre-gl-worker.mjs"
-    ]
+    "workspaces": {
+        ".": {
+            "entry": ["tools/gemini-smoke.ts"],
+            "ignore": ["tools/oxlint/anti-slop/**"]
+        },
+        "apps/web": {
+            "ignore": [
+                "src/components/ui/**",
+                "public/assets/coach-pcm-worklet.js",
+                "public/assets/maplibre-gl-worker.mjs"
+            ]
+        }
+    }
 }

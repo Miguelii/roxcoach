@@ -1,0 +1,31 @@
+'use client'
+
+import { useState, type PropsWithChildren } from 'react'
+import { QueryClientProvider } from '@tanstack/react-query'
+import { createTRPCClient, httpBatchLink } from '@trpc/client'
+import type { AppRouter } from '@roxcoach/bff/trpc/router'
+import { TRPCProvider } from '@/lib/trpc'
+import { makeQueryClient } from '@/providers/query-client'
+
+type Props = PropsWithChildren
+
+export function TrpcContextProvider({ children }: Props) {
+    const [queryClient] = useState(makeQueryClient)
+    const [trpcClient] = useState(() =>
+        createTRPCClient<AppRouter>({
+            links: [
+                httpBatchLink({
+                    url: '/api/trpc',
+                }),
+            ],
+        })
+    )
+
+    return (
+        <QueryClientProvider client={queryClient}>
+            <TRPCProvider trpcClient={trpcClient} queryClient={queryClient}>
+                {children}
+            </TRPCProvider>
+        </QueryClientProvider>
+    )
+}

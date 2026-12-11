@@ -17,7 +17,7 @@ permissions:
     contents: read
 
 # Placeholders only: the checks never reach Supabase or Gemini. They satisfy the env validation
-# in src/env (build) and the test setup.
+# in packages/env/src and apps/web/src/env (build) and the test setup.
 env:
     FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
     NEXT_TELEMETRY_DISABLED: 1
@@ -27,6 +27,7 @@ env:
     NEXT_PUBLIC_WEBSITE_URL: http://localhost:3000
 
 # Scripts run with `node --run` instead of `pnpm run`: no package manager start-up per step.
+# Typecheck is the exception: it runs `typecheck` in every workspace through pnpm.
 # The four jobs run in parallel, so the wall time is the slowest one (the build).
 jobs:
     lint:
@@ -53,10 +54,13 @@ jobs:
             # only what changed. A new key per commit, restored from the latest one.
             - uses: actions/cache@v6
               with:
-                  path: tsconfig.tsbuildinfo
-                  key: tsc-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'tsconfig.json') }}-${{ github.sha }}
-                  restore-keys: tsc-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'tsconfig.json') }}-
-            - run: node --run typecheck
+                  path: |
+                      tsconfig.tsbuildinfo
+                      apps/*/tsconfig.tsbuildinfo
+                      packages/*/tsconfig.tsbuildinfo
+                  key: tsc-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'tsconfig*.json', 'apps/*/tsconfig.json', 'packages/*/tsconfig.json') }}-${{ github.sha }}
+                  restore-keys: tsc-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'tsconfig*.json', 'apps/*/tsconfig.json', 'packages/*/tsconfig.json') }}-
+            - run: pnpm -r --include-workspace-root typecheck
 
     unit:
         name: Unit Tests
@@ -78,8 +82,8 @@ jobs:
             - uses: ./.github/actions/setup
             - uses: actions/cache@v6
               with:
-                  path: .next/cache
-                  key: nextjs-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('next.config.ts', 'src/**/*.[jt]s', 'src/**/*.[jt]sx', 'src/**/*.css') }}
+                  path: apps/web/.next/cache
+                  key: nextjs-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('apps/web/next.config.ts', 'apps/web/src/**/*.[jt]s', 'apps/web/src/**/*.[jt]sx', 'apps/web/src/**/*.css', 'packages/bff/src/**/*.ts') }}
                   restore-keys: |
                       nextjs-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
                       nextjs-${{ runner.os }}-

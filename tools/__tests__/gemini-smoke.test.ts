@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { COACH_MODELS } from '@/_bff/core/constants/coach-models.constants'
+import { COACH_MODELS } from '@roxcoach/bff/core/constants/coach-models.constants'
 import { parseModelArg, runGeminiSmoke, runModelChecks } from '../gemini-smoke'
 
 type Call = { url: string; init: RequestInit | undefined }
