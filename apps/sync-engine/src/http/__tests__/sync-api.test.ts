@@ -146,6 +146,14 @@ describe('SyncApi', () => {
             expect(response.status).toBe(401)
         })
 
+        it('checks the token before the provider', async () => {
+            const api = startSyncApi()
+
+            const response = await postSync(api, 'garmin', {}, null)
+
+            expect(response.status).toBe(401)
+        })
+
         it('never echoes the token or the received Authorization value', async () => {
             const api = startSyncApi()
             const sentAuthorization = 'Bearer wrong-token-sent-by-the-client-0123456789'
@@ -192,6 +200,15 @@ describe('SyncApi', () => {
             const api = startSyncApi()
 
             const response = await postSync(api, 'garmin', PAYLOAD, `Bearer ${TOKEN}`)
+
+            expect(response.status).toBe(404)
+            expect(api.calls).toHaveLength(0)
+        })
+
+        it('answers 404 on an unknown provider before decoding the body', async () => {
+            const api = startSyncApi()
+
+            const response = await postSync(api, 'garmin', {}, `Bearer ${TOKEN}`)
 
             expect(response.status).toBe(404)
             expect(api.calls).toHaveLength(0)
@@ -247,6 +264,7 @@ describe('SyncApi', () => {
             const response = await getHealth(api)
 
             expect(response.status).toBe(503)
+            expect(api.logLines.join('\n')).toContain('Redis did not answer the health ping')
         })
     })
 })
