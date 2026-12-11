@@ -1,4 +1,16 @@
+import { existsSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+
 import type { NextConfig } from 'next'
+
+const SHARED_ENV_FILES = ['.env.local', '.env']
+
+// Next.js reads .env files only from apps/web, and its own loadEnvConfig is cached for that folder, so the shared
+// files at the repository root are loaded here. A variable already set wins, so .env.local is read before .env.
+for (const file of SHARED_ENV_FILES) {
+    const path = fileURLToPath(new URL(`../../${file}`, import.meta.url))
+    if (existsSync(path)) process.loadEnvFile(path)
+}
 
 const nextConfig: NextConfig = {
     transpilePackages: ['@roxcoach/bff', '@roxcoach/env'],

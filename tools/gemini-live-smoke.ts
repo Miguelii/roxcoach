@@ -77,7 +77,7 @@ async function main() {
         process.exitCode = 1
         return
     }
-    loadEnvConfig(fileURLToPath(new URL('../apps/web/', import.meta.url)))
+    loadEnvConfig(fileURLToPath(new URL('../', import.meta.url)))
     const token = await createLiveToken({
         apiKey: process.env.NEXT_GEMINI_API_KEY,
         now: new Date(),

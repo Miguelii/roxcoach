@@ -16,7 +16,7 @@ the `/logs` page. The decision and the reasoning are in
   enqueues the job (metadata `runId`, the BullMQ job id) and `Sync succeeded` when the job finishes (the stored
   result counts and `durationMs`).
 - Rows are written when `NODE_ENV === 'production'`, or when `NEXT_LOGS_PERSIST=true` (set it in
-  `apps/sync-engine/.env` to log the runs of a local sync engine worker); `NEXT_LOGS_PERSIST=false` stops them in
+  the root `.env` to log the runs of a local sync engine worker); `NEXT_LOGS_PERSIST=false` stops them in
   production. Every row carries `project: 'roxcoach'`
   and, when known, the athlete's `user_id`. Secrets are redacted by the logger's serializer.
 

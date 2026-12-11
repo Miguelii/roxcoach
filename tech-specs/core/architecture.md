@@ -27,8 +27,8 @@ package and from the apps, is `@roxcoach/bff/...`. The web keeps `@/` for its ow
 
 ```
 apps/
-  web/           the Next.js app (@roxcoach/web), reads its .env files from apps/web/
-  sync-engine/   the sync engine, HTTP and worker processes (@roxcoach/sync-engine), reads apps/sync-engine/.env in development
+  web/           the Next.js app (@roxcoach/web), reads the root .env files through next.config.ts
+  sync-engine/   the sync engine, HTTP and worker processes (@roxcoach/sync-engine), reads the root .env files in development
 packages/
   bff/           @roxcoach/bff
   env/           @roxcoach/env, one env preset per theme (presets/<theme>.env.ts)
@@ -300,10 +300,11 @@ password) are held as `Redacted<string>`.
       re-runs a stalled job once).
 
 Local development: `docker compose up -d redis` (the root `docker-compose.yml`), then copy
-`apps/sync-engine/.env.example` to `apps/sync-engine/.env` and fill it (`REDIS_URL=redis://localhost:6379`, the same
-`SYNC_API_TOKEN` as the web, the Supabase and Lyfta variables). Root `pnpm dev` starts the web and the sync
+the root `.env.example` to `.env` and fill it (`REDIS_URL=redis://localhost:6379`, `SYNC_API_URL=http://localhost:3001`,
+one `SYNC_API_TOKEN` shared by the web and the sync engine, the Supabase and Lyfta variables). Root `pnpm dev` starts the web and the sync
 engine's `dev:api` (`src/main.ts`, port 3001) and `dev:worker` (`src/worker.ts`), both with `tsx watch
---conditions=react-server --env-file=.env`; they need Redis and `apps/sync-engine/.env`. `pnpm dev:web` runs the
+--conditions=react-server --env-file-if-exists=../../.env --env-file-if-exists=../../.env.local` (the second file wins);
+they need Redis and the root `.env`. `pnpm dev:web` runs the
 web alone. Without the worker a sync stays `running` until its lease goes stale.
 
 ## Persistent logs
@@ -355,13 +356,17 @@ both are unset the install prompt only uses its 72 hour expiry.
 `SYNC_API_URL` and `SYNC_API_TOKEN` point the web at the sync engine API; `SYNC_API_TOKEN` is the same
 value as the sync engine HTTP process's. Without either one the start services fail with the enqueue error.
 `NEXT_PUBLIC_WEBSITE_URL` is validated as an absolute URL in `apps/web/src/env/client.ts` and defaults to
-`http://localhost:3000` when unset or empty. `apps/web/.env.example` lists every variable of the table above
-with an empty value (`NEXT_ZEPP_ENCRYPTION_KEY` is read from `NEXT_LYFTA_ENCRYPTION_KEY`). Next.js
-and the `tools/` scripts read the local `.env*` files from `apps/web/`. The presets are built on `@t3-oss/env-core`: each
+`http://localhost:3000` when unset or empty. The root `.env.example` lists every variable of the table above
+with an empty value (`NEXT_ZEPP_ENCRYPTION_KEY` is read from `NEXT_LYFTA_ENCRYPTION_KEY`). Every app
+reads the same local files at the repository root, `.env` then `.env.local` (which overrides it): Next.js through
+`process.loadEnvFile` in `apps/web/next.config.ts` (it only reads its own folder otherwise, and its cached
+`loadEnvConfig` ignores a second folder), the sync engine through the
+`--env-file-if-exists` flags of its `dev:*` scripts, and the `tools/` scripts through `loadEnvConfig`. Production reads
+no file: each service gets its own variables. The presets are built on `@t3-oss/env-core`: each
 factory passes its `source` as `runtimeEnv` (the provider encryption preset adds the Zepp key read from the Lyfta
 variable) and the module-level instance is built from `process.env`, so they do not depend on Next.js.
 
-Each sync engine process validates only the presets its code reaches, listed in `apps/sync-engine/.env.example`
+Each sync engine process validates only the presets its code reaches, listed in the root `.env.example`
 grouped by process. The HTTP process validates `sync-engine-http` when `HttpConfigLive` is built and imports no
 other preset. The worker validates `sync-engine-worker` when `WorkerConfigLive` is built, while the domain code its
 job bindings import (`core/db/admin.ts`, `lib/server-logger.ts`, the Lyfta and Zepp connections) validates the

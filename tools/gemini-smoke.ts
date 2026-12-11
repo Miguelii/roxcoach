@@ -86,7 +86,7 @@ async function main() {
         process.exitCode = 1
         return
     }
-    loadEnvConfig(fileURLToPath(new URL('../apps/web/', import.meta.url)))
+    loadEnvConfig(fileURLToPath(new URL('../', import.meta.url)))
     const allOk = await runModelChecks({
         apiKey: process.env.NEXT_GEMINI_API_KEY,
         modelId: parsed.modelId,

@@ -40,7 +40,7 @@ async function main() {
         process.exitCode = 1
         return
     }
-    loadEnvConfig(fileURLToPath(new URL('../apps/web/', import.meta.url)))
+    loadEnvConfig(fileURLToPath(new URL('../', import.meta.url)))
     const { Effect } = await import('effect')
     const { createDBAdminClient } = await import('@roxcoach/bff/core/db/admin')
     const { backfillHistograms } =

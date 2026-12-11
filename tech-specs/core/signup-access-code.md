@@ -175,7 +175,7 @@ grant execute on function roxcoach.grant_access(uuid, text) to service_role;
 
 | Variable                  | Where                                 | Notes                                                                                                          |
 | ------------------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `NEXT_SIGNUP_ACCESS_CODE` | `packages/env/src/presets/web.env.ts` | optional, any length, unset closes sign-up; add to `apps/web/.env.example` and the `architecture.md` env table |
+| `NEXT_SIGNUP_ACCESS_CODE` | `packages/env/src/presets/web.env.ts` | optional, any length, unset closes sign-up; add to the root `.env.example` and the `architecture.md` env table |
 
 ## Security
 

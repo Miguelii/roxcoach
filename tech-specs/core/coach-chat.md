@@ -402,7 +402,7 @@ makes one non-streaming `generateContent` call per model with plain `fetch` (no 
 It checks each listed model, or the one id given as an argument, and prints one line per model:
 `<id>: OK` or `<id>: <status>` (an HTTP status, `no-key` or `network` when it never got a
 response). The athlete runs it with `pnpm dlx tsx tools/gemini-smoke.ts`;
-the script loads the Next env files itself (`loadEnvConfig` runs inside `main()` only, so importing
+the script loads the root `.env` files itself (`loadEnvConfig` runs inside `main()` only, so importing
 the file, as the unit test does, reads no `.env`). The key never goes through the chat and the
 script never prints the key, the body or the prompt.
 
