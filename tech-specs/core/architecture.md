@@ -299,8 +299,9 @@ password) are held as `Redacted<string>`.
       `RAILWAY_DEPLOYMENT_DRAINING_SECONDS` to cover it, or a deploy stops in-flight jobs (BullMQ
       re-runs a stalled job once).
 
-Local development: `docker compose up -d redis` (the root `docker-compose.yml`), then copy
-the root `.env.example` to `.env` and fill it (`REDIS_URL=redis://localhost:6379`, `SYNC_API_URL=http://localhost:3001`,
+Local development uses its own Upstash Redis database, never the production one: the queues live in Redis, so a local
+worker on the production database would run production jobs with local code. Copy the root `.env.example` to `.env` and
+fill it (`REDIS_URL` of the development database, `SYNC_API_URL=http://localhost:3001`,
 one `SYNC_API_TOKEN` shared by the web and the sync engine, the Supabase and Lyfta variables). Root `pnpm dev` starts the web and the sync
 engine's `dev:api` (`src/main.ts`, port 3001) and `dev:worker` (`src/worker.ts`), both with `tsx watch
 --conditions=react-server --env-file-if-exists=../../.env --env-file-if-exists=../../.env.local` (the second file wins);
