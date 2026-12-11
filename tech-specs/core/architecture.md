@@ -325,8 +325,9 @@ Server variables are declared in `packages/env` (`@roxcoach/env`, source `packag
 theme in `presets/<theme>.env.ts`. Each preset exports `create<Theme>Env(source)` and `<Theme>Env`, built from
 `process.env`; every consumer imports the narrowest preset it reads. The two sync engine presets are factory-only
 (`createSyncEngineHttpEnv`, `createSyncEngineWorkerEnv`, no eager instance): `HttpConfigLive` and `WorkerConfigLive`
-call them with `process.env` when the layer is built, so tests provide the config with `Layer.succeed` and importing
-the sync engine code never validates the env. The Preset column names the file.
+call them with `process.env` when the layer is built, so importing the config modules never validates the sync
+engine presets and tests provide the config with `Layer.succeed`. Every other preset still validates eagerly, when
+its module is first imported. The Preset column names the file.
 
 | Name                             | Scope  | Preset                | Used by                                                                                                        |
 | -------------------------------- | ------ | --------------------- | -------------------------------------------------------------------------------------------------------------- |
@@ -360,8 +361,11 @@ and the `tools/` scripts read the local `.env*` files from `apps/web/`. The pres
 factory passes its `source` as `runtimeEnv` (the provider encryption preset adds the Zepp key read from the Lyfta
 variable) and the module-level instance is built from `process.env`, so they do not depend on Next.js.
 
-Each sync engine process validates only its own variables, listed in `apps/sync-engine/.env.example` grouped by
-process:
+Each sync engine process validates only the presets its code reaches, listed in `apps/sync-engine/.env.example`
+grouped by process. The HTTP process validates `sync-engine-http` when `HttpConfigLive` is built and imports no
+other preset. The worker validates `sync-engine-worker` when `WorkerConfigLive` is built, while the domain code its
+job bindings import (`core/db/admin.ts`, `lib/server-logger.ts`, the Lyfta and Zepp connections) validates the
+`supabase`, `runtime` and `provider-encryption` presets eagerly at module load, before any layer is built:
 
 | Name                                                                                                                | Process | Preset                                   | Notes                                                      |
 | ------------------------------------------------------------------------------------------------------------------- | ------- | ---------------------------------------- | ---------------------------------------------------------- |
