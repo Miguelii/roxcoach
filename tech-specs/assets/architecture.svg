@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 350" width="680" height="700" font-family="Arial, Helvetica, sans-serif" color="#24292f" role="img" aria-labelledby="title">
+  <title id="title">RoxCoach architecture</title>
+  <style>svg { color: #24292f; } @media (prefers-color-scheme: dark) { svg { color: #e6edf3; } }</style>
+  <defs>
+    <marker id="arr" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#94a3b8"/></marker>
+    <marker id="greenarr" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#10b981"/></marker>
+  </defs>
+  <rect x="95" y="5" width="150" height="34" rx="7" fill="#64748b" fill-opacity=".12" stroke="#64748b"/>
+  <text x="170" y="26" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor">Browser / Mobile</text>
+  <path d="M170 39 V59" stroke="#94a3b8" marker-end="url(#arr)"/>
+  <rect x="75" y="60" width="190" height="46" rx="7" fill="#64748b" fill-opacity=".1" stroke="#64748b"/>
+  <text x="170" y="79" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">Next.js Web Application</text>
+  <text x="170" y="94" text-anchor="middle" font-size="9" fill="currentColor" opacity=".7">React · TanStack Query</text>
+  <path d="M170 106 V126" stroke="#94a3b8" marker-end="url(#arr)"/>
+  <rect x="75" y="127" width="190" height="44" rx="7" stroke="#8b5cf6" fill="#8b5cf6" fill-opacity=".1"/>
+  <text x="170" y="145" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">Type-safe BFF</text>
+  <text x="170" y="159" text-anchor="middle" font-size="10" fill="currentColor" opacity=".75">tRPC · Effect v4</text>
+  <path d="M75 149 H50 V190 M265 149 H290 V190 M170 171 V190" stroke="#94a3b8" fill="none" marker-end="url(#arr)"/>
+  <rect x="3" y="191" width="94" height="43" rx="6" fill="#10b981" fill-opacity=".09" stroke="#10b981"/>
+  <text x="50" y="208" text-anchor="middle" font-size="10" font-weight="600" fill="currentColor">Supabase</text>
+  <text x="50" y="222" text-anchor="middle" font-size="9" fill="currentColor" opacity=".7">PostgreSQL / Auth</text>
+  <rect x="110" y="191" width="120" height="43" rx="6" fill="#3b82f6" fill-opacity=".1" stroke="#3b82f6"/>
+  <text x="170" y="208" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor">Sync Engine API</text>
+  <text x="170" y="222" text-anchor="middle" font-size="9" fill="currentColor" opacity=".7">Node.js · Effect HttpApi</text>
+  <rect x="243" y="191" width="94" height="43" rx="6" fill="#64748b" fill-opacity=".07" stroke="#64748b"/>
+  <text x="290" y="208" text-anchor="middle" font-size="10" font-weight="600" fill="currentColor">AI Coach</text>
+  <text x="290" y="222" text-anchor="middle" font-size="9" fill="currentColor" opacity=".7">AI SDK · Gemini</text>
+  <path d="M170 234 V251" stroke="#94a3b8" marker-end="url(#arr)"/>
+  <rect x="110" y="252" width="120" height="34" rx="6" fill="#ef4444" fill-opacity=".09" stroke="#ef4444"/>
+  <text x="170" y="273" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor">BullMQ / Redis</text>
+  <path d="M170 286 V307" stroke="#94a3b8" marker-end="url(#arr)"/>
+  <rect x="95" y="308" width="150" height="36" rx="6" fill="#3b82f6" fill-opacity=".1" stroke="#3b82f6"/>
+  <text x="170" y="323" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor">Background Workers</text>
+  <text x="170" y="336" text-anchor="middle" font-size="9" fill="currentColor" opacity=".7">Effect · BullMQ</text>
+  <path d="M95 326 H50 V235" stroke="#10b981" stroke-dasharray="4 3" fill="none" opacity=".8" marker-end="url(#greenarr)"/>
+</svg>
