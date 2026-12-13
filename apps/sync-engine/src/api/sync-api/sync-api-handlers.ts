@@ -13,15 +13,19 @@ import { RedisPing } from '@sync-engine/shared/redis'
 const HealthGroupLive = HttpApiBuilder.group(SyncApi, 'health', (handlers) =>
     Effect.gen(function* () {
         const redis = yield* RedisPing
-        return handlers.handle('health', () =>
-            redis.ping.pipe(
-                Effect.as({ status: 'ok' as const }),
-                Effect.tapError((error) =>
-                    Effect.logError('Redis did not answer the health ping', { cause: error.cause })
-                ),
-                Effect.mapError(() => new RedisUnavailable())
+        return handlers
+            .handle('health', () =>
+                redis.ping.pipe(
+                    Effect.as({ status: 'ok' as const }),
+                    Effect.tapError((error) =>
+                        Effect.logError('Redis did not answer the health ping', {
+                            cause: error.cause,
+                        })
+                    ),
+                    Effect.mapError(() => new RedisUnavailable())
+                )
             )
-        )
+            .handle('live', () => Effect.succeed({ status: 'ok' as const }))
     })
 )
 
@@ -33,7 +37,7 @@ const SyncsGroupLive = HttpApiBuilder.group(SyncApi, 'syncs', (handlers) =>
                 const provider = yield* RequestedSyncProvider
                 return yield* queues.add(provider, payload, syncJobId(provider, payload)).pipe(
                     Effect.tapError((error) =>
-                        Effect.logError('Could not add the sync job', {
+                        Effect.logError('Could not prepare the sync worker or add the sync job', {
                             provider,
                             cause: error.cause,
                         })

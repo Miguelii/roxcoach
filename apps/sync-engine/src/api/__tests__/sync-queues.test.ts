@@ -3,6 +3,8 @@ import { Context, Effect, Exit, Layer, Scope } from 'effect'
 import { Redis } from 'ioredis'
 import { afterAll, describe, expect, it } from 'vitest'
 import { RedisConnection } from '@sync-engine/shared/redis'
+import { FlyMachines } from '@sync-engine/shared/fly-machines'
+import { WorkerMachineLock } from '@sync-engine/shared/worker-machine-lock'
 import { createSyncQueues, SyncQueues, SyncQueuesLive } from '@sync-engine/api/sync-queues'
 import { SYNC_JOB_OPTIONS, SYNC_QUEUE_NAMES } from '@sync-engine/shared/sync-queue'
 
@@ -36,7 +38,25 @@ describe('createSyncQueues', () => {
 
 describe('SyncQueuesLive', () => {
     const connection = createLazyConnection()
-    const layer = SyncQueuesLive.pipe(Layer.provide(Layer.succeed(RedisConnection, connection)))
+    const flyMachines = Layer.succeed(FlyMachines, {
+        enabled: false,
+        idleTimeoutMs: 120_000,
+        startWorker: Effect.void,
+        stopWorker: Effect.void,
+    })
+    const workerMachineLock = Layer.succeed(WorkerMachineLock, {
+        acquire: Effect.succeed('worker-lock'),
+        release: () => Effect.void,
+    })
+    const layer = SyncQueuesLive.pipe(
+        Layer.provide(
+            Layer.mergeAll(
+                Layer.succeed(RedisConnection, connection),
+                flyMachines,
+                workerMachineLock
+            )
+        )
+    )
 
     afterAll(() => {
         connection.disconnect()

@@ -219,6 +219,8 @@ apps/sync-engine/src/
   shared/            imported by both, imports neither
     redis.ts         RedisConnection (scoped ioredis connection), RedisPing, RedisUnavailableError
     sync-queue.ts    the queue contract: queue names, job name, job options, the sync backoff
+    fly-machines.ts  Fly Machines API start and stop for the pre-created worker machine
+    worker-machine-lock.ts Redis lock serializing on-demand enqueue and worker shutdown
     release-or-log.ts  releaseOrLog: a failed close is logged, never thrown
 ```
 
@@ -234,31 +236,34 @@ password) are held as `Redacted<string>`.
   `KnownSyncProvider` middleware answers 404 for another provider (the `provider` path param is a plain string,
   because a failed param schema would answer 400), then the body is decoded with `SyncTaskPayloadSchema` (400 when
   it does not decode; a parity test keeps it in step with the domain's zod `syncTaskPayloadSchema`). The handler
-  adds the job with `jobId` from `syncJobId` (`<provider>_<userId>_<startedAt>` with `:` replaced by `_`) and
-  answers `202 { jobId }`. A duplicate add returns the existing job. A failed add: 503. The status codes are
+  in on-demand mode, the API starts the pre-created worker machine, then adds the job with `jobId` from
+  `syncJobId` (`<provider>_<userId>_<startedAt>` with `:` replaced by `_`) and answers `202 { jobId }`.
+  A duplicate add returns the existing job. A failed start or add: 503. The status codes are
   the contract; error bodies are whatever the declared HttpApi errors encode to (the web reads only the status
   and `jobId`). `enqueueSync` returns `{ id: jobId }`, stored in `sync_run_id` and logged as
   `runId` in `Sync started`. A non-2xx answer, a network error, a timeout or an unset
   `SYNC_API_URL` / `SYNC_API_TOKEN` rejects (the message carries at most the status code, never the
   token or the URL), and the start service records the provider's `*_SYNC_ENQUEUE` failure.
 - **Queues.** One queue per provider, `sync-lyfta` and `sync-zepp`, job name `sync`. Job options:
-  `attempts: 3`, the custom `sync` backoff (exponential from 1 s, factor 2, with jitter, capped at
+  `attempts: 1`, the custom `sync` backoff (exponential from 1 s, factor 2, with jitter, capped at
   10 s), `removeOnComplete: { count: 1000 }`, `removeOnFail: { age: 7 days }`. The worker runs
-  concurrency 5 per queue.
+  concurrency 5 per queue. With one attempt, transient processor errors fail without a retry.
 - **Job bindings.** `apps/sync-engine/src/worker/jobs/<provider>.job.ts` are thin bindings, like controllers: they
   wire the module's sync service, its `finish*SyncRun` service, its permanent error classifier, its
   `*_SYNC_FAILED` code and log prefix into `runSyncJob`. No business logic and no Supabase calls in
   a job file. `sync-job-binding.ts` turns a binding into the BullMQ processor and the `failed`
   handler, and `sync-workers.ts` creates one worker per queue with `Effect.acquireRelease` (`worker.close()` on
-  release). Workers use a 10 s `drainDelay`, the maximum Redis blocking wait BullMQ supports, to reduce idle
-  polling; adding a job wakes the blocking wait immediately.
+  release). Workers use a 10 s `drainDelay`, the maximum Redis blocking wait BullMQ supports. In on-demand mode,
+  the worker machine stops itself after both queues stay empty for `SYNC_WORKER_IDLE_TIMEOUT_S`; each enqueue starts
+  the pre-created machine through the Fly Machines API. A Redis lock serializes enqueue/start against idle
+  inspection/stop; it is only acquired in on-demand mode. A new job wakes the blocking wait immediately.
 - **Run.** `packages/bff/src/sync-jobs/run-sync-job.ts` imports no queue library. It validates the
   payload (`syncTaskPayloadSchema`, an invalid one is permanent), runs the sync, records `succeeded`
   with the result, records `failed` with the `error_hash` on a permanent error and throws
   `PermanentSyncJobError`, which the binding converts to BullMQ's `UnrecoverableError` (no retry). A
-  transient error throws a plain `Error` with only the tag and code, so BullMQ retries it. Messages
-  never carry the error `cause` (BullMQ stores the `failedReason` of every attempt). A defect is
-  rethrown.
+  transient error throws a plain `Error` with only the tag and code; with `attempts: 1`, BullMQ records
+  it as failed without retrying. Messages never carry the error `cause` (BullMQ stores the
+  `failedReason` of every attempt). A defect is rethrown.
 - **Timeout.** `runSyncJob` applies `Effect.timeoutOption` of `SYNC_TASK_MAX_DURATION_S` (900 s) to
   the sync Effect itself, so the fiber is interrupted at its next step and frees its slot. A timeout
   logs `Sync timed out`, records `*_SYNC_FAILED` and is permanent.
@@ -270,7 +275,8 @@ password) are held as `Redacted<string>`.
   fails it as unrecoverable, which reaches the same handler. The stale lease only covers the case
   where no worker comes back.
 - **Operations.** `GET /health` answers 200 `{ status: 'ok' }` when Redis answers a `PING`, 503
-  otherwise, without auth. Bull Board is served at `/admin/queues` (`/admin/queues/` redirects there) and the
+  otherwise, without auth. `GET /live` answers 200 without accessing Redis and is used by the Fly machine check.
+  Bull Board is served at `/admin/queues` (`/admin/queues/` redirects there) and the
   OpenAPI document and a Scalar page under `/docs`, both behind HTTP Basic auth with `BULL_BOARD_USER` /
   `BULL_BOARD_PASSWORD` (constant time comparison). Both are registered only when both variables are set;
   otherwise they answer 404. The HTTP process connects to Redis with `enableOfflineQueue: false`, so an enqueue
@@ -297,9 +303,13 @@ password) are held as `Redacted<string>`.
   `https://<app>.fly.dev`.
     - The build context is the repo root (Working directory `./`, Config path `fly.toml`): the Dockerfile
       installs the sync engine from the pnpm workspace.
-    - `api` serves `http_service` on port 3001 with a `/health` check. It never stops (`auto_stop_machines =
+    - `api` serves `http_service` on port 3001 with a `/live` check. It never stops (`auto_stop_machines =
       "off"`, one machine minimum), because the web gives up on an enqueue after 5 s, less than a stopped
-      machine takes to start. `worker` has no service, so nothing stops it.
+      machine takes to start. In `always-on` mode the worker runs continuously. In `on-demand` mode, set
+      `SYNC_WORKER_MACHINE_ID` to the pre-created worker machine ID and provide `FLY_API_TOKEN`; the API starts it
+      on enqueue and the worker stops it after the idle timeout. Deployed worker machines use the `on-failure`
+      restart policy so a crash restarts the consumer, while a clean stop leaves the machine stopped. Fly Proxy
+      autostart is not used for the worker, because queue writes are not requests routed through Fly Proxy.
     - Secrets are set on the app (`fly secrets set`) and every process group gets all of them: `REDIS_URL`,
       `SYNC_API_TOKEN`, `BULL_BOARD_USER`, `BULL_BOARD_PASSWORD`, the three `NEXT_SUPABASE_*` variables,
       `NEXT_LYFTA_ENCRYPTION_KEY` and optionally `NEXT_LOGS_PERSIST`. Each process still validates and reads only
@@ -311,13 +321,19 @@ password) are held as `Redacted<string>`.
       jobs up to the 900 s run limit, so a deploy during a job longer than 300 s stops it, and BullMQ re-runs the
       stalled job once.
 
+On-demand mode requires `SYNC_WORKER_MODE=on-demand`, `SYNC_WORKER_MACHINE_ID`, `FLY_API_TOKEN` and `FLY_APP_NAME`;
+the API token is held as a secret by both process groups and should be restricted to the Fly app. The idle timeout
+defaults to 120 seconds. Replace the machine ID if the worker machine is recreated. The platform liveness check
+uses `/live` rather than `/health` so it does not issue a Redis `PING` every 30 seconds.
+
 Local development uses its own Upstash Redis database, never the production one: the queues live in Redis, so a local
 worker on the production database would run production jobs with local code. Copy the root `.env.example` to `.env` and
 fill it (`REDIS_URL` of the development database, `SYNC_API_URL=http://localhost:3001`,
 one `SYNC_API_TOKEN` shared by the web and the sync engine, the Supabase and Lyfta variables). Root `pnpm dev` starts the web and the sync
 engine's `dev:api` (`src/main.ts`, port 3001) and `dev:worker` (`src/worker.ts`), both with `tsx watch
 --conditions=react-server --env-file-if-exists=../../.env --env-file-if-exists=../../.env.local` (the second file wins);
-they need Redis and the root `.env`. `pnpm dev:web` runs the
+they need Redis and the root `.env`. The default `SYNC_WORKER_MODE=always-on` keeps the local worker running.
+`pnpm dev:web` runs the
 web alone. Without the worker a sync stays `running` until its lease goes stale.
 
 ## Persistent logs
@@ -355,6 +371,11 @@ its module is first imported. The Preset column names the file.
 | `NEXT_BUILD_ID`                  | server | `web`                 | install prompt build check, optional (falls back to `VERCEL_GIT_COMMIT_SHA`)                                   |
 | `SYNC_API_URL`                   | server | `sync-api-client`     | base URL of the sync engine API, optional (unset makes a sync start fail)                                      |
 | `SYNC_API_TOKEN`                 | server | `sync-api-client`     | bearer token of the sync engine API, optional, at least 32 characters when set (unset makes a sync start fail) |
+| `SYNC_WORKER_MODE`               | server | `sync-worker-control` | `always-on` by default, or `on-demand` to start and stop the worker machine                                    |
+| `SYNC_WORKER_MACHINE_ID`         | server | `sync-worker-control` | required in on-demand mode; Fly worker machine ID                                                              |
+| `SYNC_WORKER_IDLE_TIMEOUT_S`     | server | `sync-worker-control` | optional, defaults to 120 seconds                                                                              |
+| `FLY_API_TOKEN`                  | server | `sync-worker-control` | required in on-demand mode; Fly Machines API token, secret                                                     |
+| `FLY_APP_NAME`                   | server | `sync-worker-control` | required in on-demand mode; Fly app name                                                                       |
 | `NODE_ENV`                       | server | `runtime`             | set by Next.js and the sync engine image; logs are persisted in `production` by default                        |
 | `NEXT_LOGS_PERSIST`              | server | `runtime`             | optional `true` or `false`: persist logs outside production (a local worker) or stop them in production        |
 | `NEXT_PUBLIC_WEBSITE_URL`        | client | none (`ClientEnv`)    | absolute URLs, OAuth redirect                                                                                  |
@@ -391,6 +412,8 @@ job bindings import (`core/db/admin.ts`, `lib/server-logger.ts`, the Lyfta and Z
 | `SYNC_API_TOKEN`                                                                                                    | HTTP    | `sync-engine-http`                       | required, at least 32 characters                           |
 | `PORT`                                                                                                              | HTTP    | `sync-engine-http`                       | optional, defaults to 3001                                 |
 | `BULL_BOARD_USER`, `BULL_BOARD_PASSWORD`                                                                            | HTTP    | `sync-engine-http`                       | optional; both set enables Bull Board and `/docs`          |
+| `SYNC_WORKER_MODE`, `SYNC_WORKER_MACHINE_ID`, `FLY_API_TOKEN`, `FLY_APP_NAME`                                       | both    | `sync-worker-control`                    | on-demand mode starts and stops the pre-created Fly worker |
+| `SYNC_WORKER_IDLE_TIMEOUT_S`                                                                                        | worker  | `sync-worker-control`                    | optional, defaults to 120 seconds                          |
 | `NEXT_SUPABASE_URL`, `NEXT_SUPABASE_PUBLISHABLE_KEY`, `NEXT_SUPABASE_SERVICE_ROLE_KEY`, `NEXT_LYFTA_ENCRYPTION_KEY` | worker  | `supabase`, `provider-encryption`        | read by the domain code (the Lyfta key also decrypts Zepp) |
 | `NEXT_LOGS_PERSIST`                                                                                                 | worker  | `runtime`                                | optional, `true` persists the logs of a local worker       |
 
