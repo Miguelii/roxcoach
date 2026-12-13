@@ -5,6 +5,8 @@
     "scripts": {
         "dev": "pnpm -r --parallel dev",
         "dev:web": "pnpm --filter @roxcoach/web dev",
+        "trigger:dev": "pnpm --filter @roxcoach/web trigger:dev",
+        "trigger:deploy": "pnpm --filter @roxcoach/web trigger:deploy",
         "build": "pnpm -r build",
         "start": "pnpm --filter @roxcoach/web start",
         "lint": "vp lint",

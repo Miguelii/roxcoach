@@ -31,12 +31,11 @@ contingency if the Redis quota is exhausted or the sync engine is unavailable.
 
 ## Operations
 
-- `pnpm --filter @roxcoach/web trigger:deploy` deploys the task definitions. Deploy them whenever code used by the
+- `pnpm trigger:deploy` deploys the task definitions. Deploy them whenever code used by the
   Trigger tasks changes.
 - Set the Vercel flag to `trigger` and configure `TRIGGER_SECRET_KEY` in Vercel to activate fallback routing. Return
   the flag to `sync-engine` after Redis or the sync engine is healthy.
-- Trigger.dev tasks are not run by the normal `pnpm dev` command. For local testing, run the web and
-  `pnpm --filter @roxcoach/web trigger:dev`.
+- Trigger.dev tasks are not run by the normal `pnpm dev` command. For local testing, run the web and `pnpm trigger:dev`.
 - The Trigger.dev project must have the database and provider-encryption secrets configured for its runtime. Do not
   copy `FLY_API_TOKEN` or `REDIS_URL` there for this backend.
 

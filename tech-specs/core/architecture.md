@@ -278,8 +278,9 @@ password) are held as `Redacted<string>`.
   `sync-engine` default and `trigger` variant select between the Sync Engine and Trigger.dev. `apps/web/trigger.config.ts`
   points to the existing project and discovers the two BFF task files. Trigger tasks use the same 900 s timeout and
   shared runner; transient errors receive three attempts, while permanent errors are converted to
-  `AbortTaskRunError`. Deploy task changes with `pnpm --filter @roxcoach/web trigger:deploy`. Changing the served flag
-  value in Vercel takes effect without a web redeploy. The Vercel adapter uses project OIDC credentials, supplied
+  `AbortTaskRunError`. Deploy task changes with `pnpm trigger:deploy`. Run the local Trigger.dev development worker
+  with `pnpm trigger:dev`. Changing the served flag value in Vercel takes effect without a web redeploy. The Vercel
+  adapter uses project OIDC credentials, supplied
   automatically in deployments and pulled into the repository-root `.env.local` for local evaluation. The Vercel
   Toolbar plugin and development toolbar expose the flag to Flags Explorer.
 - **Failed handler.** The worker's `failed` event calls `handleFailedSyncJob`: when the job will not
