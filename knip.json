@@ -7,11 +7,16 @@
             "ignore": ["tools/oxlint/anti-slop/**"]
         },
         "apps/web": {
+            "entry": ["trigger.config.ts"],
+            "ignoreDependencies": ["@trigger.dev/build"],
             "ignore": [
                 "src/components/ui/**",
                 "public/assets/coach-pcm-worklet.js",
                 "public/assets/maplibre-gl-worker.mjs"
             ]
+        },
+        "packages/bff": {
+            "entry": ["src/modules/*/tasks/*.task.ts"]
         }
     }
 }

@@ -106,6 +106,7 @@ const postSync = (
 }
 
 const getHealth = (api: SyncApiHarness) => api.fetch(new Request('http://localhost/health'))
+const getLive = (api: SyncApiHarness) => api.fetch(new Request('http://localhost/live'))
 
 describe('SyncApi', () => {
     describe('POST /syncs/:provider', () => {
@@ -243,7 +244,9 @@ describe('SyncApi', () => {
             const response = await postSync(api, 'zepp', PAYLOAD, `Bearer ${TOKEN}`)
 
             expect(response.status).toBe(503)
-            expect(api.logLines.join('\n')).toContain('Could not add the sync job')
+            expect(api.logLines.join('\n')).toContain(
+                'Could not prepare the sync worker or add the sync job'
+            )
         })
     })
 
@@ -264,6 +267,18 @@ describe('SyncApi', () => {
 
             expect(response.status).toBe(503)
             expect(api.logLines.join('\n')).toContain('Redis did not answer the health ping')
+        })
+    })
+
+    describe('GET /live', () => {
+        it('answers 200 without checking Redis', async () => {
+            const api = startSyncApi({ pingFails: true })
+
+            const response = await getLive(api)
+
+            expect(response.status).toBe(200)
+            expect(await response.json()).toEqual({ status: 'ok' })
+            expect(api.logLines).toHaveLength(0)
         })
     })
 })

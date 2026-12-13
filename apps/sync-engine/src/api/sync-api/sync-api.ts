@@ -28,6 +28,9 @@ const HealthGroup = HttpApiGroup.make('health').add(
     HttpApiEndpoint.get('health', '/health', {
         success: Schema.Struct({ status: Schema.Literal('ok') }),
         error: RedisUnavailable,
+    }),
+    HttpApiEndpoint.get('live', '/live', {
+        success: Schema.Struct({ status: Schema.Literal('ok') }),
     })
 )
 

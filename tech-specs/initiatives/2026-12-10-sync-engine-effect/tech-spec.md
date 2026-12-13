@@ -177,10 +177,12 @@ Hono app routed at that path and registers one route, `*` on `/admin/queues/*`, 
 `WorkersLive` provides `WorkerConfig`, `Redis` and the workers. Each worker is created with `Effect.acquireRelease`
 (`worker.close()` on release) with concurrency 5, `drainDelay` 10 s, `maxStalledCount` 1 and the `sync` backoff
 strategy. The 10 s delay is BullMQ's maximum blocking wait for Redis and reduces idle polling; a new job wakes the
-wait immediately. The `failed` and `error` listeners keep their behavior; the `failed` listener runs
-`handleFailedSyncJob`, and a failure to record is logged, never thrown. `NodeRuntime.runMain` handles SIGTERM and
-SIGINT, so the hand-written shutdown guards go away. Closing a worker still waits for running jobs (up to the 900 s
-job timeout), so the Railway draining time documented by the sync API initiative still applies.
+wait immediately. The on-demand lifecycle is defined by
+[the on-demand sync worker initiative](../2026-12-13-on-demand-sync-workers/tech-spec.md). The `failed` and `error`
+listeners keep their behavior; the `failed` listener runs `handleFailedSyncJob`, and a failure to record is logged,
+never thrown. `NodeRuntime.runMain` handles SIGTERM and SIGINT, so the hand-written shutdown guards go away. Closing
+a worker still waits for running jobs (up to the 900 s job timeout), so the Railway draining time documented by the
+sync API initiative still applies.
 
 `runSyncJob` and `recordFailedSyncJob` stay Promise-based in the domain; the BullMQ processor is still a Promise
 function, because that is BullMQ's contract.
@@ -188,23 +190,25 @@ function, because that is BullMQ's contract.
 ### HTTP process
 
 `HttpLive` provides `HttpConfig`, `Redis` (fail fast: `enableOfflineQueue: false`, as today) and `SyncQueues`,
-serves the API, `/health`, the board and the docs on `::` and `PORT`. Queues and Redis close on shutdown in reverse
-order of acquisition.
+serves the API, `/health`, `/live`, the board and the docs on `::` and `PORT`. `/health` checks Redis with `PING`;
+`/live` is used by Fly health checks and does not access Redis. Queues and Redis close on shutdown in reverse order
+of acquisition.
 
 ### Env
 
 `packages/env` (`@roxcoach/env`, source `packages/env/src`, alias `@roxcoach/env/*`, no build step, no `exports`
 field, same mechanism as `@roxcoach/bff`) holds one `createEnv` preset per theme, each in `presets/<theme>.env.ts`:
 
-| Preset                | Variables                                                                                        | Used by                    |
-| --------------------- | ------------------------------------------------------------------------------------------------ | -------------------------- |
-| `runtime`             | `NODE_ENV`, `NEXT_LOGS_PERSIST`                                                                  | logger, db clients         |
-| `supabase`            | `NEXT_SUPABASE_URL`, `NEXT_SUPABASE_PUBLISHABLE_KEY`, `NEXT_SUPABASE_SERVICE_ROLE_KEY`           | db clients                 |
-| `provider-encryption` | `NEXT_LYFTA_ENCRYPTION_KEY`, `NEXT_ZEPP_ENCRYPTION_KEY` (read from the Lyfta variable, as today) | Lyfta and Zepp connections |
-| `sync-api-client`     | `SYNC_API_URL`, `SYNC_API_TOKEN` (optional)                                                      | `enqueueSync` (web)        |
-| `sync-engine-http`    | `REDIS_URL`, `SYNC_API_TOKEN` (required), `PORT`, `BULL_BOARD_USER`, `BULL_BOARD_PASSWORD`       | sync engine HTTP process   |
-| `sync-engine-worker`  | `REDIS_URL`                                                                                      | sync engine worker process |
-| `web`                 | `NEXT_GEMINI_API_KEY`, `NEXT_SIGNUP_ACCESS_CODE`, `NEXT_BUILD_ID` (with the Vercel fallback)     | web only                   |
+| Preset                | Variables                                                                                                   | Used by                     |
+| --------------------- | ----------------------------------------------------------------------------------------------------------- | --------------------------- |
+| `runtime`             | `NODE_ENV`, `NEXT_LOGS_PERSIST`                                                                             | logger, db clients          |
+| `supabase`            | `NEXT_SUPABASE_URL`, `NEXT_SUPABASE_PUBLISHABLE_KEY`, `NEXT_SUPABASE_SERVICE_ROLE_KEY`                      | db clients                  |
+| `provider-encryption` | `NEXT_LYFTA_ENCRYPTION_KEY`, `NEXT_ZEPP_ENCRYPTION_KEY` (read from the Lyfta variable, as today)            | Lyfta and Zepp connections  |
+| `sync-api-client`     | `SYNC_API_URL`, `SYNC_API_TOKEN` (optional)                                                                 | `enqueueSync` (web)         |
+| `sync-engine-http`    | `REDIS_URL`, `SYNC_API_TOKEN` (required), `PORT`, `BULL_BOARD_USER`, `BULL_BOARD_PASSWORD`                  | sync engine HTTP process    |
+| `sync-engine-worker`  | `REDIS_URL`                                                                                                 | sync engine worker process  |
+| `sync-worker-control` | `SYNC_WORKER_MODE`, `SYNC_WORKER_MACHINE_ID`, `SYNC_WORKER_IDLE_TIMEOUT_S`, `FLY_API_TOKEN`, `FLY_APP_NAME` | sync engine HTTP and worker |
+| `web`                 | `NEXT_GEMINI_API_KEY`, `NEXT_SIGNUP_ACCESS_CODE`, `NEXT_BUILD_ID` (with the Vercel fallback)                | web only                    |
 
 - Validation rules, defaults, `emptyStringAsUndefined` and the runtime quirks move verbatim from today's `ServerEnv`
   and `ApiEnv`.

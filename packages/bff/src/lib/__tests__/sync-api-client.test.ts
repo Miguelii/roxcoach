@@ -38,6 +38,7 @@ describe('enqueueSync', () => {
         const fetch = fakeFetch(async () => jsonResponse(202, { jobId: 'zepp_job' }))
 
         const result = await enqueueSync('zepp', PAYLOAD, {
+            backend: 'sync-engine',
             fetch,
             url: SYNC_API_URL,
             token: SYNC_API_TOKEN,
@@ -54,10 +55,30 @@ describe('enqueueSync', () => {
         expect(init?.signal).toBeInstanceOf(AbortSignal)
     })
 
+    it('sends syncs to Trigger.dev only when that backend is explicitly selected', async () => {
+        const triggerTask = vi.fn(async () => ({ id: 'trigger-run' }))
+        const fetch = fakeFetch(async () => jsonResponse(202, { jobId: 'bullmq-job' }))
+
+        const result = await enqueueSync('lyfta', PAYLOAD, {
+            backend: 'trigger',
+            triggerTask,
+            fetch,
+        })
+
+        expect(result).toEqual({ id: 'trigger-run' })
+        expect(triggerTask).toHaveBeenCalledWith(
+            'sync-lyfta-workouts',
+            PAYLOAD,
+            `lyfta:${PAYLOAD.userId}:${PAYLOAD.startedAt}`
+        )
+        expect(fetch).not.toHaveBeenCalled()
+    })
+
     it('rejects on a non-2xx answer', async () => {
         const fetch = fakeFetch(async () => jsonResponse(503, { error: 'queue_unavailable' }))
 
         const enqueued = enqueueSync('lyfta', PAYLOAD, {
+            backend: 'sync-engine',
             fetch,
             url: SYNC_API_URL,
             token: SYNC_API_TOKEN,
@@ -71,7 +92,12 @@ describe('enqueueSync', () => {
         const fetch = fakeFetch(async () => jsonResponse(202, {}))
 
         await expect(
-            enqueueSync('lyfta', PAYLOAD, { fetch, url: SYNC_API_URL, token: SYNC_API_TOKEN })
+            enqueueSync('lyfta', PAYLOAD, {
+                backend: 'sync-engine',
+                fetch,
+                url: SYNC_API_URL,
+                token: SYNC_API_TOKEN,
+            })
         ).rejects.toThrow()
     })
 
@@ -81,6 +107,7 @@ describe('enqueueSync', () => {
         })
 
         const enqueued = enqueueSync('lyfta', PAYLOAD, {
+            backend: 'sync-engine',
             fetch,
             url: SYNC_API_URL,
             token: SYNC_API_TOKEN,
@@ -95,9 +122,9 @@ describe('enqueueSync', () => {
         const { enqueueSync: enqueueWithoutUrl } = await importWithoutSyncApiUrl()
         const fetch = fakeFetch(async () => jsonResponse(202, { jobId: 'zepp_job' }))
 
-        await expect(enqueueWithoutUrl('zepp', PAYLOAD, { fetch })).rejects.toThrow(
-            'SYNC_API_URL is not configured'
-        )
+        await expect(
+            enqueueWithoutUrl('zepp', PAYLOAD, { backend: 'sync-engine', fetch })
+        ).rejects.toThrow('SYNC_API_URL is not configured')
         expect(fetch).not.toHaveBeenCalled()
     })
 })

@@ -1,5 +1,9 @@
 # Own sync API with BullMQ Implementation Plan
 
+This is the historical implementation plan for making BullMQ the default. The
+[Trigger.dev sync fallback initiative](../2026-12-13-trigger-sync-fallback/tech-spec.md) later restored Trigger.dev as
+an explicitly selected contingency backend.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Turn the repo into a pnpm monorepo (`apps/web`, `apps/api`, `packages/bff`) and replace Trigger.dev with our own Fastify API plus BullMQ workers, with no change the athlete can see.
@@ -252,4 +256,5 @@ it('builds the job id without colons', () => {
 
 ## Rollout (the owner, after the branch is merged)
 
-Follow the spec's Rollout section: provision Railway (Redis, `api` with `node dist/server.js`, `worker` with `node dist/worker.js`, env from `apps/api/.env.example`), check `/health`; set the Vercel Root Directory to `apps/web`, add `SYNC_API_URL` and `SYNC_API_TOKEN`, remove `TRIGGER_SECRET_KEY`; deploy and smoke test one sync per provider; archive the Trigger.dev project afterwards. Rollback is redeploying the previous Vercel deployment.
+Follow the spec's Rollout section for the BullMQ default. Keep Trigger.dev only if the optional contingency is
+desired; its current activation and rollback steps are in the fallback initiative.

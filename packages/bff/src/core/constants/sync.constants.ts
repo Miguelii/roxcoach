@@ -11,3 +11,8 @@ export const SYNC_START_MESSAGE = 'Syncing your activities. They will be availab
 export const SYNC_PROVIDERS = ['lyfta', 'zepp'] as const
 
 export type SyncProvider = (typeof SYNC_PROVIDERS)[number]
+
+export const SYNC_TRIGGER_TASK_IDS: Record<SyncProvider, string> = {
+    lyfta: 'sync-lyfta-workouts',
+    zepp: 'sync-zepp-activities',
+}

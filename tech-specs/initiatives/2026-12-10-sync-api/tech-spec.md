@@ -1,14 +1,19 @@
-# Own sync API with BullMQ (replaces Trigger.dev)
+# Own sync API with BullMQ (default backend)
+
+The [Trigger.dev sync fallback initiative](../2026-12-13-trigger-sync-fallback/tech-spec.md) restores Trigger.dev as an
+explicitly selected contingency backend. BullMQ remains the default. The fallback does not migrate existing queued
+jobs or automatically retry a request through a second backend.
 
 ## Intent
 
-The Lyfta and Zepp syncs run as Trigger.dev v4 tasks today (see
+At the time this initiative was written, the Lyfta and Zepp syncs ran as Trigger.dev v4 tasks (see
 [background-sync](../2026-11-23-background-sync/tech-spec.md)). It works, but it hides the
 interesting part of the system behind a managed platform. Roxcoach is also a portfolio project:
 the owner wants it to show full stack work, including building and running the background
 infrastructure themself instead of plugging in a ready-made service.
 
-This initiative replaces Trigger.dev with a Node.js service of our own, in a pnpm monorepo: an HTTP
+This initiative made BullMQ the default backend, replacing Trigger.dev in the normal sync path with a Node.js service
+of our own, in a pnpm monorepo: an HTTP
 API that accepts sync requests and BullMQ workers backed by Redis that run them. The athlete sees no
 difference. A reviewer reading the repository sees two deployable apps (the Next.js web and the
 sync API) sharing one domain package, with a clear contract between them.
@@ -27,7 +32,8 @@ sync API) sharing one domain package, with a clear contract between them.
 - Local development runs everything with `pnpm dev` plus a Redis from `docker compose`.
 - Production runs the API, the worker and Redis on Railway from one Dockerfile. The web stays on
   Vercel.
-- Trigger.dev is gone: no SDK, no config, no env variable, no CLI scripts.
+- Trigger.dev is not used by default. Its optional SDK, config, environment variable and CLI scripts are defined by
+  the contingency initiative.
 
 ## Non-goals and anti-goals
 
@@ -241,8 +247,10 @@ may tune).
 `BULL_BOARD_PASSWORD`, and the domain variables the worker already needs (`NEXT_SUPABASE_URL`,
 `NEXT_SUPABASE_PUBLISHABLE_KEY`, `NEXT_SUPABASE_SERVICE_ROLE_KEY`, `NEXT_LYFTA_ENCRYPTION_KEY`).
 
-Web: `SYNC_API_URL` and `SYNC_API_TOKEN` replace `TRIGGER_SECRET_KEY`. Unset `SYNC_API_URL` makes a
-sync start fail with the enqueue error, as an unset `TRIGGER_SECRET_KEY` does today.
+Web: the Vercel `SYNC_BACKEND` flag serves `sync-engine` by default and uses `SYNC_API_URL` and `SYNC_API_TOKEN`.
+Its `trigger` variant selects the optional contingency described in the
+[Trigger.dev sync fallback initiative](../2026-12-13-trigger-sync-fallback/tech-spec.md), which requires
+`TRIGGER_SECRET_KEY`.
 
 Every new variable goes in `.env.example` and the env table in `tech-specs/core/architecture.md`.
 
@@ -252,11 +260,11 @@ Every new variable goes in `.env.example` and the env table in `tech-specs/core/
 - Root `pnpm dev` runs the web, the API and the worker in parallel (`pnpm -r --parallel dev`), the
   API and worker with `tsx watch`.
 
-#### Removing Trigger.dev
+#### Trigger.dev contingency
 
-Delete `trigger.config.ts`, `packages/bff/src/lib/trigger-client.ts`, `packages/bff/src/trigger/`, the `tasks/` folders,
-`@trigger.dev/sdk`, `@trigger.dev/build`, `TRIGGER_SECRET_KEY`, the `trigger:*` scripts and the knip
-entries.
+The Trigger.dev SDK, task definitions and deploy configuration are retained only for an explicitly selected
+contingency backend. See the fallback initiative for task deployment and environment requirements. No automatic
+fallback occurs on a BullMQ enqueue error.
 
 ### Rollout
 
@@ -264,16 +272,15 @@ The owner chose to ship both phases together, in one cutover:
 
 1. Provision on Railway: Redis, the `api` service and the `worker` service from the Dockerfile, with
    their env. Check `GET /health`.
-2. In the Vercel project: set Root Directory to `apps/web`, add `SYNC_API_URL` and `SYNC_API_TOKEN`,
-   remove `TRIGGER_SECRET_KEY`.
+2. In the Vercel project: set Root Directory to `apps/web`, serve `sync-engine` from the `SYNC_BACKEND` flag, and add
+   `SYNC_API_URL` and `SYNC_API_TOKEN`. Keep Trigger.dev configured only if the contingency backend is wanted.
 3. Deploy the web. Smoke test one Lyfta and one Zepp sync end to end (start toast, job in Bull
    Board, final toast, `sync_run_id` holds the BullMQ job ID).
-4. Trigger.dev runs still in flight at the switch are dropped: their lease goes stale after 20 min
-   and reads as failed, and the athlete can sync again. No migration of runs.
-5. Afterwards, archive the Trigger.dev project.
+4. Do not migrate runs already submitted to either backend. Let existing jobs finish or allow the shared lease to
+   become stale before starting a replacement sync.
 
-Rollback: redeploy the previous Vercel deployment (root layout, Trigger.dev still deployed until
-step 5).
+Rollback: serve `trigger` from the `SYNC_BACKEND` flag after the Trigger.dev tasks have been deployed and configured.
+The current fallback contract is documented separately.
 
 ### Docs to update
 
