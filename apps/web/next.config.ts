@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
+import createWithVercelToolbar from '@vercel/toolbar/plugins/next'
 import type { NextConfig } from 'next'
 
 const SHARED_ENV_FILES = ['.env.local', '.env']
@@ -63,4 +64,5 @@ const nextConfig: NextConfig = {
     },
 }
 
-export default nextConfig
+const withVercelToolbar = createWithVercelToolbar()
+export default withVercelToolbar(nextConfig)

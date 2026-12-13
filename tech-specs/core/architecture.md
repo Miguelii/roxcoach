@@ -194,8 +194,11 @@ The Lyfta and Zepp syncs run as BullMQ jobs in the sync engine, `apps/sync-engin
 [2026-12-10-sync-api](../initiatives/2026-12-10-sync-api/tech-spec.md), which replaced the hosted
 task runner of
 [2026-11-23-background-sync](../initiatives/2026-11-23-background-sync/tech-spec.md), amended by
-[2026-12-10-sync-engine-effect](../initiatives/2026-12-10-sync-engine-effect/tech-spec.md)). There is
-still no cron or scheduled job: a job only runs when a sync mutation enqueues it.
+[2026-12-10-sync-engine-effect](../initiatives/2026-12-10-sync-engine-effect/tech-spec.md) and the
+[on-demand worker initiative](../initiatives/2026-12-13-on-demand-sync-workers/tech-spec.md)). There is
+still no cron or scheduled job: a job only runs when a sync mutation enqueues it. The web can explicitly
+select the Trigger.dev contingency backend with the Vercel `SYNC_BACKEND` flag; see the
+[Trigger.dev sync fallback](../initiatives/2026-12-13-trigger-sync-fallback/tech-spec.md).
 
 Stack: Effect (`effect/http`, `effect/http-api`) on `@effect/platform-node`, BullMQ on ioredis, Bull Board through
 `@bull-board/hono` (Hono 4, `@hono/node-server` for its static assets). Two processes share one bundle build:
@@ -241,9 +244,12 @@ password) are held as `Redacted<string>`.
   A duplicate add returns the existing job. A failed start or add: 503. The status codes are
   the contract; error bodies are whatever the declared HttpApi errors encode to (the web reads only the status
   and `jobId`). `enqueueSync` returns `{ id: jobId }`, stored in `sync_run_id` and logged as
-  `runId` in `Sync started`. A non-2xx answer, a network error, a timeout or an unset
-  `SYNC_API_URL` / `SYNC_API_TOKEN` rejects (the message carries at most the status code, never the
-  token or the URL), and the start service records the provider's `*_SYNC_ENQUEUE` failure.
+  `runId` in `Sync started`. The Vercel `SYNC_BACKEND` flag is evaluated per enqueue and defaults to `sync-engine`.
+  That value uses this HTTP contract; the `trigger` variant triggers the matching task with the same payload and
+  idempotency key. A non-2xx answer, a network error, a timeout, or missing backend configuration rejects (the
+  message carries at most the status code, never the token or URL), and the start service records the provider's
+  `*_SYNC_ENQUEUE` failure. The Trigger.dev task definitions live in `packages/bff/src/modules/{lyfta,zepp}/tasks/`
+  and use the same runner, outcome writer and sync lease.
 - **Queues.** One queue per provider, `sync-lyfta` and `sync-zepp`, job name `sync`. Job options:
   `attempts: 1`, the custom `sync` backoff (exponential from 1 s, factor 2, with jitter, capped at
   10 s), `removeOnComplete: { count: 1000 }`, `removeOnFail: { age: 7 days }`. The worker runs
@@ -267,6 +273,15 @@ password) are held as `Redacted<string>`.
 - **Timeout.** `runSyncJob` applies `Effect.timeoutOption` of `SYNC_TASK_MAX_DURATION_S` (900 s) to
   the sync Effect itself, so the fiber is interrupted at its next step and frees its slot. A timeout
   logs `Sync timed out`, records `*_SYNC_FAILED` and is permanent.
+- **Trigger.dev fallback.** The `SYNC_BACKEND` flag is declared with `flags/next` in
+  `packages/bff/src/lib/sync-backend.flag.ts` and discovered through `/.well-known/vercel/flags` in the web app. Its
+  `sync-engine` default and `trigger` variant select between the Sync Engine and Trigger.dev. `apps/web/trigger.config.ts`
+  points to the existing project and discovers the two BFF task files. Trigger tasks use the same 900 s timeout and
+  shared runner; transient errors receive three attempts, while permanent errors are converted to
+  `AbortTaskRunError`. Deploy task changes with `pnpm --filter @roxcoach/web trigger:deploy`. Changing the served flag
+  value in Vercel takes effect without a web redeploy. The Vercel adapter uses project OIDC credentials, supplied
+  automatically in deployments and pulled into the repository-root `.env.local` for local evaluation. The Vercel
+  Toolbar plugin and development toolbar expose the flag to Flags Explorer.
 - **Failed handler.** The worker's `failed` event calls `handleFailedSyncJob`: when the job will not
   run again (unrecoverable, or `attemptsMade >= attempts`) it calls `recordFailedSyncJob`, which
   writes `failed` with `LYFTA_SYNC_FAILED` / `ZEPP_SYNC_FAILED` only over a `running` lease, so it
@@ -359,26 +374,27 @@ call them with `process.env` when the layer is built, so importing the config mo
 engine presets and tests provide the config with `Layer.succeed`. Every other preset still validates eagerly, when
 its module is first imported. The Preset column names the file.
 
-| Name                             | Scope  | Preset                | Used by                                                                                                        |
-| -------------------------------- | ------ | --------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `NEXT_SUPABASE_URL`              | server | `supabase`            | all Supabase clients                                                                                           |
-| `NEXT_SUPABASE_PUBLISHABLE_KEY`  | server | `supabase`            | session-bound client                                                                                           |
-| `NEXT_SUPABASE_SERVICE_ROLE_KEY` | server | `supabase`            | admin work                                                                                                     |
-| `NEXT_GEMINI_API_KEY`            | server | `web`                 | coach (Gemini)                                                                                                 |
-| `NEXT_SIGNUP_ACCESS_CODE`        | server | `web`                 | `/signup` switch, optional (unset closes sign-up); the code itself is not checked for now                      |
-| `NEXT_LYFTA_ENCRYPTION_KEY`      | server | `provider-encryption` | Lyfta API key encryption                                                                                       |
-| `NEXT_ZEPP_ENCRYPTION_KEY`       | server | `provider-encryption` | Zepp app token encryption                                                                                      |
-| `NEXT_BUILD_ID`                  | server | `web`                 | install prompt build check, optional (falls back to `VERCEL_GIT_COMMIT_SHA`)                                   |
-| `SYNC_API_URL`                   | server | `sync-api-client`     | base URL of the sync engine API, optional (unset makes a sync start fail)                                      |
-| `SYNC_API_TOKEN`                 | server | `sync-api-client`     | bearer token of the sync engine API, optional, at least 32 characters when set (unset makes a sync start fail) |
-| `SYNC_WORKER_MODE`               | server | `sync-worker-control` | `always-on` by default, or `on-demand` to start and stop the worker machine                                    |
-| `SYNC_WORKER_MACHINE_ID`         | server | `sync-worker-control` | required in on-demand mode; Fly worker machine ID                                                              |
-| `SYNC_WORKER_IDLE_TIMEOUT_S`     | server | `sync-worker-control` | optional, defaults to 120 seconds                                                                              |
-| `FLY_API_TOKEN`                  | server | `sync-worker-control` | required in on-demand mode; Fly Machines API token, secret                                                     |
-| `FLY_APP_NAME`                   | server | `sync-worker-control` | required in on-demand mode; Fly app name                                                                       |
-| `NODE_ENV`                       | server | `runtime`             | set by Next.js and the sync engine image; logs are persisted in `production` by default                        |
-| `NEXT_LOGS_PERSIST`              | server | `runtime`             | optional `true` or `false`: persist logs outside production (a local worker) or stop them in production        |
-| `NEXT_PUBLIC_WEBSITE_URL`        | client | none (`ClientEnv`)    | absolute URLs, OAuth redirect                                                                                  |
+| Name                             | Scope  | Preset                | Used by                                                                                                 |
+| -------------------------------- | ------ | --------------------- | ------------------------------------------------------------------------------------------------------- |
+| `NEXT_SUPABASE_URL`              | server | `supabase`            | all Supabase clients                                                                                    |
+| `NEXT_SUPABASE_PUBLISHABLE_KEY`  | server | `supabase`            | session-bound client                                                                                    |
+| `NEXT_SUPABASE_SERVICE_ROLE_KEY` | server | `supabase`            | admin work                                                                                              |
+| `NEXT_GEMINI_API_KEY`            | server | `web`                 | coach (Gemini)                                                                                          |
+| `NEXT_SIGNUP_ACCESS_CODE`        | server | `web`                 | `/signup` switch, optional (unset closes sign-up); the code itself is not checked for now               |
+| `NEXT_LYFTA_ENCRYPTION_KEY`      | server | `provider-encryption` | Lyfta API key encryption                                                                                |
+| `NEXT_ZEPP_ENCRYPTION_KEY`       | server | `provider-encryption` | Zepp app token encryption                                                                               |
+| `NEXT_BUILD_ID`                  | server | `web`                 | install prompt build check, optional (falls back to `VERCEL_GIT_COMMIT_SHA`)                            |
+| `SYNC_API_URL`                   | server | `sync-api-client`     | base URL of the sync engine API, required by the BullMQ backend                                         |
+| `SYNC_API_TOKEN`                 | server | `sync-api-client`     | bearer token of the sync engine API, required by the BullMQ backend, at least 32 characters             |
+| `TRIGGER_SECRET_KEY`             | server | `sync-api-client`     | required when the Vercel `SYNC_BACKEND` flag serves `trigger`; Trigger.dev project secret               |
+| `SYNC_WORKER_MODE`               | server | `sync-worker-control` | `always-on` by default, or `on-demand` to start and stop the worker machine                             |
+| `SYNC_WORKER_MACHINE_ID`         | server | `sync-worker-control` | required in on-demand mode; Fly worker machine ID                                                       |
+| `SYNC_WORKER_IDLE_TIMEOUT_S`     | server | `sync-worker-control` | optional, defaults to 120 seconds                                                                       |
+| `FLY_API_TOKEN`                  | server | `sync-worker-control` | required in on-demand mode; Fly Machines API token, secret                                              |
+| `FLY_APP_NAME`                   | server | `sync-worker-control` | required in on-demand mode; Fly app name                                                                |
+| `NODE_ENV`                       | server | `runtime`             | set by Next.js and the sync engine image; logs are persisted in `production` by default                 |
+| `NEXT_LOGS_PERSIST`              | server | `runtime`             | optional `true` or `false`: persist logs outside production (a local worker) or stop them in production |
+| `NEXT_PUBLIC_WEBSITE_URL`        | client | none (`ClientEnv`)    | absolute URLs, OAuth redirect                                                                           |
 
 Only the three Supabase variables are required. The Gemini
 variables are optional at startup (the chat route answers 503 when the key is missing), and an empty value reads as unset (`emptyStringAsUndefined`).
@@ -387,8 +403,12 @@ be a valid base64-encoded 32-byte key when set. Lyfta and Zepp connection and sy
 explicitly when their key is absent.
 `NEXT_BUILD_ID` identifies the deployed build and defaults to Vercel's `VERCEL_GIT_COMMIT_SHA`; when
 both are unset the install prompt only uses its 72 hour expiry.
-`SYNC_API_URL` and `SYNC_API_TOKEN` point the web at the sync engine API; `SYNC_API_TOKEN` is the same
-value as the sync engine HTTP process's. Without either one the start services fail with the enqueue error.
+The `SYNC_BACKEND` Vercel Flag defaults to `sync-engine`. That value uses `SYNC_API_URL` and `SYNC_API_TOKEN` to
+reach the sync engine API; the token is the same value as the sync engine HTTP process's. The `trigger` value
+submits the same Lyfta or Zepp task directly and requires `TRIGGER_SECRET_KEY`; the Trigger.dev project also needs
+the Supabase and provider-encryption variables used by the sync services. Backend selection is explicit, never an
+automatic retry to the other backend, because a timeout could happen after a job was accepted and cause duplicate
+execution. Updating the flag's served value in Vercel does not require a web redeployment.
 `NEXT_PUBLIC_WEBSITE_URL` is validated as an absolute URL in `apps/web/src/env/client.ts` and defaults to
 `http://localhost:3000` when unset or empty. The root `.env.example` lists every variable of the table above
 with an empty value (`NEXT_ZEPP_ENCRYPTION_KEY` is read from `NEXT_LYFTA_ENCRYPTION_KEY`). Every app

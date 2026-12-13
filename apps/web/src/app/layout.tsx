@@ -1,9 +1,11 @@
 import type { Metadata, Viewport } from 'next'
+import { VercelToolbar } from '@vercel/toolbar/next'
 import { Geist, Geist_Mono } from 'next/font/google'
 import '@/styles/globals.css'
 import { NuqsAdapter } from 'nuqs/adapters/next/app'
 import { Toaster } from '@/components/ui/sonner'
 import { WebEnv } from '@roxcoach/env/web.env'
+import { RuntimeEnv } from '@roxcoach/env/runtime.env'
 import { SITE_METADATA } from '@/lib/seo'
 import { cn } from '@/lib/utils'
 import { InstallPrompt } from '@/modules/pwa/install-prompt'
@@ -48,6 +50,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
                 {/* In the root layout so it is offered on the login page too, before signing in. */}
                 <InstallPrompt buildId={WebEnv.NEXT_BUILD_ID ?? null} />
                 <StandaloneZoomLock />
+                {RuntimeEnv.NODE_ENV === 'development' && <VercelToolbar />}
             </body>
         </html>
     )

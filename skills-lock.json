@@ -1,12 +1,26 @@
 {
-    "version": 2,
     "skills": {
         "brag-slim": {
-            "source": "latent-spaces/brag",
             "commit": "06379432a9243c951dfcc051153be18d2d261044",
-            "sourceType": "github",
+            "computedHash": "dfdaf2ec5dd2f10efbb169350b228b58fb5cab03d2f2079e26cbbba5e0fea0e7",
             "skillPath": "skills/brag-slim/SKILL.md",
-            "computedHash": "dfdaf2ec5dd2f10efbb169350b228b58fb5cab03d2f2079e26cbbba5e0fea0e7"
+            "source": "latent-spaces/brag",
+            "sourceType": "github"
+        },
+        "flags-sdk": {
+            "commit": "0078f125fe7166a67fe9340772b9eda8b106f31a",
+            "computedHash": "4e12c39dc94ceb6274da8b92769295b41afb1905277f6fb74a8c0ed1a75a1694",
+            "skillPath": "skills/flags-sdk/SKILL.md",
+            "source": "vercel/flags",
+            "sourceType": "github"
+        },
+        "vercel-flags": {
+            "commit": "0078f125fe7166a67fe9340772b9eda8b106f31a",
+            "computedHash": "bc90639bd519dca4a2c7eec26a2d28fec95fe68b440de35e762f57d46bebf7a2",
+            "skillPath": "skills/vercel-flags/SKILL.md",
+            "source": "vercel/flags",
+            "sourceType": "github"
         }
-    }
+    },
+    "version": 2
 }
