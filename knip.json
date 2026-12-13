@@ -7,8 +7,6 @@
             "ignore": ["tools/oxlint/anti-slop/**"]
         },
         "apps/web": {
-            "entry": ["trigger.config.ts"],
-            "ignoreDependencies": ["@trigger.dev/build"],
             "ignore": [
                 "src/components/ui/**",
                 "public/assets/coach-pcm-worklet.js",
@@ -16,7 +14,8 @@
             ]
         },
         "packages/bff": {
-            "entry": ["src/modules/*/tasks/*.task.ts"]
+            "entry": ["trigger.config.ts", "src/modules/*/tasks/*.task.ts"],
+            "ignoreDependencies": ["@trigger.dev/build"]
         }
     }
 }

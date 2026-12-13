@@ -4,7 +4,9 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "typecheck": "tsc --noEmit"
+        "typecheck": "tsc --noEmit",
+        "trigger:dev": "trigger dev start --env-file ../../.env.local",
+        "trigger:deploy": "trigger deploy --env prod"
     },
     "dependencies": {
         "@ai-sdk/google": "^4.0.123",
@@ -13,7 +15,7 @@
         "@roxcoach/env": "workspace:*",
         "@supabase/ssr": "^0.12.7",
         "@supabase/supabase-js": "^2.119.2",
-        "@trigger.dev/sdk": "4.8.8",
+        "@trigger.dev/sdk": "catalog:",
         "@trpc/server": "^11.29.5",
         "ai": "^7.0.178",
         "effect": "^4.1.4",
@@ -23,10 +25,12 @@
         "zod": "^4.6.7"
     },
     "devDependencies": {
+        "@trigger.dev/build": "catalog:",
         "@types/node": "^24.19.2",
         "@types/react": "^19",
         "next": "16.4.6",
         "react": "19.3.0",
+        "trigger.dev": "catalog:",
         "typescript": "^5"
     },
     "peerDependencies": {

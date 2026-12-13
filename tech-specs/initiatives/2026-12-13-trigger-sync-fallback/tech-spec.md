@@ -21,8 +21,8 @@ contingency if the Redis quota is exhausted or the sync engine is unavailable.
 - `TRIGGER_SECRET_KEY` is a Vercel server secret used only to submit task runs when the flag serves `trigger`.
   Trigger.dev's runtime environment must contain the Supabase URL, publishable key, service-role key and Lyfta
   encryption key used by the domain code.
-- The task definitions live in `packages/bff` and are discovered by `apps/web/trigger.config.ts`, using the existing
-  Trigger.dev project ID and `react-server` package condition.
+- The task definitions and `trigger.config.ts` live in `packages/bff`, using the existing Trigger.dev project ID and
+  `react-server` package condition.
 - Switch backends explicitly in Vercel Flags. Flag changes apply to new requests without a redeploy. No enqueue error
   automatically falls through to the other provider because a timeout may happen after a task was accepted. This
   avoids duplicate syncs and ambiguous lease ownership.

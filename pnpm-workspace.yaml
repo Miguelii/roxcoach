@@ -2,6 +2,11 @@ packages:
     - apps/*
     - packages/*
 
+catalog:
+    '@trigger.dev/sdk': 4.9.7
+    '@trigger.dev/build': 4.9.7
+    trigger.dev: 4.9.7
+
 ignoredBuiltDependencies:
     - sharp
     - unrs-resolver

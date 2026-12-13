@@ -275,8 +275,8 @@ password) are held as `Redacted<string>`.
   logs `Sync timed out`, records `*_SYNC_FAILED` and is permanent.
 - **Trigger.dev fallback.** The `SYNC_BACKEND` flag is declared with `flags/next` in
   `packages/bff/src/lib/sync-backend.flag.ts` and discovered through `/.well-known/vercel/flags` in the web app. Its
-  `sync-engine` default and `trigger` variant select between the Sync Engine and Trigger.dev. `apps/web/trigger.config.ts`
-  points to the existing project and discovers the two BFF task files. Trigger tasks use the same 900 s timeout and
+  `sync-engine` default and `trigger` variant select between the Sync Engine and Trigger.dev. `packages/bff/trigger.config.ts`
+  points to the existing project and discovers the task files in the BFF package.
   shared runner; transient errors receive three attempts, while permanent errors are converted to
   `AbortTaskRunError`. Deploy task changes with `pnpm trigger:deploy`. Run the local Trigger.dev development worker
   with `pnpm trigger:dev`. Changing the served flag value in Vercel takes effect without a web redeploy. The Vercel

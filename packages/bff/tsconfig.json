@@ -6,6 +6,6 @@
             "@roxcoach/env/*": ["../env/src/*"]
         }
     },
-    "include": ["src/**/*.ts"],
+    "include": ["trigger.config.ts", "src/**/*.ts"],
     "exclude": ["node_modules"]
 }
