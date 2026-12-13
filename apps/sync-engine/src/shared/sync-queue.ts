@@ -11,7 +11,7 @@ export const SYNC_QUEUE_NAMES: Record<SyncProvider, string> = {
 }
 
 export const SYNC_JOB_OPTIONS = {
-    attempts: 3,
+    attempts: 1,
     backoff: { type: 'sync' },
     removeOnComplete: { count: 1000 },
     removeOnFail: { age: SEVEN_DAYS_S },

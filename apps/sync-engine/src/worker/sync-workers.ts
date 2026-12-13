@@ -16,6 +16,7 @@ import { RedisConnection } from '@sync-engine/shared/redis'
 type SyncWorkerHandle = { close: () => Promise<void> }
 
 const WORKER_CONCURRENCY = 5
+const WORKER_DRAIN_DELAY_S = 10
 const WORKER_MAX_STALLED_COUNT = 1
 
 export class SyncWorkerFactory extends Context.Service<
@@ -44,6 +45,7 @@ export const SyncWorkerFactoryLive = Layer.effect(
                     {
                         connection,
                         concurrency: WORKER_CONCURRENCY,
+                        drainDelay: WORKER_DRAIN_DELAY_S,
                         maxStalledCount: WORKER_MAX_STALLED_COUNT,
                         settings: {
                             backoffStrategy: (attemptsMade) =>

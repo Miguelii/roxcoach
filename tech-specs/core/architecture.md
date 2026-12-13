@@ -250,7 +250,8 @@ password) are held as `Redacted<string>`.
   `*_SYNC_FAILED` code and log prefix into `runSyncJob`. No business logic and no Supabase calls in
   a job file. `sync-job-binding.ts` turns a binding into the BullMQ processor and the `failed`
   handler, and `sync-workers.ts` creates one worker per queue with `Effect.acquireRelease` (`worker.close()` on
-  release).
+  release). Workers use a 10 s `drainDelay`, the maximum Redis blocking wait BullMQ supports, to reduce idle
+  polling; adding a job wakes the blocking wait immediately.
 - **Run.** `packages/bff/src/sync-jobs/run-sync-job.ts` imports no queue library. It validates the
   payload (`syncTaskPayloadSchema`, an invalid one is permanent), runs the sync, records `succeeded`
   with the result, records `failed` with the `error_hash` on a permanent error and throws

@@ -175,11 +175,12 @@ Hono app routed at that path and registers one route, `*` on `/admin/queues/*`, 
 ### Worker
 
 `WorkersLive` provides `WorkerConfig`, `Redis` and the workers. Each worker is created with `Effect.acquireRelease`
-(`worker.close()` on release) with the options of today: concurrency 5, `maxStalledCount` 1, the `sync` backoff
-strategy. The `failed` and `error` listeners keep their behavior; the `failed` listener runs `handleFailedSyncJob`, and
-a failure to record is logged, never thrown. `NodeRuntime.runMain` handles SIGTERM and SIGINT, so the hand-written
-shutdown guards go away. Closing a worker still waits for running jobs (up to the 900 s job timeout), so the Railway
-draining time documented by the sync API initiative still applies.
+(`worker.close()` on release) with concurrency 5, `drainDelay` 10 s, `maxStalledCount` 1 and the `sync` backoff
+strategy. The 10 s delay is BullMQ's maximum blocking wait for Redis and reduces idle polling; a new job wakes the
+wait immediately. The `failed` and `error` listeners keep their behavior; the `failed` listener runs
+`handleFailedSyncJob`, and a failure to record is logged, never thrown. `NodeRuntime.runMain` handles SIGTERM and
+SIGINT, so the hand-written shutdown guards go away. Closing a worker still waits for running jobs (up to the 900 s
+job timeout), so the Railway draining time documented by the sync API initiative still applies.
 
 `runSyncJob` and `recordFailedSyncJob` stay Promise-based in the domain; the BullMQ processor is still a Promise
 function, because that is BullMQ's contract.
