@@ -3,6 +3,7 @@ import { Effect } from 'effect'
 import { ErrorCode } from '@roxcoach/bff/lib/error-codes'
 import { asClient } from '@roxcoach/bff/lib/tests-utils'
 import { makeFakeDb, ok } from '@roxcoach/bff/lib/fake-bd'
+import { buildBestEfforts } from '@roxcoach/bff/modules/training/helpers/build-best-efforts.helper'
 import { backfillHistograms } from '@roxcoach/bff/modules/training/services/backfill-histograms.service'
 import type { StorageReadClient, TrainingClient } from '@roxcoach/bff/modules/training/types'
 import type {
@@ -61,11 +62,12 @@ const MISSING_ALL = {
     hr_series: null,
     track: null,
 }
-const TRACK_150 = {
+const TRACK_150: Track = {
     v: 1,
     step_s: 5,
     points: [[0, 9, null, null, 150, null]],
 }
+const BEST_EFFORTS_150 = buildBestEfforts(TRACK_150)
 const COMPLETE: Stored = {
     hr_histogram: { v: 1, bins: [] },
     pace_histogram: { v: 1, bins: [] },
@@ -94,12 +96,14 @@ describe('backfillHistograms', () => {
             pace_histogram: { v: 1, bins: [[330, 3, 9]] },
             hr_series: { v: 1, step_s: 5, points: [[0, 150]] },
             track: TRACK_150,
+            best_efforts: BEST_EFFORTS_150,
         })
         expect(db.chains[2]?.update).toHaveBeenCalledWith({
             hr_histogram: { v: 1, bins: [[160, 3, 9]] },
             pace_histogram: { v: 1, bins: [[330, 3, 9]] },
             hr_series: { v: 1, step_s: 5, points: [[0, 160]] },
             track: { v: 1, step_s: 5, points: [[0, 9, null, null, 160, null]] },
+            best_efforts: BEST_EFFORTS_150,
         })
     })
 
@@ -113,6 +117,7 @@ describe('backfillHistograms', () => {
             pace_histogram: { v: 1, bins: [[330, 3, 9]] },
             hr_series: { v: 1, step_s: 5, points: [] },
             track: { v: 1, step_s: 5, points: [[0, 9, null, null, null, null]] },
+            best_efforts: BEST_EFFORTS_150,
         })
     })
 
@@ -146,7 +151,10 @@ describe('backfillHistograms', () => {
         })
         await Effect.runPromise(backfillHistograms(client, USER_ID))
 
-        expect(db.chains[1]?.update).toHaveBeenCalledWith({ track: TRACK_150 })
+        expect(db.chains[1]?.update).toHaveBeenCalledWith({
+            track: TRACK_150,
+            best_efforts: BEST_EFFORTS_150,
+        })
     })
 
     it('never fills a track for an activity that is not a run', async () => {
@@ -180,6 +188,19 @@ describe('backfillHistograms', () => {
         await Effect.runPromise(backfillHistograms(client, USER_ID))
 
         expect(db.chains[1]?.update).toHaveBeenCalledWith({ track: TRACK_150 })
+    })
+
+    it('does not write best efforts when the track was already stored', async () => {
+        const stored: Stored = { track: { v: 1, step_s: 5, points: [] } }
+        // SAFETY: the fake only carries rows through; an embedded relation is not a flat FakeRow.
+        const { client, db } = makeClient([ok([target('a1', stored)] as never), ok()], {
+            'user-1/a1.tcx': tcx(150),
+        })
+        await Effect.runPromise(backfillHistograms(client, USER_ID))
+
+        expect(db.chains[1]?.update).toHaveBeenCalledWith(
+            expect.not.objectContaining({ best_efforts: expect.anything() })
+        )
     })
 
     it('turns a cycling file stored as other into a ride with its track', async () => {

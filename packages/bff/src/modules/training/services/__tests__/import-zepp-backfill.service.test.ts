@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { Effect } from 'effect'
 import { makeFakeDb, ok } from '@roxcoach/bff/lib/fake-bd'
+import { buildBestEfforts } from '@roxcoach/bff/modules/training/helpers/build-best-efforts.helper'
 import { buildTrack } from '@roxcoach/bff/modules/training/helpers/build-track.helper'
 import {
     backfillZeppRun,
@@ -94,9 +95,30 @@ describe('backfillZeppRun', () => {
         expect(chains).toHaveLength(1)
         expect(chains[0]?.update).toHaveBeenCalledWith({
             track: buildTrack(activity.samples, activity.startedAt),
+            best_efforts: buildBestEfforts(buildTrack(activity.samples, activity.startedAt)),
         })
         expect(chains[0]?.eq).toHaveBeenCalledWith('id', 'activity-1')
         expect(chains[0]?.eq).toHaveBeenCalledWith('user_id', USER)
+    })
+
+    it('writes null best efforts with the track of a ride', async () => {
+        const { chains, supabase } = makeFakeDb([ok()])
+        const ride = { ...activity, category: 'ride' as const }
+
+        await Effect.runPromise(
+            backfillZeppRun(
+                USER,
+                'activity-1',
+                { laps: false, track: true },
+                ride,
+                context(supabase, 'UTC')
+            )
+        )
+
+        expect(chains[0]?.update).toHaveBeenCalledWith({
+            track: buildTrack(ride.samples, ride.startedAt),
+            best_efforts: null,
+        })
     })
 
     it('fails with ActivityWriteError when the track update returns an error', async () => {

@@ -25,6 +25,7 @@ import { parseHrSeries } from '@roxcoach/bff/modules/training/helpers/build-hr-s
 import { parsePaceHistogram } from '@roxcoach/bff/modules/training/helpers/build-pace-histogram.helper'
 import { parseTrack } from '@roxcoach/bff/modules/training/helpers/build-track.helper'
 import type {
+    BestEfforts,
     HrHistogram,
     HrSeries,
     PaceHistogram,
@@ -41,6 +42,7 @@ type DerivedColumnsUpdate = {
     pace_histogram?: PaceHistogram
     hr_series?: HrSeries
     track?: Track
+    best_efforts?: BestEfforts | null
     category?: 'ride'
 }
 
@@ -371,7 +373,9 @@ export const selectBackfillTargets = Effect.fn('selectBackfillTargets')(function
             track: (storesTrack(row.category) && row.track === null) || category,
             category,
         }
-        return [{ activityId: row.id, storagePath: file.storage_path, missing }]
+        return [
+            { activityId: row.id, category: row.category, storagePath: file.storage_path, missing },
+        ]
     })
 })
 
@@ -384,6 +388,7 @@ export const updateHistograms = Effect.fn('updateHistograms')(function* (
         paceHistogram: PaceHistogram | null
         hrSeries: HrSeries | null
         track: Track | null
+        bestEfforts: BestEfforts | null
         category: 'ride' | null
     }
 ) {
@@ -393,6 +398,7 @@ export const updateHistograms = Effect.fn('updateHistograms')(function* (
     if (values.paceHistogram !== null) update.pace_histogram = values.paceHistogram
     if (values.hrSeries !== null) update.hr_series = values.hrSeries
     if (values.track !== null) update.track = values.track
+    if (values.bestEfforts !== null) update.best_efforts = values.bestEfforts
 
     const { error } = yield* Effect.tryPromise({
         try: () =>
@@ -949,9 +955,9 @@ export const updateTrack = Effect.fn('updateTrack')(function* (
     supabase: TrainingClient,
     userId: string,
     activityId: string,
-    track: Track
+    { track, bestEfforts }: { track: Track; bestEfforts: BestEfforts | null }
 ) {
-    const update: DerivedColumnsUpdate = { track }
+    const update: DerivedColumnsUpdate = { track, best_efforts: bestEfforts }
     const { error } = yield* Effect.tryPromise({
         try: () =>
             supabase

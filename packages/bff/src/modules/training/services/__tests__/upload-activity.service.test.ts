@@ -10,7 +10,9 @@ import { WeeklyGoalsQueryError } from '@roxcoach/bff/lib/errors'
 import { failureTag } from '@roxcoach/bff/lib/tests-utils'
 import { makeFakeDb, ok } from '@roxcoach/bff/lib/fake-bd'
 import { uploadActivity } from '@roxcoach/bff/modules/training/services/upload-activity.service'
+import { buildBestEfforts } from '@roxcoach/bff/modules/training/helpers/build-best-efforts.helper'
 import type { StorageClient } from '@roxcoach/bff/modules/training/types'
+import type { Track } from '@roxcoach/bff/modules/training/types/progress'
 
 // SAFETY: the service only reads `user.id`.
 const USER = { id: 'user-1' } as User
@@ -59,6 +61,7 @@ const sixteenLapRunTcx = () => {
 type Chain = ReturnType<typeof makeFakeDb>['chains'][number]
 
 const lapsSchema = z.array(z.object({ station: z.string().nullable() }))
+const trackSchema = z.custom<Track>()
 const activitySchema = z.object({
     source: z.string(),
     user_id: z.string(),
@@ -71,6 +74,7 @@ const activitySchema = z.object({
     track: z
         .object({ v: z.literal(1), step_s: z.number(), points: z.array(z.unknown()) })
         .nullable(),
+    best_efforts: z.unknown(),
 })
 
 const insertedActivity = (chain: Chain | undefined) => {
@@ -130,6 +134,7 @@ describe('uploadActivity', () => {
             pace_histogram: { v: 1, bins: [] },
             hr_series: { v: 1, step_s: 5, points: [] },
             track: null,
+            best_efforts: null,
         })
         const stations = insertedLapStations(db.chains[3])
         expect(stations).toHaveLength(16)
@@ -152,6 +157,21 @@ describe('uploadActivity', () => {
         const inserted = insertedActivity(db.chains[2])
         expect(inserted.track?.v).toBe(1)
         expect(inserted.track?.step_s).toBe(5)
+    })
+
+    it('an uploaded run stores the best efforts of its track', async () => {
+        const { db, run } = setup(HAPPY)
+        await run(runTcx(), false)
+        const inserted = insertedActivity(db.chains[2])
+        const track = trackSchema.parse(inserted.track)
+        expect(inserted.best_efforts).toEqual(buildBestEfforts(track))
+        expect(inserted.best_efforts).not.toBeNull()
+    })
+
+    it('an uploaded ride stores no best efforts', async () => {
+        const { db, run } = setup(HAPPY)
+        await run(rideTcx(), false)
+        expect(insertedActivity(db.chains[2]).best_efforts).toBeNull()
     })
 
     it('an uploaded ride stores its track and gets no run type', async () => {

@@ -1,6 +1,7 @@
 import 'server-only'
 
 import { Effect } from 'effect'
+import { bestEffortsForCategory } from '@roxcoach/bff/modules/training/helpers/build-best-efforts.helper'
 import { parseActivityFile } from '@roxcoach/bff/modules/training/helpers/parse-activity-file.helper'
 import {
     selectBackfillTargets,
@@ -13,6 +14,7 @@ type BackfillClient = TrainingClient & StorageReadClient
 
 type Target = {
     activityId: string
+    category: string
     storagePath: string
     missing: {
         hrHistogram: boolean
@@ -42,11 +44,13 @@ const processTarget = (client: BackfillClient, userId: string, target: Target) =
         // one now: an indoor ride still parses as `other` and keeps no track.
         const becomesRide = missing.category && parsed.category === 'ride'
         const writesTrack = missing.track && (!missing.category || becomesRide)
+        const track = writesTrack ? parsed.track : null
         const values = {
             hrHistogram: missing.hrHistogram ? parsed.hrHistogram : null,
             paceHistogram: missing.paceHistogram ? parsed.paceHistogram : null,
             hrSeries: missing.hrSeries ? parsed.hrSeries : null,
-            track: writesTrack ? parsed.track : null,
+            track,
+            bestEfforts: track === null ? null : bestEffortsForCategory(target.category, track),
             category: becomesRide ? ('ride' as const) : null,
         }
         if (Object.values(values).every((value) => value === null)) return 'skipped' as const
