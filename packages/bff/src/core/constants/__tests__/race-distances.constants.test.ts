@@ -8,6 +8,8 @@ describe('matchRaceDistance', () => {
         expect(matchRaceDistance(21100)?.id).toBe('half')
         expect(matchRaceDistance(42000)?.id).toBe('marathon')
         expect(matchRaceDistance(5050)?.id).toBe('5k')
+        expect(matchRaceDistance(10100)?.id).toBe('10k')
+        expect(matchRaceDistance(21097.5 * 1.01)?.id).toBe('half')
     })
 
     it('returns null outside the tolerance', () => {

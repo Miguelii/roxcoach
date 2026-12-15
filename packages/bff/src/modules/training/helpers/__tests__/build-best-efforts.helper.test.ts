@@ -37,6 +37,9 @@ const legs = (parts: Leg[]): Track => {
     return track(points)
 }
 
+const gridTrack = (distanceAt: (t: number) => number, endT: number): Track =>
+    track(Array.from({ length: endT / 5 + 1 }, (_, k) => point(k * 5, distanceAt(k * 5))))
+
 const steady = (distanceM: number, speedMps: number) => legs([{ distanceM, speedMps }])
 
 describe('buildBestEfforts', () => {
@@ -87,6 +90,22 @@ describe('buildBestEfforts', () => {
             ])
         ).efforts['5k']
         expect(Math.abs((effort?.time_s ?? 0) - 5000 / fastSpeedMps)).toBeLessThanOrEqual(1)
+    })
+
+    it('interpolates an end between points when the fast part starts on a point', () => {
+        const fastEndT = 100 + 5000 / 4.8
+        const distanceAt = (t: number) =>
+            t <= 100 ? 3 * t : t <= fastEndT ? 300 + 4.8 * (t - 100) : 5300 + 3 * (t - fastEndT)
+        const effort = buildBestEfforts(gridTrack(distanceAt, 1200)).efforts['5k']
+        expect(Math.abs((effort?.time_s ?? 0) - 5000 / 4.8)).toBeLessThanOrEqual(1)
+    })
+
+    it('interpolates a start between points when the fast part ends on a point', () => {
+        const fastStartT = 1100 - 5000 / 4.8
+        const distanceAt = (t: number) =>
+            t <= fastStartT ? 3 * t : 3 * fastStartT + 4.8 * (t - fastStartT)
+        const effort = buildBestEfforts(gridTrack(distanceAt, 1100)).efforts['5k']
+        expect(Math.abs((effort?.time_s ?? 0) - 5000 / 4.8)).toBeLessThanOrEqual(1)
     })
 
     it('counts a pause with no advance as time', () => {

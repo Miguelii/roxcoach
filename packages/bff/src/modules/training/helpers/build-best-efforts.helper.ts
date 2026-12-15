@@ -3,20 +3,26 @@ import { MIN_PACE_S_PER_KM } from '@roxcoach/bff/core/constants/progress.constan
 import {
     RACE_DISTANCES,
     RACE_DISTANCE_CATALOG_VERSION,
-    type RaceDistanceId,
 } from '@roxcoach/bff/core/constants/race-distances.constants'
 import type { BestEffort, BestEfforts, Track } from '@roxcoach/bff/modules/training/types/progress'
 
 type Sample = { t: number; d: number }
+
+type Candidate = { time: number; start: number }
 
 const MAX_PLAUSIBLE_SPEED_MPS = 10
 const MAX_SIGNAL_GAP_S = 60
 const MAX_PAUSE_ADVANCE_M = 50
 const DISTANCE_EPSILON_M = 1e-6
 
+const RACE_DISTANCE_IDS = RACE_DISTANCES.map((distance) => distance.id)
+
 const bestEffortsSchema = z.object({
     v: z.number(),
-    efforts: z.record(z.string(), z.object({ time_s: z.number(), start_s: z.number() })),
+    efforts: z.partialRecord(
+        z.enum(RACE_DISTANCE_IDS),
+        z.object({ time_s: z.number(), start_s: z.number() })
+    ),
 })
 
 const isBreak = (a: Sample, b: Sample) => {
@@ -47,8 +53,6 @@ const interpolateTime = (from: Sample, to: Sample, distanceM: number) => {
     if (span <= 0) return to.t
     return from.t + ((distanceM - from.d) / span) * (to.t - from.t)
 }
-
-type Candidate = { time: number; start: number }
 
 const candidatesForDistance = (stretch: Sample[], distanceM: number): Candidate[] => {
     const candidates: Candidate[] = []
