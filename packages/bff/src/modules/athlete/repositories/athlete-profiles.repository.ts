@@ -77,6 +77,10 @@ const profileRowSchema = z.object({
     dashboard_mode: z.enum(DASHBOARD_MODES),
 })
 
+const USER_ID_PAGE_SIZE = 500
+
+const userIdRowsSchema = z.array(z.object({ user_id: z.string() }))
+
 const PROFILE_COLUMNS = selectColumns(DbTables.ATHLETE_PROFILES, [
     'display_name',
     'timezone',
@@ -130,6 +134,43 @@ export const selectProfile = Effect.fn('selectProfile')(function* (
         dashboardMode: row.dashboard_mode,
     }
     return profile
+})
+
+export const selectAthleteUserIds = Effect.fn('selectAthleteUserIds')(function* (
+    supabase: ProfilesClient
+) {
+    const userIds: string[] = []
+    for (let from = 0; ; from += USER_ID_PAGE_SIZE) {
+        const { data, error } = yield* Effect.tryPromise({
+            try: () =>
+                supabase
+                    .from(DbTables.ATHLETE_PROFILES)
+                    .select(selectColumns(DbTables.ATHLETE_PROFILES, ['user_id']))
+                    .order('user_id', { ascending: true })
+                    .range(from, from + USER_ID_PAGE_SIZE - 1),
+            catch: (cause) =>
+                new ProfileQueryError({
+                    cause: String(cause),
+                    error_hash: ErrorCode.ATHLETE_PROFILE_IDS_SELECT,
+                }),
+        })
+
+        if (error)
+            return yield* new ProfileQueryError({
+                cause: `${error.code}: ${error.message}`,
+                error_hash: ErrorCode.ATHLETE_PROFILE_IDS_SELECT_ERR,
+            })
+
+        const parsed = userIdRowsSchema.safeParse(data)
+        if (!parsed.success)
+            return yield* new ProfileQueryError({
+                cause: 'user id rows failed schema validation',
+                error_hash: ErrorCode.ATHLETE_PROFILE_IDS_SELECT_PARSE,
+            })
+
+        userIds.push(...parsed.data.map((row) => row.user_id))
+        if (parsed.data.length < USER_ID_PAGE_SIZE) return userIds
+    }
 })
 
 export const upsertProfile = Effect.fn('upsertProfile')(function* (

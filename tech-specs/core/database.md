@@ -466,7 +466,8 @@ gets a `DbTables` member.
 2. Deploy the web, the sync engine (the Zepp import runs there) and the Trigger.dev fallback
    (`pnpm trigger:deploy`). Between steps 1 and 2 the old code does not know the `triathlon` mode, so
    the dashboard can fail for a moment.
-3. Run once per athlete: `pnpm dlx tsx --conditions=react-server tools/backfill-best-efforts.ts <user_id>`.
+3. Run once: `pnpm dlx tsx --conditions=react-server tools/backfill-best-efforts.ts --all` (every athlete
+   with a profile), or pass one `<user_id>` instead of `--all`.
    Until this step the personal bests card has no results from old runs. It only reads stored tracks: a
    run without one gets it from `tools/backfill-histograms.ts` or the next Zepp sync.
 

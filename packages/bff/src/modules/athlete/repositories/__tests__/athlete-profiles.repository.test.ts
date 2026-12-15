@@ -3,11 +3,13 @@ import { Effect } from 'effect'
 import { failureTag } from '@roxcoach/bff/lib/tests-utils'
 import {
     selectProfile,
+    selectAthleteUserIds,
     selectTimezone,
     updateDashboardMode,
     upsertProfile,
 } from '@roxcoach/bff/modules/athlete/repositories/athlete-profiles.repository'
 import type { ProfileInput } from '@roxcoach/bff/modules/athlete/types'
+import { makeFakeDb, ok as okRows } from '@roxcoach/bff/lib/fake-bd'
 import { makeFakeAdminDb, ok } from '@roxcoach/bff/lib/fake-admin-db'
 
 describe('selectTimezone', () => {
@@ -184,5 +186,25 @@ describe('updateDashboardMode', () => {
             'ProfileQueryError',
             'ProfileQueryError',
         ])
+    })
+})
+
+describe('selectAthleteUserIds', () => {
+    it('reads every page of athlete ids', async () => {
+        const page = Array.from({ length: 500 }, (_, index) => ({ user_id: `a${index}` }))
+        const { chains, supabase } = makeFakeDb([okRows(page), okRows([{ user_id: 'last' }])])
+
+        const ids = await Effect.runPromise(selectAthleteUserIds(supabase))
+
+        expect(ids).toHaveLength(501)
+        expect(chains[1]?.range).toHaveBeenCalledWith(500, 999)
+    })
+
+    it('fails on a returned error', async () => {
+        const { supabase } = makeFakeDb([{ error: { code: '42501', message: 'denied' } }])
+
+        const result = await Effect.runPromise(Effect.result(selectAthleteUserIds(supabase)))
+
+        expect(result._tag).toBe('Failure')
     })
 })
