@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => ({
     getRunProgressQuery: vi.fn(),
     getStrengthProgressQuery: vi.fn(),
     getTriathlonProgressQuery: vi.fn(),
+    getPersonalBestsQuery: vi.fn(),
     mutate: vi.fn(),
     useMutation: vi.fn(),
     queryMeta: new Map<string, unknown>(),
@@ -33,6 +34,7 @@ vi.mock('@tanstack/react-query', async (importOriginal) => {
                     'training.getRunProgress': mocks.getRunProgressQuery,
                     'training.getStrengthProgress': mocks.getStrengthProgressQuery,
                     'training.getTriathlonProgress': mocks.getTriathlonProgressQuery,
+                    'training.getPersonalBests': mocks.getPersonalBestsQuery,
                 },
                 options
             )
@@ -72,6 +74,11 @@ const setupQueries = () => {
         refetch: vi.fn(),
     })
     mocks.getTriathlonProgressQuery.mockReturnValue({
+        data: undefined,
+        isPending: true,
+        refetch: vi.fn(),
+    })
+    mocks.getPersonalBestsQuery.mockReturnValue({
         data: undefined,
         isPending: true,
         refetch: vi.fn(),
@@ -279,7 +286,6 @@ describe('DashboardContent', () => {
             maxHr: null,
             restingHr: null,
             hyroxDivision: null,
-            weeklyHoursCap: null,
             notes: null,
             dashboardMode: 'strength' as const,
         }

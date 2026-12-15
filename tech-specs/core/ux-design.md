@@ -548,9 +548,9 @@ management and manual workout sync. All of them have loading and error states; p
 states are specified in [lyfta.md](lyfta.md) and [zepp.md](zepp.md).
 
 - **Profile** (`ProfileForm`, hook `use-profile-form`): name, timezone (select of common IANA zones,
-  the saved zone is kept when it is not listed), max and resting heart rate, Hyrox division, weekly
-  hours cap and notes for the coach. Number fields are entered as text and converted; an empty
-  optional field is saved as null. Ranges come from `PROFILE_LIMITS`
+  the saved zone is kept when it is not listed), max and resting heart rate, Hyrox division and
+  notes for the coach. Number fields are entered as text and converted; an empty optional field is
+  saved as null. Ranges come from `PROFILE_LIMITS`
   (`packages/bff/src/core/constants/athlete.constants.ts`), shared with the server. Below the form,
   `DeleteProfileSection` has a **Delete profile** button that opens a `ConfirmDialog` ("Keep my
   profile" or "Delete everything"). Confirming deletes the account and all the athlete's data (see

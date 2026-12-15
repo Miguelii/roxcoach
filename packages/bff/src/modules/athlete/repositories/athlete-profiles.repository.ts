@@ -73,7 +73,6 @@ const profileRowSchema = z.object({
     max_hr: numeric,
     resting_hr: numeric,
     hyrox_division: z.enum(HYROX_DIVISION_KEYS).nullable(),
-    weekly_hours_cap: numeric,
     notes: z.string().nullable(),
     dashboard_mode: z.enum(DASHBOARD_MODES),
 })
@@ -84,7 +83,6 @@ const PROFILE_COLUMNS = selectColumns(DbTables.ATHLETE_PROFILES, [
     'max_hr',
     'resting_hr',
     'hyrox_division',
-    'weekly_hours_cap',
     'notes',
     'dashboard_mode',
 ])
@@ -128,7 +126,6 @@ export const selectProfile = Effect.fn('selectProfile')(function* (
         maxHr: row.max_hr,
         restingHr: row.resting_hr,
         hyroxDivision: row.hyrox_division,
-        weeklyHoursCap: row.weekly_hours_cap,
         notes: row.notes,
         dashboardMode: row.dashboard_mode,
     }
@@ -150,7 +147,6 @@ export const upsertProfile = Effect.fn('upsertProfile')(function* (
                     max_hr: input.maxHr,
                     resting_hr: input.restingHr,
                     hyrox_division: input.hyroxDivision,
-                    weekly_hours_cap: input.weeklyHoursCap,
                     notes: input.notes,
                 },
                 { onConflict: 'user_id' }

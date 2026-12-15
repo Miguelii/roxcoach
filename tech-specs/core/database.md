@@ -105,9 +105,9 @@ One row per user (`user_id` is the primary key).
 | `display_name`     | text          |                                                                                                |
 | `timezone`         | text not null | default `Europe/Lisbon`                                                                        |
 | `max_hr`           | int null      |                                                                                                |
-| `resting_hr`       | int null      |                                                                                                |
+| `resting_hr`       | int null      | defaults to 60 for new profile rows (`0037`)                                                   |
 | `hyrox_division`   | text null     | for example `open_men`, `pro_women`; keys defined in `hyrox.constants.ts`                      |
-| `weekly_hours_cap` | numeric null  | upper bound the coach must respect                                                             |
+| `weekly_hours_cap` | numeric null  | legacy field; no longer read or written, retained to preserve existing values                  |
 | `notes`            | text null     | injuries, constraints, preferences                                                             |
 | `dashboard_mode`   | text not null | `run` (default), `strength` or `ironman` (`0030`), check constraint (`0015`); dashboard charts |
 
@@ -453,6 +453,9 @@ gets a `DbTables` member.
 | `0032_chill_run_type.sql`               | Adds `chill` to `run_type`                                                                                                                                                                                  |
 | `0033_classify_chill_runs.sql`          | Default rules 1000 m and 7000 m; `classify_run_default()` returns `chill` for a slow run in the middle range; every rule-typed run is classified again                                                      |
 | `0034_chill_runs_goal.sql`              | `weekly_goals.chill_runs_per_week` (1..7, null = no goal)                                                                                                                                                   |
+| `0035_triathlon_dashboard.sql`          | `triathlon` dashboard mode and `activities.best_efforts`                                                                                                                                                    |
+| `0036_activity_max_hr.sql`              | Creates `roxcoach.update_athlete_max_hr_from_activity()`, an `AFTER INSERT OR UPDATE OF max_hr` trigger on `activities`                                                                                     |
+| `0037_default_resting_hr.sql`           | Defaults `athlete_profiles.resting_hr` to 60 for new profiles                                                                                                                                               |
 
 Before applying `0024`, build the shared-table index by hand, alone and outside a transaction: `create index concurrently if not exists logs_user_id_idx on public.logs (user_id) where user_id is not null;`.
 

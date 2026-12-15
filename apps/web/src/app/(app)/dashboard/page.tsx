@@ -71,7 +71,12 @@ async function PrefetchedDashboard({ loadingMode, range, view }: PrefetchedDashb
         if (mode === 'strength')
             return queryClient.query(trpc.training.getStrengthProgress.queryOptions({ range }))
         if (view === 'run')
-            return queryClient.query(trpc.training.getRunProgress.queryOptions({ range }))
+            return Promise.all([
+                queryClient.query(trpc.training.getRunProgress.queryOptions({ range })),
+                queryClient
+                    .query(trpc.training.getPersonalBests.queryOptions({ range }))
+                    .catch(() => null),
+            ])
         return queryClient.query(trpc.training.getTriathlonProgress.queryOptions({ range }))
     }
 

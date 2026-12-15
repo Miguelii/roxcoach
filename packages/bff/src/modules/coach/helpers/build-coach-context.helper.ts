@@ -71,7 +71,6 @@ const athleteSection = ({ profile }: CoachContextInput): Section => {
     if (profile.maxHr != null) lines.push(`Max heart rate: ${profile.maxHr} bpm`)
     if (profile.restingHr != null) lines.push(`Resting heart rate: ${profile.restingHr} bpm`)
     if (profile.hyroxDivision) lines.push(`Hyrox division: ${divisionLabel(profile.hyroxDivision)}`)
-    if (profile.weeklyHoursCap != null) lines.push(`Weekly hours cap: ${profile.weeklyHoursCap} h`)
     if (profile.notes) lines.push(`Notes: ${profile.notes}`)
 
     return { title: 'Athlete', lines: lines.length > 0 ? lines : ['No details saved yet.'] }

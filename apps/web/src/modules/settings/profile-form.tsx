@@ -200,23 +200,6 @@ export function ProfileForm({ defaults, email, onSubmit }: Props) {
                 />
                 <FormField
                     control={form.control}
-                    name="weeklyHoursCap"
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Weekly hours cap</FormLabel>
-                            <FormControl>
-                                <Input
-                                    data-testid="profile-hours-cap"
-                                    inputMode="decimal"
-                                    {...field}
-                                />
-                            </FormControl>
-                            <FormMessage data-testid="profile-hours-cap-error" />
-                        </FormItem>
-                    )}
-                />
-                <FormField
-                    control={form.control}
                     name="notes"
                     render={({ field }) => (
                         <FormItem>

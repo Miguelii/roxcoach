@@ -9,7 +9,6 @@ const DEFAULTS: ProfileFormValues = {
     maxHr: '190',
     restingHr: '50',
     hyroxDivision: 'open_women',
-    weeklyHoursCap: '8',
     notes: 'Left knee',
 }
 
@@ -21,7 +20,7 @@ describe('ProfileForm', () => {
         expect(screen.getByTestId('profile-name')).toHaveValue('Ana')
         expect(screen.getByTestId('profile-max-hr')).toHaveValue('190')
         expect(screen.getByTestId('profile-resting-hr')).toHaveValue('50')
-        expect(screen.getByTestId('profile-hours-cap')).toHaveValue('8')
+        expect(screen.queryByTestId('profile-hours-cap')).toBeNull()
         expect(screen.getByTestId('profile-notes')).toHaveValue('Left knee')
         expect(screen.getByTestId('profile-timezone')).toHaveTextContent('Lisbon')
         expect(screen.getByTestId('profile-division')).toHaveTextContent('Open Women')
@@ -50,7 +49,6 @@ describe('ProfileForm', () => {
             maxHr: 190,
             restingHr: null,
             hyroxDivision: 'open_women',
-            weeklyHoursCap: 8,
             notes: 'Left knee',
         })
     })

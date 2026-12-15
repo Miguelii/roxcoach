@@ -29,7 +29,6 @@ const mocks = vi.hoisted(() => {
             maxHr: null,
             restingHr: null,
             hyroxDivision: 'open_men',
-            weeklyHoursCap: null,
             notes: null,
             dashboardMode: 'triathlon',
         },
@@ -83,7 +82,6 @@ describe('RacesView', () => {
             maxHr: null,
             restingHr: null,
             hyroxDivision: 'open_men',
-            weeklyHoursCap: null,
             notes: null,
             dashboardMode: 'triathlon',
         }

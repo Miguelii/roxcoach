@@ -1,0 +1,92 @@
+import type { ProgressRange } from '@roxcoach/bff/core/constants/progress.constants'
+import {
+    RACE_DISTANCES,
+    type RaceDistanceId,
+} from '@roxcoach/bff/core/constants/race-distances.constants'
+import { formatClock } from '@roxcoach/bff/core/utils/formatters.utils'
+import type {
+    PersonalBestDTO,
+    PersonalBestGoalDTO,
+    PersonalBestResultDTO,
+} from '@roxcoach/bff/modules/training/types/progress'
+import { rangeLabel } from '@/modules/dashboard/progress/progress-utils'
+
+export type RecordStep = { date: string; timeS: number }
+
+export type GapText = { text: string; met: boolean }
+
+const DEFAULT_DISTANCE: RaceDistanceId = '5k'
+
+const SENTENCE_NAMES: Record<RaceDistanceId, string> = {
+    '5k': '5K',
+    '10k': '10K',
+    half: 'half marathon',
+    marathon: 'marathon',
+}
+
+const RESULT_DATE = new Intl.DateTimeFormat('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+})
+
+export const distanceLabel = (distance: RaceDistanceId) =>
+    RACE_DISTANCES.find((entry) => entry.id === distance)?.label ?? distance
+
+export const distanceName = (distance: RaceDistanceId) => SENTENCE_NAMES[distance]
+
+export const formatResultDate = (date: string) => RESULT_DATE.format(new Date(`${date}T00:00:00Z`))
+
+export const resultSourceLabel = (result: PersonalBestResultDTO) =>
+    `${result.kind === 'race' ? 'Race' : 'In a run'}, ${formatResultDate(result.date)}`
+
+export const resultHref = (result: PersonalBestResultDTO) =>
+    result.activityId === null ? '/races' : `/activities/${result.activityId}`
+
+const formatTimeDifference = (seconds: number) =>
+    seconds < 60 ? `${seconds} s` : (formatClock(seconds) ?? '')
+
+export const defaultDistance = (distances: PersonalBestDTO[]): RaceDistanceId => {
+    const withGoal = distances
+        .flatMap((item) => (item.goal === null ? [] : [{ ...item, goal: item.goal }]))
+        .toSorted((a, b) => a.goal.raceDate.localeCompare(b.goal.raceDate))
+    return (
+        withGoal[0]?.distance ??
+        distances.find((item) => item.best !== null)?.distance ??
+        DEFAULT_DISTANCE
+    )
+}
+
+export const gapText = (goal: PersonalBestGoalDTO | null): GapText => {
+    if (goal === null) return { text: 'No goal set', met: false }
+    if (goal.gapS === null)
+        return { text: `Goal ${formatClock(goal.targetTimeS) ?? ''}`, met: false }
+    if (goal.gapS <= 0) return { text: 'Goal met', met: true }
+    return { text: `${formatTimeDifference(goal.gapS)} to go`, met: false }
+}
+
+export const progressSentence = (item: PersonalBestDTO, range: ProgressRange) => {
+    const name = distanceName(item.distance)
+    if (item.best === null) return `No full ${name} yet.`
+
+    const [first] = item.points
+    if (item.previousBestS === null && item.points.length === 1)
+        return `Your first ${name} result in this period.`
+
+    const baseline = item.previousBestS ?? first?.timeS
+    const improvement = baseline === undefined ? 0 : baseline - item.best.timeS
+    if (improvement <= 0) return `No new ${name} best in the last ${rangeLabel(range)}.`
+    return `${formatTimeDifference(improvement)} faster over ${name} in the last ${rangeLabel(range)}.`
+}
+
+export const recordSteps = (item: PersonalBestDTO, from: string, to: string): RecordStep[] => {
+    const steps: RecordStep[] =
+        item.previousBestS === null ? [] : [{ date: from, timeS: item.previousBestS }]
+    for (const point of item.points)
+        if (point.isNewBest) steps.push({ date: point.date, timeS: point.timeS })
+
+    const last = steps.at(-1)
+    if (last === undefined) return []
+    return [...steps, { date: to, timeS: last.timeS }]
+}

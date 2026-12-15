@@ -11,21 +11,20 @@ Validation lives in `helpers/profile-validation.helper.ts`; the numeric limits a
 `PROFILE_LIMITS` (`packages/bff/src/core/constants/athlete.constants.ts`), shared by the helper, the
 controller input and the form.
 
-| Field              | Required | Rules                                                      |
-| ------------------ | -------- | ---------------------------------------------------------- |
-| Display name       | yes      | trimmed, 1 to 60 characters                                |
-| Timezone           | yes      | a valid IANA zone, default `Europe/Lisbon`                 |
-| Max heart rate     | no       | integer 120 to 230                                         |
-| Resting heart rate | no       | integer 30 to 120, must be below max heart rate when set   |
-| Hyrox division     | no       | a key from `HYROX_DIVISIONS`, default for new Hyrox races  |
-| Weekly hours cap   | no       | above 0 and at most 40                                     |
-| Notes              | no       | at most 1000 characters, an empty string is stored as NULL |
+| Field              | Required | Rules                                                                                |
+| ------------------ | -------- | ------------------------------------------------------------------------------------ |
+| Display name       | yes      | trimmed, 1 to 60 characters                                                          |
+| Timezone           | yes      | a valid IANA zone, default `Europe/Lisbon`                                           |
+| Max heart rate     | no       | integer 120 to 230; editable and raised by valid activity peaks                      |
+| Resting heart rate | no       | integer 30 to 120, must be below max heart rate when set; new profiles default to 60 |
+| Hyrox division     | no       | a key from `HYROX_DIVISIONS`, default for new Hyrox races                            |
+| Notes              | no       | at most 1000 characters, an empty string is stored as NULL                           |
 
 What reads it today: the timezone drives `todayIn(timezone)` (the dashboard, the races page, the
 calendar and race date validation) through `athlete.getTimezone`, and the division is the default
 of the race form. The heart rates also feed the dashboard heart rate zones (`max_hr` and `resting_hr`, both
-required, see [dashboard-progress.md](dashboard-progress.md)); the weekly cap and the notes are
-stored for the coach chat. The profile also carries `dashboardMode` (`run` or `strength`, default
+required, see [dashboard-progress.md](dashboard-progress.md)); the notes are stored for the coach
+chat. The profile also carries `dashboardMode` (`run` or `strength`, default
 `run`), saved on its own by `athlete.setDashboardMode`; `updateProfile` never writes it.
 
 The Profile tab also shows the sign-in email as a read-only field (hidden when the account has
@@ -36,6 +35,15 @@ never receives it. `ProfileDTO`, which the coach context reads, has no email.
 Defaults: without a saved row, `getProfile` returns an empty display name, `Europe/Lisbon`, nulls
 and mode `run` (a missing row is not an error, but `setDashboardMode` needs the row to exist). `updateProfile` validates first, writes nothing on invalid
 input and upserts the row for the signed-in user.
+New accounts receive a profile through `roxcoach.grant_access`, where `resting_hr` defaults to 60.
+This does not change existing profiles.
+
+The row-level `roxcoach.update_athlete_max_hr_from_activity()` trigger runs `AFTER INSERT OR UPDATE
+OF max_hr` on `activities`. It raises the athlete's profile `max_hr` when the activity peak rounds
+to 120..230 bpm, exceeds the saved value, and remains above the resting heart rate. This
+source-independent trigger covers manual uploads and every integration that writes activities.
+Lower, missing or out-of-range peaks never lower or clear the profile value. The profile field
+remains editable; a manually saved higher value is preserved.
 
 ## Weekly goals
 

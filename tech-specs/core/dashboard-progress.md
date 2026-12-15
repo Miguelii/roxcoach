@@ -397,6 +397,39 @@ your goal pace", linking to Events); no strength data ("Sync Lyfta to see your p
 the Lyfta settings tab). A chart is always drawn when there is data, even with one or two points (a
 dot or a short line); a chart with no data at all becomes an empty state with a way to fill it.
 
+### Personal bests card
+
+The first card of the triathlon Run tab, also when the range has no run (the running empty state
+follows it). It reads `training.getPersonalBests({ range })` with the copy "Could not load your
+personal bests." and lives in `apps/web/src/modules/dashboard/personal-bests/`: `personal-bests.tsx`
+(query), `personal-bests-card.tsx` (card and loading layout), `personal-bests-chart.tsx` (Recharts,
+loaded with `next/dynamic`, `ssr: false`), `personal-best-marker.tsx` (marker shapes shared by the
+chart and its legend) and `personal-bests-utils.ts` (`defaultDistance`, `gapText`,
+`progressSentence`, `recordSteps`). The server prefetches it with the run progress when the URL opens
+the Run tab.
+
+- Four record tiles (`personal-best-tile-<id>`, `grid-cols-2 lg:grid-cols-4`, buttons at least 44 px
+  tall with `aria-pressed`) are the distance picker and are all time: label, time (`-` without a
+  result), source ("Race, 18 Oct 2026" or "In a run, 22 Nov 2026", or "No full marathon yet") and
+  the goal gap ("48 s to go", "2:05 to go", "Goal met", "Goal 21:30" without a best, "No goal set").
+- The card opens on the distance of the earliest goal, otherwise the first with a best, otherwise
+  5K. The pick is local state.
+- The range (shared `RangeTabs`) changes the chart and the takeaway only: "1:24 faster over 5K in
+  the last 12 months.", "No new 5K best in the last 3 months.", "Your first 5K result in this
+  period." (one point and no earlier record) or "No full 5K yet.".
+- The chart is a `ComposedChart` on a numeric time axis from the range start to its end, with a
+  reversed time axis: a `stepAfter` record line (`--blue`) built by `recordSteps` (it starts at the
+  range start with `previousBestS` when there is one and ends at the range end), the results as a
+  `Scatter` with custom shapes (filled `--blue` circle: new best in a run, hollow `--blue` circle:
+  other run, `--signal-deep` diamond: race result) and the goal as a dashed `--signal` reference
+  line. The y domain covers the points, the steps and the goal. A legend names the three markers.
+- Without a result for the distance the chart is replaced by "Run the full distance to see it
+  here." (`personal-bests-empty`). With a record but no result in the range, the flat record line
+  is drawn alone.
+- Below the chart: "Best: Race, 18 Oct 2026." with a link to the run (`/activities/<id>`) or to
+  `/races` for an unlinked race, and the goal's race name, date and target time. The footnote reads
+  "Faster is up. Run times are measured from GPS and can be off by a few seconds."
+
 ### Visual design
 
 Follows BrewStock tokens ([ux-design.md](ux-design.md)): paper ground, white cards with hairline
@@ -470,7 +503,9 @@ Chart rules:
 Both progress queries and the dashboard's profile query use the dashboard stale time, so data
 hydrated from the server is not refetched as soon as the page mounts. Uploading an activity and syncing Lyfta already
 invalidate the training queries; add `training.getRunProgress` and `training.getStrengthProgress`
-to those invalidations. Changing `max_hr` or `resting_hr` in Settings invalidates
+to those invalidations. Uploading an activity, a Zepp sync and clearing the Zepp activities also
+invalidate `training.getTriathlonProgress` and `training.getPersonalBests`, as the race changes do.
+Changing `max_hr` or `resting_hr` in Settings invalidates
 `training.getRunProgress` (the zones follow the profile, which is the point of the histogram).
 The cache is cleared on logout as today.
 

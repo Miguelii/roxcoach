@@ -16,6 +16,5 @@ export const PROFILE_LIMITS = {
     maxMaxHr: 230,
     minRestingHr: 30,
     maxRestingHr: 120,
-    weeklyHoursCapMax: 40,
     notesMaxLength: 1000,
 } as const

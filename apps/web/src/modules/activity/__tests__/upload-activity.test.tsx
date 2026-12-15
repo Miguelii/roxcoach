@@ -8,6 +8,8 @@ const mocks = vi.hoisted(() => ({
     invalidate: vi.fn(),
     invalidateRun: vi.fn(),
     invalidateStrength: vi.fn(),
+    invalidatePersonalBests: vi.fn(),
+    invalidateTriathlon: vi.fn(),
     handlers: new Array<() => void>(),
 }))
 
@@ -25,6 +27,8 @@ vi.mock('@tanstack/react-query', async (importOriginal) => {
                         'training.getCalendar': mocks.invalidate,
                         'training.getRunProgress': mocks.invalidateRun,
                         'training.getStrengthProgress': mocks.invalidateStrength,
+                        'training.getPersonalBests': mocks.invalidatePersonalBests,
+                        'training.getTriathlonProgress': mocks.invalidateTriathlon,
                     },
                     filter
                 ),
@@ -39,7 +43,7 @@ vi.mock('@/modules/dashboard/upload-activity-drawer', () => ({
 }))
 
 describe('UploadActivity', () => {
-    it('toasts and invalidates the calendar and both progress queries after an upload', () => {
+    it('toasts and invalidates the calendar, the progress queries and the personal bests after an upload', () => {
         render(<UploadActivity />)
         expect(screen.getByTestId('drawer')).toBeInTheDocument()
         expect(mocks.invalidate).not.toHaveBeenCalled()
@@ -48,5 +52,7 @@ describe('UploadActivity', () => {
         expect(mocks.invalidate).toHaveBeenCalledTimes(1)
         expect(mocks.invalidateRun).toHaveBeenCalledTimes(1)
         expect(mocks.invalidateStrength).toHaveBeenCalledTimes(1)
+        expect(mocks.invalidatePersonalBests).toHaveBeenCalledTimes(1)
+        expect(mocks.invalidateTriathlon).toHaveBeenCalledTimes(1)
     })
 })

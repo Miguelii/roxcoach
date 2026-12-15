@@ -41,7 +41,6 @@ const INPUT: ProfileInput = {
     maxHr: 190,
     restingHr: 50,
     hyroxDivision: 'open_women',
-    weeklyHoursCap: 8,
     notes: null,
 }
 

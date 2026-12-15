@@ -22,7 +22,6 @@ const PROFILE: ProfileDTO = {
     maxHr: 188,
     restingHr: 48,
     hyroxDivision: 'open_men',
-    weeklyHoursCap: 8,
     notes: 'Left knee sensitive',
     dashboardMode: 'triathlon',
 }
@@ -231,7 +230,6 @@ Athlete
 Max heart rate: 188 bpm
 Resting heart rate: 48 bpm
 Hyrox division: Open Men
-Weekly hours cap: 8 h
 Notes: Left knee sensitive
 
 ${GOALS_SECTION}

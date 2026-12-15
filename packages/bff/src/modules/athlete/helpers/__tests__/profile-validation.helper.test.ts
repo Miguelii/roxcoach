@@ -8,7 +8,6 @@ const VALID: ProfileInput = {
     maxHr: 190,
     restingHr: 50,
     hyroxDivision: 'open_women',
-    weeklyHoursCap: 8,
     notes: 'Left knee',
 }
 
@@ -26,7 +25,6 @@ describe('validateProfile', () => {
                 maxHr: null,
                 restingHr: null,
                 hyroxDivision: null,
-                weeklyHoursCap: null,
                 notes: null,
             })
         ).toEqual({ ok: true })
@@ -64,12 +62,6 @@ describe('validateProfile', () => {
     it('requires resting below max when both are set', () => {
         expect(fieldOf({ maxHr: 120, restingHr: 120 })).toBe('restingHr')
         expect(fieldOf({ maxHr: 120, restingHr: 119 })).toBeNull()
-    })
-
-    it('enforces weekly hours cap above 0 and at most 40', () => {
-        expect(fieldOf({ weeklyHoursCap: 0 })).toBe('weeklyHoursCap')
-        expect(fieldOf({ weeklyHoursCap: 40.5 })).toBe('weeklyHoursCap')
-        expect(fieldOf({ weeklyHoursCap: 40 })).toBeNull()
     })
 
     it('limits notes to 1000 characters', () => {

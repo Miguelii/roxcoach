@@ -32,15 +32,7 @@ const heartRate = (min: number, max: number) =>
             : `Enter a whole number from ${min} to ${max}`
     )
 
-const FIELDS = [
-    'displayName',
-    'timezone',
-    'maxHr',
-    'restingHr',
-    'hyroxDivision',
-    'weeklyHoursCap',
-    'notes',
-] as const
+const FIELDS = ['displayName', 'timezone', 'maxHr', 'restingHr', 'hyroxDivision', 'notes'] as const
 
 const profileSchema = z
     .object({
@@ -58,11 +50,6 @@ const profileSchema = z
         hyroxDivision: z
             .union([z.literal(''), z.enum(HYROX_DIVISION_KEYS)])
             .transform((value) => (value === '' ? null : value)),
-        weeklyHoursCap: optionalNumber((value) =>
-            value > 0 && value <= PROFILE_LIMITS.weeklyHoursCapMax
-                ? null
-                : `Enter hours above 0 and up to ${PROFILE_LIMITS.weeklyHoursCapMax}`
-        ),
         notes: z
             .string()
             .max(

@@ -122,6 +122,8 @@ describe('schema layout', () => {
             '0033_classify_chill_runs.sql',
             '0034_chill_runs_goal.sql',
             '0035_triathlon_dashboard.sql',
+            '0036_activity_max_hr.sql',
+            '0037_default_resting_hr.sql',
         ])
     })
 

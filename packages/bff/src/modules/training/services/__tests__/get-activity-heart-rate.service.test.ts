@@ -48,7 +48,6 @@ const PROFILE: ProfileDTO = {
     maxHr: 190,
     restingHr: 50,
     hyroxDivision: null,
-    weeklyHoursCap: null,
     notes: null,
     dashboardMode: 'triathlon',
 }

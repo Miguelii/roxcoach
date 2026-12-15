@@ -7,7 +7,6 @@ const VALID: ProfileFormValues = {
     maxHr: '190',
     restingHr: '50',
     hyroxDivision: 'open_women',
-    weeklyHoursCap: '8.5',
     notes: 'Left knee',
 }
 
@@ -25,7 +24,6 @@ describe('parseProfileValues', () => {
             maxHr: 190,
             restingHr: 50,
             hyroxDivision: 'open_women',
-            weeklyHoursCap: 8.5,
             notes: 'Left knee',
         })
     })
@@ -36,14 +34,12 @@ describe('parseProfileValues', () => {
             maxHr: '',
             restingHr: ' ',
             hyroxDivision: '',
-            weeklyHoursCap: '',
             notes: '   ',
         })
         expect(result.success && result.values).toMatchObject({
             maxHr: null,
             restingHr: null,
             hyroxDivision: null,
-            weeklyHoursCap: null,
             notes: null,
         })
     })
@@ -60,11 +56,6 @@ describe('parseProfileValues', () => {
 
     it('requires resting below max', () => {
         expect(errorsOf({ maxHr: '150', restingHr: '150' }).restingHr).toBeTruthy()
-    })
-
-    it('rejects hours above 40 and zero', () => {
-        expect(errorsOf({ weeklyHoursCap: '41' }).weeklyHoursCap).toBeTruthy()
-        expect(errorsOf({ weeklyHoursCap: '0' }).weeklyHoursCap).toBeTruthy()
     })
 
     it('rejects notes over the limit', () => {

@@ -63,7 +63,6 @@ const ROW = {
     max_hr: 190,
     resting_hr: '50',
     hyrox_division: 'pro_women',
-    weekly_hours_cap: '7.5',
     notes: null,
     dashboard_mode: 'strength',
 }
@@ -80,7 +79,6 @@ describe('selectProfile', () => {
             maxHr: 190,
             restingHr: 50,
             hyroxDivision: 'pro_women',
-            weeklyHoursCap: 7.5,
             notes: null,
             dashboardMode: 'strength',
         })
@@ -118,7 +116,6 @@ const INPUT: ProfileInput = {
     maxHr: null,
     restingHr: 50,
     hyroxDivision: null,
-    weeklyHoursCap: 7.5,
     notes: null,
 }
 
@@ -137,7 +134,6 @@ describe('upsertProfile', () => {
             max_hr: null,
             resting_hr: 50,
             hyrox_division: null,
-            weekly_hours_cap: 7.5,
             notes: null,
         })
     })
