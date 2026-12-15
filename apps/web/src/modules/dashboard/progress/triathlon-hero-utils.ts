@@ -41,9 +41,15 @@ export const formatGoal = (sport: Sport, goal: number) =>
         : `${formatKmNumber(goal * 1000)} km`
 
 export const averageSpeed = (bucket: TriathlonBucketDTO) =>
-    bucket.rideMovingTimeS > 0 ? formatSpeed(bucket.rideDistanceM / bucket.rideMovingTimeS) : null
+    bucket.rideMovingTimeS > 0 && bucket.rideDistanceM > 0
+        ? formatSpeed(bucket.rideDistanceM / bucket.rideMovingTimeS)
+        : null
+
+const countOf = (bucket: TriathlonBucketDTO, sport: Sport) => {
+    if (sport === 'run') return bucket.runs
+    if (sport === 'ride') return bucket.rides
+    return bucket.strengthSessions
+}
 
 export const isEmpty = (buckets: TriathlonBucketDTO[], sport: Sport) =>
-    sport === 'strength'
-        ? buckets.every((bucket) => bucket.strengthSessions === 0)
-        : buckets.every((bucket) => bucket.runs === 0 && bucket.rides === 0)
+    buckets.every((bucket) => countOf(bucket, sport) === 0)

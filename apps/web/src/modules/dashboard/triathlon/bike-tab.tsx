@@ -33,7 +33,7 @@ export function BikeTabLoading() {
     return (
         <div data-testid="triathlon-bike-loading" aria-busy className={GRID}>
             <TriathlonHeroLoading sport="ride" />
-            <RecentActivitiesLoading />
+            <RecentActivitiesLoading categories={['ride']} />
         </div>
     )
 }

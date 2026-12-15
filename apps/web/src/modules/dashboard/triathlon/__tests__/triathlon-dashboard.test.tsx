@@ -347,7 +347,34 @@ describe('TriathlonDashboard', () => {
 
         expect(screen.getByTestId('triathlon-stat-speed')).toHaveTextContent('30.0 km/h')
         fireEvent.click(screen.getByTestId('hero-previous'))
-        expect(screen.getByTestId('triathlon-stat-speed')).toHaveTextContent('-')
+        expect(screen.getByTestId('triathlon-stat-speed')).toHaveTextContent(/^-$/u)
+    })
+
+    it('shows no speed for a week with time on the bike but no distance', () => {
+        mocks.getTriathlonProgressQuery.mockReturnValue(
+            loaded({
+                ...TRIATHLON,
+                buckets: [bucket('2026-11-30', { rideMovingTimeS: 1800, rides: 1 })],
+            })
+        )
+        setup('?view=bike')
+
+        expect(screen.getByTestId('triathlon-stat-speed')).toHaveTextContent(/^-$/u)
+    })
+
+    it('asks for a ride in the Bike tab when the range has only runs', () => {
+        mocks.getTriathlonProgressQuery.mockReturnValue(
+            loaded({
+                ...TRIATHLON,
+                buckets: [bucket('2026-11-30', { runDistanceM: 10000, runs: 1 })],
+            })
+        )
+        setup('?view=bike')
+
+        expect(screen.getByTestId('triathlon-empty')).toHaveTextContent(
+            'Upload a ride to see your training.'
+        )
+        expect(screen.queryByTestId('triathlon-hero-value')).toBeNull()
     })
 
     it('never asks for the run progress in the Bike tab', () => {
@@ -387,6 +414,7 @@ describe('TriathlonDashboardLoading', () => {
 
         expect(screen.getByTestId('triathlon-tab-bike')).toHaveAttribute('aria-selected', 'true')
         expect(screen.getByTestId('triathlon-bike-loading')).toBeInTheDocument()
+        expect(screen.getByTestId('recent-activities-loading')).toHaveTextContent('Recent rides')
         expect(screen.getByTestId('triathlon-hero-range-12m')).toBeInTheDocument()
         expect(screen.queryByTestId('triathlon-sport-run')).toBeNull()
         expect(screen.queryByTestId('week-strip')).toBeNull()

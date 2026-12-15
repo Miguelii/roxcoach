@@ -152,14 +152,24 @@ describe('TriathlonProgressView', () => {
         )
     })
 
-    it('asks for a run or a ride when the range has neither', () => {
+    it('asks for a run when the range has none', () => {
         renderView(GOALS, [bucket('2026-11-23'), bucket('2026-11-30', { strengthSessions: 1 })])
 
         expect(screen.getByTestId('triathlon-empty')).toHaveTextContent(
-            'Upload a run or a ride to see your training'
+            'Upload a run to see your training.'
         )
         fireEvent.click(screen.getByTestId('triathlon-sport-strength'))
         expect(screen.getByTestId('triathlon-hero-value')).toHaveTextContent('1')
+    })
+
+    it('asks for a ride when the range has runs but no ride', () => {
+        renderView(GOALS, [bucket('2026-11-30', { runDistanceM: 5000, runs: 1 })])
+        fireEvent.click(screen.getByTestId('triathlon-sport-ride'))
+
+        expect(screen.getByTestId('triathlon-empty')).toHaveTextContent(
+            'Upload a ride to see your training.'
+        )
+        expect(screen.queryByTestId('triathlon-hero-value')).toBeNull()
     })
 
     it('asks to sync Lyfta when the range has no strength session', () => {

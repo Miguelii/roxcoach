@@ -26,7 +26,6 @@ type Props = {
     initialProfile?: ProfileDTO | null
     // Null in the static shell, where the mode is unknown: only the header is drawn.
     loadingMode?: DashboardMode | null
-    // The tab the server read from the URL, so the triathlon loading layout matches it.
     loadingView?: TriathlonView
 }
 

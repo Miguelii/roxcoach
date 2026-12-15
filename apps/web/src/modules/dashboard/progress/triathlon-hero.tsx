@@ -35,7 +35,6 @@ import {
 type Props = {
     buckets: TriathlonBucketDTO[]
     goals: WeeklyGoals | undefined
-    // Fixes the sport and hides the sport picker.
     sport?: FixedSport
 }
 
@@ -238,7 +237,7 @@ function TriathlonEmpty({ sport }: EmptyProps) {
                     Sync Lyfta to see your strength sessions
                 </Link>
             ) : (
-                'Upload a run or a ride to see your training.'
+                `Upload a ${sport} to see your training.`
             )}
         </p>
     )

@@ -19,6 +19,10 @@ type FeedLabels = {
     title: string
 }
 
+type LoadingProps = {
+    categories: readonly FeedCategory[]
+}
+
 type KindChipProps = {
     category: FeedCategory
     testId: string
@@ -118,11 +122,13 @@ function KindChip({ category, testId }: KindChipProps) {
     )
 }
 
-export function RecentActivitiesLoading() {
+export function RecentActivitiesLoading({ categories }: LoadingProps) {
+    const { title } = feedLabels(categories)
+
     return (
-        <section aria-label="Recent activities" aria-busy className={SECTION}>
+        <section aria-label={title} aria-busy className={SECTION}>
             <h2 data-testid="recent-activities-loading" className="display pb-2 text-lg">
-                Recent activities
+                {title}
             </h2>
             <ul className="divide-y divide-hairline">
                 {['first', 'second', 'third'].map((row) => (

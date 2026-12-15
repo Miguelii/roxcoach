@@ -65,7 +65,7 @@ export function TriathlonProgressLoading({ children }: SlotProps) {
         >
             <FullWidth>{children}</FullWidth>
             <TriathlonHeroLoading />
-            <RecentActivitiesLoading />
+            <RecentActivitiesLoading categories={['run', 'ride']} />
         </div>
     )
 }
