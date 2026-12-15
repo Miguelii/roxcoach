@@ -169,3 +169,35 @@ export type RunReadinessDTO = {
         fastTimeS: number
     }
 }
+
+export type PersonalBestResultDTO = {
+    timeS: number
+    date: string
+    kind: 'race' | 'segment'
+    activityId: string | null
+}
+
+export type PersonalBestGoalDTO = {
+    raceId: string
+    name: string
+    raceDate: string
+    targetTimeS: number
+    gapS: number | null
+}
+
+export type PersonalBestDTO = {
+    distance: RaceDistanceId
+    best: PersonalBestResultDTO | null
+    goal: PersonalBestGoalDTO | null
+    previousBestS: number | null
+    points: (PersonalBestResultDTO & { isNewBest: boolean })[]
+}
+
+export type PersonalBestsDTO = { from: string; to: string; distances: PersonalBestDTO[] }
+
+export type BestEffortRun = {
+    activityId: string
+    localDate: string
+    distanceM: number | null
+    bestEfforts: BestEfforts
+}

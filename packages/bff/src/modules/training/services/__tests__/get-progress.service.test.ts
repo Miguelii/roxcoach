@@ -5,6 +5,7 @@ import { Effect } from 'effect'
 import type { User } from '@supabase/supabase-js'
 import { makeFakeDb, ok } from '@roxcoach/bff/lib/fake-bd'
 import { getIronmanProgress } from '@roxcoach/bff/modules/training/services/get-ironman-progress.service'
+import { getPersonalBests } from '@roxcoach/bff/modules/training/services/get-personal-bests.service'
 import { getRunProgress } from '@roxcoach/bff/modules/training/services/get-run-progress.service'
 import { getStrengthProgress } from '@roxcoach/bff/modules/training/services/get-strength-progress.service'
 import type { RaceDTO, RaceFilter } from '@roxcoach/bff/modules/races/types'
@@ -246,5 +247,43 @@ describe('getIronmanProgress', () => {
 
         expect(filters).toEqual([{ status: ['upcoming'] }])
         expect(dto.nextRace).toMatchObject({ raceId: 'tri', raceType: 'triathlon' })
+    })
+})
+
+describe('getPersonalBests', () => {
+    it('asks for upcoming and completed races and bounds by the athlete timezone', async () => {
+        const { chains, supabase } = makeFakeDb([
+            okRows([
+                {
+                    id: 'r1',
+                    local_date: '2026-11-10',
+                    distance_m: 5000,
+                    best_efforts: { v: 1, efforts: { '5k': { time_s: 1300, start_s: 0 } } },
+                },
+            ]),
+        ])
+        const { deps, filters } = runDeps(supabase, { timezone: 'Pacific/Auckland' })
+        const dto = await Effect.runPromise(getPersonalBests(USER, '3m', deps))
+
+        expect(filters).toEqual([{ status: ['upcoming', 'completed'] }])
+        expect(chains[0]?.eq).toHaveBeenCalledWith('user_id', 'user-1')
+        expect(dto.to).toBe('2026-11-22')
+        expect(dto.from <= '2026-08-24').toBe(true)
+        expect(dto.distances[0]?.best?.timeS).toBe(1300)
+    })
+
+    it('counts a completed race as a result', async () => {
+        const { supabase } = makeFakeDb([okRows([])])
+        const completed: RaceDTO = {
+            ...RACE,
+            status: 'completed',
+            raceDate: '2026-11-01',
+            distanceM: 10000,
+            resultTimeS: 2900,
+        }
+        const { deps } = runDeps(supabase, { races: [completed] })
+        const dto = await Effect.runPromise(getPersonalBests(USER, '3m', deps))
+
+        expect(dto.distances[1]?.best).toMatchObject({ timeS: 2900, kind: 'race' })
     })
 })

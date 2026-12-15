@@ -20,11 +20,13 @@ import type {
     NewZeppActivityRow,
     TrainingClient,
 } from '@roxcoach/bff/modules/training/types'
+import { parseBestEfforts } from '@roxcoach/bff/modules/training/helpers/build-best-efforts.helper'
 import { parseHrHistogram } from '@roxcoach/bff/modules/training/helpers/build-hr-histogram.helper'
 import { parseHrSeries } from '@roxcoach/bff/modules/training/helpers/build-hr-series.helper'
 import { parsePaceHistogram } from '@roxcoach/bff/modules/training/helpers/build-pace-histogram.helper'
 import { parseTrack } from '@roxcoach/bff/modules/training/helpers/build-track.helper'
 import type {
+    BestEffortRun,
     BestEfforts,
     HrHistogram,
     HrSeries,
@@ -56,6 +58,8 @@ const isStoredRide = (category: string, sportType: string | null, hasTrack: bool
     RIDE_SPORT_NAMES.some((name) => name === sportType?.toLowerCase())
 
 const TRACK_ID_CHUNK_SIZE = 200
+
+const BEST_EFFORT_RUNS_PAGE_SIZE = 500
 
 const COLUMNS = selectColumns(DbTables.ACTIVITIES, [
     'id',
@@ -1248,4 +1252,66 @@ export const setActivityRunType = Effect.fn('setActivityRunType')(function* (
 
     if (error) return yield* writeError(error, ErrorCode.TRAINING_RUN_TYPE_SET_ERR)
     return (data?.length ?? 0) > 0
+})
+
+const bestEffortRunRowSchema = z.object({
+    id: z.string(),
+    local_date: z.string(),
+    distance_m: numeric,
+    best_efforts: z.unknown(),
+})
+
+export const selectBestEffortRuns = Effect.fn('selectBestEffortRuns')(function* (
+    supabase: TrainingClient,
+    userId: string
+) {
+    const runs: BestEffortRun[] = []
+    for (let offset = 0; ; offset += BEST_EFFORT_RUNS_PAGE_SIZE) {
+        const { data, error } = yield* Effect.tryPromise({
+            try: () =>
+                supabase
+                    .from(DbTables.ACTIVITIES)
+                    .select(
+                        selectColumns(DbTables.ACTIVITIES, [
+                            'id',
+                            'local_date',
+                            'distance_m',
+                            'best_efforts',
+                        ])
+                    )
+                    .eq('user_id', userId)
+                    .eq('category', 'run')
+                    .is('deleted_at', null)
+                    .not('best_efforts', 'is', null)
+                    .order('started_at', { ascending: true })
+                    .order('id', { ascending: true })
+                    .range(offset, offset + BEST_EFFORT_RUNS_PAGE_SIZE - 1),
+            catch: (cause) =>
+                new ActivityQueryError({
+                    cause: String(cause),
+                    error_hash: ErrorCode.TRAINING_BEST_EFFORT_RUNS_SELECT,
+                }),
+        })
+
+        if (error) return yield* queryError(error, ErrorCode.TRAINING_BEST_EFFORT_RUNS_SELECT_ERR)
+
+        const parsed = z.array(bestEffortRunRowSchema).safeParse(data)
+        if (!parsed.success)
+            return yield* parseError(
+                parsed.error.issues,
+                ErrorCode.TRAINING_BEST_EFFORT_RUNS_SELECT_PARSE
+            )
+
+        for (const row of parsed.data) {
+            const bestEfforts = parseBestEfforts(row.best_efforts)
+            if (!bestEfforts) continue
+            runs.push({
+                activityId: row.id,
+                localDate: row.local_date,
+                distanceM: row.distance_m,
+                bestEfforts,
+            })
+        }
+        if (parsed.data.length < BEST_EFFORT_RUNS_PAGE_SIZE) return runs
+    }
 })

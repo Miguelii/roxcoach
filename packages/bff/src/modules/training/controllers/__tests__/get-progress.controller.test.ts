@@ -11,7 +11,8 @@ import {
 } from '@roxcoach/bff/lib/errors'
 import { ErrorCode } from '@roxcoach/bff/lib/error-codes'
 
-const { ironmanMock, runMock, strengthMock, getSessionMock } = vi.hoisted(() => ({
+const { ironmanMock, runMock, strengthMock, bestsMock, getSessionMock } = vi.hoisted(() => ({
+    bestsMock: vi.fn(),
     ironmanMock: vi.fn(),
     runMock: vi.fn(),
     strengthMock: vi.fn(),
@@ -26,6 +27,9 @@ vi.mock('@roxcoach/bff/modules/training/services/get-run-progress.service', () =
 }))
 vi.mock('@roxcoach/bff/modules/training/services/get-strength-progress.service', () => ({
     getStrengthProgress: strengthMock,
+}))
+vi.mock('@roxcoach/bff/modules/training/services/get-personal-bests.service', () => ({
+    getPersonalBests: bestsMock,
 }))
 vi.mock('@roxcoach/bff/modules/auth/services/get-session.service', () => ({
     getSession: getSessionMock,
@@ -58,6 +62,7 @@ describe('progress controllers', () => {
         ironmanMock.mockReset()
         runMock.mockReset()
         strengthMock.mockReset()
+        bestsMock.mockReset()
         getSessionMock.mockReset().mockReturnValue(Effect.succeed(USER))
         vi.spyOn(console, 'error').mockImplementation(() => {})
     })
@@ -143,6 +148,34 @@ describe('progress controllers', () => {
             expect(run.code).toBe('INTERNAL_SERVER_ERROR')
             expect(run.message).toBe(error.error_hash)
             expect(strength.code).toBe('INTERNAL_SERVER_ERROR')
+        }
+    )
+
+    it('passes the user and range to the personal bests service', async () => {
+        bestsMock.mockReturnValue(Effect.succeed({ distances: [] }))
+
+        await expect(caller.training.getPersonalBests({ range: '6m' })).resolves.toEqual({
+            distances: [],
+        })
+        expect(bestsMock).toHaveBeenCalledWith(USER, '6m')
+    })
+
+    it('rejects an invalid range before the personal bests service', async () => {
+        // SAFETY: deliberately invalid input to exercise the zod enum.
+        const input = { range: '1m' } as never
+        expect((await caught(caller.training.getPersonalBests(input))).code).toBe('BAD_REQUEST')
+        expect(bestsMock).not.toHaveBeenCalled()
+    })
+
+    it.each(ERRORS.map((error) => [error._tag, error] as const))(
+        'maps %s to INTERNAL_SERVER_ERROR on the personal bests query',
+        async (_tag, error) => {
+            bestsMock.mockReturnValue(Effect.fail(error))
+
+            const failure = await caught(caller.training.getPersonalBests({ range: '3m' }))
+
+            expect(failure.code).toBe('INTERNAL_SERVER_ERROR')
+            expect(failure.message).toBe(error.error_hash)
         }
     )
 })

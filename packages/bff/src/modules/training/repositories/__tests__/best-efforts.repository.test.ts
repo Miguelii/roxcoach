@@ -4,6 +4,7 @@ import { failureTag } from '@roxcoach/bff/lib/tests-utils'
 import { makeFakeDb, ok } from '@roxcoach/bff/lib/fake-bd'
 import { RACE_DISTANCE_CATALOG_VERSION } from '@roxcoach/bff/core/constants/race-distances.constants'
 import {
+    selectBestEffortRuns,
     selectBestEffortTargets,
     updateBestEfforts,
 } from '@roxcoach/bff/modules/training/repositories/activities.repository'
@@ -93,5 +94,72 @@ describe('updateBestEfforts', () => {
                 )
             )
         ).toBe('ActivityWriteError')
+    })
+})
+
+const row = (id: string, bestEfforts: BestEfforts | { v: string } = BEST_EFFORTS) => ({
+    id,
+    local_date: '2026-10-01',
+    distance_m: 5000,
+    best_efforts: bestEfforts,
+})
+
+describe('selectBestEffortRuns', () => {
+    it('filters by user, run, live and non-null, without the track', async () => {
+        const { chains, supabase } = makeFakeDb([ok([row('a1')])])
+        const result = await Effect.runPromise(selectBestEffortRuns(supabase, USER_ID))
+
+        expect(result).toEqual([
+            {
+                activityId: 'a1',
+                localDate: '2026-10-01',
+                distanceM: 5000,
+                bestEfforts: BEST_EFFORTS,
+            },
+        ])
+        const chain = chains[0]
+        expect(chain?.eq).toHaveBeenCalledWith('user_id', USER_ID)
+        expect(chain?.eq).toHaveBeenCalledWith('category', 'run')
+        expect(chain?.is).toHaveBeenCalledWith('deleted_at', null)
+        expect(chain?.not).toHaveBeenCalledWith('best_efforts', 'is', null)
+        expect(chain?.order).toHaveBeenNthCalledWith(1, 'started_at', { ascending: true })
+        expect(chain?.order).toHaveBeenNthCalledWith(2, 'id', { ascending: true })
+        expect(chain?.range).toHaveBeenCalledWith(0, 499)
+        expect(chain?.select).toHaveBeenCalledWith(expect.not.stringContaining('track'))
+        expect(chain?.select).toHaveBeenCalledWith(expect.stringContaining('best_efforts'))
+    })
+
+    it('reads every page: 500 then 3 rows are 503 runs from two queries', async () => {
+        const full = Array.from({ length: 500 }, (_, i) => row(`a${i}`))
+        const rest = Array.from({ length: 3 }, (_, i) => row(`b${i}`))
+        const { chains, supabase } = makeFakeDb([ok(full), ok(rest)])
+        const result = await Effect.runPromise(selectBestEffortRuns(supabase, USER_ID))
+
+        expect(result).toHaveLength(503)
+        expect(chains).toHaveLength(2)
+        expect(chains[1]?.range).toHaveBeenCalledWith(500, 999)
+    })
+
+    it('skips a corrupt best_efforts and returns the others', async () => {
+        const { supabase } = makeFakeDb([ok([row('a1', { v: 'x' }), row('a2')])])
+        const result = await Effect.runPromise(selectBestEffortRuns(supabase, USER_ID))
+
+        expect(result.map((run) => run.activityId)).toEqual(['a2'])
+    })
+
+    it('fails on a returned error and on a rejected query', async () => {
+        const returned = makeFakeDb([{ error: { code: '42P01', message: 'boom' } }])
+        const rejected = makeFakeDb([new Error('network')])
+
+        expect(
+            failureTag(
+                await Effect.runPromiseExit(selectBestEffortRuns(returned.supabase, USER_ID))
+            )
+        ).toBe('ActivityQueryError')
+        expect(
+            failureTag(
+                await Effect.runPromiseExit(selectBestEffortRuns(rejected.supabase, USER_ID))
+            )
+        ).toBe('ActivityQueryError')
     })
 })
