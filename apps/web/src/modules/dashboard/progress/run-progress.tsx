@@ -1,6 +1,5 @@
 'use client'
 
-import type { ComponentProps } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import type { ProgressRange } from '@roxcoach/bff/core/constants/progress.constants'
 import { useTRPC } from '@/lib/trpc'
@@ -11,10 +10,9 @@ import { weekStripWindow } from '@/modules/dashboard/utils'
 type Props = {
     range: ProgressRange
     today: string
-    variant?: ComponentProps<typeof RunProgressView>['variant']
 }
 
-export function RunProgress({ range, today, variant }: Props) {
+export function RunProgress({ range, today }: Props) {
     const trpc = useTRPC()
     const query = useQuery(
         trpc.training.getRunProgress.queryOptions(
@@ -34,15 +32,8 @@ export function RunProgress({ range, today, variant }: Props) {
         })
     )
 
-    if (query.data === undefined && query.isPending) return <RunProgressLoading variant={variant} />
+    if (query.data === undefined && query.isPending) return <RunProgressLoading />
     if (query.data === undefined) return null
 
-    return (
-        <RunProgressView
-            data={query.data}
-            items={calendar.data ?? []}
-            today={today}
-            variant={variant}
-        />
-    )
+    return <RunProgressView data={query.data} items={calendar.data ?? []} today={today} />
 }

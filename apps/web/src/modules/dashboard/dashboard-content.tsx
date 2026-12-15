@@ -6,7 +6,8 @@ import type { ProfileDTO } from '@roxcoach/bff/modules/athlete/types'
 import { ActivityActions } from '@/components/activity-actions'
 import { Skeleton } from '@/components/ui/skeleton'
 import { LOADING_DASHBOARD_MODE, type TriathlonView } from '@/modules/dashboard/constants'
-import { ModeProgress, ModeProgressLoading } from '@/modules/dashboard/progress/mode-progress'
+import { StrengthProgress } from '@/modules/dashboard/progress/strength-progress'
+import { StrengthProgressLoading } from '@/modules/dashboard/progress/strength-progress-view'
 import {
     TriathlonDashboard,
     TriathlonDashboardLoading,
@@ -95,32 +96,32 @@ function DashboardHeader({ profile, loading }: HeaderProps) {
 function DashboardBody({ profile }: BodyProps) {
     const { range } = useProgressRange()
     const today = todayIn(profile.timezone)
-    const mode = profile.dashboardMode
 
-    if (mode === 'ironman') return <TriathlonDashboard range={range} today={today} />
+    if (profile.dashboardMode === 'triathlon')
+        return <TriathlonDashboard range={range} today={today} />
 
     return (
         <div className="space-y-4">
             <div data-testid="dashboard-overview" className="space-y-4">
-                <WeekStrip today={today} mode={mode} />
-                <WeeklyGoalsCard today={today} mode={mode} />
+                <WeekStrip today={today} mode="strength" />
+                <WeeklyGoalsCard today={today} mode="strength" />
             </div>
-            <ModeProgress mode={mode} range={range} today={today} />
+            <StrengthProgress range={range} />
         </div>
     )
 }
 
 // Strength has no tabs, so it ignores the view.
 function DashboardLoading({ mode, view }: LoadingProps) {
-    if (mode === 'ironman') return <TriathlonDashboardLoading view={view} />
+    if (mode === 'triathlon') return <TriathlonDashboardLoading view={view} />
 
     return (
         <>
             <div data-testid="dashboard-overview" className="space-y-4">
-                <WeekStripLoading mode={mode} />
+                <WeekStripLoading mode="strength" />
                 <WeeklyGoalsCardLoading />
             </div>
-            <ModeProgressLoading mode={mode} />
+            <StrengthProgressLoading />
         </>
     )
 }

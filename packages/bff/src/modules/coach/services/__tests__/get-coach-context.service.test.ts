@@ -55,7 +55,7 @@ const PROFILE: ProfileDTO = {
     hyroxDivision: null,
     weeklyHoursCap: null,
     notes: null,
-    dashboardMode: 'run',
+    dashboardMode: 'triathlon',
 }
 
 const BASE = { profile: PROFILE, timezone: 'Pacific/Auckland', today: '2026-11-21' }

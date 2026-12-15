@@ -70,7 +70,7 @@ const PROFILE: ProfileDTO = {
     hyroxDivision: null,
     weeklyHoursCap: null,
     notes: null,
-    dashboardMode: 'run',
+    dashboardMode: 'triathlon',
 }
 
 const DEPS = { getProfile: () => Effect.succeed(PROFILE) }

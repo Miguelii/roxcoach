@@ -20,8 +20,8 @@ export function OverviewTab({ range, today }: Props) {
         <div data-testid="triathlon-overview">
             <TriathlonProgress range={range} today={today}>
                 <div data-testid="dashboard-overview" className={OVERVIEW}>
-                    <WeekStrip today={today} mode="ironman" />
-                    <WeeklyGoalsCard today={today} mode="ironman" />
+                    <WeekStrip today={today} mode="triathlon" />
+                    <WeeklyGoalsCard today={today} mode="triathlon" />
                 </div>
             </TriathlonProgress>
         </div>
@@ -32,7 +32,7 @@ export function OverviewTabLoading() {
     return (
         <TriathlonProgressLoading>
             <div data-testid="dashboard-overview" className={OVERVIEW}>
-                <WeekStripLoading mode="ironman" />
+                <WeekStripLoading mode="triathlon" />
                 <WeeklyGoalsCardLoading />
             </div>
         </TriathlonProgressLoading>

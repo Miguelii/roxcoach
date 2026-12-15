@@ -313,12 +313,12 @@ describe('RunProgressView', () => {
         view()
 
         const order = [
-            'week-dots',
             'progress-hero',
-            'goal-pace',
-            'recent-runs',
             'pace-chart',
             'zone-chart',
+            'goal-pace',
+            'week-dots',
+            'recent-runs',
         ].map((id) => screen.getByTestId(id))
         for (let index = 1; index < order.length; index += 1) {
             const before = order[index - 1]
@@ -442,12 +442,10 @@ const READINESS: NonNullable<RunProgressDTO['readiness']> = {
 }
 
 describe('RunProgressView race readiness', () => {
-    it('shows the banner and the readiness card first when there is a next race', () => {
+    it('shows the readiness card naming its race, without a race banner', () => {
         view({ readiness: READINESS })
 
-        expect(screen.getByTestId('race-banner-name')).toHaveTextContent('Hyrox Lisbon')
-        expect(screen.getByTestId('race-banner-days')).toHaveTextContent('50 days to go')
-        expect(screen.getByTestId('race-banner-pace')).toHaveTextContent('5:55 /km')
+        expect(screen.queryByTestId('race-banner')).toBeNull()
         expect(screen.getByTestId('readiness-load-state')).toHaveTextContent('On track')
         expect(screen.getByTestId('readiness-pace-state')).toHaveTextContent('Needs attention')
         expect(screen.getByTestId('readiness-pace-reason')).toHaveTextContent(
@@ -457,34 +455,10 @@ describe('RunProgressView race readiness', () => {
         expect(screen.getByTestId('readiness-race')).toHaveTextContent('10 Jan 2027')
     })
 
-    it('shows neither without a next race', () => {
+    it('shows no readiness card without a next race', () => {
         view()
 
-        expect(screen.queryByTestId('race-banner')).toBeNull()
         expect(screen.queryByTestId('readiness-card')).toBeNull()
-    })
-
-    it('keeps the banner when there are no runs yet', () => {
-        view({ readiness: READINESS, kpis: { ...data().kpis, runs: 0 } })
-
-        expect(screen.getByTestId('race-banner')).toBeInTheDocument()
-        expect(screen.getByTestId('run-progress-empty')).toBeInTheDocument()
-    })
-})
-
-describe('RunProgressView in the triathlon Run tab', () => {
-    it('shows the readiness card without the race banner', () => {
-        renderWithUrl(
-            <RunProgressView
-                data={data({ readiness: READINESS })}
-                items={ITEMS}
-                today={TODAY}
-                variant="tab"
-            />
-        )
-
-        expect(screen.queryByTestId('race-banner')).toBeNull()
-        expect(screen.getByTestId('readiness-card')).toBeInTheDocument()
     })
 
     it('keeps the readiness card and the running empty state without runs, and no banner', () => {
@@ -493,7 +467,6 @@ describe('RunProgressView in the triathlon Run tab', () => {
                 data={data({ readiness: READINESS, kpis: { ...data().kpis, runs: 0 } })}
                 items={[]}
                 today={TODAY}
-                variant="tab"
             />
         )
 

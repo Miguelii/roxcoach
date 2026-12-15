@@ -179,7 +179,7 @@ describe('updateDashboardMode', () => {
 
         const exits = await Promise.all(
             [returned, thrown, noRow].map(({ supabase }) =>
-                Effect.runPromiseExit(updateDashboardMode(supabase, 'user-1', 'run'))
+                Effect.runPromiseExit(updateDashboardMode(supabase, 'user-1', 'triathlon'))
             )
         )
 

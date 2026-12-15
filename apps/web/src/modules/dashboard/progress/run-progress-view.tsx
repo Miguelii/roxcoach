@@ -1,4 +1,4 @@
-/* oxlint-disable import/max-dependencies -- the running dashboard composes all its cards in one view */
+/* oxlint-disable import/max-dependencies -- the Run tab composes all its cards in one view */
 'use client'
 
 import dynamic from 'next/dynamic'
@@ -23,7 +23,6 @@ import {
     zoneSummary,
 } from '@/modules/dashboard/progress/progress-utils'
 import { GoalPaceCard } from '@/modules/dashboard/progress/goal-pace-card'
-import { RaceBanner } from '@/modules/dashboard/progress/race-banner'
 import { RaceReadinessCard } from '@/modules/dashboard/progress/race-readiness-card'
 import { RangeTabs } from '@/modules/dashboard/progress/range-tabs'
 import { ProgressHero, ProgressHeroLoading } from '@/modules/dashboard/progress/progress-hero'
@@ -39,16 +38,7 @@ type Props = {
 type ViewProps = Props & {
     items: CalendarItem[]
     today: string
-    variant?: RunLayout
 }
-
-type LoadingProps = {
-    variant?: RunLayout
-}
-
-// `mode` is the Running mode with its race banner; `tab` is the triathlon Run tab, whose next
-// event is shown in Overview, so it has no banner.
-type RunLayout = 'mode' | 'tab'
 
 type ZonePick = ZoneNumber | 'all'
 
@@ -230,23 +220,14 @@ function HeartRateCard({ data }: Props) {
     )
 }
 
-export function RunProgressView({ data, items, today, variant = 'mode' }: ViewProps) {
+export function RunProgressView({ data, items, today }: ViewProps) {
     if (data.kpis.runs === 0)
         return (
             <div
                 data-testid="run-progress-empty-wrap"
                 className="grid grid-cols-1 gap-4 lg:grid-cols-2"
             >
-                {data.readiness === null ? null : (
-                    <>
-                        {variant === 'tab' ? null : (
-                            <div className="lg:col-span-2">
-                                <RaceBanner race={data.readiness.race} />
-                            </div>
-                        )}
-                        <RaceReadinessCard readiness={data.readiness} />
-                    </>
-                )}
+                {data.readiness === null ? null : <RaceReadinessCard readiness={data.readiness} />}
                 <div className="flex flex-col gap-3 rounded-[var(--radius-surface)] shadow-soft bg-card p-5 sm:flex-row sm:items-center sm:justify-between lg:col-span-2">
                     <p data-testid="run-progress-empty" className="text-sm text-muted-foreground">
                         Upload a run to see your pace.
@@ -256,42 +237,17 @@ export function RunProgressView({ data, items, today, variant = 'mode' }: ViewPr
             </div>
         )
 
-    if (variant === 'tab')
-        return (
-            <div data-testid="run-progress" className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-                <div className="lg:col-span-2">
-                    <ProgressHero data={data} />
-                </div>
-                <PaceCard data={data} />
-                <ZoneCard data={data} />
-                <GoalPaceCard goal={data.goal} deltaSecPerKm={data.kpis.goalDeltaSecPerKm} />
-                {data.readiness === null ? null : <RaceReadinessCard readiness={data.readiness} />}
-                <WeekDots items={items} today={today} />
-                <RecentActivities items={items} categories={['run']} />
-                <div className="lg:col-span-2">
-                    <HeartRateCard data={data} />
-                </div>
-            </div>
-        )
-
     return (
         <div data-testid="run-progress" className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            {data.readiness === null ? null : (
-                <>
-                    <div className="lg:col-span-2">
-                        <RaceBanner race={data.readiness.race} />
-                    </div>
-                    <RaceReadinessCard readiness={data.readiness} />
-                </>
-            )}
-            <WeekDots items={items} today={today} />
             <div className="lg:col-span-2">
                 <ProgressHero data={data} />
             </div>
-            <GoalPaceCard goal={data.goal} deltaSecPerKm={data.kpis.goalDeltaSecPerKm} />
-            <RecentActivities items={items} categories={['run']} />
             <PaceCard data={data} />
             <ZoneCard data={data} />
+            <GoalPaceCard goal={data.goal} deltaSecPerKm={data.kpis.goalDeltaSecPerKm} />
+            {data.readiness === null ? null : <RaceReadinessCard readiness={data.readiness} />}
+            <WeekDots items={items} today={today} />
+            <RecentActivities items={items} categories={['run']} />
             <div className="lg:col-span-2">
                 <HeartRateCard data={data} />
             </div>
@@ -300,34 +256,27 @@ export function RunProgressView({ data, items, today, variant = 'mode' }: ViewPr
 }
 
 /**
- * The running layout while the series loads: the week, the headline and the pace charts with their
- * titles, in the order of the layout. The race and goal cards wait for the data, since an athlete
+ * The running layout while the series loads: the headline, the pace charts with their titles and
+ * the week, in the order of the layout. The race and goal cards wait for the data, since an athlete
  * may have neither.
  */
-export function RunProgressLoading({ variant = 'mode' }: LoadingProps) {
-    const charts = (
-        <>
-            <ChartCard testId="pace-chart" title={PACE_TITLE} takeaway={null}>
-                <ChartFrameSkeleton />
-            </ChartCard>
-            <ChartCard testId="zone-chart" title={ZONE_TITLE} takeaway={null}>
-                <ChartFrameSkeleton />
-            </ChartCard>
-        </>
-    )
-
+export function RunProgressLoading() {
     return (
         <div
             data-testid="run-progress-loading"
             aria-busy
             className="grid grid-cols-1 gap-4 lg:grid-cols-2"
         >
-            {variant === 'tab' ? null : <WeekDotsLoading />}
             <div className="lg:col-span-2">
                 <ProgressHeroLoading />
             </div>
-            {charts}
-            {variant === 'tab' ? <WeekDotsLoading /> : null}
+            <ChartCard testId="pace-chart" title={PACE_TITLE} takeaway={null}>
+                <ChartFrameSkeleton />
+            </ChartCard>
+            <ChartCard testId="zone-chart" title={ZONE_TITLE} takeaway={null}>
+                <ChartFrameSkeleton />
+            </ChartCard>
+            <WeekDotsLoading />
         </div>
     )
 }

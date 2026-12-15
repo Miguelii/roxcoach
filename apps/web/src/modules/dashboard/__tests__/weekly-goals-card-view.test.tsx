@@ -18,7 +18,7 @@ const progressOf = (overrides: Partial<WeeklyGoalProgress> = {}): WeeklyGoalProg
 })
 
 describe('WeeklyGoalsCardView', () => {
-    describe('in ironman mode', () => {
+    describe('in triathlon mode', () => {
         const progress = progressOf({
             distanceM: { goal: 40_000, done: 34_200, remaining: 5800 },
             rideDistanceM: { goal: 120_000, done: 42_000, remaining: 78_000 },
@@ -29,7 +29,7 @@ describe('WeeklyGoalsCardView', () => {
         })
 
         it('shows run distance, bike distance, long and fast runs and strength', () => {
-            render(<WeeklyGoalsCardView mode="ironman" progress={progress} />)
+            render(<WeeklyGoalsCardView mode="triathlon" progress={progress} />)
 
             expect(screen.getByTestId('weekly-goal-distance')).toHaveTextContent('Run distance')
             expect(screen.getByTestId('weekly-goal-ride')).toHaveTextContent('Bike distance')
@@ -52,7 +52,7 @@ describe('WeeklyGoalsCardView', () => {
         it('shows long and fast runs when they are the only goals set', () => {
             render(
                 <WeeklyGoalsCardView
-                    mode="ironman"
+                    mode="triathlon"
                     progress={progressOf({
                         longRuns: { goal: 1, done: 0, remaining: 1 },
                         fastRuns: { goal: 1, done: 0, remaining: 1 },
@@ -67,7 +67,7 @@ describe('WeeklyGoalsCardView', () => {
         })
 
         it('orders run distance, bike distance, long, fast and chill runs, then strength', () => {
-            render(<WeeklyGoalsCardView mode="ironman" progress={progress} />)
+            render(<WeeklyGoalsCardView mode="triathlon" progress={progress} />)
 
             const ids = ['distance', 'ride', 'long', 'fast', 'chill', 'strength'].map((id) =>
                 screen.getByTestId(`weekly-goal-${id}`)
@@ -79,48 +79,10 @@ describe('WeeklyGoalsCardView', () => {
         })
     })
 
-    it('never shows the bike goal in run mode', () => {
-        render(
-            <WeeklyGoalsCardView
-                mode="run"
-                progress={progressOf({
-                    distanceM: { goal: 30_000, done: 0, remaining: 30_000 },
-                    rideDistanceM: { goal: 120_000, done: 0, remaining: 120_000 },
-                })}
-            />
-        )
-
-        expect(screen.getByTestId('weekly-goal-distance')).toHaveTextContent('Weekly distance')
-        expect(screen.queryByTestId('weekly-goal-ride')).toBeNull()
-    })
-
-    it('shows distance, long and fast runs in run mode', () => {
-        render(
-            <WeeklyGoalsCardView
-                mode="run"
-                progress={progressOf({
-                    distanceM: { goal: 30_000, done: 13_400, remaining: 16_600 },
-                    longRuns: { goal: 1, done: 0, remaining: 1 },
-                    fastRuns: { goal: 2, done: 1, remaining: 1 },
-                    chillRuns: null,
-                    strengthSessions: { goal: 3, done: 0, remaining: 3 },
-                })}
-            />
-        )
-
-        expect(screen.getByTestId('weekly-goal-distance-value')).toHaveTextContent('13.4 / 30 km')
-        expect(screen.getByTestId('weekly-goal-distance-remaining')).toHaveTextContent(
-            '16.6 km to go'
-        )
-        expect(screen.getByTestId('weekly-goal-long-value')).toHaveTextContent('0 / 1')
-        expect(screen.getByTestId('weekly-goal-fast-value')).toHaveTextContent('1 / 2')
-        expect(screen.queryByTestId('weekly-goal-strength')).toBeNull()
-    })
-
     it('says You still need a long run / You still need 2 long runs', () => {
         const { rerender } = render(
             <WeeklyGoalsCardView
-                mode="run"
+                mode="triathlon"
                 progress={progressOf({ longRuns: { goal: 1, done: 0, remaining: 1 } })}
             />
         )
@@ -130,7 +92,7 @@ describe('WeeklyGoalsCardView', () => {
 
         rerender(
             <WeeklyGoalsCardView
-                mode="run"
+                mode="triathlon"
                 progress={progressOf({ longRuns: { goal: 2, done: 0, remaining: 2 } })}
             />
         )
@@ -142,7 +104,7 @@ describe('WeeklyGoalsCardView', () => {
     it('shows Done with a check for a met goal', () => {
         render(
             <WeeklyGoalsCardView
-                mode="run"
+                mode="triathlon"
                 progress={progressOf({ fastRuns: { goal: 1, done: 1, remaining: 0 } })}
             />
         )

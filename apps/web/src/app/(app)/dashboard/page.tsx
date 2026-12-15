@@ -38,8 +38,9 @@ export default function DashboardPage({ searchParams }: Props) {
     )
 }
 
-// The cookie gives the mode without a query, so a strength athlete never sees the running loading
-// layout first. The URL gives the triathlon tab, so its loading layout is the tab that opens.
+// The cookie gives the mode without a query, so a strength athlete never sees the triathlon loading
+// layout first. A cookie of a retired mode is no mode, so it falls back to triathlon. The URL gives
+// the triathlon tab, so its loading layout is the tab that opens.
 async function DashboardWithRememberedMode({ searchParams }: RememberedModeProps) {
     const loadingMode =
         modeFromCookie((await cookies()).get(DASHBOARD_MODE_COOKIE)?.value) ??
@@ -67,10 +68,10 @@ async function PrefetchedDashboard({ loadingMode, range, view }: PrefetchedDashb
         .catch(() => null)
 
     const prefetchProgress = (mode: DashboardMode) => {
-        if (mode === 'run' || (mode === 'ironman' && view === 'run'))
-            return queryClient.query(trpc.training.getRunProgress.queryOptions({ range }))
         if (mode === 'strength')
             return queryClient.query(trpc.training.getStrengthProgress.queryOptions({ range }))
+        if (view === 'run')
+            return queryClient.query(trpc.training.getRunProgress.queryOptions({ range }))
         return queryClient.query(trpc.training.getTriathlonProgress.queryOptions({ range }))
     }
 

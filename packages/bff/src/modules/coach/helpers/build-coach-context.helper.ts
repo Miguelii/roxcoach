@@ -149,15 +149,16 @@ const taperSections = ({ races, today }: CoachContextInput): Section[] => {
     ]
 }
 
-// Only for an athlete on the Ironman dashboard mode or with an upcoming Ironman race not yet passed.
-const ironmanWeekSections = ({ profile, races, today }: CoachContextInput): Section[] => {
+// Only for an upcoming Ironman race, not for the triathlon mode: otherwise every runner would be
+// coached for an Ironman.
+const ironmanWeekSections = ({ races, today }: CoachContextInput): Section[] => {
     const hasIronmanRace = races.some(
         (race) =>
             race.status === 'upcoming' &&
             race.raceType === 'ironman' &&
             daysBetween(today, race.raceDate) >= 0
     )
-    if (profile?.dashboardMode !== 'ironman' && !hasIronmanRace) return []
+    if (!hasIronmanRace) return []
 
     return [
         {

@@ -22,7 +22,7 @@ export const loadProgressSearchParams = createLoader({
 })
 
 // The layout drawn while the profile loads when no mode is remembered yet: the column default.
-export const LOADING_DASHBOARD_MODE: DashboardMode = 'run'
+export const LOADING_DASHBOARD_MODE: DashboardMode = 'triathlon'
 
 // The last known dashboard mode, so the server can draw the loading layout of the right mode
 // before the profile arrives. A cookie (not localStorage) so the server render reads it. It only

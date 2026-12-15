@@ -123,13 +123,10 @@ export function WeeklyGoalsCardView({ progress, mode }: Props) {
     const { distanceM, rideDistanceM, longRuns, fastRuns, chillRuns, strengthSessions } = progress
     const rows: GoalRowProps[] = []
 
-    if (mode === 'run' && distanceM)
-        rows.push(distanceRow('distance', 'Weekly distance', distanceM))
-    if (mode === 'ironman') {
+    if (mode === 'triathlon') {
         if (distanceM) rows.push(distanceRow('distance', 'Run distance', distanceM))
         if (rideDistanceM) rows.push(distanceRow('ride', 'Bike distance', rideDistanceM))
-    }
-    if (mode !== 'strength') {
+
         if (longRuns)
             rows.push({
                 id: 'long',
@@ -158,7 +155,7 @@ export function WeeklyGoalsCardView({ progress, mode }: Props) {
                 met: chillRuns.remaining === 0,
             })
     }
-    if (mode !== 'run' && strengthSessions) {
+    if (strengthSessions) {
         rows.push({
             id: 'strength',
             label: 'Strength sessions',

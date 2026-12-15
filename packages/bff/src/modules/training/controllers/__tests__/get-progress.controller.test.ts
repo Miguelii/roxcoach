@@ -89,7 +89,7 @@ describe('progress controllers', () => {
         expect(strengthMock).toHaveBeenCalledWith(USER, '12m')
     })
 
-    it('passes the user and range to the ironman service and returns its result', async () => {
+    it('passes the user and range to the triathlon service and returns its result', async () => {
         triathlonMock.mockReturnValue(Effect.succeed({ buckets: [], nextRace: null }))
 
         await expect(caller.training.getTriathlonProgress({ range: '6m' })).resolves.toEqual({
@@ -100,7 +100,7 @@ describe('progress controllers', () => {
     })
 
     it.each(ERRORS.map((error) => [error._tag, error] as const))(
-        'maps %s to INTERNAL_SERVER_ERROR on the ironman query',
+        'maps %s to INTERNAL_SERVER_ERROR on the triathlon query',
         async (_tag, error) => {
             triathlonMock.mockReturnValue(Effect.fail(error))
 
@@ -111,7 +111,7 @@ describe('progress controllers', () => {
         }
     )
 
-    it('rejects an invalid range before the ironman service', async () => {
+    it('rejects an invalid range before the triathlon service', async () => {
         // SAFETY: deliberately invalid input to exercise the zod enum.
         const input = { range: '1m' } as never
         expect((await caught(caller.training.getTriathlonProgress(input))).code).toBe('BAD_REQUEST')

@@ -25,7 +25,7 @@ const PROFILE: ProfileDTO = {
     hyroxDivision: null,
     weeklyHoursCap: null,
     notes: null,
-    dashboardMode: 'run',
+    dashboardMode: 'triathlon',
 }
 
 // SAFETY: only the fields pickGoalRace and buildGoal read are set.

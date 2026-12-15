@@ -12,11 +12,11 @@ type Props = {
 export function RunTab({ range, today }: Props) {
     return (
         <div data-testid="triathlon-run">
-            <RunProgress range={range} today={today} variant="tab" />
+            <RunProgress range={range} today={today} />
         </div>
     )
 }
 
 export function RunTabLoading() {
-    return <RunProgressLoading variant="tab" />
+    return <RunProgressLoading />
 }

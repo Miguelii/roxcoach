@@ -40,7 +40,9 @@ describe('DashboardTab', () => {
             'aria-selected',
             'true'
         )
-        fireEvent.click(screen.getByTestId('dashboard-mode-run'))
-        expect(mocks.mutate).toHaveBeenCalledWith({ mode: 'run' })
+        expect(screen.getByTestId('dashboard-mode-list')).toHaveClass('grid-cols-2')
+        expect(screen.queryByTestId('dashboard-mode-run')).toBeNull()
+        fireEvent.click(screen.getByTestId('dashboard-mode-triathlon'))
+        expect(mocks.mutate).toHaveBeenCalledWith({ mode: 'triathlon' })
     })
 })

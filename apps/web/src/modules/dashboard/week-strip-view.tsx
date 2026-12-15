@@ -49,9 +49,8 @@ type TileProps = {
 const SO_FAR = 'this week so far'
 
 const GRID_COLUMNS: Record<DashboardMode, string> = {
-    run: 'grid-cols-1 sm:grid-cols-3',
+    triathlon: 'grid-cols-2 lg:grid-cols-4',
     strength: 'grid-cols-2',
-    ironman: 'grid-cols-2 lg:grid-cols-4',
 }
 
 function Tile({ id, label, value, icon, tone }: TileProps) {
@@ -94,7 +93,7 @@ function WeekTiles({ mode, label, values }: TilesProps) {
                     icon={IconCalendarCheck}
                     tone="signal"
                 />
-                {mode === 'strength' ? null : (
+                {mode === 'triathlon' ? (
                     <Tile
                         id="run"
                         label="Run distance"
@@ -102,8 +101,8 @@ function WeekTiles({ mode, label, values }: TilesProps) {
                         icon={KINDS.run.Icon}
                         tone={KINDS.run.tone}
                     />
-                )}
-                {mode === 'ironman' ? (
+                ) : null}
+                {mode === 'triathlon' ? (
                     <Tile
                         id="ride"
                         label="Bike distance"
@@ -118,8 +117,8 @@ function WeekTiles({ mode, label, values }: TilesProps) {
 }
 
 /**
- * This week at a glance, from real activities. Time and sessions count the workouts of the mode only (`DASHBOARD_MODE_CATEGORIES`); strength mode has no run
- * distance and only ironman mode has a bike distance.
+ * This week at a glance, from real activities. Time and sessions count the workouts of the mode only (`DASHBOARD_MODE_CATEGORIES`); only triathlon mode has
+ * run and bike distances.
  */
 export function WeekStripView({ items, today, mode }: Props) {
     const start = startOfWeek(today)

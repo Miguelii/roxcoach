@@ -16,7 +16,7 @@ const DEFAULT_PROFILE: ProfileDTO = {
     hyroxDivision: null,
     weeklyHoursCap: null,
     notes: null,
-    dashboardMode: 'run',
+    dashboardMode: 'triathlon',
 }
 
 export const getProfile = Effect.fn('getProfile')(function* (user: User) {

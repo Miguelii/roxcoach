@@ -31,7 +31,7 @@ const mocks = vi.hoisted(() => {
             hyroxDivision: 'open_men',
             weeklyHoursCap: null,
             notes: null,
-            dashboardMode: 'run',
+            dashboardMode: 'triathlon',
         },
         isPending: false,
         isError: false,
@@ -85,7 +85,7 @@ describe('RacesView', () => {
             hyroxDivision: 'open_men',
             weeklyHoursCap: null,
             notes: null,
-            dashboardMode: 'run',
+            dashboardMode: 'triathlon',
         }
         mocks.profile.isPending = false
         mocks.profile.isError = false

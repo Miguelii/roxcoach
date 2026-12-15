@@ -2,6 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { withNuqsTestingAdapter } from 'nuqs/adapters/testing'
 import { DashboardContent } from '@/modules/dashboard/dashboard-content'
+import { LOADING_DASHBOARD_MODE } from '@/modules/dashboard/constants'
+import { modeFromCookie } from '@/modules/dashboard/utils'
 import type { TrpcKeyed } from '@/lib/__mocks__/trpc-path'
 
 const mocks = vi.hoisted(() => ({
@@ -50,7 +52,7 @@ vi.mock('@/components/activity-actions', () => ({
     ActivityActions: () => <div data-testid="activity-actions" />,
 }))
 
-const profile = (dashboardMode: 'run' | 'strength' | 'ironman') => ({
+const profile = (dashboardMode: 'triathlon' | 'strength') => ({
     data: { timezone: 'UTC', dashboardMode, displayName: 'Miguel Silva' },
     isPending: false,
     refetch: vi.fn(),
@@ -61,7 +63,7 @@ const renderContent = () => render(<DashboardContent />, { wrapper: withNuqsTest
 const setupQueries = () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date('2026-12-01T09:00:00Z'))
-    mocks.getProfileQuery.mockReturnValue(profile('run'))
+    mocks.getProfileQuery.mockReturnValue(profile('triathlon'))
     mocks.useMutation.mockReturnValue({ mutate: mocks.mutate })
     mocks.mutate.mockReset()
     mocks.getStrengthProgressQuery.mockReturnValue({
@@ -117,9 +119,8 @@ describe('DashboardContent', () => {
     })
 
     it.each([
-        ['run', ['grid-cols-1', 'sm:grid-cols-3']],
         ['strength', ['grid-cols-2']],
-        ['ironman', ['grid-cols-2', 'lg:grid-cols-4']],
+        ['triathlon', ['grid-cols-2', 'lg:grid-cols-4']],
     ] as const)('keeps the %s weekly metrics grid full', (mode, classes) => {
         mocks.getProfileQuery.mockReturnValue(profile(mode))
         renderContent()
@@ -128,9 +129,8 @@ describe('DashboardContent', () => {
     })
 
     it.each([
-        ['run', 'run-progress-loading'],
         ['strength', 'strength-progress-loading'],
-        ['ironman', 'triathlon-progress-loading'],
+        ['triathlon', 'triathlon-progress-loading'],
     ] as const)('uses the responsive block layout for %s progress', (mode, testId) => {
         mocks.getProfileQuery.mockReturnValue(profile(mode))
         renderContent()
@@ -138,15 +138,10 @@ describe('DashboardContent', () => {
         expect(screen.getByTestId(testId)).toHaveClass('grid-cols-1', 'lg:grid-cols-2')
     })
 
-    it('has no mode switch on the page', () => {
-        renderContent()
-
-        expect(screen.queryByTestId('mode-tab-run')).toBeNull()
-        expect(screen.queryByTestId('mode-tab-strength')).toBeNull()
-    })
-
     it('gives every chart its own range control, all following the one range', async () => {
-        render(<DashboardContent />, { wrapper: withNuqsTestingAdapter({ hasMemory: true }) })
+        render(<DashboardContent />, {
+            wrapper: withNuqsTestingAdapter({ hasMemory: true, searchParams: '?view=run' }),
+        })
 
         expect(screen.getByTestId('progress-hero-range-12m')).toHaveAttribute(
             'aria-selected',
@@ -173,12 +168,15 @@ describe('DashboardContent', () => {
         expect(screen.getByTestId('dashboard-content')).toHaveAttribute('aria-busy', 'true')
         expect(screen.getByTestId('dashboard-title-loading')).toBeInTheDocument()
         expect(screen.queryByTestId('dashboard-title')).toBeNull()
-        expect(screen.getByTestId('progress-hero-range-6m')).toBeInTheDocument()
+        expect(screen.getByTestId('triathlon-tab-overview')).toHaveAttribute(
+            'aria-selected',
+            'true'
+        )
         expect(screen.getByTestId('activity-actions')).toBeInTheDocument()
         expect(screen.getByTestId('week-strip')).toHaveAttribute('aria-busy', 'true')
         expect(screen.getByTestId('week-tile-time-loading')).toBeInTheDocument()
         expect(screen.queryByTestId('week-tile-time-value')).toBeNull()
-        expect(screen.getByTestId('run-progress-loading')).toBeInTheDocument()
+        expect(screen.getByTestId('triathlon-progress-loading')).toBeInTheDocument()
         unmount()
 
         mocks.getProfileQuery.mockReturnValue({
@@ -190,7 +188,7 @@ describe('DashboardContent', () => {
         expect(screen.getByTestId('dashboard-title')).toHaveTextContent('Hello')
         expect(screen.queryByTestId('dashboard-profile-error')).toBeNull()
         expect(screen.queryByTestId('week-strip')).toBeNull()
-        expect(screen.queryByTestId('run-progress-loading')).toBeNull()
+        expect(screen.queryByTestId('triathlon-progress-loading')).toBeNull()
         expect(mocks.queryMeta.get(JSON.stringify(['athlete', 'getProfile']))).toEqual({
             errorMessage: 'Could not load your profile.',
         })
@@ -207,7 +205,7 @@ describe('DashboardContent', () => {
         expect(screen.getByTestId('dashboard-title-loading')).toBeInTheDocument()
         expect(screen.getByTestId('activity-actions')).toBeInTheDocument()
         expect(screen.queryByTestId('week-strip')).toBeNull()
-        expect(screen.queryByTestId('run-progress-loading')).toBeNull()
+        expect(screen.queryByTestId('triathlon-progress-loading')).toBeNull()
         expect(screen.queryByTestId('strength-progress-loading')).toBeNull()
     })
 
@@ -220,28 +218,34 @@ describe('DashboardContent', () => {
         render(<DashboardContent loadingMode="strength" />, { wrapper: withNuqsTestingAdapter() })
 
         expect(screen.getByTestId('strength-progress-loading')).toBeInTheDocument()
-        expect(screen.queryByTestId('run-progress-loading')).toBeNull()
+        expect(screen.queryByTestId('triathlon-progress-loading')).toBeNull()
         expect(screen.queryByTestId('week-tile-run')).toBeNull()
     })
 
-    it('draws the ironman loading layout when the remembered mode is ironman', () => {
-        mocks.getProfileQuery.mockReturnValue({
-            data: undefined,
-            isPending: true,
-            refetch: vi.fn(),
-        })
-        render(<DashboardContent loadingMode="ironman" />, { wrapper: withNuqsTestingAdapter() })
+    it.each(['triathlon', 'run', 'ironman'])(
+        'draws the triathlon loading layout for the %s cookie, old modes falling back to it',
+        (cookie) => {
+            mocks.getProfileQuery.mockReturnValue({
+                data: undefined,
+                isPending: true,
+                refetch: vi.fn(),
+            })
+            render(
+                <DashboardContent loadingMode={modeFromCookie(cookie) ?? LOADING_DASHBOARD_MODE} />,
+                { wrapper: withNuqsTestingAdapter() }
+            )
 
-        expect(screen.getByTestId('triathlon-tab-overview')).toHaveAttribute(
-            'aria-selected',
-            'true'
-        )
-        expect(screen.getByTestId('triathlon-progress-loading')).toBeInTheDocument()
-        expect(screen.getByTestId('week-tile-ride')).toBeInTheDocument()
-    })
+            expect(screen.getByTestId('triathlon-tab-overview')).toHaveAttribute(
+                'aria-selected',
+                'true'
+            )
+            expect(screen.getByTestId('triathlon-progress-loading')).toBeInTheDocument()
+            expect(screen.getByTestId('week-tile-ride')).toBeInTheDocument()
+        }
+    )
 
-    it('shows the ironman view in ironman mode, with the training error copy', () => {
-        mocks.getProfileQuery.mockReturnValue(profile('ironman'))
+    it('shows the triathlon view in triathlon mode, with the training error copy', () => {
+        mocks.getProfileQuery.mockReturnValue(profile('triathlon'))
         mocks.getTriathlonProgressQuery.mockReturnValue({
             data: { buckets: [], nextRace: null },
             isPending: false,
@@ -303,7 +307,7 @@ describe('DashboardContent tabs', () => {
             isPending: true,
             refetch: vi.fn(),
         })
-        render(<DashboardContent loadingMode="ironman" loadingView="run" />, {
+        render(<DashboardContent loadingMode="triathlon" loadingView="run" />, {
             wrapper: withNuqsTestingAdapter(),
         })
 
@@ -333,13 +337,5 @@ describe('DashboardContent tabs', () => {
         expect(screen.getByTestId('strength-progress-loading')).toBeInTheDocument()
         expect(screen.queryByTestId('triathlon-tab-run')).toBeNull()
         expect(mocks.getRunProgressQuery).not.toHaveBeenCalled()
-    })
-
-    it('keeps the running mode without tabs', () => {
-        renderContent()
-
-        expect(screen.getByTestId('week-strip')).toBeInTheDocument()
-        expect(screen.getByTestId('run-progress-loading')).toBeInTheDocument()
-        expect(screen.queryByTestId('triathlon-tab-overview')).toBeNull()
     })
 })
