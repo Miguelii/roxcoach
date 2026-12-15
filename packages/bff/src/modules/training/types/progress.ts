@@ -16,9 +16,9 @@ export type RunBucketDTO = {
     zones: RunZonePointDTO[]
 }
 
-export type IronmanCategory = 'run' | 'ride' | 'strength'
+export type TriathlonCategory = 'run' | 'ride' | 'strength'
 
-export type IronmanBucketDTO = {
+export type TriathlonBucketDTO = {
     start: string
     runDistanceM: number
     runMovingTimeS: number
@@ -29,7 +29,7 @@ export type IronmanBucketDTO = {
     strengthSessions: number
 }
 
-export type IronmanRaceDTO = {
+export type TriathlonRaceDTO = {
     raceId: string
     name: string
     raceType: RaceType
@@ -37,9 +37,13 @@ export type IronmanRaceDTO = {
     daysLeft: number
     targetTimeS: number
     priority: string
+    racePaceSPerKm: number | null
 }
 
-export type IronmanProgressDTO = { buckets: IronmanBucketDTO[]; nextRace: IronmanRaceDTO | null }
+export type TriathlonProgressDTO = {
+    buckets: TriathlonBucketDTO[]
+    nextRace: TriathlonRaceDTO | null
+}
 
 export type RunGoalDTO = {
     raceId: string

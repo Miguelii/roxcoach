@@ -562,7 +562,7 @@ const runRowSchema = z.object({
     hr_histogram: z.unknown(),
 })
 
-const ironmanRowSchema = z.object({
+const triathlonRowSchema = z.object({
     local_date: z.string(),
     category: z.enum(['run', 'ride', 'strength']),
     distance_m: numeric,
@@ -767,7 +767,7 @@ export const selectStrengthHistoryBefore = Effect.fn('selectStrengthHistoryBefor
 // Strength workouts bounded by `from` and `to` (plain YYYY-MM-DD), oldest first, each with its sets.
 // The sets are embedded: PostgREST's max rows counts only the workouts of the top level, so a long
 // range cannot be cut short the way a separate read of thousands of set rows would be.
-export const selectIronmanActivitiesInRange = Effect.fn('selectIronmanActivitiesInRange')(
+export const selectTriathlonActivitiesInRange = Effect.fn('selectTriathlonActivitiesInRange')(
     function* (supabase: TrainingClient, userId: string, from: string, to: string) {
         const { data, error } = yield* Effect.tryPromise({
             try: () =>
@@ -789,17 +789,17 @@ export const selectIronmanActivitiesInRange = Effect.fn('selectIronmanActivities
             catch: (cause) =>
                 new ActivityQueryError({
                     cause: String(cause),
-                    error_hash: ErrorCode.TRAINING_IRONMAN_PROGRESS_SELECT,
+                    error_hash: ErrorCode.TRAINING_TRIATHLON_PROGRESS_SELECT,
                 }),
         })
 
-        if (error) return yield* queryError(error, ErrorCode.TRAINING_IRONMAN_PROGRESS_SELECT_ERR)
+        if (error) return yield* queryError(error, ErrorCode.TRAINING_TRIATHLON_PROGRESS_SELECT_ERR)
 
-        const parsed = z.array(ironmanRowSchema).safeParse(data)
+        const parsed = z.array(triathlonRowSchema).safeParse(data)
         if (!parsed.success)
             return yield* parseError(
                 parsed.error.issues,
-                ErrorCode.TRAINING_IRONMAN_PROGRESS_SELECT_PARSE
+                ErrorCode.TRAINING_TRIATHLON_PROGRESS_SELECT_PARSE
             )
 
         return parsed.data.map((row) => ({

@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { useState } from 'react'
 import type { WeeklyGoals } from '@roxcoach/bff/core/constants/weekly-goals.constants'
 import { formatDuration, formatKmNumber } from '@roxcoach/bff/core/utils/formatters.utils'
-import type { IronmanBucketDTO } from '@roxcoach/bff/modules/training/types/progress'
+import type { TriathlonBucketDTO } from '@roxcoach/bff/modules/training/types/progress'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ChangeBadge } from '@/modules/dashboard/progress/change-badge'
@@ -20,7 +20,7 @@ import { RangeTabs } from '@/modules/dashboard/progress/range-tabs'
 import { GOAL_COLOR } from '@/modules/dashboard/progress/series-styles'
 
 type Props = {
-    buckets: IronmanBucketDTO[]
+    buckets: TriathlonBucketDTO[]
     goals: WeeklyGoals | undefined
 }
 
@@ -63,7 +63,7 @@ const LINK = 'underline underline-offset-4 hover:text-foreground'
 const asSport = (value: string) => SPORTS.find((sport) => sport.value === value)?.value
 
 // Run and ride in km, strength in sessions, the unit the goal and the bars share.
-const valueOf = (bucket: IronmanBucketDTO, sport: Sport) => {
+const valueOf = (bucket: TriathlonBucketDTO, sport: Sport) => {
     if (sport === 'run') return bucket.runDistanceM / 1000
     if (sport === 'ride') return bucket.rideDistanceM / 1000
     return bucket.strengthSessions
@@ -90,7 +90,7 @@ const formatGoal = (sport: Sport, goal: number) =>
         ? `${goal} session${goal === 1 ? '' : 's'}`
         : `${formatKmNumber(goal * 1000)} km`
 
-const isEmpty = (buckets: IronmanBucketDTO[], sport: Sport) =>
+const isEmpty = (buckets: TriathlonBucketDTO[], sport: Sport) =>
     sport === 'strength'
         ? buckets.every((bucket) => bucket.strengthSessions === 0)
         : buckets.every((bucket) => bucket.runs === 0 && bucket.rides === 0)

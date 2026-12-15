@@ -67,7 +67,7 @@ async function PrefetchedDashboard({ searchParams, loadingMode }: PrefetchedDash
             return queryClient.query(trpc.training.getRunProgress.queryOptions({ range }))
         if (mode === 'strength')
             return queryClient.query(trpc.training.getStrengthProgress.queryOptions({ range }))
-        return queryClient.query(trpc.training.getIronmanProgress.queryOptions({ range }))
+        return queryClient.query(trpc.training.getTriathlonProgress.queryOptions({ range }))
     }
 
     if (profile) {

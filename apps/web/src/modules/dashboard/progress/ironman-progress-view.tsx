@@ -2,8 +2,9 @@
 
 import type { WeeklyGoals } from '@roxcoach/bff/core/constants/weekly-goals.constants'
 import type { CalendarItem } from '@roxcoach/bff/modules/training/types'
-import type { IronmanProgressDTO } from '@roxcoach/bff/modules/training/types/progress'
+import type { TriathlonProgressDTO } from '@roxcoach/bff/modules/training/types/progress'
 import { IronmanHero, IronmanHeroLoading } from '@/modules/dashboard/progress/ironman-hero'
+import { MULTISPORT_RACE_TYPES, type RaceType } from '@roxcoach/bff/core/constants/race.constants'
 import { RaceBanner } from '@/modules/dashboard/progress/race-banner'
 import {
     RecentActivities,
@@ -11,8 +12,11 @@ import {
 } from '@/modules/dashboard/progress/recent-activities'
 import { RACE_TYPE_LABELS } from '@/modules/races/utils'
 
+const isMultisport = (raceType: RaceType) =>
+    MULTISPORT_RACE_TYPES.some((multisportType) => multisportType === raceType)
+
 type Props = {
-    data: IronmanProgressDTO
+    data: TriathlonProgressDTO
     // Undefined while the goals load: no goal line and no set goal link yet.
     goals: WeeklyGoals | undefined
     items: CalendarItem[]
@@ -24,10 +28,15 @@ export function IronmanProgressView({ data, goals, items }: Props) {
             {data.nextRace === null ? null : (
                 <div className="lg:col-span-2">
                     <RaceBanner
-                        race={{
-                            ...data.nextRace,
-                            typeLabel: RACE_TYPE_LABELS[data.nextRace.raceType],
-                        }}
+                        race={
+                            isMultisport(data.nextRace.raceType)
+                                ? {
+                                      ...data.nextRace,
+                                      racePaceSPerKm: null,
+                                      typeLabel: RACE_TYPE_LABELS[data.nextRace.raceType],
+                                  }
+                                : data.nextRace
+                        }
                     />
                 </div>
             )}

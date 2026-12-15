@@ -18,7 +18,7 @@ type Props = {
 export function IronmanProgress({ range, today }: Props) {
     const trpc = useTRPC()
     const query = useQuery(
-        trpc.training.getIronmanProgress.queryOptions(
+        trpc.training.getTriathlonProgress.queryOptions(
             { range },
             {
                 staleTime: DASHBOARD_QUERY_STALE_TIME,

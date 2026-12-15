@@ -4,18 +4,19 @@ import {
     bucketStarts,
     rangeBounds,
 } from '@roxcoach/bff/core/utils/progress-range.utils'
+import { racePaceSPerKm } from '@roxcoach/bff/core/utils/race-pace.utils'
 import { DAY_MS, parseIsoDate } from '@roxcoach/bff/core/utils/week-dates.utils'
 import type { RaceDTO } from '@roxcoach/bff/modules/races/types'
 import type {
-    IronmanBucketDTO,
-    IronmanCategory,
-    IronmanProgressDTO,
-    IronmanRaceDTO,
+    TriathlonBucketDTO,
+    TriathlonCategory,
+    TriathlonProgressDTO,
+    TriathlonRaceDTO,
 } from '@roxcoach/bff/modules/training/types/progress'
 
 type ActivityRow = {
     localDate: string
-    category: IronmanCategory
+    category: TriathlonCategory
     distanceM: number | null
     movingTimeS: number | null
 }
@@ -27,7 +28,7 @@ type Input = {
     nextRace: RaceDTO | null
 }
 
-const emptyBucket = (start: string): IronmanBucketDTO => ({
+const emptyBucket = (start: string): TriathlonBucketDTO => ({
     start,
     runDistanceM: 0,
     runMovingTimeS: 0,
@@ -38,7 +39,7 @@ const emptyBucket = (start: string): IronmanBucketDTO => ({
     strengthSessions: 0,
 })
 
-const toIronmanRace = (race: RaceDTO, today: string): IronmanRaceDTO => ({
+const toTriathlonRace = (race: RaceDTO, today: string): TriathlonRaceDTO => ({
     raceId: race.id,
     name: race.name,
     raceType: race.raceType,
@@ -49,16 +50,17 @@ const toIronmanRace = (race: RaceDTO, today: string): IronmanRaceDTO => ({
     ),
     targetTimeS: race.targetTimeS,
     priority: race.priority,
+    racePaceSPerKm: racePaceSPerKm(race),
 })
 
 // Weekly run, ride and strength volume over the range, every week present so a week with nothing
 // reads as zero against the goal.
-export function buildIronmanProgress({
+export function buildTriathlonProgress({
     activities,
     today,
     range,
     nextRace,
-}: Input): IronmanProgressDTO {
+}: Input): TriathlonProgressDTO {
     const { from, granularity } = rangeBounds(today, range)
     const buckets = new Map(
         bucketStarts(from, today, granularity).map((start) => [start, emptyBucket(start)])
@@ -84,6 +86,6 @@ export function buildIronmanProgress({
 
     return {
         buckets: [...buckets.values()],
-        nextRace: nextRace === null ? null : toIronmanRace(nextRace, today),
+        nextRace: nextRace === null ? null : toTriathlonRace(nextRace, today),
     }
 }

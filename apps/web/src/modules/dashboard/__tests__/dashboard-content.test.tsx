@@ -10,7 +10,7 @@ const mocks = vi.hoisted(() => ({
     getWeeklyGoalsQuery: vi.fn(),
     getRunProgressQuery: vi.fn(),
     getStrengthProgressQuery: vi.fn(),
-    getIronmanProgressQuery: vi.fn(),
+    getTriathlonProgressQuery: vi.fn(),
     mutate: vi.fn(),
     useMutation: vi.fn(),
     queryMeta: new Map<string, unknown>(),
@@ -30,7 +30,7 @@ vi.mock('@tanstack/react-query', async (importOriginal) => {
                     'athlete.getWeeklyGoals': mocks.getWeeklyGoalsQuery,
                     'training.getRunProgress': mocks.getRunProgressQuery,
                     'training.getStrengthProgress': mocks.getStrengthProgressQuery,
-                    'training.getIronmanProgress': mocks.getIronmanProgressQuery,
+                    'training.getTriathlonProgress': mocks.getTriathlonProgressQuery,
                 },
                 options
             )
@@ -70,7 +70,7 @@ describe('DashboardContent', () => {
             isPending: true,
             refetch: vi.fn(),
         })
-        mocks.getIronmanProgressQuery.mockReturnValue({
+        mocks.getTriathlonProgressQuery.mockReturnValue({
             data: undefined,
             isPending: true,
             refetch: vi.fn(),
@@ -236,7 +236,7 @@ describe('DashboardContent', () => {
 
     it('shows the ironman view in ironman mode, with the training error copy', () => {
         mocks.getProfileQuery.mockReturnValue(profile('ironman'))
-        mocks.getIronmanProgressQuery.mockReturnValue({
+        mocks.getTriathlonProgressQuery.mockReturnValue({
             data: { buckets: [], nextRace: null },
             isPending: false,
             refetch: vi.fn(),
@@ -245,7 +245,7 @@ describe('DashboardContent', () => {
 
         expect(screen.getByTestId('ironman-progress')).toBeInTheDocument()
         expect(screen.queryByTestId('run-progress-loading')).toBeNull()
-        expect(mocks.queryMeta.get(JSON.stringify(['training', 'getIronmanProgress']))).toEqual({
+        expect(mocks.queryMeta.get(JSON.stringify(['training', 'getTriathlonProgress']))).toEqual({
             errorMessage: 'Could not load your training progress.',
         })
     })

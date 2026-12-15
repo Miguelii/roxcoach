@@ -23,12 +23,14 @@ export function pickNextRace(races: RaceDTO[]): RaceDTO | null {
     )
 }
 
-export function pickNextMultisportRace(races: RaceDTO[]): RaceDTO | null {
+export function pickNextEvent(races: RaceDTO[]): RaceDTO | null {
     return firstByPriority(
         races.filter(
             (race) =>
                 race.status === 'upcoming' &&
-                MULTISPORT_RACE_TYPES.some((raceType) => raceType === race.raceType)
+                (race.raceType === 'hyrox' ||
+                    (race.raceType === 'running' && race.distanceM !== null) ||
+                    MULTISPORT_RACE_TYPES.some((raceType) => raceType === race.raceType))
         )
     )
 }

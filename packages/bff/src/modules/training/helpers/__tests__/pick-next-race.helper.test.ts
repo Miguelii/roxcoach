@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { RaceDTO } from '@roxcoach/bff/modules/races/types'
 import {
-    pickNextMultisportRace,
+    pickNextEvent,
     pickNextRace,
 } from '@roxcoach/bff/modules/training/helpers/pick-next-race.helper'
 
@@ -48,30 +48,49 @@ describe('pickNextRace', () => {
     })
 })
 
-describe('pickNextMultisportRace', () => {
-    it('accepts upcoming triathlon, duathlon and ironman races', () => {
-        for (const raceType of ['triathlon', 'duathlon', 'ironman'] as const)
-            expect(pickNextMultisportRace([race({ id: raceType, raceType })])?.id).toBe(raceType)
+describe('pickNextEvent', () => {
+    it('accepts upcoming hyrox, running with a distance, triathlon, duathlon and ironman races', () => {
+        for (const raceType of ['hyrox', 'triathlon', 'duathlon', 'ironman'] as const)
+            expect(pickNextEvent([race({ id: raceType, raceType })])?.id).toBe(raceType)
+        expect(
+            pickNextEvent([race({ id: 'run', raceType: 'running', distanceM: 10_000 })])?.id
+        ).toBe('run')
     })
 
-    it('ignores running, hyrox, other and finished races', () => {
+    it('ignores other, running without a distance and finished races', () => {
         expect(
-            pickNextMultisportRace([
-                race({ raceType: 'running', distanceM: 10_000 }),
-                race({ raceType: 'hyrox' }),
+            pickNextEvent([
+                race({ raceType: 'running', distanceM: null }),
                 race({ raceType: 'other' }),
                 race({ raceType: 'ironman', status: 'completed' }),
             ])
         ).toBeNull()
     })
 
-    it('prefers priority, then the earliest date', () => {
-        const picked = pickNextMultisportRace([
-            race({ id: 'b', raceType: 'triathlon', priority: 'B', raceDate: '2026-12-01' }),
-            race({ id: 'a-late', raceType: 'ironman', priority: 'A', raceDate: '2027-06-01' }),
-            race({ id: 'a-early', raceType: 'duathlon', priority: 'A', raceDate: '2027-03-01' }),
+    it('prefers priority over date, then the earliest date, then the name', () => {
+        const picked = pickNextEvent([
+            race({ id: 'b-ironman', raceType: 'ironman', priority: 'B', raceDate: '2026-12-20' }),
+            race({ id: 'a-hyrox', raceType: 'hyrox', priority: 'A', raceDate: '2027-12-01' }),
         ])
+        expect(picked?.id).toBe('a-hyrox')
 
-        expect(picked?.id).toBe('a-early')
+        const tie = pickNextEvent([
+            race({ id: 'late', raceType: 'ironman', priority: 'A', raceDate: '2027-06-01' }),
+            race({
+                id: 'early-z',
+                raceType: 'duathlon',
+                priority: 'A',
+                raceDate: '2027-03-01',
+                name: 'Z',
+            }),
+            race({
+                id: 'early-a',
+                raceType: 'triathlon',
+                priority: 'A',
+                raceDate: '2027-03-01',
+                name: 'A',
+            }),
+        ])
+        expect(tie?.id).toBe('early-a')
     })
 })

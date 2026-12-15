@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { RaceDTO } from '@roxcoach/bff/modules/races/types'
-import { buildIronmanProgress } from '@roxcoach/bff/modules/training/helpers/build-ironman-progress.helper'
+import { buildTriathlonProgress } from '@roxcoach/bff/modules/training/helpers/build-triathlon-progress.helper'
 
-type Row = Parameters<typeof buildIronmanProgress>[0]['activities'][number]
+type Row = Parameters<typeof buildTriathlonProgress>[0]['activities'][number]
 
 const TODAY = '2026-12-02'
 
@@ -15,13 +15,13 @@ const row = (overrides: Partial<Row>): Row => ({
 })
 
 const bucketOf = (activities: Row[], start: string) =>
-    buildIronmanProgress({ activities, today: TODAY, range: '3m', nextRace: null }).buckets.find(
+    buildTriathlonProgress({ activities, today: TODAY, range: '3m', nextRace: null }).buckets.find(
         (bucket) => bucket.start === start
     )
 
-describe('buildIronmanProgress', () => {
+describe('buildTriathlonProgress', () => {
     it('returns every week of the range, empty weeks as zeros', () => {
-        const { buckets } = buildIronmanProgress({
+        const { buckets } = buildTriathlonProgress({
             activities: [],
             today: TODAY,
             range: '3m',
@@ -97,7 +97,7 @@ describe('buildIronmanProgress', () => {
     })
 })
 
-describe('buildIronmanProgress next race', () => {
+describe('buildTriathlonProgress next race', () => {
     const RACE: RaceDTO = {
         id: 'race-1',
         name: 'IRONMAN 70.3 Portugal',
@@ -114,7 +114,7 @@ describe('buildIronmanProgress next race', () => {
     }
 
     it('carries the race with its days left', () => {
-        const { nextRace } = buildIronmanProgress({
+        const { nextRace } = buildTriathlonProgress({
             activities: [],
             today: TODAY,
             range: '3m',
@@ -129,12 +129,24 @@ describe('buildIronmanProgress next race', () => {
             daysLeft: 109,
             targetTimeS: 21600,
             priority: 'A',
+            racePaceSPerKm: null,
         })
+    })
+
+    it('carries the pace of a running race and of a hyrox', () => {
+        const paceOf = (race: RaceDTO) =>
+            buildTriathlonProgress({ activities: [], today: TODAY, range: '3m', nextRace: race })
+                .nextRace?.racePaceSPerKm
+
+        expect(paceOf({ ...RACE, raceType: 'running', distanceM: 10_000, targetTimeS: 2400 })).toBe(
+            240
+        )
+        expect(paceOf({ ...RACE, raceType: 'hyrox', targetTimeS: 4200 })).toBeGreaterThan(0)
     })
 
     it('has no next race without one', () => {
         expect(
-            buildIronmanProgress({ activities: [], today: TODAY, range: '3m', nextRace: null })
+            buildTriathlonProgress({ activities: [], today: TODAY, range: '3m', nextRace: null })
                 .nextRace
         ).toBeNull()
     })

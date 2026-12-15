@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { Effect } from 'effect'
 import type { User } from '@supabase/supabase-js'
 import { makeFakeDb, ok } from '@roxcoach/bff/lib/fake-bd'
-import { getIronmanProgress } from '@roxcoach/bff/modules/training/services/get-ironman-progress.service'
+import { getTriathlonProgress } from '@roxcoach/bff/modules/training/services/get-triathlon-progress.service'
 import { getPersonalBests } from '@roxcoach/bff/modules/training/services/get-personal-bests.service'
 import { getRunProgress } from '@roxcoach/bff/modules/training/services/get-run-progress.service'
 import { getStrengthProgress } from '@roxcoach/bff/modules/training/services/get-strength-progress.service'
@@ -197,7 +197,7 @@ describe('getStrengthProgress', () => {
     })
 })
 
-describe('getIronmanProgress', () => {
+describe('getTriathlonProgress', () => {
     it('ends the range on the local day of the athlete, Sunday night included', async () => {
         const { chains, supabase } = makeFakeDb([
             okRows([
@@ -211,7 +211,7 @@ describe('getIronmanProgress', () => {
             ]),
         ])
         const dto = await Effect.runPromise(
-            getIronmanProgress(USER, '3m', {
+            getTriathlonProgress(USER, '3m', {
                 createClient: () => Effect.succeed(supabase),
                 getProfile: () => Effect.succeed({ ...PROFILE, timezone: 'Europe/Lisbon' }),
                 listRaces: () => Effect.succeed([]),
@@ -224,7 +224,7 @@ describe('getIronmanProgress', () => {
         expect(dto.buckets.at(-1)).toMatchObject({ start: '2026-11-30', runDistanceM: 10000 })
     })
 
-    it('reads the upcoming races and picks the next multisport one', async () => {
+    it('reads the upcoming races and picks the next event, not an other race', async () => {
         const { supabase } = makeFakeDb([okRows([])])
         const filters: RaceFilter[] = []
         const triathlon: RaceDTO = {
@@ -234,12 +234,12 @@ describe('getIronmanProgress', () => {
             raceDate: '2027-05-01',
         }
         const dto = await Effect.runPromise(
-            getIronmanProgress(USER, '3m', {
+            getTriathlonProgress(USER, '3m', {
                 createClient: () => Effect.succeed(supabase),
                 getProfile: () => Effect.succeed({ ...PROFILE, timezone: 'Europe/Lisbon' }),
                 listRaces: (_user: User, filter: RaceFilter) => {
                     filters.push(filter)
-                    return Effect.succeed([RACE, triathlon])
+                    return Effect.succeed([{ ...RACE, raceType: 'other' }, triathlon])
                 },
                 now: () => new Date('2026-12-06T12:00:00Z'),
             })

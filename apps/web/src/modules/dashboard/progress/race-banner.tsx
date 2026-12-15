@@ -14,7 +14,7 @@ type BannerRace = {
     priority: string
     targetTimeS: number
     // Running and Hyrox races show the pace they ask for.
-    racePaceSPerKm?: number
+    racePaceSPerKm?: number | null
     // Multisport races show their type instead.
     typeLabel?: string
 }
@@ -28,7 +28,7 @@ const priorityLabel = (priority: string) =>
 export function RaceBanner({ race }: Props) {
     const stats: Stat[] = [
         { id: 'goal', label: 'Goal', value: formatClock(race.targetTimeS) ?? '-' },
-        ...(race.racePaceSPerKm === undefined
+        ...(race.racePaceSPerKm === undefined || race.racePaceSPerKm === null
             ? []
             : [
                   {

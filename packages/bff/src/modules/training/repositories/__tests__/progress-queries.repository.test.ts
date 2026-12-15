@@ -5,7 +5,7 @@ import { Effect } from 'effect'
 import { failureTag } from '@roxcoach/bff/lib/tests-utils'
 import { makeFakeDb, ok } from '@roxcoach/bff/lib/fake-bd'
 import {
-    selectIronmanActivitiesInRange,
+    selectTriathlonActivitiesInRange,
     selectRunsInRange,
     selectStrengthWorkoutsInRange,
 } from '@roxcoach/bff/modules/training/repositories/activities.repository'
@@ -139,7 +139,7 @@ describe('selectStrengthWorkoutsInRange', () => {
     })
 })
 
-describe('selectIronmanActivitiesInRange', () => {
+describe('selectTriathlonActivitiesInRange', () => {
     it('filters by user, the three categories, deletion and bounds', async () => {
         const { chains, supabase } = makeFakeDb([
             okRows([
@@ -153,7 +153,7 @@ describe('selectIronmanActivitiesInRange', () => {
             ]),
         ])
         const rows = await Effect.runPromise(
-            selectIronmanActivitiesInRange(supabase, USER_ID, '2026-08-21', '2026-11-21')
+            selectTriathlonActivitiesInRange(supabase, USER_ID, '2026-08-21', '2026-11-21')
         )
 
         expect(chains[0]?.eq).toHaveBeenCalledWith('user_id', USER_ID)
@@ -169,7 +169,7 @@ describe('selectIronmanActivitiesInRange', () => {
     it('tags thrown, returned and malformed results as ActivityQueryError', async () => {
         const run = (queue: Parameters<typeof makeFakeDb>[0]) =>
             Effect.runPromiseExit(
-                selectIronmanActivitiesInRange(makeFakeDb(queue).supabase, USER_ID, 'a', 'b')
+                selectTriathlonActivitiesInRange(makeFakeDb(queue).supabase, USER_ID, 'a', 'b')
             )
         expect(failureTag(await run([new Error('x')]))).toBe('ActivityQueryError')
         expect(

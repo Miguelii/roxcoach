@@ -6,7 +6,7 @@ import {
     DEFAULT_WEEKLY_GOALS,
     type WeeklyGoals,
 } from '@roxcoach/bff/core/constants/weekly-goals.constants'
-import type { IronmanBucketDTO } from '@roxcoach/bff/modules/training/types/progress'
+import type { TriathlonBucketDTO } from '@roxcoach/bff/modules/training/types/progress'
 import { makeItem } from '@/modules/calendar/__tests__/fixtures'
 import {
     IronmanProgressLoading,
@@ -15,7 +15,10 @@ import {
 
 const renderWithUrl = (ui: ReactElement) => render(ui, { wrapper: withNuqsTestingAdapter() })
 
-const bucket = (start: string, overrides: Partial<IronmanBucketDTO> = {}): IronmanBucketDTO => ({
+const bucket = (
+    start: string,
+    overrides: Partial<TriathlonBucketDTO> = {}
+): TriathlonBucketDTO => ({
     start,
     runDistanceM: 0,
     runMovingTimeS: 0,
@@ -182,6 +185,7 @@ describe('IronmanProgressView', () => {
                         daysLeft: 109,
                         targetTimeS: 21600,
                         priority: 'A',
+                        racePaceSPerKm: null,
                     },
                 }}
                 goals={GOALS}
@@ -194,6 +198,31 @@ describe('IronmanProgressView', () => {
         expect(screen.getByTestId('race-banner-goal')).toHaveTextContent('6:00:00')
         expect(screen.getByTestId('race-banner-type')).toHaveTextContent('Ironman')
         expect(screen.queryByTestId('race-banner-pace')).toBeNull()
+    })
+
+    it('shows the pace and not the type for a running race', () => {
+        renderWithUrl(
+            <IronmanProgressView
+                data={{
+                    buckets: BUCKETS,
+                    nextRace: {
+                        raceId: 'r',
+                        name: '10K',
+                        raceType: 'running',
+                        raceDate: '2027-03-21',
+                        daysLeft: 10,
+                        targetTimeS: 2400,
+                        priority: 'A',
+                        racePaceSPerKm: 240,
+                    },
+                }}
+                goals={GOALS}
+                items={[]}
+            />
+        )
+
+        expect(screen.getByTestId('race-banner-pace')).toHaveTextContent('4:00')
+        expect(screen.queryByTestId('race-banner-type')).toBeNull()
     })
 
     it('shows no race banner without a multisport race', () => {
