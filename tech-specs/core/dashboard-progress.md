@@ -215,7 +215,7 @@ no data are present in the response with `null` values so the x axis is continuo
   `null` when there is none (Hyrox races have no distance, so they never give a goal pace).
 - **Heart rate**: `avgHrBpm` per bucket is the average heart rate of the runs counted in the pace,
   weighted by moving time (from `activities.avg_hr`); null without any heart rate.
-- **Buckets** also carry `movingTimeS` (the headline's Time). The week dots and the recent runs
+- **Buckets** also carry `movingTimeS` (the headline's Time). The recent runs
   come from the same calendar window as the week strip (35 days), not from this query.
 - **KPIs**: average pace, total distance and number of runs in the range, and the difference of the
   recent pace (last bucket with data) against the goal pace.
@@ -367,10 +367,8 @@ long, fast and chill runs in running and ironman mode, strength sessions in stre
       If the goals fail, an error toast says "Could not load this week's goals." and the card is not
       drawn; the calendar query is shared with the week strip, so its failure is toasted once (the
       toast id is the query hash).
-    - While the running series loads, `RunProgressLoading` shows the week dots (day letters, no run or
-      rest marks), the headline card (metric tabs, disabled arrows, stat labels) and the pace trend and
-      zone cards with their titles. The race and goal cards wait for the data, since an athlete may
-      have neither.
+    - While the running series loads, `RunProgressLoading` shows the headline card (metric tabs,
+      disabled arrows, stat labels) and the pace trend and zone cards with their titles.
     - While the strength series loads, `StrengthProgressLoading` shows the progress summary (tile
       labels), the Top exercises heading with two exercise card frames, and the volume and workouts
       cards with their titles.
@@ -515,7 +513,7 @@ The cache is cleared on logout as today.
 - Services with a fake Supabase client; the backfill service with fake storage; repositories check
   the `user_id` filter.
 - PGlite SQL tests: the new columns, the check constraint on `dashboard_mode`, RLS unchanged.
-- Components: week dots, headline, goal card, recent runs, cards, empty states, and the mode switch (optimistic update and revert),
+- Components: headline, recent runs, cards, empty states, and the mode switch (optimistic update and revert),
   always located by `data-testid`. SVG drawing is not asserted; tests read the frames with their
   `aria-label` summaries, the takeaways, the legends and the empty states.
 

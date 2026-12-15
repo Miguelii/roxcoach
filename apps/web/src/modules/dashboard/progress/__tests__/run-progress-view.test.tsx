@@ -8,11 +8,8 @@ import type { RunBucketDTO, RunProgressDTO } from '@roxcoach/bff/modules/trainin
 import { makeItem } from '@/modules/calendar/__tests__/fixtures'
 import { RecentActivities } from '@/modules/dashboard/progress/recent-activities'
 import { RunProgressView } from '@/modules/dashboard/progress/run-progress-view'
-import { WeekDots } from '@/modules/dashboard/progress/week-dots'
 
 const renderWithUrl = (ui: ReactElement) => render(ui, { wrapper: withNuqsTestingAdapter() })
-
-const TODAY = '2026-11-20'
 
 const zones = (z2: number | null, z3: number | null): RunBucketDTO['zones'] => [
     { zone: 1, paceSecPerKm: null, minutes: 0 },
@@ -108,33 +105,7 @@ const ITEMS = [
 ]
 
 const view = (overrides: Partial<RunProgressDTO> = {}) =>
-    renderWithUrl(<RunProgressView data={data(overrides)} items={ITEMS} today={TODAY} />)
-
-describe('WeekDots', () => {
-    it('fills the days with a run, rings today and totals the kilometres of the week', () => {
-        renderWithUrl(<WeekDots items={ITEMS} today={TODAY} />)
-
-        expect(screen.getByTestId('week-dot-2026-11-16')).toHaveAttribute('data-ran', 'true')
-        expect(screen.getByTestId('week-dot-2026-11-18')).toHaveAttribute('data-ran', 'true')
-        expect(screen.getByTestId('week-dot-2026-11-17')).toHaveAttribute('data-ran', 'false')
-        expect(screen.getByTestId('week-dot-2026-11-17')).toHaveAttribute(
-            'aria-label',
-            'Tue 17 Nov, no run'
-        )
-        expect(screen.getByTestId('week-dot-2026-11-16')).toHaveAttribute(
-            'aria-label',
-            'Mon 16 Nov, 8.0 km'
-        )
-        expect(screen.getByTestId('week-dots-total')).toHaveTextContent('18.0 km')
-    })
-
-    it('shows an empty week as zero', () => {
-        renderWithUrl(<WeekDots items={[]} today={TODAY} />)
-
-        expect(screen.getByTestId('week-dots-total')).toHaveTextContent('0.0 km')
-        expect(screen.getByTestId('week-dot-2026-11-20')).toHaveAttribute('data-ran', 'false')
-    })
-})
+    renderWithUrl(<RunProgressView data={data(overrides)} items={ITEMS} />)
 
 describe('RecentActivities', () => {
     it('lists runs newest first, links to each, and leaves out other workouts', () => {
@@ -262,7 +233,6 @@ describe('RunProgressView', () => {
                     buckets: [bucket('2026-11-09', null)],
                 })}
                 items={[]}
-                today={TODAY}
             />
         )
 
@@ -283,8 +253,8 @@ describe('RunProgressView', () => {
     it('shows the cards in the order of a training app', () => {
         view()
 
-        const order = ['progress-hero', 'pace-chart', 'zone-chart', 'week-dots', 'recent-runs'].map(
-            (id) => screen.getByTestId(id)
+        const order = ['progress-hero', 'pace-chart', 'zone-chart', 'recent-runs'].map((id) =>
+            screen.getByTestId(id)
         )
         for (let index = 1; index < order.length; index += 1) {
             const before = order[index - 1]

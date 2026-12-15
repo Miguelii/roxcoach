@@ -25,7 +25,7 @@ export function RunProgress({ range, today }: Props) {
         )
     )
 
-    // The same window as the week strip, so both share one request.
+    // The same window as the recent activity list, so both share one request.
     const calendar = useQuery(
         trpc.training.getCalendar.queryOptions(weekStripWindow(today), {
             staleTime: DASHBOARD_QUERY_STALE_TIME,
@@ -35,5 +35,5 @@ export function RunProgress({ range, today }: Props) {
     if (query.data === undefined && query.isPending) return <RunProgressLoading />
     if (query.data === undefined) return null
 
-    return <RunProgressView data={query.data} items={calendar.data ?? []} today={today} />
+    return <RunProgressView data={query.data} items={calendar.data ?? []} />
 }

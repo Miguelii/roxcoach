@@ -314,7 +314,6 @@ describe('TriathlonDashboard', () => {
             'progress-hero',
             'pace-chart',
             'zone-chart',
-            'week-dots',
             'recent-runs',
             'heart-rate-chart',
         ])

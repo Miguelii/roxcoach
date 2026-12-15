@@ -255,7 +255,7 @@ this week's goals in a separate full-width block. The summary metrics fill their
 grid cells. The mode-specific
 progress uses a two-column block grid on desktop and a single column on a phone. Running gives the
 next-race banner and training headline full width; the other blocks pair the pace and zone charts
-with the week and recent runs. Strength gives its summary and exercise section
+with recent runs. Strength gives its summary and exercise section
 full width, then pairs its volume and workout charts. Ironman pairs weekly volume with recent
 activities and gives the next-race banner full width. Loading placeholders follow the same layout.
 The **Running**, **Strength** or **Ironman** choice is a segmented control at the bottom of the

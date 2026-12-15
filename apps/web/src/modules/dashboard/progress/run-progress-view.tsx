@@ -25,7 +25,6 @@ import {
 import { RangeTabs } from '@/modules/dashboard/progress/range-tabs'
 import { ProgressHero, ProgressHeroLoading } from '@/modules/dashboard/progress/progress-hero'
 import { RecentActivities } from '@/modules/dashboard/progress/recent-activities'
-import { WeekDots, WeekDotsLoading } from '@/modules/dashboard/progress/week-dots'
 import { HEART_RATE_COLOR } from '@/modules/dashboard/progress/series-styles'
 import { ZoneMarker } from '@/modules/dashboard/progress/series-marker'
 
@@ -35,7 +34,6 @@ type Props = {
 
 type ViewProps = Props & {
     items: CalendarItem[]
-    today: string
 }
 
 type ZonePick = ZoneNumber | 'all'
@@ -218,7 +216,7 @@ function HeartRateCard({ data }: Props) {
     )
 }
 
-export function RunProgressView({ data, items, today }: ViewProps) {
+export function RunProgressView({ data, items }: ViewProps) {
     if (data.kpis.runs === 0)
         return (
             <div
@@ -241,7 +239,6 @@ export function RunProgressView({ data, items, today }: ViewProps) {
             </div>
             <PaceCard data={data} />
             <ZoneCard data={data} />
-            <WeekDots items={items} today={today} />
             <RecentActivities items={items} categories={['run']} />
             <div className="lg:col-span-2">
                 <HeartRateCard data={data} />
@@ -266,7 +263,6 @@ export function RunProgressLoading() {
             <ChartCard testId="zone-chart" title={ZONE_TITLE} takeaway={null}>
                 <ChartFrameSkeleton />
             </ChartCard>
-            <WeekDotsLoading />
         </div>
     )
 }
