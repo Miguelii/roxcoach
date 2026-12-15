@@ -89,14 +89,14 @@ ranges).
 | ----------- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | Name        | required, trimmed, 1 to 80 characters, for example `Hyrox Lisbon` or `S. Silvestre Guimaraes 10k`                                       |
 | Type        | `hyrox`, `running`, `triathlon`, `duathlon`, `ironman` (`0031`) or `other`. Labels: Hyrox, Running, Triathlon, Duathlon, Ironman, Other |
-| Date        | a real calendar date. Must be after the athlete's today, see the date rules below                                                       |
+| Date        | a real calendar date. see the date rules below                                                                                          |
 | Location    | optional, at most 80 characters, blank is stored as NULL                                                                                |
 | Distance    | required for `running` (integer meters, 400 to 200000), rejected for every other type                                                   |
 | Division    | required for `hyrox` (a valid key). Rejected for every other type: non-hyrox races carry no division                                    |
 | Target time | required integer seconds, 60 to 86400, entered as `h:mm:ss`. Examples: Hyrox `1:10:00`, 10k `0:39:59`                                   |
 | Priority    | `A`, `B` or `C`, default `A`                                                                                                            |
-| Status      | `upcoming`, `completed`, `cancelled`. A new race is `upcoming`                                                                          |
-| Result time | set when completing a race, integer seconds 1 to 86400                                                                                  |
+| Status      | `upcoming`, `completed`, `cancelled`. A new race is `upcoming`, or `completed` when it is created with a result                         |
+| Result time | integer seconds 1 to 86400. Set when completing a race, or sent with a race that already took place (see the date rules)                |
 | Notes       | optional, at most 500 characters, blank is stored as NULL                                                                               |
 
 Triathlon, duathlon and Ironman races behave like `other`: a goal time, no distance, no division
@@ -118,10 +118,13 @@ Priority meaning (the coach reads it from the race goals, see [coach-chat.md](co
 
 Date rules ("today" is the athlete's local date from the profile timezone, never UTC):
 
-- Creating a race requires a date strictly after today.
-- Editing an upcoming race requires a future date unless the date is unchanged, so an upcoming
-  race whose date has passed can still be edited if the date is kept.
-- Editing a completed race may keep a past date.
+- Creating a race dated after today has no result (`A future race has no result yet`) and is
+  inserted `upcoming`. Creating a race dated today or earlier requires a result (`Enter the result
+  time of a race that already took place`) and is inserted `completed`, in one insert.
+- Editing an upcoming or cancelled race requires a future date unless the date is unchanged, so a
+  race whose date has passed can still be edited if the date is kept. It never carries a result.
+- Editing a completed race requires a date of today or earlier (`Date must be today or earlier`)
+  and a result. Fields and result are saved in one update with no status change.
 
 State rules (enforced in the services, answered with a state error):
 
@@ -130,8 +133,7 @@ State rules (enforced in the services, answered with a state error):
 - Cancel: the row stays with status `cancelled`. A completed race cannot be cancelled.
 - Restore: a `cancelled` race goes back to `upcoming` while its date has not passed (today counts,
   in the athlete's timezone). Any other status, or a past date, is a state error (`CONFLICT`).
-- Delete: a hard delete, only for a race without a result (status not `completed` and no
-  `result_time_s`). Cancel it instead to keep it as history. Deleting a race detaches planned
+- Delete: a hard delete of any race, completed ones included. Deleting a race detaches planned
   sessions that point at it (`race_id` set null) instead of deleting the sessions.
 - A race that is not found, or belongs to another user, is a not-found error (every query also
   filters by `user_id`).

@@ -50,6 +50,7 @@ const INPUT: RaceInput = {
     targetTimeS: 4200,
     priority: 'A',
     notes: null,
+    resultTimeS: null,
 }
 
 type Options = { timezone?: string; race?: Record<string, Json> | null }
@@ -91,7 +92,31 @@ describe('races services', () => {
         expect(writes(auckland.calls)).toHaveLength(0)
     })
 
-    it('createRace rejects a past date and invalid input without writing', async () => {
+    it('createRace inserts a past race with a result as completed in one write', async () => {
+        vi.setSystemTime(new Date('2026-11-20T12:00:00Z'))
+        const { calls } = setup()
+
+        await Effect.runPromise(
+            createRace(USER, { ...INPUT, raceDate: '2026-11-01', resultTimeS: 4000 })
+        )
+
+        expect(writes(calls)).toHaveLength(1)
+        expect(writes(calls)[0]?.payload).toMatchObject({
+            result_time_s: 4000,
+            status: 'completed',
+        })
+    })
+
+    it('createRace sends a future race as upcoming with no result', async () => {
+        vi.setSystemTime(new Date('2026-11-20T12:00:00Z'))
+        const { calls } = setup()
+
+        await Effect.runPromise(createRace(USER, INPUT))
+
+        expect(writes(calls)[0]?.payload).toMatchObject({ result_time_s: null, status: 'upcoming' })
+    })
+
+    it('createRace rejects a past date without a result and writes nothing', async () => {
         vi.setSystemTime(new Date('2026-11-20T12:00:00Z'))
         const { calls } = setup()
 
@@ -112,16 +137,52 @@ describe('races services', () => {
         )
     })
 
-    it('updateRace lets a completed race keep a past date', async () => {
+    it('updateRace saves a completed race in one update with its result and no status', async () => {
         vi.setSystemTime(new Date('2026-11-20T12:00:00Z'))
         const past = row({ status: 'completed', result_time_s: 4000, race_date: '2026-01-10' })
-        setup({ race: past })
+        const { calls } = setup({ race: past })
 
         const updated = await Effect.runPromise(
-            updateRace(USER, ID, { ...INPUT, raceDate: '2026-01-11', name: 'Renamed' })
+            updateRace(USER, ID, {
+                ...INPUT,
+                raceDate: '2026-01-11',
+                name: 'Renamed',
+                resultTimeS: 3900,
+            })
         )
 
         expect(updated.status).toBe('completed')
+        expect(writes(calls)).toHaveLength(1)
+        expect(writes(calls)[0]?.payload).toMatchObject({ result_time_s: 3900 })
+        expect(writes(calls)[0]?.payload).not.toHaveProperty('status')
+    })
+
+    it('updateRace rejects a completed race without a result or dated in the future', async () => {
+        vi.setSystemTime(new Date('2026-11-20T12:00:00Z'))
+        const past = row({ status: 'completed', result_time_s: 4000, race_date: '2026-01-10' })
+        const { calls } = setup({ race: past })
+
+        const noResult = await Effect.runPromiseExit(
+            updateRace(USER, ID, { ...INPUT, raceDate: '2026-01-11' })
+        )
+        const future = await Effect.runPromiseExit(
+            updateRace(USER, ID, { ...INPUT, resultTimeS: 3900 })
+        )
+
+        expect(failureTag(noResult)).toBe('RaceValidationError')
+        expect(failureTag(future)).toBe('RaceValidationError')
+        expect(writes(calls)).toHaveLength(0)
+    })
+
+    it('updateRace lets an upcoming race keep its unchanged past date', async () => {
+        vi.setSystemTime(new Date('2026-11-20T12:00:00Z'))
+        setup({ race: row({ race_date: '2026-11-01' }) })
+
+        const updated = await Effect.runPromise(
+            updateRace(USER, ID, { ...INPUT, raceDate: '2026-11-01' })
+        )
+
+        expect(updated.id).toBe(ID)
     })
 
     it('updateRace rejects moving an upcoming race into the past', async () => {
@@ -230,14 +291,14 @@ describe('races services', () => {
         )
     })
 
-    it('deleteRace removes an upcoming race and refuses a completed one', async () => {
+    it('deleteRace removes an upcoming or a completed race', async () => {
         const first = setup()
         expect(await Effect.runPromise(deleteRace(USER, ID))).toEqual({ id: ID })
         expect(writes(first.calls)[0]?.op).toBe('delete')
 
         const second = setup({ race: row({ status: 'completed', result_time_s: 4000 }) })
-        expect(failureTag(await Effect.runPromiseExit(deleteRace(USER, ID)))).toBe('RaceStateError')
-        expect(writes(second.calls)).toHaveLength(0)
+        expect(await Effect.runPromise(deleteRace(USER, ID))).toEqual({ id: ID })
+        expect(writes(second.calls)[0]?.op).toBe('delete')
 
         setup({ race: null })
         expect(failureTag(await Effect.runPromiseExit(deleteRace(USER, ID)))).toBe(

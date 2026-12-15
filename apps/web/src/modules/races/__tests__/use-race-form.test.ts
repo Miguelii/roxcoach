@@ -111,6 +111,7 @@ describe('toRaceInput', () => {
             targetTimeS: 4200,
             priority: 'A',
             notes: null,
+            resultTimeS: null,
         })
     })
 

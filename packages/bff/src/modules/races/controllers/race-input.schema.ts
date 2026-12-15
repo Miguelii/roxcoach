@@ -13,4 +13,5 @@ export const RACE_INPUT = z.object({
     targetTimeS: z.number().int().min(60).max(86400),
     priority: z.enum(['A', 'B', 'C']),
     notes: z.string().max(500).nullable(),
+    resultTimeS: z.number().int().min(1).max(86400).nullable().default(null),
 })

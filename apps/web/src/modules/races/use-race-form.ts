@@ -103,6 +103,7 @@ export const toRaceInput = (values: RaceFormValues): RaceInput => ({
     targetTimeS: parseClock(values.targetTime) ?? 0,
     priority: values.priority,
     notes: values.notes.trim() === '' ? null : values.notes.trim(),
+    resultTimeS: null,
 })
 
 export const useRaceForm = (defaults: RaceFormValues, today: string, originalDate?: string) =>

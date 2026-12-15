@@ -1,11 +1,13 @@
 import { HYROX_DIVISIONS } from '@roxcoach/bff/core/constants/hyrox.constants'
-import type { RaceInput } from '@roxcoach/bff/modules/races/types'
+import type { RaceInput, RaceStatus } from '@roxcoach/bff/modules/races/types'
 
-type RaceField = keyof RaceInput | 'resultTimeS'
+type RaceField = keyof RaceInput
 
 type ValidationResult = { ok: true } | { ok: false; field: RaceField; message: string }
 
-type Options = { allowPastDate?: boolean }
+export type RaceContext =
+    | { kind: 'create' }
+    | { kind: 'edit'; status: RaceStatus; originalDate: string }
 
 const fail = (field: RaceField, message: string): ValidationResult => ({
     ok: false,
@@ -20,18 +22,47 @@ const isCalendarDate = (value: string): boolean => {
     return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value
 }
 
-// Returns the first problem found, or { ok: true }. `today` is the athlete's local date. The date
-// must be strictly after `today` unless `allowPastDate` is set (editing a completed race).
+const validateResultAndDate = (
+    input: RaceInput,
+    today: string,
+    context: RaceContext
+): ValidationResult => {
+    const hasTakenPlace = input.raceDate <= today
+    const isCompleted = context.kind === 'edit' && context.status === 'completed'
+
+    if (isCompleted) {
+        if (!hasTakenPlace) return fail('raceDate', 'Date must be today or earlier')
+        if (input.resultTimeS === null)
+            return fail('resultTimeS', 'Enter the result time of a race that already took place')
+        return validateResultTime(input.resultTimeS)
+    }
+
+    if (context.kind === 'edit') {
+        if (hasTakenPlace && input.raceDate !== context.originalDate)
+            return fail('raceDate', 'Date must be in the future')
+        return input.resultTimeS === null
+            ? { ok: true }
+            : fail('resultTimeS', 'Only a race that already took place has a result')
+    }
+
+    if (!hasTakenPlace)
+        return input.resultTimeS === null
+            ? { ok: true }
+            : fail('resultTimeS', 'A future race has no result yet')
+    if (input.resultTimeS === null)
+        return fail('resultTimeS', 'Enter the result time of a race that already took place')
+    return validateResultTime(input.resultTimeS)
+}
+
+// Returns the first problem found, or { ok: true }. `today` is the athlete's local date.
 export const validateRace = (
     input: RaceInput,
     today: string,
-    options: Options = {}
+    context: RaceContext
 ): ValidationResult => {
     const nameLength = input.name.trim().length
     if (nameLength < 1 || nameLength > 80) return fail('name', 'Name must be 1 to 80 characters')
     if (!isCalendarDate(input.raceDate)) return fail('raceDate', 'Date is not a valid date')
-    if (!options.allowPastDate && input.raceDate <= today)
-        return fail('raceDate', 'Date must be in the future')
     if (input.location !== null && input.location.length > 80)
         return fail('location', 'Location must be at most 80 characters')
 
@@ -57,7 +88,7 @@ export const validateRace = (
         return fail('targetTimeS', 'Target time must be 1 minute to 24 hours')
     if (input.notes !== null && input.notes.length > 500)
         return fail('notes', 'Notes must be at most 500 characters')
-    return { ok: true }
+    return validateResultAndDate(input, today, context)
 }
 
 export const validateResultTime = (resultTimeS: number): ValidationResult =>

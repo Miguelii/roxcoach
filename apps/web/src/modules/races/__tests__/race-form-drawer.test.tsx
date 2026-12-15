@@ -195,6 +195,7 @@ describe('RaceFormDrawer', () => {
             targetTimeS: 4170,
             priority: 'A',
             notes: 'Bring grips',
+            resultTimeS: null,
         })
         await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false))
     })
