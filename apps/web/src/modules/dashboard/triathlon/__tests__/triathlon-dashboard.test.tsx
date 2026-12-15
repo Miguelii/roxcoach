@@ -136,38 +136,11 @@ const RUN_PROGRESS: RunProgressDTO = {
     zoneBounds: zoneBoundsBpm({ maxHr: 190, restingHr: 50 }),
     hasZoneData: true,
     goal: null,
-    readiness: {
-        race: {
-            raceId: 'h1',
-            name: 'Hyrox Lisbon',
-            raceType: 'hyrox',
-            raceDate: '2027-01-10',
-            daysLeft: 40,
-            targetTimeS: 5400,
-            priority: 'A',
-            racePaceSPerKm: 355,
-        },
-        load: {
-            state: 'on_track',
-            weeklyKm: 38,
-            previousWeeklyKm: 36,
-            ratio: 1.06,
-            easySharePct: 71,
-        },
-        pace: {
-            state: 'attention',
-            fastSessions: 2,
-            hardLast7Days: 1,
-            backToBack: false,
-            fastTimeS: 500,
-        },
-    },
     kpis: {
         avgPaceSecPerKm: 326,
         distanceKm: 30,
         runs: 3,
         recentPaceSecPerKm: 320,
-        goalDeltaSecPerKm: null,
     },
 }
 
@@ -341,8 +314,6 @@ describe('TriathlonDashboard', () => {
             'progress-hero',
             'pace-chart',
             'zone-chart',
-            'goal-pace',
-            'readiness-card',
             'week-dots',
             'recent-runs',
             'heart-rate-chart',
@@ -365,13 +336,6 @@ describe('TriathlonDashboard', () => {
         expect(mocks.personalBestsOptions.at(-1)?.meta?.errorMessage).toBe(
             'Could not load your personal bests.'
         )
-    })
-
-    it('names the race of the readiness card in the Run tab', () => {
-        setup('?view=run')
-
-        expect(screen.getByTestId('readiness-race')).toHaveTextContent('Hyrox Lisbon')
-        expect(screen.getByTestId('readiness-race')).toHaveTextContent('10 Jan 2027')
     })
 
     it('never asks for the goals or the triathlon progress in the Run tab', () => {

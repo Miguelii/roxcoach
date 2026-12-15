@@ -38,7 +38,7 @@ seconds, on a phone, from charts that are readable first and pretty second.
 
 ## Non-goals
 
-- Hyrox specific charts (stations, splits). Hyrox activities are not part of the running charts. The Hyrox race itself does appear in Running mode through the race banner and readiness (below).
+- Hyrox specific charts (stations, splits). Hyrox activities are not part of the running charts.
 - Per-activity charts (heart rate curve, map, laps). That belongs to the activity detail page.
 - Zoom, brush, export, or editing the zone model. Zones are fixed (see Heart rate zones).
 - Showing the new data to the coach. The coach tools stay as they are; feeding them progress data
@@ -157,7 +157,7 @@ helpers, per the layering in [architecture.md](architecture.md)):
 
 | Procedure                      | Input                              | Output                                      |
 | ------------------------------ | ---------------------------------- | ------------------------------------------- |
-| `training.getRunProgress`      | `{ range: '3m' \| '6m' \| '12m' }` | pace and zone series, KPIs, goal, readiness |
+| `training.getRunProgress`      | `{ range: '3m' \| '6m' \| '12m' }` | pace and zone series, KPIs, goal            |
 | `training.getStrengthProgress` | `{ range: '3m' \| '6m' \| '12m' }` | top exercises with their top sets over time |
 | `athlete.setDashboardMode`     | `{ mode: 'run' \| 'strength' }`    | `{ status: 200 }`                           |
 
@@ -242,7 +242,7 @@ All aggregation lives in pure helpers under `packages/bff/src/modules/training/h
 queries that always filter by `user_id`. Queries select only the columns they need and are bounded
 by the range.
 
-The run progress reads the profile first (its timezone gives the local day), then the runs and the upcoming races together. The runs query leaves out `pace_histogram`, which is large and only the race readiness of the last 28 days uses: a second query reads it for those runs only, in parallel, and the two are joined by activity id.
+The run progress reads the profile first (its timezone gives the local day), then the runs and the upcoming races together.
 
 The activity page compares a strength workout with its earlier ones in one query: the last 150 earlier workouts with only the sets of the exercises of the current workout embedded (plus sets with no exercise id, matched by name). The coach `getActivity` tool skips the comparison entirely.
 
@@ -266,16 +266,12 @@ Running mode on a wide screen:
 +--------------------------------------+--------------------------------------+
 | Next event (spans both columns)                                             |
 +--------------------------------------+--------------------------------------+
-| Ready for event                      | This week                            |
-+--------------------------------------+--------------------------------------+
 | Training headline (spans both columns)                                      |
 +--------------------------------------+--------------------------------------+
-| Goal pace                            | Recent runs                          |
+| Pace trend                           | Recent runs                          |
 +--------------------------------------+--------------------------------------+
-| Pace trend                           | Pace by heart rate zone              |
+| Pace by heart rate zone              | Average heart rate (when data exists) |
 +--------------------------------------+--------------------------------------+
-| Average heart rate (when data exists)                                        |
-+------------------------------------------------------------------------------+
 ```
 
 Strength mode keeps the progress summary and Top exercises section full width. Exercise cards
@@ -290,8 +286,7 @@ one column. Exercise charts are 176 px high on a phone and 208 px from `md`.
 The week strip follows the mode: time and sessions count the workouts of the mode only (runs in
 running mode, strength workouts in strength mode), and strength mode has no run distance tile.
 Its tiles stay in two columns at every width. Ironman mode adds a bike distance tile. There is no
-Load tile (removed on 2026-12-01, with the acute to chronic load ratio it showed; the readiness
-card keeps its own Load row). See
+Load tile (removed on 2026-12-01, with the acute to chronic load ratio it showed). See
 [2026-12-01-ironman-dashboard-design.md](../initiatives/2026-12-01-ironman-dashboard/tech-spec.md).
 Each tile shows a round `ToneIcon` (`apps/web/src/components/tone-icon.tsx`) at its top right, next to the eyebrow:
 time is a clock on amber, sessions a calendar check on signal, run and bike distance use the `KINDS`
@@ -557,36 +552,3 @@ sentence), [architecture.md](architecture.md) (module map and procedures), and t
   not saved; if the chosen exercise is not in the data of another range, it falls back to the top.
 - The week strip stays in both modes; in strength mode it drops the run distance tile and counts
   strength workouts only for time and sessions.
-
-## Race readiness
-
-Design: `tech-specs/initiatives/2026-11-21-race-readiness/tech-spec.md`. Running mode opens with a race
-banner and a readiness card for the next race, Hyrox included. The athlete reads them as "Next event" and "Ready for
-the event" (see the Events section of [ux-design.md](ux-design.md)).
-
-- **Next race**: `pickNextRace` takes the upcoming races that are Hyrox or running with a distance,
-  priority A first, then the earliest date, then the name. It feeds `readiness`, while `goal`
-  (the goal pace card) keeps using `pickGoalRace`.
-- **Race pace** (`racePaceSPerKm`): distance and goal time when the race has a distance; for a Hyrox,
-  the run pace table by goal time (`HYROX_RUN_PACE_TIERS`: 60:00 is 3:58, 75:00 is 4:55, 90:00 is
-  5:55, 105:00 is 6:53 per km) with linear interpolation and the nearest tier outside it.
-- **Pace histogram**: see [manual-upload.md](manual-upload.md). Runs without it (not backfilled)
-  give `No data` on the Pace row.
-- **Rules** (constants in `race-readiness.constants.ts`), over the last 28 days:
-    - Load: `no_data` without runs. `attention` when the acute:chronic run distance ratio is outside
-      0.8 to 1.3 or, when heart rate zones exist, the share of time in Z1 and Z2 is under 75%;
-      otherwise `on_track`.
-    - Pace: a hard session is a run with at least 180 s in pace bins entirely at race pace or
-      faster, with a 5 s/km tolerance so a race-pace session (5x1 km) counts despite GPS wobble.
-      `attention` with fewer than 4 hard sessions in the window (at least 1 a week), with more
-      than 2 in the last 7 days, or with two of them on the same or consecutive days in the last 7
-      days (the coach's weekly rule); otherwise `on_track`. `no_data` when no run in the window
-      has a pace histogram.
-    - Taper: with 7 days or less to the race, `on_track` and `attention` become `taper`.
-- **Payload**: `RunProgressDTO.readiness` is `null` without a next race or a race pace. It carries
-  the race summary and the numbers behind both rows (weekly km and its change, ratio, easy share,
-  hard sessions, hard runs in the last 7 days, back to back flag and fast time); the wording is built in the frontend (`readiness-utils.ts`).
-- **UI**: `RaceBanner` (days to go, date, priority, goal, race pace, links to `/races`; the Ironman
-  mode reuses it for the next triathlon, duathlon or Ironman with the race type instead of the pace) and
-  `RaceReadinessCard` (Load and Pace rows, each with a state label and icon and a reason) sit above
-  the week dots, also before the first run.

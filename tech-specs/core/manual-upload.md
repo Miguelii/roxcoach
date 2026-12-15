@@ -52,7 +52,7 @@ dashboard zone chart, see [dashboard-progress.md](dashboard-progress.md). The se
 histogram in `activities.pace_histogram` (migration `0016`): time and distance per pace bin
 (`[pace_s_per_km, time_s, distance_m]`, 5 s/km bins, paces clamped to 150..600 s/km), built in the
 same pass with the same interval rules but without needing heart rate, only distance or speed. The
-race readiness card uses it to find work faster than race pace. The third one is the heart rate
+third one is the heart rate
 series in `activities.hr_series` (migration `0027`): the mean heart rate of every 5 s bucket from
 the start (`{"v":1,"step_s":5,"points":[[offset_s,bpm]]}`), stationary time included, read by the
 heart rate chart of the free activity page (see

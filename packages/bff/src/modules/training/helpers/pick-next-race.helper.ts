@@ -11,18 +11,6 @@ const firstByPriority = (candidates: RaceDTO[]) =>
             a.name.localeCompare(b.name)
     )[0] ?? null
 
-// The upcoming race the readiness is about: a running race with a distance, or a Hyrox.
-export function pickNextRace(races: RaceDTO[]): RaceDTO | null {
-    return firstByPriority(
-        races.filter(
-            (race) =>
-                race.status === 'upcoming' &&
-                (race.raceType === 'hyrox' ||
-                    (race.raceType === 'running' && race.distanceM !== null))
-        )
-    )
-}
-
 export function pickNextEvent(races: RaceDTO[]): RaceDTO | null {
     return firstByPriority(
         races.filter(

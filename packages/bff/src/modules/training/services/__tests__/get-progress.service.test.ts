@@ -84,36 +84,11 @@ describe('getRunProgress', () => {
         expect(chains[0]?.lte).toHaveBeenCalledWith('local_date', '2026-11-22')
         expect(chains[0]?.gte).toHaveBeenCalledWith('local_date', expect.any(String))
         expect(chains[0]?.eq).toHaveBeenCalledWith('user_id', 'user-1')
-        // The pace histograms are read apart, for the 28 days of the readiness window only.
-        expect(chains[1]?.gte).toHaveBeenCalledWith('local_date', '2026-10-26')
         expect(filters).toEqual([{ status: ['upcoming'] }])
         expect(dto.range).toBe('3m')
         expect(dto.zoneBounds).not.toBeNull()
         expect(dto.goal?.raceId).toBe('race-1')
         expect(dto.kpis.runs).toBe(1)
-    })
-
-    it('builds the readiness for an upcoming Hyrox race and survives a corrupt pace histogram', async () => {
-        const { supabase } = makeFakeDb([
-            okRows([
-                {
-                    id: 'r1',
-                    local_date: '2026-11-10',
-                    distance_m: 10000,
-                    moving_time_s: 3000,
-                    avg_hr: 150,
-                    hr_histogram: null,
-                },
-            ]),
-            okRows([{ id: 'r1', pace_histogram: { v: 9, bins: 'nope' } }]),
-        ])
-        const hyrox = { ...RACE, id: 'hyrox-1', raceType: 'hyrox' as const, distanceM: null }
-        const { deps } = runDeps(supabase, { races: [hyrox] })
-        const dto = await Effect.runPromise(getRunProgress(USER, '3m', deps))
-
-        expect(dto.readiness?.race.raceId).toBe('hyrox-1')
-        expect(dto.readiness?.pace.state).toBe('no_data')
-        expect(dto.goal).toBeNull()
     })
 
     it('has no zone bounds when the heart rates are missing or inverted', async () => {

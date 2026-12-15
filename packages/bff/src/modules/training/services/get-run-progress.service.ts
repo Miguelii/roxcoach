@@ -5,9 +5,7 @@ import { Effect } from 'effect'
 import { createDBServerClient } from '@roxcoach/bff/core/db/server'
 import { zoneBoundsBpm } from '@roxcoach/bff/core/constants/hr-zones.constants'
 import type { ProgressRange } from '@roxcoach/bff/core/constants/progress.constants'
-import { RACE_READINESS } from '@roxcoach/bff/core/constants/race-readiness.constants'
 import { todayIn } from '@roxcoach/bff/core/utils/date.utils'
-import { addDays } from '@roxcoach/bff/core/utils/week-dates.utils'
 import { rangeBounds } from '@roxcoach/bff/core/utils/progress-range.utils'
 import { ErrorCode } from '@roxcoach/bff/lib/error-codes'
 import {
@@ -21,7 +19,6 @@ import { listRaces } from '@roxcoach/bff/modules/races/services/list-races.servi
 import type { RaceDTO, RaceFilter } from '@roxcoach/bff/modules/races/types'
 import { buildRunProgress } from '@roxcoach/bff/modules/training/helpers/build-run-progress.helper'
 import { pickGoalRace } from '@roxcoach/bff/modules/training/helpers/pick-goal-race.helper'
-import { pickNextRace } from '@roxcoach/bff/modules/training/helpers/pick-next-race.helper'
 import { selectRunsInRange } from '@roxcoach/bff/modules/training/repositories/activities.repository'
 import type { TrainingClient } from '@roxcoach/bff/modules/training/types'
 
@@ -59,13 +56,7 @@ export const getRunProgress = Effect.fn('getRunProgress')(function* (
 
     const [runs, races] = yield* Effect.all(
         [
-            selectRunsInRange(
-                supabase,
-                user.id,
-                from,
-                today,
-                addDays(today, -(RACE_READINESS.WINDOW_DAYS - 1))
-            ),
+            selectRunsInRange(supabase, user.id, from, today),
             deps.listRaces(user, { status: ['upcoming'] }),
         ],
         { concurrency: 2 }
@@ -77,6 +68,5 @@ export const getRunProgress = Effect.fn('getRunProgress')(function* (
         range,
         zoneBounds: zoneBoundsBpm({ maxHr: profile.maxHr, restingHr: profile.restingHr }),
         goalRace: pickGoalRace(races),
-        nextRace: pickNextRace(races),
     })
 })

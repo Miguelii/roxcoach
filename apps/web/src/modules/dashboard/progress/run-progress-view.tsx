@@ -22,8 +22,6 @@ import {
     zonesWithData,
     zoneSummary,
 } from '@/modules/dashboard/progress/progress-utils'
-import { GoalPaceCard } from '@/modules/dashboard/progress/goal-pace-card'
-import { RaceReadinessCard } from '@/modules/dashboard/progress/race-readiness-card'
 import { RangeTabs } from '@/modules/dashboard/progress/range-tabs'
 import { ProgressHero, ProgressHeroLoading } from '@/modules/dashboard/progress/progress-hero'
 import { RecentActivities } from '@/modules/dashboard/progress/recent-activities'
@@ -227,7 +225,6 @@ export function RunProgressView({ data, items, today }: ViewProps) {
                 data-testid="run-progress-empty-wrap"
                 className="grid grid-cols-1 gap-4 lg:grid-cols-2"
             >
-                {data.readiness === null ? null : <RaceReadinessCard readiness={data.readiness} />}
                 <div className="flex flex-col gap-3 rounded-[var(--radius-surface)] shadow-soft bg-card p-5 sm:flex-row sm:items-center sm:justify-between lg:col-span-2">
                     <p data-testid="run-progress-empty" className="text-sm text-muted-foreground">
                         Upload a run to see your pace.
@@ -244,8 +241,6 @@ export function RunProgressView({ data, items, today }: ViewProps) {
             </div>
             <PaceCard data={data} />
             <ZoneCard data={data} />
-            <GoalPaceCard goal={data.goal} deltaSecPerKm={data.kpis.goalDeltaSecPerKm} />
-            {data.readiness === null ? null : <RaceReadinessCard readiness={data.readiness} />}
             <WeekDots items={items} today={today} />
             <RecentActivities items={items} categories={['run']} />
             <div className="lg:col-span-2">
@@ -255,11 +250,6 @@ export function RunProgressView({ data, items, today }: ViewProps) {
     )
 }
 
-/**
- * The running layout while the series loads: the headline, the pace charts with their titles and
- * the week, in the order of the layout. The race and goal cards wait for the data, since an athlete
- * may have neither.
- */
 export function RunProgressLoading() {
     return (
         <div

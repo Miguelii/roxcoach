@@ -109,7 +109,7 @@ ranges).
 
 Triathlon, duathlon and Ironman races behave like `other`: a goal time, no distance, no division
 and no required pace. The format (sprint, olympic, 70.3, full) goes in the name. They do not drive
-race readiness or the Running next race banner, which stay on running and Hyrox races. The Ironman
+the Running next race banner, which stay on running and Hyrox races. The Ironman
 dashboard shows the next one of them in its own race banner (see
 [the Ironman dashboard design](../initiatives/2026-12-01-ironman-dashboard/tech-spec.md)).
 
@@ -155,8 +155,7 @@ Behaviour in the UI:
   shows the priority pill with a flag, the name as a display heading, the date and location with
   icons, the days to go in a tinted panel, then a data grid (race type, goal, required pace or
   result; the required pace of an upcoming race is the goal time over the distance for a running
-  race and, for a Hyrox, the run pace from the Hyrox pace table for that goal, as `racePaceSPerKm`
-  does for the readiness card), a goal-versus-result chip and the notes. Actions carry icons and are 44 px tall on a
+  race and, for a Hyrox, the run pace from the Hyrox pace table for that goal), a goal-versus-result chip and the notes. Actions carry icons and are 44 px tall on a
   phone.
 - The card offers Edit for upcoming and completed races, and Complete only for upcoming races dated today or
   earlier (the server is permissive and accepts a result for a future-dated race; the UI hides it). Cancel is only for

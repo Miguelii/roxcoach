@@ -62,14 +62,11 @@ export type RunProgressDTO = {
     zoneBounds: HrZoneBounds[] | null
     hasZoneData: boolean
     goal: RunGoalDTO | null
-    readiness: RunReadinessDTO | null
     kpis: {
         avgPaceSecPerKm: number | null
         distanceKm: number
         runs: number
         recentPaceSecPerKm: number | null
-        // Positive means slower than the goal.
-        goalDeltaSecPerKm: number | null
     }
 }
 
@@ -144,35 +141,6 @@ export type TrackDTO = { stepS: number; points: TrackPoint[] }
 export type PaceBin = [paceSPerKm: number, timeS: number, distanceM: number]
 
 export type PaceHistogram = { v: 1; bins: PaceBin[] }
-
-export type ReadinessState = 'on_track' | 'attention' | 'no_data' | 'taper'
-
-export type RunReadinessDTO = {
-    race: {
-        raceId: string
-        name: string
-        raceType: string
-        raceDate: string
-        daysLeft: number
-        targetTimeS: number
-        priority: string
-        racePaceSPerKm: number
-    }
-    load: {
-        state: ReadinessState
-        weeklyKm: number
-        previousWeeklyKm: number | null
-        ratio: number | null
-        easySharePct: number | null
-    }
-    pace: {
-        state: ReadinessState
-        fastSessions: number
-        hardLast7Days: number
-        backToBack: boolean
-        fastTimeS: number
-    }
-}
 
 export type PersonalBestResultDTO = {
     timeS: number

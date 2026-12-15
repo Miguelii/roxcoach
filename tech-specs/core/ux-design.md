@@ -254,8 +254,8 @@ summary (time, sessions and run km of this week, with zeros when there is nothin
 this week's goals in a separate full-width block. The summary metrics fill their row without empty
 grid cells. The mode-specific
 progress uses a two-column block grid on desktop and a single column on a phone. Running gives the
-next-race banner and training headline full width; the other blocks pair readiness with the week,
-goal pace with recent runs, and the trend charts. Strength gives its summary and exercise section
+next-race banner and training headline full width; the other blocks pair the pace and zone charts
+with the week and recent runs. Strength gives its summary and exercise section
 full width, then pairs its volume and workout charts. Ironman pairs weekly volume with recent
 activities and gives the next-race banner full width. Loading placeholders follow the same layout.
 The **Running**, **Strength** or **Ironman** choice is a segmented control at the bottom of the
@@ -263,8 +263,7 @@ desktop sidebar and in its own Settings tab, Dashboard (so a phone user, who has
 saved in `athlete_profiles.dashboard_mode` (applied at once, reverted with a toast if the save
 fails) and is not on the dashboard page. Every chart has its own range control (3M, 6M, 1Y), and they all share the one range kept in the URL
 (`range`, default `12m`), so picking it on one chart moves them all; the page header has none.
-Running shows the next race banner and readiness (see [dashboard-progress.md](dashboard-progress.md),
-Race readiness), this week's runs, a selectable weekly headline, goal pace, recent runs, pace trend,
+Running shows the next race banner, this week's runs, a selectable weekly headline, recent runs, pace trend,
 pace by heart rate zone and average heart rate. Strength shows a progress summary, the top four
 exercises by default (or one exercise chosen from a dropdown on desktop and a bottom drawer on a
 phone), and training volume and workouts per week. Each exercise block shows its picture, latest
