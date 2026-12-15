@@ -453,6 +453,8 @@ describe('RunProgressView race readiness', () => {
         expect(screen.getByTestId('readiness-pace-reason')).toHaveTextContent(
             'aim for 1 to 2 a week'
         )
+        expect(screen.getByTestId('readiness-race')).toHaveTextContent('Hyrox Lisbon')
+        expect(screen.getByTestId('readiness-race')).toHaveTextContent('10 Jan 2027')
     })
 
     it('shows neither without a next race', () => {
@@ -467,5 +469,38 @@ describe('RunProgressView race readiness', () => {
 
         expect(screen.getByTestId('race-banner')).toBeInTheDocument()
         expect(screen.getByTestId('run-progress-empty')).toBeInTheDocument()
+    })
+})
+
+describe('RunProgressView in the triathlon Run tab', () => {
+    it('shows the readiness card without the race banner', () => {
+        renderWithUrl(
+            <RunProgressView
+                data={data({ readiness: READINESS })}
+                items={ITEMS}
+                today={TODAY}
+                variant="tab"
+            />
+        )
+
+        expect(screen.queryByTestId('race-banner')).toBeNull()
+        expect(screen.getByTestId('readiness-card')).toBeInTheDocument()
+    })
+
+    it('keeps the readiness card and the running empty state without runs, and no banner', () => {
+        renderWithUrl(
+            <RunProgressView
+                data={data({ readiness: READINESS, kpis: { ...data().kpis, runs: 0 } })}
+                items={[]}
+                today={TODAY}
+                variant="tab"
+            />
+        )
+
+        expect(screen.queryByTestId('race-banner')).toBeNull()
+        expect(screen.getByTestId('readiness-race')).toHaveTextContent('Hyrox Lisbon')
+        expect(screen.getByTestId('run-progress-empty')).toHaveTextContent(
+            'Upload a run to see your pace'
+        )
     })
 })

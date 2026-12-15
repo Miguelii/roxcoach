@@ -39,7 +39,16 @@ type Props = {
 type ViewProps = Props & {
     items: CalendarItem[]
     today: string
+    variant?: RunLayout
 }
+
+type LoadingProps = {
+    variant?: RunLayout
+}
+
+// `mode` is the Running mode with its race banner; `tab` is the triathlon Run tab, whose next
+// event is shown in Overview, so it has no banner.
+type RunLayout = 'mode' | 'tab'
 
 type ZonePick = ZoneNumber | 'all'
 
@@ -221,7 +230,7 @@ function HeartRateCard({ data }: Props) {
     )
 }
 
-export function RunProgressView({ data, items, today }: ViewProps) {
+export function RunProgressView({ data, items, today, variant = 'mode' }: ViewProps) {
     if (data.kpis.runs === 0)
         return (
             <div
@@ -230,9 +239,11 @@ export function RunProgressView({ data, items, today }: ViewProps) {
             >
                 {data.readiness === null ? null : (
                     <>
-                        <div className="lg:col-span-2">
-                            <RaceBanner race={data.readiness.race} />
-                        </div>
+                        {variant === 'tab' ? null : (
+                            <div className="lg:col-span-2">
+                                <RaceBanner race={data.readiness.race} />
+                            </div>
+                        )}
                         <RaceReadinessCard readiness={data.readiness} />
                     </>
                 )}
@@ -241,6 +252,24 @@ export function RunProgressView({ data, items, today }: ViewProps) {
                         Upload a run to see your pace.
                     </p>
                     <RangeTabs testId="run-progress-empty-range" label="Running progress" />
+                </div>
+            </div>
+        )
+
+    if (variant === 'tab')
+        return (
+            <div data-testid="run-progress" className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="lg:col-span-2">
+                    <ProgressHero data={data} />
+                </div>
+                <PaceCard data={data} />
+                <ZoneCard data={data} />
+                <GoalPaceCard goal={data.goal} deltaSecPerKm={data.kpis.goalDeltaSecPerKm} />
+                {data.readiness === null ? null : <RaceReadinessCard readiness={data.readiness} />}
+                <WeekDots items={items} today={today} />
+                <RecentActivities items={items} categories={['run']} />
+                <div className="lg:col-span-2">
+                    <HeartRateCard data={data} />
                 </div>
             </div>
         )
@@ -272,25 +301,33 @@ export function RunProgressView({ data, items, today }: ViewProps) {
 
 /**
  * The running layout while the series loads: the week, the headline and the pace charts with their
- * titles. The race and goal cards wait for the data, since an athlete may have neither.
+ * titles, in the order of the layout. The race and goal cards wait for the data, since an athlete
+ * may have neither.
  */
-export function RunProgressLoading() {
-    return (
-        <div
-            data-testid="run-progress-loading"
-            aria-busy
-            className="grid grid-cols-1 gap-4 lg:grid-cols-2"
-        >
-            <WeekDotsLoading />
-            <div className="lg:col-span-2">
-                <ProgressHeroLoading />
-            </div>
+export function RunProgressLoading({ variant = 'mode' }: LoadingProps) {
+    const charts = (
+        <>
             <ChartCard testId="pace-chart" title={PACE_TITLE} takeaway={null}>
                 <ChartFrameSkeleton />
             </ChartCard>
             <ChartCard testId="zone-chart" title={ZONE_TITLE} takeaway={null}>
                 <ChartFrameSkeleton />
             </ChartCard>
+        </>
+    )
+
+    return (
+        <div
+            data-testid="run-progress-loading"
+            aria-busy
+            className="grid grid-cols-1 gap-4 lg:grid-cols-2"
+        >
+            {variant === 'tab' ? null : <WeekDotsLoading />}
+            <div className="lg:col-span-2">
+                <ProgressHeroLoading />
+            </div>
+            {charts}
+            {variant === 'tab' ? <WeekDotsLoading /> : null}
         </div>
     )
 }

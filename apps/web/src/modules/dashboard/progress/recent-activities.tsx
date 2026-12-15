@@ -13,6 +13,12 @@ type Props = {
 
 type FeedCategory = 'run' | 'ride'
 
+type FeedLabels = {
+    prefix: string
+    testId: string
+    title: string
+}
+
 type KindChipProps = {
     category: FeedCategory
     testId: string
@@ -21,14 +27,23 @@ type KindChipProps = {
 const SHOWN = 5
 const SECTION = 'space-y-1 rounded-[var(--radius-surface)] shadow-soft bg-card p-4'
 
+const FEED_LABELS: Record<FeedCategory | 'mixed', FeedLabels> = {
+    run: { prefix: 'recent-run', testId: 'recent-runs', title: 'Recent runs' },
+    ride: { prefix: 'recent-ride', testId: 'recent-rides', title: 'Recent rides' },
+    mixed: { prefix: 'recent-activity', testId: 'recent-activities', title: 'Recent activities' },
+}
+
 const isFeedCategory = (category: string, categories: readonly FeedCategory[]) =>
     categories.some((feedCategory) => feedCategory === category)
 
+const feedLabels = (categories: readonly FeedCategory[]) => {
+    const [only] = categories
+    return categories.length === 1 && only !== undefined ? FEED_LABELS[only] : FEED_LABELS.mixed
+}
+
 export function RecentActivities({ items, categories }: Props) {
-    const runsOnly = categories.length === 1 && categories[0] === 'run'
-    const prefix = runsOnly ? 'recent-run' : 'recent-activity'
-    const sectionTestId = runsOnly ? 'recent-runs' : 'recent-activities'
-    const title = runsOnly ? 'Recent runs' : 'Recent activities'
+    const { prefix, testId: sectionTestId, title } = feedLabels(categories)
+    const mixed = categories.length > 1
     const runs = items
         .flatMap((item) =>
             item.type === 'activity' && isFeedCategory(item.activity.category, categories)
@@ -53,12 +68,12 @@ export function RecentActivities({ items, categories }: Props) {
                             className="flex min-h-14 items-center gap-3 py-2.5 transition-colors hover:bg-muted/50"
                         >
                             <div className="min-w-0 flex-1 space-y-0.5">
-                                {runsOnly ? null : (
+                                {mixed ? (
                                     <KindChip
                                         category={run.category === 'ride' ? 'ride' : 'run'}
                                         testId={`${prefix}-${run.id}-kind`}
                                     />
-                                )}
+                                ) : null}
                                 <p className="text-sm font-medium break-words">{run.name}</p>
                                 <p className="text-xs text-muted-foreground">
                                     {dayLabel(run.localDate)}

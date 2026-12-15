@@ -9,6 +9,7 @@ import { RACE_READINESS } from '@roxcoach/bff/core/constants/race-readiness.cons
 import type { ReadinessState, RunReadinessDTO } from '@roxcoach/bff/modules/training/types/progress'
 import { cn } from '@/lib/utils'
 import { loadReason, paceReason, stateLabel } from '@/modules/dashboard/progress/readiness-utils'
+import { formatRaceDate } from '@/modules/races/utils'
 
 type Props = {
     readiness: RunReadinessDTO
@@ -85,6 +86,9 @@ export function RaceReadinessCard({ readiness }: Props) {
                 <header className="mb-4 space-y-1">
                     <p className="eyebrow text-muted-foreground">Last 4 weeks</p>
                     <h2 className="display text-2xl">Ready for the event</h2>
+                    <p data-testid="readiness-race" className="text-sm text-muted-foreground">
+                        {race.name}, {formatRaceDate(race.raceDate)}
+                    </p>
                 </header>
                 <div className="divide-y divide-hairline">
                     <ReadinessRow

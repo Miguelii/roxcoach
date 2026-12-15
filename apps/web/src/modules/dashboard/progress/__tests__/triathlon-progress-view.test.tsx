@@ -9,9 +9,9 @@ import {
 import type { TriathlonBucketDTO } from '@roxcoach/bff/modules/training/types/progress'
 import { makeItem } from '@/modules/calendar/__tests__/fixtures'
 import {
-    IronmanProgressLoading,
-    IronmanProgressView,
-} from '@/modules/dashboard/progress/ironman-progress-view'
+    TriathlonProgressLoading,
+    TriathlonProgressView,
+} from '@/modules/dashboard/progress/triathlon-progress-view'
 
 const renderWithUrl = (ui: ReactElement) => render(ui, { wrapper: withNuqsTestingAdapter() })
 
@@ -72,25 +72,25 @@ const GOALS: WeeklyGoals = {
 
 const renderView = (goals: WeeklyGoals | undefined = GOALS, buckets = BUCKETS) =>
     renderWithUrl(
-        <IronmanProgressView data={{ buckets, nextRace: null }} goals={goals} items={[]} />
+        <TriathlonProgressView data={{ buckets, nextRace: null }} goals={goals} items={[]} />
     )
 
-describe('IronmanProgressView', () => {
+describe('TriathlonProgressView', () => {
     it('opens on the run tab with this week against the run goal', () => {
         renderView()
 
-        expect(screen.getByTestId('ironman-sport-run')).toHaveAttribute('aria-selected', 'true')
-        expect(screen.getByTestId('ironman-hero-value')).toHaveTextContent('10.0 km')
-        expect(screen.getByTestId('ironman-hero-goal')).toHaveTextContent('of 40 km')
-        expect(screen.getByTestId('ironman-goal-label')).toHaveTextContent('Goal 40 km')
-        expect(screen.getByTestId('ironman-weeks-at-goal')).toHaveTextContent(
+        expect(screen.getByTestId('triathlon-sport-run')).toHaveAttribute('aria-selected', 'true')
+        expect(screen.getByTestId('triathlon-hero-value')).toHaveTextContent('10.0 km')
+        expect(screen.getByTestId('triathlon-hero-goal')).toHaveTextContent('of 40 km')
+        expect(screen.getByTestId('triathlon-goal-label')).toHaveTextContent('Goal 40 km')
+        expect(screen.getByTestId('triathlon-weeks-at-goal')).toHaveTextContent(
             '2 of 3 weeks at goal'
         )
-        expect(screen.getByTestId('ironman-goal-footnote')).toHaveTextContent(
+        expect(screen.getByTestId('triathlon-goal-footnote')).toHaveTextContent(
             'Against your current weekly goal'
         )
-        expect(screen.getByTestId('ironman-stat-count')).toHaveTextContent('1')
-        expect(screen.getByTestId('ironman-hero-range-12m')).toHaveAttribute(
+        expect(screen.getByTestId('triathlon-stat-count')).toHaveTextContent('1')
+        expect(screen.getByTestId('triathlon-hero-range-12m')).toHaveAttribute(
             'aria-selected',
             'true'
         )
@@ -98,45 +98,45 @@ describe('IronmanProgressView', () => {
 
     it('shows the bike week and its goal on the bike tab', () => {
         renderView()
-        fireEvent.click(screen.getByTestId('ironman-sport-ride'))
+        fireEvent.click(screen.getByTestId('triathlon-sport-ride'))
 
-        expect(screen.getByTestId('ironman-hero-value')).toHaveTextContent('42.0 km')
-        expect(screen.getByTestId('ironman-goal-label')).toHaveTextContent('Goal 120 km')
-        expect(screen.getByTestId('ironman-weeks-at-goal')).toHaveTextContent(
+        expect(screen.getByTestId('triathlon-hero-value')).toHaveTextContent('42.0 km')
+        expect(screen.getByTestId('triathlon-goal-label')).toHaveTextContent('Goal 120 km')
+        expect(screen.getByTestId('triathlon-weeks-at-goal')).toHaveTextContent(
             '1 of 3 weeks at goal'
         )
     })
 
     it('shows sessions on the strength tab', () => {
         renderView()
-        fireEvent.click(screen.getByTestId('ironman-sport-strength'))
+        fireEvent.click(screen.getByTestId('triathlon-sport-strength'))
 
-        expect(screen.getByTestId('ironman-hero-value')).toHaveTextContent('1')
-        expect(screen.getByTestId('ironman-hero-goal')).toHaveTextContent('of 2 sessions')
-        expect(screen.getByTestId('ironman-goal-label')).toHaveTextContent('Goal 2 sessions')
+        expect(screen.getByTestId('triathlon-hero-value')).toHaveTextContent('1')
+        expect(screen.getByTestId('triathlon-hero-goal')).toHaveTextContent('of 2 sessions')
+        expect(screen.getByTestId('triathlon-goal-label')).toHaveTextContent('Goal 2 sessions')
     })
 
     it('links to the goals page when the sport has no goal', () => {
         renderView({ ...GOALS, weeklyRideDistanceM: null })
-        fireEvent.click(screen.getByTestId('ironman-sport-ride'))
+        fireEvent.click(screen.getByTestId('triathlon-sport-ride'))
 
-        expect(screen.queryByTestId('ironman-goal-label')).toBeNull()
-        expect(screen.queryByTestId('ironman-weeks-at-goal')).toBeNull()
-        expect(screen.queryByTestId('ironman-hero-goal')).toBeNull()
-        expect(screen.getByTestId('ironman-set-goal-link')).toHaveAttribute('href', '/goals')
+        expect(screen.queryByTestId('triathlon-goal-label')).toBeNull()
+        expect(screen.queryByTestId('triathlon-weeks-at-goal')).toBeNull()
+        expect(screen.queryByTestId('triathlon-hero-goal')).toBeNull()
+        expect(screen.getByTestId('triathlon-set-goal-link')).toHaveAttribute('href', '/goals')
     })
 
     it('shows neither a goal nor the set goal link while the goals load', () => {
         renderWithUrl(
-            <IronmanProgressView
+            <TriathlonProgressView
                 data={{ buckets: BUCKETS, nextRace: null }}
                 goals={undefined}
                 items={[]}
             />
         )
 
-        expect(screen.queryByTestId('ironman-goal-label')).toBeNull()
-        expect(screen.queryByTestId('ironman-set-goal-link')).toBeNull()
+        expect(screen.queryByTestId('triathlon-goal-label')).toBeNull()
+        expect(screen.queryByTestId('triathlon-set-goal-link')).toBeNull()
     })
 
     it('counts a week that reads as the goal as a week at goal', () => {
@@ -146,8 +146,8 @@ describe('IronmanProgressView', () => {
         ])
         fireEvent.click(screen.getByTestId('hero-previous'))
 
-        expect(screen.getByTestId('ironman-hero-value')).toHaveTextContent('40.0 km')
-        expect(screen.getByTestId('ironman-weeks-at-goal')).toHaveTextContent(
+        expect(screen.getByTestId('triathlon-hero-value')).toHaveTextContent('40.0 km')
+        expect(screen.getByTestId('triathlon-weeks-at-goal')).toHaveTextContent(
             '1 of 1 weeks at goal'
         )
     })
@@ -155,26 +155,26 @@ describe('IronmanProgressView', () => {
     it('asks for a run or a ride when the range has neither', () => {
         renderView(GOALS, [bucket('2026-11-23'), bucket('2026-11-30', { strengthSessions: 1 })])
 
-        expect(screen.getByTestId('ironman-empty')).toHaveTextContent(
+        expect(screen.getByTestId('triathlon-empty')).toHaveTextContent(
             'Upload a run or a ride to see your training'
         )
-        fireEvent.click(screen.getByTestId('ironman-sport-strength'))
-        expect(screen.getByTestId('ironman-hero-value')).toHaveTextContent('1')
+        fireEvent.click(screen.getByTestId('triathlon-sport-strength'))
+        expect(screen.getByTestId('triathlon-hero-value')).toHaveTextContent('1')
     })
 
     it('asks to sync Lyfta when the range has no strength session', () => {
         renderView(GOALS, [bucket('2026-11-30', { runDistanceM: 5000, runs: 1 })])
-        fireEvent.click(screen.getByTestId('ironman-sport-strength'))
+        fireEvent.click(screen.getByTestId('triathlon-sport-strength'))
 
-        expect(screen.getByTestId('ironman-empty')).toHaveTextContent(
+        expect(screen.getByTestId('triathlon-empty')).toHaveTextContent(
             'Sync Lyfta to see your strength sessions'
         )
-        expect(screen.getByTestId('ironman-empty-link')).toHaveAttribute('href', '/integrations')
+        expect(screen.getByTestId('triathlon-empty-link')).toHaveAttribute('href', '/integrations')
     })
 
     it('shows the next multisport race first, with its goal and type and no pace', () => {
         renderWithUrl(
-            <IronmanProgressView
+            <TriathlonProgressView
                 data={{
                     buckets: BUCKETS,
                     nextRace: {
@@ -202,7 +202,7 @@ describe('IronmanProgressView', () => {
 
     it('shows the pace and not the type for a running race', () => {
         renderWithUrl(
-            <IronmanProgressView
+            <TriathlonProgressView
                 data={{
                     buckets: BUCKETS,
                     nextRace: {
@@ -233,7 +233,7 @@ describe('IronmanProgressView', () => {
 
     it('lists runs and rides in the recent activities', () => {
         renderWithUrl(
-            <IronmanProgressView
+            <TriathlonProgressView
                 data={{ buckets: BUCKETS, nextRace: null }}
                 goals={GOALS}
                 items={[
@@ -250,14 +250,17 @@ describe('IronmanProgressView', () => {
     })
 })
 
-describe('IronmanProgressLoading', () => {
+describe('TriathlonProgressLoading', () => {
     it('draws the headline with its tabs and no values', () => {
-        renderWithUrl(<IronmanProgressLoading />)
+        renderWithUrl(<TriathlonProgressLoading />)
 
-        expect(screen.getByTestId('ironman-progress-loading')).toHaveAttribute('aria-busy', 'true')
-        expect(screen.getByTestId('ironman-sport-run')).toBeInTheDocument()
-        expect(screen.getByTestId('ironman-hero-range-12m')).toBeInTheDocument()
-        expect(screen.queryByTestId('ironman-hero-value')).toBeNull()
+        expect(screen.getByTestId('triathlon-progress-loading')).toHaveAttribute(
+            'aria-busy',
+            'true'
+        )
+        expect(screen.getByTestId('triathlon-sport-run')).toBeInTheDocument()
+        expect(screen.getByTestId('triathlon-hero-range-12m')).toBeInTheDocument()
+        expect(screen.queryByTestId('triathlon-hero-value')).toBeNull()
         expect(screen.getByTestId('recent-activities-loading')).toHaveTextContent(
             'Recent activities'
         )

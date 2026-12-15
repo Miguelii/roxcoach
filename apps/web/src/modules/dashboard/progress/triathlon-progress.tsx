@@ -5,19 +5,22 @@ import type { ProgressRange } from '@roxcoach/bff/core/constants/progress.consta
 import { useTRPC } from '@/lib/trpc'
 import { DASHBOARD_QUERY_STALE_TIME } from '@/modules/dashboard/constants'
 import {
-    IronmanProgressLoading,
-    IronmanProgressView,
-} from '@/modules/dashboard/progress/ironman-progress-view'
+    TriathlonProgressLoading,
+    TriathlonProgressView,
+} from '@/modules/dashboard/progress/triathlon-progress-view'
 import { weekStripWindow } from '@/modules/dashboard/utils'
 
 type Props = {
     range: ProgressRange
     today: string
+    children?: React.ReactNode
 }
 
-export function IronmanProgress({ range, today }: Props) {
+// The same calendar and goals queries as the week strip and the goals card, so they share one
+// request each.
+export function useTriathlonProgress(range: ProgressRange, today: string) {
     const trpc = useTRPC()
-    const query = useQuery(
+    const progress = useQuery(
         trpc.training.getTriathlonProgress.queryOptions(
             { range },
             {
@@ -27,8 +30,6 @@ export function IronmanProgress({ range, today }: Props) {
             }
         )
     )
-
-    // The same queries as the week strip and the goals card, so they share one request each.
     const calendar = useQuery(
         trpc.training.getCalendar.queryOptions(weekStripWindow(today), {
             staleTime: DASHBOARD_QUERY_STALE_TIME,
@@ -39,9 +40,19 @@ export function IronmanProgress({ range, today }: Props) {
             meta: { errorMessage: "Could not load this week's goals." },
         })
     )
+    return { progress, calendar, goals }
+}
 
-    if (query.data === undefined && query.isPending) return <IronmanProgressLoading />
-    if (query.data === undefined) return null
+export function TriathlonProgress({ range, today, children }: Props) {
+    const { progress, calendar, goals } = useTriathlonProgress(range, today)
 
-    return <IronmanProgressView data={query.data} goals={goals.data} items={calendar.data ?? []} />
+    if (progress.data === undefined && progress.isPending)
+        return <TriathlonProgressLoading>{children}</TriathlonProgressLoading>
+    if (progress.data === undefined) return children
+
+    return (
+        <TriathlonProgressView data={progress.data} goals={goals.data} items={calendar.data ?? []}>
+            {children}
+        </TriathlonProgressView>
+    )
 }
