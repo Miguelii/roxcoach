@@ -72,4 +72,80 @@ describe('ProfileForm', () => {
 
         expect(screen.queryByTestId('profile-email')).toBeNull()
     })
+
+    it('takes refetched values into the fields the athlete has not edited', async () => {
+        const onSubmit = vi.fn()
+        const { rerender } = render(
+            <ProfileForm defaults={DEFAULTS} email={EMAIL} onSubmit={onSubmit} />
+        )
+        fireEvent.change(screen.getByTestId('profile-name'), { target: { value: 'Ana Maria' } })
+
+        rerender(
+            <ProfileForm
+                defaults={{ ...DEFAULTS, maxHr: '196' }}
+                email={EMAIL}
+                onSubmit={onSubmit}
+            />
+        )
+
+        await waitFor(() => expect(screen.getByTestId('profile-max-hr')).toHaveValue('196'))
+        expect(screen.getByTestId('profile-name')).toHaveValue('Ana Maria')
+    })
+
+    it('takes a later refetch into a field that was edited and saved', async () => {
+        const onSubmit = vi.fn().mockResolvedValue(null)
+        const { rerender } = render(
+            <ProfileForm defaults={DEFAULTS} email={EMAIL} onSubmit={onSubmit} />
+        )
+        fireEvent.change(screen.getByTestId('profile-max-hr'), { target: { value: '185' } })
+        fireEvent.click(screen.getByTestId('profile-submit'))
+        await waitFor(() => expect(screen.getByTestId('profile-submit')).toBeEnabled())
+        expect(onSubmit).toHaveBeenCalledTimes(1)
+
+        rerender(
+            <ProfileForm
+                defaults={{ ...DEFAULTS, maxHr: '185' }}
+                email={EMAIL}
+                onSubmit={onSubmit}
+            />
+        )
+        rerender(
+            <ProfileForm
+                defaults={{ ...DEFAULTS, maxHr: '197' }}
+                email={EMAIL}
+                onSubmit={onSubmit}
+            />
+        )
+
+        await waitFor(() => expect(screen.getByTestId('profile-max-hr')).toHaveValue('197'))
+    })
+
+    it('keeps what the athlete typed while the save was still running', async () => {
+        let finish: (() => void) | undefined
+        const onSubmit = vi.fn(
+            () =>
+                new Promise<void>((resolve) => {
+                    finish = resolve
+                })
+        )
+        const { rerender } = render(
+            <ProfileForm defaults={DEFAULTS} email={EMAIL} onSubmit={onSubmit} />
+        )
+        fireEvent.click(screen.getByTestId('profile-submit'))
+        await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
+        fireEvent.change(screen.getByTestId('profile-name'), { target: { value: 'Ana Maria' } })
+        finish?.()
+        await waitFor(() => expect(screen.getByTestId('profile-submit')).toBeEnabled())
+
+        rerender(
+            <ProfileForm
+                defaults={{ ...DEFAULTS, maxHr: '196' }}
+                email={EMAIL}
+                onSubmit={onSubmit}
+            />
+        )
+
+        await waitFor(() => expect(screen.getByTestId('profile-max-hr')).toHaveValue('196'))
+        expect(screen.getByTestId('profile-name')).toHaveValue('Ana Maria')
+    })
 })

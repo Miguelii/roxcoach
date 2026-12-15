@@ -12,6 +12,7 @@ export const UPDATE_RACE_PROTECTED_CONTROLLER = protectedProcedure
             Match.value(error).pipe(
                 Match.tag('RaceValidationError', () => 'BAD_REQUEST' as const),
                 Match.tag('RaceNotFoundError', () => 'NOT_FOUND' as const),
+                Match.tag('RaceStateError', () => 'CONFLICT' as const),
                 Match.tag('CreateSbClientError', () => 'INTERNAL_SERVER_ERROR' as const),
                 Match.tag('ProfileQueryError', () => 'INTERNAL_SERVER_ERROR' as const),
                 Match.tag('RaceQueryError', () => 'INTERNAL_SERVER_ERROR' as const),

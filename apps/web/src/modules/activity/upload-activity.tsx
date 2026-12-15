@@ -12,6 +12,7 @@ export function UploadActivity() {
         <UploadActivityDrawer
             onUploaded={() => {
                 toast.success('Activity uploaded')
+                void queryClient.invalidateQueries(trpc.athlete.getProfile.queryFilter())
                 void queryClient.invalidateQueries(trpc.training.getCalendar.queryFilter())
                 void queryClient.invalidateQueries(trpc.training.getRunProgress.queryFilter())
                 void queryClient.invalidateQueries(trpc.training.getStrengthProgress.queryFilter())

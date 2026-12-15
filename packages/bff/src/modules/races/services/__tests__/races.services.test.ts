@@ -137,6 +137,20 @@ describe('races services', () => {
         )
     })
 
+    it('updateRace reports a state error when the status changed after the read', async () => {
+        vi.setSystemTime(new Date('2026-11-20T12:00:00Z'))
+        const db = makeFakeAdminDb((call: Call) => {
+            if (call.table === 'athlete_profiles') return ok({ timezone: 'Europe/Lisbon' })
+            return ok(call.op === 'update' ? null : row())
+        })
+        createDBServerClientMock.mockResolvedValue(db.supabase)
+
+        const exit = await Effect.runPromiseExit(updateRace(USER, ID, INPUT))
+
+        expect(failureTag(exit)).toBe('RaceStateError')
+        expect(writes(db.calls)[0]?.filters).toContainEqual(['status', 'upcoming'])
+    })
+
     it('updateRace saves a completed race in one update with its result and no status', async () => {
         vi.setSystemTime(new Date('2026-11-20T12:00:00Z'))
         const past = row({ status: 'completed', result_time_s: 4000, race_date: '2026-01-10' })

@@ -207,12 +207,14 @@ export const insertRace = Effect.fn('insertRace')(function* (
     return toDTO(row)
 })
 
-// Null when no race with this id belongs to the user. The status is never touched here.
+// The status is never written here, only matched: the input was validated against it, so a race
+// completed or cancelled in the meantime is left alone.
 export const updateRace = Effect.fn('updateRace')(function* (
     supabase: RacesClient,
     userId: string,
     id: string,
-    input: RaceInput
+    input: RaceInput,
+    expectedStatus: RaceStatus
 ) {
     const row = yield* run(
         () =>
@@ -221,6 +223,7 @@ export const updateRace = Effect.fn('updateRace')(function* (
                 .update(toColumns(input))
                 .eq('id', id)
                 .eq('user_id', userId)
+                .eq('status', expectedStatus)
                 .select(COLUMNS)
                 .maybeSingle(),
         UPDATE_CODES,

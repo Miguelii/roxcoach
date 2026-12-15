@@ -41,6 +41,7 @@ export function useLyftaSync({ sync, onStarted, onInProgress, onSynced, onFailed
                 queryClient.invalidateQueries(trpc.lyfta.getActivityCount.queryFilter()),
                 queryClient.invalidateQueries(trpc.training.getCalendar.queryFilter()),
                 queryClient.invalidateQueries(trpc.training.getStrengthProgress.queryFilter()),
+                queryClient.invalidateQueries(trpc.training.getTriathlonProgress.queryFilter()),
             ])
         } catch {
             setErrorMessage(REFRESH_FAILED_MESSAGE)

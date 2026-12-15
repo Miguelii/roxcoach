@@ -40,9 +40,14 @@ export const updateRace = Effect.fn('updateRace')(function* (
             field: validation.field,
         })
 
-    const updated = yield* updateRaceRow(supabase, user.id, id, input)
-    if (updated === null) return yield* notFound()
-    return updated
+    const updated = yield* updateRaceRow(supabase, user.id, id, input, existing.status)
+    if (updated !== null) return updated
+    const current = yield* selectRaceById(supabase, user.id, id)
+    if (current === null) return yield* notFound()
+    return yield* new RaceStateError({
+        cause: 'The race changed while it was being edited',
+        error_hash: ErrorCode.RACES_STATE_CHANGED,
+    })
 })
 
 // "Cancel race": the row stays (status = cancelled). A completed race cannot be cancelled.

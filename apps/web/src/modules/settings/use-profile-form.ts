@@ -93,4 +93,9 @@ const profileResolver: Resolver<ProfileFormValues> = (values) => {
 }
 
 export const useProfileForm = (defaults: ProfileFormValues) =>
-    useForm<ProfileFormValues>({ resolver: profileResolver, defaultValues: defaults })
+    useForm<ProfileFormValues>({
+        resolver: profileResolver,
+        defaultValues: defaults,
+        values: defaults,
+        resetOptions: { keepDirtyValues: true },
+    })

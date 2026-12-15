@@ -216,15 +216,16 @@ describe('insertRace', () => {
 })
 
 describe('updateRace', () => {
-    it('updates by id and user_id without touching status', async () => {
+    it('updates by id and user_id guarded by the status read, without touching status', async () => {
         const { calls, supabase } = twoUsersDb()
 
-        const race = await Effect.runPromise(updateRace(supabase, 'user-1', ID, INPUT))
+        const race = await Effect.runPromise(updateRace(supabase, 'user-1', ID, INPUT, 'upcoming'))
 
         expect(race).toEqual(RACE)
         expect(calls[0]?.filters).toEqual([
             ['id', ID],
             ['user_id', 'user-1'],
+            ['status', 'upcoming'],
         ])
         expect(calls[0]?.payload).not.toHaveProperty('status')
     })
@@ -232,7 +233,9 @@ describe('updateRace', () => {
     it('saves the fields and the result of a completed race in one update', async () => {
         const { calls, supabase } = twoUsersDb()
 
-        await Effect.runPromise(updateRace(supabase, 'user-1', ID, { ...INPUT, resultTimeS: 1338 }))
+        await Effect.runPromise(
+            updateRace(supabase, 'user-1', ID, { ...INPUT, resultTimeS: 1338 }, 'completed')
+        )
 
         expect(calls).toHaveLength(1)
         expect(calls[0]?.payload).toMatchObject({ name: 'Hyrox Lisbon', result_time_s: 1338 })
@@ -242,7 +245,9 @@ describe('updateRace', () => {
     it("returns null for another user's id", async () => {
         const { supabase } = twoUsersDb()
 
-        expect(await Effect.runPromise(updateRace(supabase, 'user-1', OTHER_ID, INPUT))).toBeNull()
+        expect(
+            await Effect.runPromise(updateRace(supabase, 'user-1', OTHER_ID, INPUT, 'upcoming'))
+        ).toBeNull()
     })
 })
 

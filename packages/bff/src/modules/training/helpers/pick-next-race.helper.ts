@@ -11,11 +11,12 @@ const firstByPriority = (candidates: RaceDTO[]) =>
             a.name.localeCompare(b.name)
     )[0] ?? null
 
-export function pickNextEvent(races: RaceDTO[]): RaceDTO | null {
+export function pickNextEvent(races: RaceDTO[], today: string): RaceDTO | null {
     return firstByPriority(
         races.filter(
             (race) =>
                 race.status === 'upcoming' &&
+                race.raceDate >= today &&
                 (race.raceType === 'hyrox' ||
                     (race.raceType === 'running' && race.distanceM !== null) ||
                     MULTISPORT_RACE_TYPES.some((raceType) => raceType === race.raceType))

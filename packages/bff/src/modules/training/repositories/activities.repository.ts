@@ -959,8 +959,10 @@ export const selectBestEffortTargets = Effect.fn('selectBestEffortTargets')(func
 
     if (error) return yield* queryError(error, ErrorCode.TRAINING_BEST_EFFORTS_SELECT_ERR)
 
-    const rows = z.array(z.object({ id: z.string(), track: z.unknown() })).parse(data)
-    return rows.map((row) => ({ activityId: row.id, track: parseTrack(row.track) }))
+    const parsed = z.array(z.object({ id: z.string(), track: z.unknown() })).safeParse(data)
+    if (!parsed.success)
+        return yield* parseError(parsed.error.issues, ErrorCode.TRAINING_BEST_EFFORTS_SELECT_PARSE)
+    return parsed.data.map((row) => ({ activityId: row.id, track: parseTrack(row.track) }))
 })
 
 export const updateBestEfforts = Effect.fn('updateBestEfforts')(function* (

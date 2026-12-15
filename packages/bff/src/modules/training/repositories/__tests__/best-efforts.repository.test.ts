@@ -47,6 +47,15 @@ describe('selectBestEffortTargets', () => {
         expect(result).toEqual([{ activityId: 'a1', track: null }])
     })
 
+    it('fails with a query error on a row that does not match the schema', async () => {
+        const { supabase } = makeFakeDb([ok([{ track: TRACK }])])
+        const tag = failureTag(
+            await Effect.runPromiseExit(selectBestEffortTargets(supabase, USER_ID, null, 20))
+        )
+
+        expect(tag).toBe('ActivityQueryError')
+    })
+
     it('fails with the select code on a returned error', async () => {
         const { supabase } = makeFakeDb([{ error: { code: '42P01', message: 'boom' } }])
         const tag = failureTag(

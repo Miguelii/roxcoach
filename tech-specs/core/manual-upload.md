@@ -204,8 +204,8 @@ readable. Client-side checks
        cascade) and
        the object are removed, without masking the original error.
 4. The response is `{ activityId }`. The drawer closes, shows the toast and invalidates the client
-   calendar query (`getCalendar`), which refreshes both the calendar and week strip. The client does
-   not navigate.
+   calendar query (`getCalendar`), which refreshes both the calendar and week strip. It also
+   invalidates `athlete.getProfile`, since an upload can raise `max_hr`. The client does not navigate.
 
 ### Route behavior
 

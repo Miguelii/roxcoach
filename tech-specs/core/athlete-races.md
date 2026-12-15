@@ -133,6 +133,9 @@ Date rules ("today" is the athlete's local date from the profile timezone, never
   race whose date has passed can still be edited if the date is kept. It never carries a result.
 - Editing a completed race requires a date of today or earlier (`Date must be today or earlier`)
   and a result. Fields and result are saved in one update with no status change.
+- An edit only applies while the race still has the status it was validated against. If it changed
+  in the meantime (for example completed elsewhere), nothing is written and the answer is a state
+  error (`CONFLICT`).
 
 State rules (enforced in the services, answered with a state error):
 

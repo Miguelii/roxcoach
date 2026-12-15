@@ -64,6 +64,6 @@ export const getTriathlonProgress = Effect.fn('getTriathlonProgress')(function* 
         activities,
         today,
         range,
-        nextRace: pickNextEvent(races),
+        nextRace: pickNextEvent(races, today),
     })
 })

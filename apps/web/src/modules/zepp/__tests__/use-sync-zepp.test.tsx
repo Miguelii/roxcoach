@@ -39,6 +39,7 @@ const mocks = vi.hoisted(() => {
         invalidateRunProgress: vi.fn(),
         invalidatePersonalBests: vi.fn(),
         invalidateTriathlonProgress: vi.fn(),
+        invalidateProfile: vi.fn(),
         success: vi.fn(),
         info: vi.fn(),
         error: vi.fn(),
@@ -73,6 +74,7 @@ vi.mock('@tanstack/react-query', async (importOriginal) => {
                 routeTrpc(
                     {
                         'zepp.getConnectionStatus': mocks.invalidateStatus,
+                        'athlete.getProfile': mocks.invalidateProfile,
                         'training.getCalendar': mocks.invalidateCalendar,
                         'training.getRunProgress': mocks.invalidateRunProgress,
                         'training.getPersonalBests': mocks.invalidatePersonalBests,
@@ -189,6 +191,7 @@ describe('useSyncZepp', () => {
         expect(mocks.invalidateRunProgress).toHaveBeenCalledTimes(1)
         expect(mocks.invalidatePersonalBests).toHaveBeenCalledTimes(1)
         expect(mocks.invalidateTriathlonProgress).toHaveBeenCalledTimes(1)
+        expect(mocks.invalidateProfile).toHaveBeenCalledTimes(1)
         expect(mocks.refreshActivityPages).toHaveBeenCalledTimes(1)
         expect(mocks.success).toHaveBeenCalledTimes(1)
         expect(mocks.success).toHaveBeenCalledWith('Zepp synced: Imported 2 activities.')

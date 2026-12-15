@@ -203,7 +203,8 @@ source has none), the label in bold, the lift and, for the gain, the extra weigh
 ### Next event and weekly volume
 
 `getTriathlonProgress` returns one bucket per week (run distance, moving time and count, the same for
-rides, and strength sessions) and `nextRace` (`pickNextEvent`): the upcoming race with the highest
+rides, and strength sessions) and `nextRace` (`pickNextEvent`): the upcoming race dated today (in
+the athlete's timezone) or later with the highest
 priority, then the earliest date, then the name, among Hyrox, running with a distance, triathlon,
 duathlon and Ironman. Running and Hyrox show their race pace when there is one (`racePaceSPerKm`,
 `core/utils/race-pace.utils.ts`), multisport races show their type.
@@ -214,7 +215,8 @@ Distances come from `RACE_DISTANCES` (`core/constants/race-distances.constants.t
 marathon and marathon. A result is either the best effort of a run (`activities.best_efforts`) or a
 `completed` `running` race, dated today or earlier, with a result time and a distance within 1% of a
 catalog distance. The source run of a race is the single run of that day within 5% of the distance;
-its own segment at that distance is then left out. The goal is the earliest upcoming `running` race of
+its own segment at that distance is then left out. The candidates are only runs that have best
+efforts, so a same-day run without a track is invisible to that rule. The goal is the earliest upcoming `running` race of
 that distance. `previousBestS` is the record standing before the range.
 
 ### Buckets
@@ -543,6 +545,9 @@ hydrated from the server is not refetched as soon as the page mounts. Uploading 
 invalidate the training queries; add `training.getRunProgress` and `training.getStrengthProgress`
 to those invalidations. Uploading an activity, a Zepp sync and clearing the Zepp activities also
 invalidate `training.getTriathlonProgress` and `training.getPersonalBests`, as the race changes do.
+A Lyfta sync and clearing the Lyfta activities invalidate `training.getTriathlonProgress` too. An
+upload and a Zepp sync also invalidate `athlete.getProfile` (they can raise `max_hr`); a mounted
+profile form takes the new values into the fields the athlete has not edited.
 Changing `max_hr` or `resting_hr` in Settings invalidates
 `training.getRunProgress` (the zones follow the profile, which is the point of the histogram).
 The cache is cleared on logout as today.

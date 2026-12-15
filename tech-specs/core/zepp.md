@@ -206,7 +206,8 @@ and stay disabled while it is, so a reload keeps the spinner. `useSyncCompletion
 final toast once ("Zepp synced: Imported 2 activities." or "Updated 3 activities.", an info toast
 when `remaining` is above zero, or the mapped error) and the hook invalidates
 `training.getCalendar`, `training.getRunProgress`, `training.getTriathlonProgress` and
-`training.getPersonalBests` (clearing the Zepp activities invalidates the same ones). A page that loads after the run ended shows
+`training.getPersonalBests` (clearing the Zepp activities invalidates the same ones). A finished sync
+also invalidates `athlete.getProfile`, since an import can raise `max_hr`. A page that loads after the run ended shows
 no toast. The "More activities to sync." copy only appears when the 1000 detail ceiling is hit.
 
 The Settings card toasts that the sync started ("Syncing your activities. They will be available

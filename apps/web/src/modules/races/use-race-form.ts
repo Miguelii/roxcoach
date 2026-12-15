@@ -25,8 +25,7 @@ const isDate = (value: string) => /^\d{4}-\d{2}-\d{2}$/u.test(value)
 
 // `today` is the athlete's local date. `original` is the saved race when editing: an upcoming or
 // cancelled race may keep a date that has passed (the server does the same), a completed one
-// always carries a result. Inputs hold strings: distance in km, goal and result time `h:mm:ss`;
-// an empty division means "not chosen".
+// always carries a result.
 export const needsResult = (raceDate: string, today: string, original?: OriginalRace) => {
     if (original) return original.status === 'completed'
     return isDate(raceDate) && raceDate <= today
@@ -38,6 +37,8 @@ const isDateAllowed = (raceDate: string, today: string, original?: OriginalRace)
     return raceDate > today || raceDate === original.date
 }
 
+// Inputs hold strings: distance in km, goal and result time `h:mm:ss`; an empty division means
+// "not chosen".
 export const createRaceSchema = (today: string, original?: OriginalRace) =>
     z
         .object({
