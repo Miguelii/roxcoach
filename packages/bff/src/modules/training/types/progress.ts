@@ -1,3 +1,4 @@
+import type { RaceDistanceId } from '@roxcoach/bff/core/constants/race-distances.constants'
 import type { RaceType } from '@roxcoach/bff/core/constants/race.constants'
 import type { HrZoneBounds, ZoneNumber } from '@roxcoach/bff/core/constants/hr-zones.constants'
 import type { ProgressRange } from '@roxcoach/bff/core/constants/progress.constants'
@@ -128,6 +129,10 @@ export type TrackPoint = [
 ]
 
 export type Track = { v: 1; step_s: number; points: TrackPoint[] }
+
+export type BestEffort = { time_s: number; start_s: number }
+
+export type BestEfforts = { v: number; efforts: Partial<Record<RaceDistanceId, BestEffort>> }
 
 export type TrackDTO = { stepS: number; points: TrackPoint[] }
 
