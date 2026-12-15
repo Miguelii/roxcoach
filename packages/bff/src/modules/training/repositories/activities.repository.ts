@@ -32,6 +32,7 @@ import type {
     Track,
 } from '@roxcoach/bff/modules/training/types/progress'
 import { RUN_TYPES, type RunType } from '@roxcoach/bff/core/constants/weekly-goals.constants'
+import { RACE_DISTANCE_CATALOG_VERSION } from '@roxcoach/bff/core/constants/race-distances.constants'
 import { selectColumns } from '@roxcoach/bff/core/db/columns'
 import { DbTables } from '@roxcoach/bff/core/db/tables'
 
@@ -973,6 +974,63 @@ export const updateTrack = Effect.fn('updateTrack')(function* (
     })
 
     if (error) return yield* writeError(error, ErrorCode.TRAINING_TRACK_UPDATE_ERR)
+})
+
+export const selectBestEffortTargets = Effect.fn('selectBestEffortTargets')(function* (
+    supabase: TrainingClient,
+    userId: string,
+    afterId: string | null,
+    limit: number
+) {
+    const { data, error } = yield* Effect.tryPromise({
+        try: () => {
+            const query = supabase
+                .from(DbTables.ACTIVITIES)
+                .select(selectColumns(DbTables.ACTIVITIES, ['id', 'track']))
+                .eq('user_id', userId)
+                .eq('category', 'run')
+                .is('deleted_at', null)
+                .not('track', 'is', null)
+                .or(`best_efforts.is.null,best_efforts->>v.neq.${RACE_DISTANCE_CATALOG_VERSION}`)
+                .order('id', { ascending: true })
+                .limit(limit)
+            return afterId === null ? query : query.gt('id', afterId)
+        },
+        catch: (cause) =>
+            new ActivityQueryError({
+                cause: String(cause),
+                error_hash: ErrorCode.TRAINING_BEST_EFFORTS_SELECT,
+            }),
+    })
+
+    if (error) return yield* queryError(error, ErrorCode.TRAINING_BEST_EFFORTS_SELECT_ERR)
+
+    const rows = z.array(z.object({ id: z.string(), track: z.unknown() })).parse(data)
+    return rows.map((row) => ({ activityId: row.id, track: parseTrack(row.track) }))
+})
+
+export const updateBestEfforts = Effect.fn('updateBestEfforts')(function* (
+    supabase: TrainingClient,
+    userId: string,
+    activityId: string,
+    bestEfforts: BestEfforts
+) {
+    const update: DerivedColumnsUpdate = { best_efforts: bestEfforts }
+    const { error } = yield* Effect.tryPromise({
+        try: () =>
+            supabase
+                .from(DbTables.ACTIVITIES)
+                .update(update)
+                .eq('id', activityId)
+                .eq('user_id', userId),
+        catch: (cause) =>
+            new ActivityWriteError({
+                cause: String(cause),
+                error_hash: ErrorCode.TRAINING_BEST_EFFORTS_UPDATE,
+            }),
+    })
+
+    if (error) return yield* writeError(error, ErrorCode.TRAINING_BEST_EFFORTS_UPDATE_ERR)
 })
 
 export const selectSourceIds = Effect.fn('selectSourceIds')(function* (
