@@ -121,6 +121,7 @@ export function RacesList({
                 key={formInstance}
                 mode={last.kind === 'edit' ? 'edit' : 'create'}
                 defaults={last.kind === 'edit' ? raceToFormValues(last.race) : null}
+                status={last.kind === 'edit' ? last.race.status : undefined}
                 today={today}
                 defaultDivision={defaultDivision}
                 open={dialog?.kind === 'create' || dialog?.kind === 'edit'}

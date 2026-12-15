@@ -70,6 +70,7 @@ export function RaceCardView({
     const [lastConfirmation, setLastConfirmation] = useState<Exclude<Confirming, null>>('cancel')
     const { id } = race
     const upcoming = race.status === 'upcoming'
+    const completed = race.status === 'completed'
     const restorable = race.status === 'cancelled' && race.raceDate >= today
     const pace = upcoming ? formatPaceSeconds(racePaceSPerKm(race)) : null
     const delta = formatDelta(race.targetTimeS, race.resultTimeS)
@@ -194,16 +195,18 @@ export function RaceCardView({
                 ) : null}
 
                 <div className="mt-auto flex flex-col gap-2 border-t border-hairline pt-4 sm:flex-row sm:flex-wrap">
+                    {upcoming || completed ? (
+                        <Button
+                            disabled={pending}
+                            className="max-md:h-11!"
+                            data-testid={`race-edit-${id}`}
+                            onClick={() => onEdit(race)}
+                        >
+                            <IconPencil aria-hidden="true" /> Edit
+                        </Button>
+                    ) : null}
                     {upcoming ? (
                         <>
-                            <Button
-                                disabled={pending}
-                                className="max-md:h-11!"
-                                data-testid={`race-edit-${id}`}
-                                onClick={() => onEdit(race)}
-                            >
-                                <IconPencil aria-hidden="true" /> Edit
-                            </Button>
                             {race.raceDate <= today ? (
                                 <Button
                                     disabled={pending}
@@ -240,20 +243,18 @@ export function RaceCardView({
                             <IconArrowBackUp aria-hidden="true" /> Restore
                         </Button>
                     ) : null}
-                    {race.resultTimeS === null ? (
-                        <Button
-                            disabled={pending}
-                            variant="destructive"
-                            className="max-md:h-11! sm:ml-auto"
-                            data-testid={`race-delete-${id}`}
-                            onClick={() => {
-                                setLastConfirmation('delete')
-                                setConfirming('delete')
-                            }}
-                        >
-                            <IconTrash aria-hidden="true" /> Delete
-                        </Button>
-                    ) : null}
+                    <Button
+                        disabled={pending}
+                        variant="destructive"
+                        className="max-md:h-11! sm:ml-auto"
+                        data-testid={`race-delete-${id}`}
+                        onClick={() => {
+                            setLastConfirmation('delete')
+                            setConfirming('delete')
+                        }}
+                    >
+                        <IconTrash aria-hidden="true" /> Delete
+                    </Button>
                 </div>
 
                 <RaceConfirmationDialog

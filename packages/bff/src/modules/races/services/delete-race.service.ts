@@ -10,7 +10,6 @@ import {
 } from '@roxcoach/bff/modules/races/repositories/races.repository'
 import { createRacesClient } from '@roxcoach/bff/modules/races/services/races-client.service'
 
-// Hard delete of any race, completed ones included.
 export const deleteRace = Effect.fn('deleteRace')(function* (user: User, id: string) {
     const supabase = yield* createRacesClient()
     const existing = yield* selectRaceById(supabase, user.id, id)

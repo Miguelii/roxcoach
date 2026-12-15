@@ -274,7 +274,6 @@ export const setRaceStatus = Effect.fn('setRaceStatus')(function* (
     return toMaybeDTO(row)
 })
 
-// True when a row was deleted.
 export const deleteRace = Effect.fn('deleteRace')(function* (
     supabase: RacesClient,
     userId: string,

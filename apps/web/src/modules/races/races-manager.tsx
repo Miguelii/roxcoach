@@ -5,6 +5,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import type { HyroxDivision } from '@roxcoach/bff/core/constants/hyrox.constants'
 import type { RaceDTO } from '@roxcoach/bff/modules/races/types'
 import { useTRPC } from '@/lib/trpc'
+import { invalidateRaceQueries } from '@/modules/races/invalidate-race-queries'
 import { RacesList } from '@/modules/races/races-list'
 import { runRaceAction } from '@/modules/races/run-race-action'
 
@@ -40,11 +41,7 @@ export function RacesManager({ races, today, defaultDivision }: Props) {
             badRequest: BAD_REQUEST_COPY,
             notifySuccess: (message) => toast.success(message),
             notifyFailure: (message) => toast.error(message),
-            onChanged: () => {
-                void queryClient.invalidateQueries(trpc.training.getCalendar.queryFilter())
-                void queryClient.invalidateQueries(trpc.training.getRunProgress.queryFilter())
-                void queryClient.invalidateQueries(trpc.races.list.queryFilter())
-            },
+            onChanged: () => invalidateRaceQueries(queryClient, trpc),
         })
 
     return (

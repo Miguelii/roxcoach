@@ -21,6 +21,7 @@ type Props = {
     form: FormInstance
     defaultDivision: HyroxDivision | null
     raceType: RaceFormValues['raceType']
+    showResult: boolean
 }
 
 const TYPE_OPTIONS = Object.entries(RACE_TYPE_LABELS).map(([value, label]) => ({ value, label }))
@@ -29,7 +30,7 @@ const PRIORITY_OPTIONS = Object.entries(PRIORITY_LABELS).map(([value, label]) =>
     label: `${value}: ${label}`,
 }))
 
-export function RaceFormFields({ form, defaultDivision, raceType }: Props) {
+export function RaceFormFields({ form, defaultDivision, raceType, showResult }: Props) {
     return (
         <>
             <FormField
@@ -211,6 +212,25 @@ export function RaceFormFields({ form, defaultDivision, raceType }: Props) {
                     )}
                 />
             </div>
+            {showResult ? (
+                <FormField
+                    control={form.control}
+                    name="resultTime"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Result time (h:mm:ss)</FormLabel>
+                            <FormControl>
+                                <Input
+                                    data-testid="race-form-result"
+                                    placeholder="1:12:30"
+                                    {...field}
+                                />
+                            </FormControl>
+                            <FormMessage data-testid="race-form-result-error" />
+                        </FormItem>
+                    )}
+                />
+            ) : null}
             <FormField
                 control={form.control}
                 name="location"

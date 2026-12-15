@@ -39,7 +39,7 @@ export function RaceConfirmationDialog({ race, action, open, onOpenChange, onCon
             title={deleting ? `Delete ${race.name}?` : `Cancel ${race.name}?`}
             description={
                 deleting
-                    ? 'This permanently removes the event. Your coach will no longer see it. This cannot be undone.'
+                    ? `This permanently removes the event. Your coach will no longer see it. This cannot be undone.${race.resultTimeS === null ? '' : ' Its result no longer counts for your personal bests.'}`
                     : 'This moves the event to your history. It will not be deleted.'
             }
             testId={`race-confirm-dialog-${race.id}`}

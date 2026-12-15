@@ -4,13 +4,14 @@ import { Loader2Icon } from 'lucide-react'
 import { useState } from 'react'
 import { useWatch } from 'react-hook-form'
 import type { HyroxDivision } from '@roxcoach/bff/core/constants/hyrox.constants'
-import type { RaceInput } from '@roxcoach/bff/modules/races/types'
+import type { RaceInput, RaceStatus } from '@roxcoach/bff/modules/races/types'
 import { Button } from '@/components/ui/button'
 import { Drawer, DrawerContent } from '@/components/ui/drawer'
 import { DrawerFormLayout } from '@/components/ui/drawer-form-layout'
 import { Form } from '@/components/ui/form'
 import {
     emptyRaceFormValues,
+    needsResult,
     toRaceInput,
     useRaceForm,
     type RaceFormValues,
@@ -21,6 +22,7 @@ type Props = {
     mode: 'create' | 'edit'
     // Null in create mode: the form starts empty with the profile division.
     defaults: RaceFormValues | null
+    status?: RaceStatus
     today: string
     defaultDivision: HyroxDivision | null
     open: boolean
@@ -36,23 +38,22 @@ type BodyProps = Omit<Props, 'open' | 'onOpenChange'> & {
 function RaceFormBody({
     mode,
     defaults,
+    status = 'upcoming',
     today,
     defaultDivision,
     onSubmit,
     onClose,
     onSubmittingChange,
 }: BodyProps) {
-    const form = useRaceForm(
-        defaults ?? emptyRaceFormValues(defaultDivision),
-        today,
-        mode === 'edit' ? defaults?.raceDate : undefined
-    )
+    const original = mode === 'edit' && defaults ? { date: defaults.raceDate, status } : undefined
+    const form = useRaceForm(defaults ?? emptyRaceFormValues(defaultDivision), today, original)
     const raceType = useWatch({ control: form.control, name: 'raceType' })
+    const raceDate = useWatch({ control: form.control, name: 'raceDate' })
 
     const submit = async (values: RaceFormValues) => {
         onSubmittingChange(true)
         try {
-            await onSubmit(toRaceInput(values))
+            await onSubmit(toRaceInput(values, today, original))
             onClose()
         } catch {
             // The caller reports the failure (toast); the drawer stays open for another try.
@@ -94,6 +95,7 @@ function RaceFormBody({
                         form={form}
                         defaultDivision={defaultDivision}
                         raceType={raceType}
+                        showResult={needsResult(raceDate, today, original)}
                     />
                 </DrawerFormLayout>
             </form>

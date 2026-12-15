@@ -134,6 +134,19 @@ describe('RacesList', () => {
         await waitFor(() => expect(handlers.onDelete).toHaveBeenCalledWith('r-cancelled'))
     })
 
+    it('edits a completed race with its result and saves it', async () => {
+        const handlers = setup([DONE_RACE])
+        fireEvent.click(screen.getByTestId('race-edit-r-done'))
+        expect(await screen.findByTestId('race-form-result')).toHaveValue('41:42')
+        fireEvent.change(screen.getByTestId('race-form-result'), { target: { value: '40:10' } })
+        fireEvent.click(screen.getByTestId('race-form-submit'))
+        await waitFor(() => expect(handlers.onUpdate).toHaveBeenCalledTimes(1))
+        expect(handlers.onUpdate).toHaveBeenCalledWith(
+            'r-done',
+            expect.objectContaining({ raceDate: '2026-05-01', resultTimeS: 2410 })
+        )
+    })
+
     it('disables the card actions while a cancel is pending', async () => {
         const deferred = Promise.withResolvers<void>()
         const handlers = setup([{ ...RUN_RACE, raceDate: TODAY }])

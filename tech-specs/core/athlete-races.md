@@ -150,19 +150,25 @@ Behaviour in the UI:
   race and, for a Hyrox, the run pace from the Hyrox pace table for that goal, as `racePaceSPerKm`
   does for the readiness card), a goal-versus-result chip and the notes. Actions carry icons and are 44 px tall on a
   phone.
-- The card offers Edit for upcoming races, and Complete only for upcoming races dated today or
-  earlier (the server is permissive and accepts a result for a future-dated race; the UI hides it). New and Edit open a drawer (right side
+- The card offers Edit for upcoming and completed races, and Complete only for upcoming races dated today or
+  earlier (the server is permissive and accepts a result for a future-dated race; the UI hides it). Cancel is only for
+  upcoming races. New and Edit open a drawer (right side
   on desktop, bottom sheet on mobile) with the shared form layout: a bold title and close control,
   scrollable fields, then Cancel and submit actions in the footer. Footer actions stack at full
   width on mobile and sit side by side at equal widths on desktop. Dropdown and date controls remain
   interactive inside the modal drawer. Complete opens a result dialog;
-  Cancel and Delete (Delete only without a result) open contextual confirmation dialogs. A cancelled race in the history whose date is today or later shows Restore, which acts at once, with no dialog. Delete
+  Cancel and Delete (offered for every status, completed included) open contextual confirmation dialogs; deleting a race
+  with a result adds that its result no longer counts for personal bests. A cancelled race in the history whose date is today or later shows Restore, which acts at once, with no dialog. Delete
   explains that it is irreversible and that linked planned sessions remain without the race
   association (copy kept from the dialog; planned sessions no longer exist). A card's actions are disabled while its mutation runs.
 - Completing a race shows goal versus result.
 - The race list, timezone and profile division are loaded through tRPC client queries with a
   30-second stale time. Cached data stays visible during background refetches and route navigation.
-- After any mutation, invalidate the tRPC races list and calendar feed queries so both update
+- The form shows a required `Result time (h:mm:ss)` field (`race-form-result`) for a new race dated today or earlier,
+  whatever its type, and always for a completed race being edited (which also needs a date of today or earlier). An
+  upcoming or cancelled race kept on its past date shows no result. The value is sent only while the field is shown,
+  so moving the date back to the future drops it.
+- After any mutation, invalidate the tRPC races list, calendar feed, run progress, triathlon progress and personal bests queries so all update
   without refreshing the page.
 
 Integration:
