@@ -1,5 +1,8 @@
 # Triathlon Dashboard and Personal Bests Implementation Plan
 
+> Carried out on 2026-12-15. The owner then removed the race readiness card, the goal pace card and the
+> week dots, so steps that mention them are out of date: see "Changes after approval" in the tech spec.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Join the Running and Ironman dashboards into one tabbed Triathlon mode, and show personal bests for 5K, 10K, half marathon and marathon from stored tracks and race results.

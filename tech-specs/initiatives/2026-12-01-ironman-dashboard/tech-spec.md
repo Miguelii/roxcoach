@@ -1,5 +1,9 @@
 # Ironman dashboard
 
+> Replaced on 2026-12-15: the Ironman and Running modes are now one Triathlon mode, see
+> [the Triathlon dashboard design](../2026-12-15-triathlon-dashboard/tech-spec.md). This design is kept
+> for history; the weekly bike goal and the multisport next race still apply inside Triathlon.
+
 Status: implemented on 2026-12-01 (migration `0030`, branch `feat/ironman-dashboard`). Amends: [dashboard-progress.md](../../core/dashboard-progress.md),
 [2026-11-27-weekly-goals-design.md](../2026-11-27-weekly-goals/tech-spec.md),
 [2026-12-01-ride-activity-design.md](../2026-12-01-ride-activity/tech-spec.md) (which ruled out a ride dashboard

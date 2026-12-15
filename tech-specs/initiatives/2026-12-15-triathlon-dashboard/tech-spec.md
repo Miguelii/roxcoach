@@ -1,6 +1,6 @@
 # Triathlon dashboard and personal bests
 
-Status: approved on 2026-12-15, not implemented yet. Covers issue
+Status: implemented on 2026-12-15 (see "Changes after approval"). Covers issue
 [Miguelii/roxcoach#34](https://github.com/Miguelii/roxcoach/issues/34). Amends
 [dashboard-progress.md](../../core/dashboard-progress.md) and the
 [Ironman dashboard design](../2026-12-01-ironman-dashboard/tech-spec.md).
@@ -285,3 +285,15 @@ the Ironman dashboard design that this one replaces its mode.
 
 File and component names, the exact grid of each tab, the generic Triathlon icon, backfill page size, and how the
 code is split, within the conventions in `CLAUDE.md`.
+
+## Changes after approval
+
+2026-12-15, by the owner, during implementation. The design above is kept as approved; where it differs,
+this section and the core specs win.
+
+- Removed the race readiness card, the goal pace card and the week dots, with their code. The Run tab has
+  none of them, and `getRunProgress` returns no readiness. The goal pace stays as the reference line of the
+  pace trend.
+- Added migrations `0036` (an activity's peak heart rate raises the profile max heart rate) and `0037`
+  (default resting heart rate of 60 for new profiles).
+- The profile form no longer has the weekly hours cap.

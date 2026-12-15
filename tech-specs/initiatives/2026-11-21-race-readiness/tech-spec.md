@@ -1,5 +1,8 @@
 # Race readiness on the Running dashboard (design)
 
+> Removed on 2026-12-15: the race readiness and goal pace cards and their code are gone. This design is
+> kept for history and no longer binds.
+
 Status: implemented. Scope: the Running dashboard only. Strength mode is out.
 
 ## Intent and why

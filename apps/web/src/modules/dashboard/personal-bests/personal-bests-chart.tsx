@@ -146,7 +146,10 @@ const Plot = memo(function Plot({ item, from, to, size }: Props) {
 
     return (
         <ResponsiveContainer width={size?.width ?? '100%'} height={size?.height ?? '100%'}>
-            <ComposedChart margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
+            <ComposedChart
+                accessibilityLayer={false}
+                margin={{ top: 8, right: 12, bottom: 0, left: 0 }}
+            >
                 <CartesianGrid vertical={false} stroke={GRID_COLOR} />
                 <XAxis
                     type="number"

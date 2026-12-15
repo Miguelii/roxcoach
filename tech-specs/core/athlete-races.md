@@ -24,8 +24,8 @@ What reads it today: the timezone drives `todayIn(timezone)` (the dashboard, the
 calendar and race date validation) through `athlete.getTimezone`, and the division is the default
 of the race form. The heart rates also feed the dashboard heart rate zones (`max_hr` and `resting_hr`, both
 required, see [dashboard-progress.md](dashboard-progress.md)); the notes are stored for the coach
-chat. The profile also carries `dashboardMode` (`run` or `strength`, default
-`run`), saved on its own by `athlete.setDashboardMode`; `updateProfile` never writes it.
+chat. The profile also carries `dashboardMode` (`triathlon` or `strength`, default
+`triathlon`), saved on its own by `athlete.setDashboardMode`; `updateProfile` never writes it.
 
 The Profile tab also shows the sign-in email as a read-only field (hidden when the account has
 none). It is not a profile field: `athlete.getProfile` returns `ProfileViewDTO` (the profile plus
@@ -33,7 +33,7 @@ none). It is not a profile field: `athlete.getProfile` returns `ProfileViewDTO` 
 never receives it. `ProfileDTO`, which the coach context reads, has no email.
 
 Defaults: without a saved row, `getProfile` returns an empty display name, `Europe/Lisbon`, nulls
-and mode `run` (a missing row is not an error, but `setDashboardMode` needs the row to exist). `updateProfile` validates first, writes nothing on invalid
+and mode `triathlon` (a missing row is not an error, but `setDashboardMode` needs the row to exist). `updateProfile` validates first, writes nothing on invalid
 input and upserts the row for the signed-in user.
 New accounts receive a profile through `roxcoach.grant_access`, where `resting_hr` defaults to 60.
 This does not change existing profiles.
@@ -108,10 +108,10 @@ ranges).
 | Notes       | optional, at most 500 characters, blank is stored as NULL                                                                               |
 
 Triathlon, duathlon and Ironman races behave like `other`: a goal time, no distance, no division
-and no required pace. The format (sprint, olympic, 70.3, full) goes in the name. They do not drive
-the Running next race banner, which stay on running and Hyrox races. The Ironman
-dashboard shows the next one of them in its own race banner (see
-[the Ironman dashboard design](../initiatives/2026-12-01-ironman-dashboard/tech-spec.md)).
+and no required pace. The format (sprint, olympic, 70.3, full) goes in the name. The Triathlon
+dashboard can show one of them, like a Hyrox or running race, as its next event (see
+[dashboard-progress.md](dashboard-progress.md)). Completed `running` races with a result count for
+personal bests.
 
 Goal examples that must be expressible: "Hyrox in 1h10" (target `1:10:00`) and "S. Silvestre 10k
 sub 40 min" (target `0:39:59`). The app always shows the stored time, never rewrites it as "sub".

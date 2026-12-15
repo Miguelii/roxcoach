@@ -3,7 +3,7 @@
 Zepp (the app of the Amazfit watches) is a read-only source for the athlete's outdoor runs. The
 athlete signs in once with the Zepp email and password on the Integrations page (the password field
 has an eye button to show what was typed, `PasswordInput`), and starts each sync manually. Imported runs and rides become normal Roxcoach run and ride activities, so they appear in the calendar,
-the activity detail, the run dashboard and the coach context. Each sync the athlete starts runs as a
+the activity detail, the triathlon dashboard and the coach context. Each sync the athlete starts runs as a
 background job on the sync engine, `apps/sync-engine` (see
 [2026-11-23-background-sync-design.md](../initiatives/2026-11-23-background-sync/tech-spec.md) for the sync state and
 [2026-12-10-sync-api](../initiatives/2026-12-10-sync-api/tech-spec.md) for the queue, amended by
@@ -129,7 +129,9 @@ rate, speed and the route position carried forward (a sample before the first fi
 position). The training import builds the heart rate and pace histograms from
 them, builds the track (`activities.track`, see
 [2026-12-01-run-route-map-design.md](../initiatives/2026-12-01-run-route-map/tech-spec.md)) and stores the row with
-`source = 'zepp'` and `source_id = trackid`; there is no `activity_files` row.
+`source = 'zepp'` and `source_id = trackid`; there is no `activity_files` row. A run's best efforts
+(`activities.best_efforts`, see [manual-upload.md](manual-upload.md)) are written in the same insert as
+its track, and in the same update when a backfill refetches the track.
 Each imported run also gets `run_type` from `classifyRun` with the rules the import context loads
 once per sync (`runTypeRules`).
 
@@ -203,7 +205,8 @@ and stay disabled while it is, so a reload keeps the spinner. `useSyncCompletion
 `startedAt` the tab saw `running`; when that run turns `succeeded` or `failed`, the row shows the
 final toast once ("Zepp synced: Imported 2 activities." or "Updated 3 activities.", an info toast
 when `remaining` is above zero, or the mapped error) and the hook invalidates
-`training.getCalendar` and `training.getRunProgress`. A page that loads after the run ended shows
+`training.getCalendar`, `training.getRunProgress`, `training.getTriathlonProgress` and
+`training.getPersonalBests` (clearing the Zepp activities invalidates the same ones). A page that loads after the run ended shows
 no toast. The "More activities to sync." copy only appears when the 1000 detail ceiling is hit.
 
 The Settings card toasts that the sync started ("Syncing your activities. They will be available
