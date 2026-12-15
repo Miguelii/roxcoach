@@ -1,5 +1,6 @@
 'use client'
 
+import { createContext, memo, type PointerEvent, useContext, useState } from 'react'
 import {
     CartesianGrid,
     ComposedChart,
@@ -7,7 +8,6 @@ import {
     ReferenceLine,
     ResponsiveContainer,
     Scatter,
-    Tooltip,
     XAxis,
     YAxis,
 } from 'recharts'
@@ -21,6 +21,7 @@ import {
 } from '@/modules/dashboard/personal-bests/personal-best-marker'
 import {
     formatResultDate,
+    monthTicks,
     recordSteps,
 } from '@/modules/dashboard/personal-bests/personal-bests-utils'
 import { bucketLabel } from '@/modules/dashboard/progress/progress-utils'
@@ -35,22 +36,26 @@ type Props = {
     item: PersonalBestDTO
     from: string
     to: string
+    size?: { width: number; height: number }
 }
 
-type ChartPoint = { x: number; y: number; dateLabel: string; marker: PointMarker }
+type ChartPoint = { x: number; y: number; id: string; readout: string; marker: PointMarker }
 
-type MarkerSlot = { cx: number | undefined; cy: number | undefined; index: number }
+type MarkerSlot = { cx?: number; cy?: number; index?: number }
+
+type ShowPoint = (id: string | null) => void
+
+type MarkerProps = MarkerSlot & { payload?: ChartPoint }
 
 const MIN_PADDING_S = 10
 const PADDING_SHARE = 0.03
 const ROUND_TO_S = 10
+const TAP_RADIUS = 22
+const ShowPointContext = createContext<ShowPoint>(() => {})
 
 const toMs = (date: string) => Date.parse(`${date}T00:00:00Z`)
 
 const isoDate = (ms: number) => new Date(ms).toISOString().slice(0, 10)
-
-const isPointMarker = (value: unknown): value is PointMarker =>
-    value === 'newBest' || value === 'otherRun' || value === 'race'
 
 const markerOf = (point: PersonalBestDTO['points'][number]): PointMarker => {
     if (point.kind === 'race') return 'race'
@@ -67,24 +72,71 @@ const timeDomain = (values: number[]): [number, number] => {
     ]
 }
 
-function drawResultMarker(points: ChartPoint[]) {
-    return function ResultMarker({ cx, cy, index }: MarkerSlot) {
-        const point = points[index]
-        if (cx === undefined || cy === undefined || point === undefined) return <g />
-        return <PersonalBestMarker marker={point.marker} x={cx} y={cy} />
+const chartPointOf = (point: PersonalBestDTO['points'][number]): ChartPoint => {
+    const marker = markerOf(point)
+    return {
+        x: toMs(point.date),
+        y: point.timeS,
+        id: `${point.kind}-${point.activityId}-${point.date}-${point.timeS}`,
+        readout: `${formatResultDate(point.date)}, ${formatClock(point.timeS) ?? '-'}, ${POINT_MARKER_LABELS[marker]}`,
+        marker,
     }
 }
 
+function usePointerHandlers(id: string | undefined) {
+    const show = useContext(ShowPointContext)
+    const pick = () => show(id ?? null)
+    return {
+        onClick: pick,
+        onPointerEnter: pick,
+        onPointerLeave: (event: PointerEvent) => {
+            if (event.pointerType === 'mouse') show(null)
+        },
+    }
+}
+
+function TapArea({ cx, cy, index, payload }: MarkerProps) {
+    const handlers = usePointerHandlers(payload?.id)
+    if (cx === undefined || cy === undefined) return <g />
+    return (
+        <circle
+            data-testid={`personal-bests-hit-${index}`}
+            cx={cx}
+            cy={cy}
+            r={TAP_RADIUS}
+            fill="transparent"
+            {...handlers}
+        />
+    )
+}
+
+function ResultMarker({ cx, cy, index, payload }: MarkerProps) {
+    const show = useContext(ShowPointContext)
+    const handlers = usePointerHandlers(payload?.id)
+    if (cx === undefined || cy === undefined || payload === undefined) return <g />
+    return (
+        <g
+            data-testid={`personal-bests-point-${index}`}
+            role="button"
+            tabIndex={0}
+            aria-label={payload.readout}
+            className="cursor-pointer outline-none focus-visible:[&>*]:stroke-ring focus-visible:[&>*]:stroke-[3px]"
+            onFocus={() => show(payload.id)}
+            onBlur={() => show(null)}
+            {...handlers}
+        >
+            <PersonalBestMarker marker={payload.marker} x={cx} y={cy} />
+        </g>
+    )
+}
+
 // The time axis is reversed: a lower time is faster, so faster sits higher.
-export function PersonalBestsChart({ item, from, to }: Props) {
+// Memoized so showing a result never re-renders the plot: Recharts would replace the marker nodes and
+// drop the keyboard focus.
+const Plot = memo(function Plot({ item, from, to, size }: Props) {
     const reduceMotion = usePrefersReducedMotion()
     const steps = recordSteps(item, from, to).map((step) => ({ x: toMs(step.date), y: step.timeS }))
-    const points: ChartPoint[] = item.points.map((point) => ({
-        x: toMs(point.date),
-        y: point.timeS,
-        dateLabel: formatResultDate(point.date),
-        marker: markerOf(point),
-    }))
+    const points = item.points.map(chartPointOf)
     const goalS = item.goal?.targetTimeS ?? null
     const [low, high] = timeDomain([
         ...points.map((point) => point.y),
@@ -93,13 +145,13 @@ export function PersonalBestsChart({ item, from, to }: Props) {
     ])
 
     return (
-        <ResponsiveContainer width="100%" height="100%">
-            <ComposedChart accessibilityLayer margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
+        <ResponsiveContainer width={size?.width ?? '100%'} height={size?.height ?? '100%'}>
+            <ComposedChart margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
                 <CartesianGrid vertical={false} stroke={GRID_COLOR} />
                 <XAxis
                     type="number"
                     dataKey="x"
-                    scale="time"
+                    ticks={monthTicks(from, to)}
                     domain={[toMs(from), toMs(to)]}
                     tickLine={false}
                     axisLine={false}
@@ -118,25 +170,6 @@ export function PersonalBestsChart({ item, from, to }: Props) {
                     axisLine={false}
                     tickFormatter={(value: number) => formatClock(value) ?? ''}
                     tick={{ fill: AXIS_COLOR, fontSize: 12 }}
-                />
-                <Tooltip
-                    shared={false}
-                    contentStyle={{
-                        background: 'var(--color-card)',
-                        border: '1px solid var(--color-hairline)',
-                        borderRadius: 12,
-                        fontSize: 12,
-                    }}
-                    labelFormatter={(_label, payload) =>
-                        String(payload[0]?.payload?.dateLabel ?? '')
-                    }
-                    formatter={(value, _name, entry) => {
-                        const marker: unknown = entry.payload?.marker
-                        return [
-                            formatClock(Number(value)) ?? '-',
-                            isPointMarker(marker) ? POINT_MARKER_LABELS[marker] : 'Record',
-                        ]
-                    }}
                 />
                 {goalS === null ? null : (
                     <ReferenceLine
@@ -167,10 +200,39 @@ export function PersonalBestsChart({ item, from, to }: Props) {
                     data={points}
                     dataKey="y"
                     // oxlint-disable-next-line anti-slop/no-shape-in-symbol-names -- shape is the Recharts Scatter prop that draws a custom marker
-                    shape={drawResultMarker(points)}
+                    shape={TapArea}
+                    isAnimationActive={false}
+                />
+                <Scatter
+                    data={points}
+                    dataKey="y"
+                    // oxlint-disable-next-line anti-slop/no-shape-in-symbol-names -- shape is the Recharts Scatter prop that draws a custom marker
+                    shape={ResultMarker}
                     isAnimationActive={!reduceMotion}
                 />
             </ComposedChart>
         </ResponsiveContainer>
+    )
+})
+
+export function PersonalBestsChart(props: Props) {
+    const [activeId, setActiveId] = useState<string | null>(null)
+    const active = props.item.points.map(chartPointOf).find((point) => point.id === activeId)
+
+    return (
+        <ShowPointContext value={setActiveId}>
+            <div className="flex h-full flex-col">
+                <div className="min-h-0 flex-1">
+                    <Plot {...props} />
+                </div>
+                <p
+                    data-testid="personal-bests-readout"
+                    aria-live="polite"
+                    className="min-h-5 text-center text-xs text-foreground tabular-nums"
+                >
+                    {active?.readout}
+                </p>
+            </div>
+        </ShowPointContext>
     )
 }

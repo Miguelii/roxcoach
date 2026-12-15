@@ -29,5 +29,11 @@ export function PersonalBests({ range }: Props) {
     if (query.data === undefined && query.isPending) return <PersonalBestsCardLoading />
     if (query.data === undefined) return null
 
-    return <PersonalBestsCard data={query.data} range={range} />
+    return (
+        <PersonalBestsCard
+            data={query.data}
+            range={range}
+            isPreviousRange={query.isPlaceholderData}
+        />
+    )
 }

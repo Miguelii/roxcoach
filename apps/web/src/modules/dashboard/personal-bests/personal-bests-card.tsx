@@ -36,6 +36,7 @@ import { ChartFrame, ChartFrameSkeleton } from '@/modules/dashboard/progress/cha
 type Props = {
     data: PersonalBestsDTO
     range: ProgressRange
+    isPreviousRange?: boolean
 }
 
 type TileProps = {
@@ -139,7 +140,7 @@ function BestDetail({ item }: DetailProps) {
                     <Link
                         data-testid="personal-best-source"
                         href={resultHref(best)}
-                        className="inline-flex min-h-11 items-center underline underline-offset-4 sm:min-h-0"
+                        className="inline-flex min-h-11 items-center underline underline-offset-4"
                     >
                         {best.activityId === null ? 'See your races' : 'See the run'}
                     </Link>
@@ -155,11 +156,12 @@ function BestDetail({ item }: DetailProps) {
     )
 }
 
-export function PersonalBestsCard({ data, range }: Props) {
+export function PersonalBestsCard({ data, range, isPreviousRange = false }: Props) {
     const [picked, setPicked] = useState<RaceDistanceId | null>(null)
     const distance = picked ?? defaultDistance(data.distances)
     const item = data.distances.find((entry) => entry.distance === distance)
-    const takeaway = item === undefined ? '' : progressSentence(item, range)
+    const sentence = item === undefined ? '' : progressSentence(item, range)
+    const takeaway = isPreviousRange ? null : sentence
     const showChart = item !== undefined && item.best !== null
 
     const tiles = (
@@ -187,9 +189,15 @@ export function PersonalBestsCard({ data, range }: Props) {
                 <>
                     <ChartFrame
                         testId="personal-bests-figure"
-                        label={`${distanceLabel(distance)} record over time. ${takeaway}`}
+                        label={`${distanceLabel(distance)} record over time. ${takeaway ?? ''}`.trim()}
+                        interactive
                     >
-                        <PersonalBestsChart item={item} from={data.from} to={data.to} />
+                        <PersonalBestsChart
+                            key={distance}
+                            item={item}
+                            from={data.from}
+                            to={data.to}
+                        />
                     </ChartFrame>
                     <Legend />
                 </>

@@ -6,6 +6,7 @@ import type {
 import {
     defaultDistance,
     gapText,
+    monthTicks,
     progressSentence,
     recordSteps,
 } from '@/modules/dashboard/personal-bests/personal-bests-utils'
@@ -218,5 +219,22 @@ describe('recordSteps', () => {
 
     it('is empty without any result', () => {
         expect(recordSteps(item(), FROM, TO)).toEqual([])
+    })
+})
+
+describe('monthTicks', () => {
+    it('returns the UTC start of every month inside the range', () => {
+        expect(monthTicks('2026-09-15', '2026-12-01')).toEqual([
+            Date.UTC(2026, 9, 1),
+            Date.UTC(2026, 10, 1),
+            Date.UTC(2026, 11, 1),
+        ])
+    })
+
+    it('crosses the year and includes a range that starts on the first', () => {
+        expect(monthTicks('2026-12-01', '2027-01-10')).toEqual([
+            Date.UTC(2026, 11, 1),
+            Date.UTC(2027, 0, 1),
+        ])
     })
 })

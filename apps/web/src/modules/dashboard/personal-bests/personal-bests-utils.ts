@@ -80,6 +80,18 @@ export const progressSentence = (item: PersonalBestDTO, range: ProgressRange) =>
     return `${formatTimeDifference(improvement)} faster over ${name} in the last ${rangeLabel(range)}.`
 }
 
+export const monthTicks = (from: string, to: string) => {
+    const start = new Date(`${from}T00:00:00Z`)
+    const end = Date.parse(`${to}T00:00:00Z`)
+    const year = start.getUTCFullYear()
+    const firstMonth = start.getUTCMonth() + (start.getUTCDate() === 1 ? 0 : 1)
+
+    const ticks: number[] = []
+    for (let month = firstMonth; Date.UTC(year, month) <= end; month += 1)
+        ticks.push(Date.UTC(year, month))
+    return ticks
+}
+
 export const recordSteps = (item: PersonalBestDTO, from: string, to: string): RecordStep[] => {
     const steps: RecordStep[] =
         item.previousBestS === null ? [] : [{ date: from, timeS: item.previousBestS }]

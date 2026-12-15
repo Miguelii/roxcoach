@@ -398,7 +398,7 @@ personal bests." and lives in `apps/web/src/modules/dashboard/personal-bests/`: 
 (query), `personal-bests-card.tsx` (card and loading layout), `personal-bests-chart.tsx` (Recharts,
 loaded with `next/dynamic`, `ssr: false`), `personal-best-marker.tsx` (marker shapes shared by the
 chart and its legend) and `personal-bests-utils.ts` (`defaultDistance`, `gapText`,
-`progressSentence`, `recordSteps`). The server prefetches it with the run progress when the URL opens
+`progressSentence`, `monthTicks`, `recordSteps`). The server prefetches it with the run progress when the URL opens
 the Run tab.
 
 - Four record tiles (`personal-best-tile-<id>`, `grid-cols-2 lg:grid-cols-4`, buttons at least 44 px
@@ -409,18 +409,23 @@ the Run tab.
   5K. The pick is local state.
 - The range (shared `RangeTabs`) changes the chart and the takeaway only: "1:24 faster over 5K in
   the last 12 months.", "No new 5K best in the last 3 months.", "Your first 5K result in this
-  period." (one point and no earlier record) or "No full 5K yet.".
-- The chart is a `ComposedChart` on a numeric time axis from the range start to its end, with a
+  period." (one point and no earlier record) or "No full 5K yet.". While the previous range's data
+  is still on screen, the takeaway shows its loading placeholder.
+- The chart is a `ComposedChart` on a numeric axis from the range start to its end, ticked at UTC
+  month starts (`monthTicks`), with a
   reversed time axis: a `stepAfter` record line (`--blue`) built by `recordSteps` (it starts at the
   range start with `previousBestS` when there is one and ends at the range end), the results as a
   `Scatter` with custom shapes (filled `--blue` circle: new best in a run, hollow `--blue` circle:
   other run, `--signal-deep` diamond: race result) and the goal as a dashed `--signal` reference
   line. The y domain covers the points, the steps and the goal. A legend names the three markers.
+- There is no Recharts tooltip. Hovering, tapping or focusing a marker (tap area 44 px) shows that
+  result's date, time and kind in a line under the chart (`personal-bests-readout`). The chart
+  frame is `role="group"` so the markers stay reachable.
 - Without a result for the distance the chart is replaced by "Run the full distance to see it
   here." (`personal-bests-empty`). With a record but no result in the range, the flat record line
   is drawn alone.
 - Below the chart: "Best: Race, 18 Oct 2026." with a link to the run (`/activities/<id>`) or to
-  `/races` for an unlinked race, and the goal's race name, date and target time. The footnote reads
+  `/races` for an unlinked race (the link is at least 44 px tall), and the goal's race name, date and target time. The footnote reads
   "Faster is up. Run times are measured from GPS and can be off by a few seconds."
 
 ### Visual design
@@ -485,7 +490,8 @@ Chart rules:
 - Each chart is `role="img"` with an `aria-label` summarising its message ("Average pace improved
   from 5:30 to 5:12 per kilometre over 6 months"). The athlete asked for charts and no tables, so
   there is no table fallback; the tooltip carries the exact value of every point.
-- Recharts `accessibilityLayer` is on, so the chart is reachable and navigable by keyboard.
+- Recharts `accessibilityLayer` is on, so the chart is reachable and navigable by keyboard. The
+  personal bests chart is the exception: its markers are focusable buttons (see its card above).
 - Animations are off when `prefers-reduced-motion` is set; otherwise at most one short entrance
   (under 400 ms, ease-out).
 - Focus rings stay visible; touch targets are at least 44 px; no horizontal page scroll at 375 px.

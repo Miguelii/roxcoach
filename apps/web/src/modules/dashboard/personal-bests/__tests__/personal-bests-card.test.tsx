@@ -153,6 +153,27 @@ describe('PersonalBestsCard', () => {
         expect(screen.getByTestId('personal-best-source')).toHaveAttribute('href', '/races')
     })
 
+    it('keeps the source link at least 44 px tall on every screen', () => {
+        renderCard()
+
+        const source = screen.getByTestId('personal-best-source')
+        expect(source).toHaveClass('min-h-11')
+        expect(source).not.toHaveClass('sm:min-h-0')
+    })
+
+    it('says nothing about the range while showing the previous range data', () => {
+        render(<PersonalBestsCard data={DATA} range="3m" isPreviousRange />, {
+            wrapper: withNuqsTestingAdapter(),
+        })
+
+        expect(screen.queryByTestId('personal-bests-takeaway')).toBeNull()
+        expect(screen.getByTestId('personal-bests-takeaway-loading')).toBeInTheDocument()
+        expect(screen.getByTestId('personal-bests-figure')).toHaveAttribute(
+            'aria-label',
+            '5K record over time.'
+        )
+    })
+
     it('names the goal race with its date and time', () => {
         renderCard()
 
