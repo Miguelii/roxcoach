@@ -37,6 +37,7 @@ export type Database = {
                     run_type_manual: boolean
                     hr_series: Json | null
                     track: Json | null
+                    best_efforts: Json | null
                 }
                 Insert: {
                     id?: string
@@ -69,6 +70,7 @@ export type Database = {
                     run_type_manual?: boolean
                     hr_series?: Json | null
                     track?: Json | null
+                    best_efforts?: Json | null
                 }
                 Update: {
                     id?: string
@@ -101,6 +103,7 @@ export type Database = {
                     run_type_manual?: boolean
                     hr_series?: Json | null
                     track?: Json | null
+                    best_efforts?: Json | null
                 }
             }
             activity_files: {

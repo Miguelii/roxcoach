@@ -121,6 +121,7 @@ describe('schema layout', () => {
             '0032_chill_run_type.sql',
             '0033_classify_chill_runs.sql',
             '0034_chill_runs_goal.sql',
+            '0035_triathlon_dashboard.sql',
         ])
     })
 
@@ -417,7 +418,7 @@ describe('Lyfta connections', () => {
 })
 
 describe('dashboard progress columns', () => {
-    it("adds dashboard_mode with default 'run' and rejects other values", async () => {
+    it("adds dashboard_mode with default 'triathlon' and rejects other values", async () => {
         const userId = await createUser(testDb)
         await testDb.db.query(
             `insert into roxcoach.athlete_profiles (user_id, display_name) values ($1, 'Athlete')`,
@@ -429,23 +430,81 @@ describe('dashboard progress columns', () => {
                 [userId]
             )
 
-        expect((await read()).rows[0].dashboard_mode).toBe('run')
+        expect((await read()).rows[0].dashboard_mode).toBe('triathlon')
         await testDb.db.query(
             `update roxcoach.athlete_profiles set dashboard_mode = 'strength' where user_id = $1`,
             [userId]
         )
         expect((await read()).rows[0].dashboard_mode).toBe('strength')
-        await testDb.db.query(
-            `update roxcoach.athlete_profiles set dashboard_mode = 'ironman' where user_id = $1`,
-            [userId]
+        for (const mode of ['run', 'ironman', 'swim']) {
+            await expect(
+                testDb.db.query(
+                    `update roxcoach.athlete_profiles set dashboard_mode = $2 where user_id = $1`,
+                    [userId, mode]
+                )
+            ).rejects.toThrow(CHECK_ERROR)
+        }
+    })
+
+    it('0035 turns run and ironman profiles into triathlon and keeps strength', async () => {
+        await testDb.asSuperuser()
+        const migration = await readFile(
+            new URL('../migrations/0035_triathlon_dashboard.sql', import.meta.url),
+            'utf8'
         )
-        expect((await read()).rows[0].dashboard_mode).toBe('ironman')
-        await expect(
-            testDb.db.query(
-                `update roxcoach.athlete_profiles set dashboard_mode = 'swim' where user_id = $1`,
-                [userId]
+        const backfill = /update roxcoach\.athlete_profiles[\s\S]+?;/u.exec(migration)?.[0] ?? ''
+        const userIds = [
+            await createUser(testDb),
+            await createUser(testDb),
+            await createUser(testDb),
+        ]
+        await testDb.asSuperuser()
+        await testDb.db.exec(
+            `alter table roxcoach.athlete_profiles drop constraint athlete_profiles_dashboard_mode_check`
+        )
+        for (const [index, mode] of ['run', 'ironman', 'strength'].entries()) {
+            await testDb.db.query(
+                `insert into roxcoach.athlete_profiles (user_id, display_name, dashboard_mode)
+                 values ($1, 'Athlete', $2)`,
+                [userIds[index], mode]
             )
-        ).rejects.toThrow(CHECK_ERROR)
+        }
+
+        await testDb.db.exec(backfill)
+        const result = await testDb.db.query<{ dashboard_mode: string }>(
+            `select dashboard_mode from roxcoach.athlete_profiles
+             where user_id = any($1::uuid[]) order by array_position($1::uuid[], user_id)`,
+            [userIds]
+        )
+        await testDb.db.exec(
+            `alter table roxcoach.athlete_profiles
+                add constraint athlete_profiles_dashboard_mode_check
+                check (dashboard_mode in ('triathlon', 'strength'))`
+        )
+
+        expect(backfill).toContain("set dashboard_mode = 'triathlon'")
+        expect(result.rows.map((row) => row.dashboard_mode)).toEqual([
+            'triathlon',
+            'triathlon',
+            'strength',
+        ])
+    })
+
+    it('adds a nullable best_efforts jsonb to activities', async () => {
+        const userId = await createUser(testDb)
+        const activityId = await insertActivity(testDb, userId)
+        const read = () =>
+            testDb.db.query<{ best_efforts: unknown }>(
+                `select best_efforts from roxcoach.activities where id = $1`,
+                [activityId]
+            )
+
+        expect((await read()).rows[0].best_efforts).toBeNull()
+        await testDb.db.query(
+            `update roxcoach.activities set best_efforts = $2::jsonb where id = $1`,
+            [activityId, JSON.stringify({ v: 1, efforts: {} })]
+        )
+        expect((await read()).rows[0].best_efforts).toEqual({ v: 1, efforts: {} })
     })
 
     it('adds a nullable hr_histogram jsonb to activities', async () => {
