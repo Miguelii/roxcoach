@@ -82,12 +82,14 @@ export function StrengthProgressView({ data }: Props) {
         )
 
     return (
-        <div data-testid="strength-progress" className="space-y-4">
+        <div data-testid="strength-progress" className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             {data.exercises.length === 0 ? null : (
-                <StrengthOverviewCard exercises={data.exercises} />
+                <div className="lg:col-span-2">
+                    <StrengthOverviewCard exercises={data.exercises} />
+                </div>
             )}
 
-            <section aria-label="Top exercises" className="space-y-3">
+            <section aria-label="Top exercises" className="space-y-3 lg:col-span-2">
                 <TopExercisesHeading
                     filter={
                         data.exercises.length === 0 ? null : (
@@ -118,63 +120,65 @@ export function StrengthProgressView({ data }: Props) {
                     </div>
                 )}
             </section>
-            <div className="grid grid-cols-1 gap-4">
-                <BucketChartCard
-                    testId="volume-chart"
-                    title={VOLUME_TITLE}
-                    takeaway={`${formatVolumeKg(totalVolume) ?? '-'} lifted over ${rangeLabel(range)}.`}
-                    ariaLabel={`Volume lifted per ${granularity}, ${formatVolumeKg(totalVolume) ?? '-'} in total.`}
-                    kind="bar"
-                    color={VOLUME_COLOR}
-                    data={buckets.map((bucket) => ({
-                        label: bucketLabel(bucket.start, granularity),
-                        range: bucketRangeLabel(bucket.start, granularity),
-                        value: bucket.volumeKg > 0 ? bucket.volumeKg : null,
-                    }))}
-                    format={(value) => formatVolumeKg(value) ?? ''}
-                    formatAxis={formatCompact}
-                    valueName="Volume"
-                />
-                <BucketChartCard
-                    testId="workouts-chart"
-                    title={WORKOUTS_TITLE}
-                    takeaway={`${totalWorkouts} workouts, ${round1(totalWorkouts / buckets.length)} per ${granularity}.`}
-                    ariaLabel={`Workouts per ${granularity}, ${totalWorkouts} in total.`}
-                    kind="bar"
-                    color={FREQUENCY_COLOR}
-                    data={buckets.map((bucket) => ({
-                        label: bucketLabel(bucket.start, granularity),
-                        range: bucketRangeLabel(bucket.start, granularity),
-                        value: bucket.workouts > 0 ? bucket.workouts : null,
-                    }))}
-                    format={(value) => `${value} ${value === 1 ? 'workout' : 'workouts'}`}
-                    formatAxis={String}
-                    valueName="Workouts"
-                />
-            </div>
+            <BucketChartCard
+                testId="volume-chart"
+                title={VOLUME_TITLE}
+                takeaway={`${formatVolumeKg(totalVolume) ?? '-'} lifted over ${rangeLabel(range)}.`}
+                ariaLabel={`Volume lifted per ${granularity}, ${formatVolumeKg(totalVolume) ?? '-'} in total.`}
+                kind="bar"
+                color={VOLUME_COLOR}
+                data={buckets.map((bucket) => ({
+                    label: bucketLabel(bucket.start, granularity),
+                    range: bucketRangeLabel(bucket.start, granularity),
+                    value: bucket.volumeKg > 0 ? bucket.volumeKg : null,
+                }))}
+                format={(value) => formatVolumeKg(value) ?? ''}
+                formatAxis={formatCompact}
+                valueName="Volume"
+            />
+            <BucketChartCard
+                testId="workouts-chart"
+                title={WORKOUTS_TITLE}
+                takeaway={`${totalWorkouts} workouts, ${round1(totalWorkouts / buckets.length)} per ${granularity}.`}
+                ariaLabel={`Workouts per ${granularity}, ${totalWorkouts} in total.`}
+                kind="bar"
+                color={FREQUENCY_COLOR}
+                data={buckets.map((bucket) => ({
+                    label: bucketLabel(bucket.start, granularity),
+                    range: bucketRangeLabel(bucket.start, granularity),
+                    value: bucket.workouts > 0 ? bucket.workouts : null,
+                }))}
+                format={(value) => `${value} ${value === 1 ? 'workout' : 'workouts'}`}
+                formatAxis={String}
+                valueName="Workouts"
+            />
         </div>
     )
 }
 
 export function StrengthProgressLoading() {
     return (
-        <div data-testid="strength-progress-loading" aria-busy className="space-y-4">
-            <StrengthOverviewLoading />
-            <section aria-label="Top exercises" className="space-y-3">
+        <div
+            data-testid="strength-progress-loading"
+            aria-busy
+            className="grid grid-cols-1 gap-4 lg:grid-cols-2"
+        >
+            <div className="lg:col-span-2">
+                <StrengthOverviewLoading />
+            </div>
+            <section aria-label="Top exercises" className="space-y-3 lg:col-span-2">
                 <TopExercisesHeading filter={<Skeleton className="h-9 w-full sm:w-48" />} />
                 <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
                     <ExerciseCardLoading />
                     <ExerciseCardLoading />
                 </div>
             </section>
-            <div className="grid grid-cols-1 gap-4">
-                <ChartCard testId="volume-chart" title={VOLUME_TITLE} takeaway={null}>
-                    <ChartFrameSkeleton />
-                </ChartCard>
-                <ChartCard testId="workouts-chart" title={WORKOUTS_TITLE} takeaway={null}>
-                    <ChartFrameSkeleton />
-                </ChartCard>
-            </div>
+            <ChartCard testId="volume-chart" title={VOLUME_TITLE} takeaway={null}>
+                <ChartFrameSkeleton />
+            </ChartCard>
+            <ChartCard testId="workouts-chart" title={WORKOUTS_TITLE} takeaway={null}>
+                <ChartFrameSkeleton />
+            </ChartCard>
         </div>
     )
 }

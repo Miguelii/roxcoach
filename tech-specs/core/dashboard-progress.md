@@ -20,16 +20,17 @@ seconds, on a phone, from charts that are readable first and pretty second.
 
 - A Running/Strength mode switch, persisted in `athlete_profiles`, in the desktop sidebar and in
   Settings (its own Dashboard tab). It is not on the dashboard page itself.
-- Running mode, laid out like Strava: the days of this week, a headline for the week or month you
-  are looking at (distance, time or runs, with the change from the previous one and a bar per
-  week to pick another), the goal pace, the latest runs, then the pace trend with the goal pace
-  as a reference line, pace by heart rate zone and average heart rate.
-- Strength mode: first one card per exercise for the top 4 most used by default, one below the
-  other, each with its picture, the latest top
+- Running mode: the days of this week, a headline for the week or month you are looking at (distance,
+  time or runs, with the change from the previous one and a bar per week to pick another), the goal
+  pace, the latest runs, then the pace trend with the goal pace as a reference line, pace by heart
+  rate zone and average heart rate.
+- Strength mode: first one card per exercise for the top 4 most used by default, two columns on
+  wide screens and one column on a phone, each with its picture, the latest top
   set (kg and its reps) and a chart of its top set over time with the reps of each top set as
   bars underneath (the top set is the heaviest set of the workout, more reps wins a tie on load;
   `points` carry `topSetKg` and `topSetReps`). A filter chooses one exercise instead (any of the 12
-  most used), then the training volume and workouts per week (bars, full width). The dashboard has no data tables: every series is a chart.
+  most used), then the training volume and workouts per week side by side on wide screens. The
+  dashboard has no data tables: every series is a chart.
 - A shared time range (3 months, 6 months, 1 year) for every mode, picked on each chart.
 - Real time-in-zone data: heart rate zones come from the track points of the stored files, not from
   average heart rate.
@@ -253,67 +254,44 @@ Every read of many workouts' sets embeds them under the workouts for the same re
 
 ### Layout
 
+The title and activity actions stay above the dashboard blocks. On a phone, blocks stack in reading
+order. The weekly summary and weekly goals each use a full-width row. Running metrics use three
+columns from `sm`, Strength uses two columns, and Ironman uses two columns on a phone and four from
+`lg`, matching the number of metrics so no grid cell is left empty. Mode-specific progress uses a
+two-column grid at `lg`.
+
+Running mode on a wide screen:
+
 ```
-Progress                                                          [Upload] [Sync]
-A clear view of ...
-
-[ week strip (unchanged, both modes) ]
-[ this week's goals (both modes) ]
-
-Running mode (the order of a training app, like Strava)
-+--------------------------------------------------------------------+
-| This week                                              34.2 km     |
-|  (M) (T) (W) (T) (F) (S) (S)   filled = ran, today ringed          |
-+--------------------------------------------------------------------+
-| [ Distance | Time | Runs ]                          [ 3M  6M  1Y ] |
-| THIS WEEK                                   [<] [>]                |
-| 34.2 km        +5.1 km vs previous week                            |
-|  bars, one per week, the selected one in the accent color          |
-|  Distance 34.2 km | Time 3h 05m | Runs 4 | Avg pace 5:12 /km       |
-+--------------------------------------------------------------------+
-| (target) GOAL PACE 4:30 /km  Lisbon 10K, in 23 days   +0:42 /km    |
-+--------------------------------------------------------------------+
-| Recent runs                                                        |
-|  Long run  Wed 18 Nov, 55m                     10.0 km  5:30 /km > |
-|  ... (5 at most, each links to the run, prefetched as it shows)   |
-+--------------------------------------------------------------------+
-| Pace trend                                         [ 3M  6M  1Y ]  |
-|  line + dashed goal line "Goal 4:30 (Lisbon 10K, in 23 days)"      |
-+--------------------------------------------------------------------+
-| Pace by heart rate zone                            [ 3M  6M  1Y ]  |
-| [Z1] [Z2] [Z3] [Z4] [Z5] [All]                                     |
-|  "Z2 pace 6:05 /km, 0:20 faster than in June."                     |
-|  faint bucket markers + 3-point trend line, from the first point   |
-+--------------------------------------------------------------------+
-| Average heart rate (only with heart rate data)                     |
-+--------------------------------------------------------------------+
-
-Strength mode
-| Progress summary (progressing, records, heaviest top set, reps)    |
-| Top exercises (heading)            [ filter ]      [ 3M  6M  1Y ]  |
-| +----------------------------------------------------------------+ |
-| | [img]  Back squat                                  5 workouts  | |
-| |  Latest top set            Best                                | |
-| |  100 kg x 5 reps  +10 kg   105 kg x 5                          | |
-| |   area chart of the top set of every workout (own axis) with   | |
-| |   the reps of that set as soft bars underneath                 | |
-| +----------------------------------------------------------------+ |
-| | [img]  Bench press ... (one card per exercise, 4 by default)   | |
-| +----------------------------------------------------------------+ |
-| Training volume per week (full width bars)                         |
-| Workouts per week (full width bars)                                |
++--------------------------------------+--------------------------------------+
+| Next event (spans both columns)                                             |
++--------------------------------------+--------------------------------------+
+| Ready for event                      | This week                            |
++--------------------------------------+--------------------------------------+
+| Training headline (spans both columns)                                      |
++--------------------------------------+--------------------------------------+
+| Goal pace                            | Recent runs                          |
++--------------------------------------+--------------------------------------+
+| Pace trend                           | Pace by heart rate zone              |
++--------------------------------------+--------------------------------------+
+| Average heart rate (when data exists)                                        |
++------------------------------------------------------------------------------+
 ```
 
-On a phone: the title row, then the actions; cards
-stack in one column, the headline stats in a 2 by 2 grid, exercise cards one below the other (chart 176 px
-high). From `md`: the headline stats in one row, chart 208 px high; from `lg` the exercise cards go in two
-columns.
+Strength mode keeps the progress summary and Top exercises section full width. Exercise cards
+use two columns on wide screens, followed by training volume and workouts side by side. Ironman
+mode places its next event across both columns and the weekly volume chart beside recent
+activities. Blocks stack in their original reading order on a phone. Loading layouts use the same
+grids so the content does not jump when data arrives.
 
-The week strip above the charts follows the mode: time and sessions count the workouts of the mode
-only (runs in running mode, strength workouts in strength mode), and strength mode has no run
-distance tile. Ironman mode adds a bike distance tile: three tiles from `lg` in Running mode, two in
-Strength mode, four in Ironman mode. There is no Load tile (removed on 2026-12-01, with the acute to chronic
-load ratio it showed; the readiness card keeps its own Load row). See
+On a phone, running and Ironman stat groups remain compact, and strength exercise cards stay in
+one column. Exercise charts are 176 px high on a phone and 208 px from `md`.
+
+The week strip follows the mode: time and sessions count the workouts of the mode only (runs in
+running mode, strength workouts in strength mode), and strength mode has no run distance tile.
+Its tiles stay in two columns at every width. Ironman mode adds a bike distance tile. There is no
+Load tile (removed on 2026-12-01, with the acute to chronic load ratio it showed; the readiness
+card keeps its own Load row). See
 [2026-12-01-ironman-dashboard-design.md](../initiatives/2026-12-01-ironman-dashboard/tech-spec.md).
 Each tile shows a round `ToneIcon` (`apps/web/src/components/tone-icon.tsx`) at its top right, next to the eyebrow:
 time is a clock on amber, sessions a calendar check on signal, run and bike distance use the `KINDS`

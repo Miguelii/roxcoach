@@ -20,11 +20,16 @@ type Props = {
 
 export function IronmanProgressView({ data, goals, items }: Props) {
     return (
-        <div data-testid="ironman-progress" className="space-y-4">
+        <div data-testid="ironman-progress" className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             {data.nextRace === null ? null : (
-                <RaceBanner
-                    race={{ ...data.nextRace, typeLabel: RACE_TYPE_LABELS[data.nextRace.raceType] }}
-                />
+                <div className="lg:col-span-2">
+                    <RaceBanner
+                        race={{
+                            ...data.nextRace,
+                            typeLabel: RACE_TYPE_LABELS[data.nextRace.raceType],
+                        }}
+                    />
+                </div>
             )}
             <IronmanHero buckets={data.buckets} goals={goals} />
             <RecentActivities items={items} categories={['run', 'ride']} />
@@ -34,7 +39,11 @@ export function IronmanProgressView({ data, goals, items }: Props) {
 
 export function IronmanProgressLoading() {
     return (
-        <div data-testid="ironman-progress-loading" aria-busy className="space-y-4">
+        <div
+            data-testid="ironman-progress-loading"
+            aria-busy
+            className="grid grid-cols-1 gap-4 lg:grid-cols-2"
+        >
             <IronmanHeroLoading />
             <RecentActivitiesLoading />
         </div>

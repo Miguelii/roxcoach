@@ -106,10 +106,34 @@ describe('DashboardContent', () => {
     it('keeps the progress summary and shared actions without calendar content', () => {
         renderContent()
 
+        expect(screen.getByTestId('dashboard-overview')).toHaveClass('space-y-4')
         expect(screen.getByTestId('week-strip')).toBeInTheDocument()
+        expect(screen.getByTestId('weekly-goals-loading')).toBeInTheDocument()
         expect(screen.getByTestId('activity-actions')).toBeInTheDocument()
         expect(screen.queryByTestId('calendar')).toBeNull()
         expect(screen.queryByTestId('next-race')).toBeNull()
+    })
+
+    it.each([
+        ['run', ['grid-cols-1', 'sm:grid-cols-3']],
+        ['strength', ['grid-cols-2']],
+        ['ironman', ['grid-cols-2', 'lg:grid-cols-4']],
+    ] as const)('keeps the %s weekly metrics grid full', (mode, classes) => {
+        mocks.getProfileQuery.mockReturnValue(profile(mode))
+        renderContent()
+
+        expect(screen.getByTestId('week-strip-grid')).toHaveClass(...classes)
+    })
+
+    it.each([
+        ['run', 'run-progress-loading'],
+        ['strength', 'strength-progress-loading'],
+        ['ironman', 'ironman-progress-loading'],
+    ] as const)('uses the responsive block layout for %s progress', (mode, testId) => {
+        mocks.getProfileQuery.mockReturnValue(profile(mode))
+        renderContent()
+
+        expect(screen.getByTestId(testId)).toHaveClass('grid-cols-1', 'lg:grid-cols-2')
     })
 
     it('has no mode switch on the page', () => {

@@ -222,20 +222,21 @@ function HeartRateCard({ data }: Props) {
 }
 
 export function RunProgressView({ data, items, today }: ViewProps) {
-    // The race comes first and shows even before the first run: it is what the training is for.
-    const race =
-        data.readiness === null ? null : (
-            <div className="space-y-4">
-                <RaceBanner race={data.readiness.race} />
-                <RaceReadinessCard readiness={data.readiness} />
-            </div>
-        )
-
     if (data.kpis.runs === 0)
         return (
-            <div data-testid="run-progress-empty-wrap" className="space-y-4">
-                {race}
-                <div className="flex flex-col gap-3 rounded-[var(--radius-surface)] shadow-soft bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div
+                data-testid="run-progress-empty-wrap"
+                className="grid grid-cols-1 gap-4 lg:grid-cols-2"
+            >
+                {data.readiness === null ? null : (
+                    <>
+                        <div className="lg:col-span-2">
+                            <RaceBanner race={data.readiness.race} />
+                        </div>
+                        <RaceReadinessCard readiness={data.readiness} />
+                    </>
+                )}
+                <div className="flex flex-col gap-3 rounded-[var(--radius-surface)] shadow-soft bg-card p-5 sm:flex-row sm:items-center sm:justify-between lg:col-span-2">
                     <p data-testid="run-progress-empty" className="text-sm text-muted-foreground">
                         Upload a run to see your pace.
                     </p>
@@ -245,15 +246,26 @@ export function RunProgressView({ data, items, today }: ViewProps) {
         )
 
     return (
-        <div data-testid="run-progress" className="space-y-4">
-            {race}
+        <div data-testid="run-progress" className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            {data.readiness === null ? null : (
+                <>
+                    <div className="lg:col-span-2">
+                        <RaceBanner race={data.readiness.race} />
+                    </div>
+                    <RaceReadinessCard readiness={data.readiness} />
+                </>
+            )}
             <WeekDots items={items} today={today} />
-            <ProgressHero data={data} />
+            <div className="lg:col-span-2">
+                <ProgressHero data={data} />
+            </div>
             <GoalPaceCard goal={data.goal} deltaSecPerKm={data.kpis.goalDeltaSecPerKm} />
             <RecentActivities items={items} categories={['run']} />
             <PaceCard data={data} />
             <ZoneCard data={data} />
-            <HeartRateCard data={data} />
+            <div className="lg:col-span-2">
+                <HeartRateCard data={data} />
+            </div>
         </div>
     )
 }
@@ -264,9 +276,15 @@ export function RunProgressView({ data, items, today }: ViewProps) {
  */
 export function RunProgressLoading() {
     return (
-        <div data-testid="run-progress-loading" aria-busy className="space-y-4">
+        <div
+            data-testid="run-progress-loading"
+            aria-busy
+            className="grid grid-cols-1 gap-4 lg:grid-cols-2"
+        >
             <WeekDotsLoading />
-            <ProgressHeroLoading />
+            <div className="lg:col-span-2">
+                <ProgressHeroLoading />
+            </div>
             <ChartCard testId="pace-chart" title={PACE_TITLE} takeaway={null}>
                 <ChartFrameSkeleton />
             </ChartCard>

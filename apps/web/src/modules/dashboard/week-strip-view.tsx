@@ -48,6 +48,12 @@ type TileProps = {
 
 const SO_FAR = 'this week so far'
 
+const GRID_COLUMNS: Record<DashboardMode, string> = {
+    run: 'grid-cols-1 sm:grid-cols-3',
+    strength: 'grid-cols-2',
+    ironman: 'grid-cols-2 lg:grid-cols-4',
+}
+
 function Tile({ id, label, value, icon, tone }: TileProps) {
     return (
         <div
@@ -70,19 +76,10 @@ function Tile({ id, label, value, icon, tone }: TileProps) {
     )
 }
 
-const GRID_COLUMNS: Record<DashboardMode, string> = {
-    run: 'lg:grid-cols-3',
-    strength: 'lg:grid-cols-2',
-    ironman: 'lg:grid-cols-4',
-}
-
 function WeekTiles({ mode, label, values }: TilesProps) {
     return (
         <section data-testid="week-strip" aria-label={label} aria-busy={values === null}>
-            <div
-                data-testid="week-strip-grid"
-                className={cn('grid grid-cols-2 gap-3', GRID_COLUMNS[mode])}
-            >
+            <div data-testid="week-strip-grid" className={cn('grid gap-3', GRID_COLUMNS[mode])}>
                 <Tile
                     id="time"
                     label="Time this week"

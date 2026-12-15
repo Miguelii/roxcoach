@@ -45,8 +45,10 @@ export function DashboardContent({ initialProfile, loadingMode = LOADING_DASHBOA
                 <DashboardBody profile={data} />
             ) : failed || loadingMode === null ? null : (
                 <>
-                    <WeekStripLoading mode={loadingMode} />
-                    <WeeklyGoalsCardLoading />
+                    <div data-testid="dashboard-overview" className="space-y-4">
+                        <WeekStripLoading mode={loadingMode} />
+                        <WeeklyGoalsCardLoading />
+                    </div>
                     <ModeProgressLoading mode={loadingMode} />
                 </>
             )}
@@ -87,10 +89,12 @@ function DashboardBody({ profile }: BodyProps) {
     const today = todayIn(profile.timezone)
 
     return (
-        <>
-            <WeekStrip today={today} mode={profile.dashboardMode} />
-            <WeeklyGoalsCard today={today} mode={profile.dashboardMode} />
+        <div className="space-y-4">
+            <div data-testid="dashboard-overview" className="space-y-4">
+                <WeekStrip today={today} mode={profile.dashboardMode} />
+                <WeeklyGoalsCard today={today} mode={profile.dashboardMode} />
+            </div>
             <ModeProgress mode={profile.dashboardMode} range={range} today={today} />
-        </>
+        </div>
     )
 }

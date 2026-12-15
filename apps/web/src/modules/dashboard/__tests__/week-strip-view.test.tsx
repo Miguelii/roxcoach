@@ -85,7 +85,10 @@ describe('WeekStripView', () => {
             render(<WeekStripView items={items} today="2026-11-19" mode="run" />)
 
             expect(screen.queryByTestId('week-tile-load')).toBeNull()
-            expect(screen.getByTestId('week-strip-grid')).toHaveClass('lg:grid-cols-3')
+            expect(screen.getByTestId('week-strip-grid')).toHaveClass(
+                'grid-cols-1',
+                'sm:grid-cols-3'
+            )
         })
     })
 
@@ -125,7 +128,7 @@ describe('WeekStripView', () => {
             expect(screen.getByTestId('week-tile-time')).toBeInTheDocument()
             expect(screen.getByTestId('week-tile-sessions')).toBeInTheDocument()
             expect(screen.queryByTestId('week-tile-load')).toBeNull()
-            expect(screen.getByTestId('week-strip-grid')).toHaveClass('lg:grid-cols-2')
+            expect(screen.getByTestId('week-strip-grid')).toHaveClass('grid-cols-2')
         })
 
         it('counts only strength workouts for time and sessions', () => {
@@ -186,7 +189,10 @@ describe('WeekStripView', () => {
             expect(screen.getByTestId('week-tile-ride-value')).toHaveTextContent('40.0 km')
             expect(screen.getByTestId('week-tile-ride')).toHaveTextContent('Bike distance')
             expect(screen.queryByTestId('week-tile-load')).toBeNull()
-            expect(screen.getByTestId('week-strip-grid')).toHaveClass('lg:grid-cols-4')
+            expect(screen.getByTestId('week-strip-grid')).toHaveClass(
+                'grid-cols-2',
+                'lg:grid-cols-4'
+            )
         })
 
         it('keeps the four tiles while loading', () => {

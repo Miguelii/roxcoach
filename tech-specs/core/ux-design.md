@@ -250,17 +250,26 @@ The dashboard is focused on training progress, not the calendar. Its title greet
 first name for the hour in their profile timezone ("Good morning, Miguel": morning from 5:00,
 afternoon from 12:00, evening from 18:00, `greetingFor` and `hourIn` in `modules/dashboard/utils.ts`),
 a skeleton while the profile loads and "Hello" when it fails. It shows the real-data weekly
-summary (time, sessions and run km of this week, with zeros when there is nothing yet) and, below it, progress
-charts for the athlete's chosen mode. The **Running**, **Strength** or **Ironman** choice is a segmented control at the bottom of the
+summary (time, sessions and run km of this week, with zeros when there is nothing yet), followed by
+this week's goals in a separate full-width block. The summary metrics fill their row without empty
+grid cells. The mode-specific
+progress uses a two-column block grid on desktop and a single column on a phone. Running gives the
+next-race banner and training headline full width; the other blocks pair readiness with the week,
+goal pace with recent runs, and the trend charts. Strength gives its summary and exercise section
+full width, then pairs its volume and workout charts. Ironman pairs weekly volume with recent
+activities and gives the next-race banner full width. Loading placeholders follow the same layout.
+The **Running**, **Strength** or **Ironman** choice is a segmented control at the bottom of the
 desktop sidebar and in its own Settings tab, Dashboard (so a phone user, who has no sidebar, can change it); it is
 saved in `athlete_profiles.dashboard_mode` (applied at once, reverted with a toast if the save
 fails) and is not on the dashboard page. Every chart has its own range control (3M, 6M, 1Y), and they all share the one range kept in the URL
-(`range`, default `12m`), so picking it on one chart moves them all; the page header has none. Running follows a training-app layout: the next race banner and the readiness card (see [dashboard-progress.md](dashboard-progress.md), Race readiness), the days of this week, a headline
-with a bar per week (distance, time or runs, tap a bar or step with the arrows), the goal pace, the
-latest runs, the pace trend with the goal pace line, pace by heart rate zone and average heart rate; Strength shows training volume and workouts per week as bars, then one card per top exercise (the top 4 by default, one below the other, or one exercise chosen from a
-dropdown on desktop and a bottom drawer on a phone), each with its
-picture, the latest top set and an area chart of its top set over time. In strength mode the week strip has no run distance
-tile and its time and sessions count strength workouts only. Ironman mode (see
+(`range`, default `12m`), so picking it on one chart moves them all; the page header has none.
+Running shows the next race banner and readiness (see [dashboard-progress.md](dashboard-progress.md),
+Race readiness), this week's runs, a selectable weekly headline, goal pace, recent runs, pace trend,
+pace by heart rate zone and average heart rate. Strength shows a progress summary, the top four
+exercises by default (or one exercise chosen from a dropdown on desktop and a bottom drawer on a
+phone), and training volume and workouts per week. Each exercise block shows its picture, latest
+top set and a chart over time. In strength mode the week strip has no run distance tile and its
+time and sessions count strength workouts only. Ironman mode (see
 [2026-12-01-ironman-dashboard-design.md](../initiatives/2026-12-01-ironman-dashboard/tech-spec.md)) shows run km, bike km and
 strength sessions per week against the weekly goals (Run, Bike and Strength tabs, a dashed goal line, "X of Y
 weeks at goal"), then the latest runs and rides; its week strip adds a bike distance tile. Every chart has a text summary for screen readers; there are no data tables, only charts. Full behavior, data and design
