@@ -100,6 +100,7 @@ describe('CompareRuns', () => {
 
     afterEach(() => {
         vi.unstubAllGlobals()
+        vi.restoreAllMocks()
     })
 
     it('compares the two runs of the URL', () => {
@@ -248,16 +249,44 @@ describe('CompareRuns', () => {
         expect(screen.queryByTestId('compare-second-loading')).toBeNull()
     })
 
-    it('goes back to the first run', () => {
-        renderPage({ first: FIRST_RUN.id })
-        expect(screen.getByTestId('compare-back')).toHaveAttribute(
-            'href',
-            `/activities/${FIRST_RUN.id}`
-        )
-    })
+    describe('Back', () => {
+        const arrivedFromAnotherPage = () => {
+            vi.stubGlobal('navigation', { canGoBack: true })
+            return vi.spyOn(window.history, 'back').mockImplementation(() => {})
+        }
 
-    it('goes back to the calendar without a first run', () => {
-        renderPage({})
-        expect(screen.getByTestId('compare-back')).toHaveAttribute('href', '/calendar')
+        it('returns to the page the athlete came from', () => {
+            const back = arrivedFromAnotherPage()
+            renderPage({ first: FIRST_RUN.id })
+
+            const followsTheLink = fireEvent.click(screen.getByTestId('compare-back'))
+
+            expect(back).toHaveBeenCalledTimes(1)
+            expect(followsTheLink).toBe(false)
+        })
+
+        it('keeps a click that opens a new tab as a link', () => {
+            const back = arrivedFromAnotherPage()
+            renderPage({ first: FIRST_RUN.id })
+
+            fireEvent.click(screen.getByTestId('compare-back'), { metaKey: true })
+
+            expect(back).not.toHaveBeenCalled()
+        })
+
+        it('links to the first run for a page that was opened directly', () => {
+            renderPage({ first: FIRST_RUN.id })
+
+            expect(screen.getByTestId('compare-back')).toHaveAttribute(
+                'href',
+                `/activities/${FIRST_RUN.id}`
+            )
+        })
+
+        it('links to the calendar without a first run', () => {
+            renderPage({})
+
+            expect(screen.getByTestId('compare-back')).toHaveAttribute('href', '/calendar')
+        })
     })
 })

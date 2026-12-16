@@ -89,8 +89,10 @@ they are never cut.
 
 - `first` and `second` are read and written with nuqs. Changing a run replaces the URL entry, so Back
   leaves the page instead of walking through earlier choices. **(call)**
-- The Back button goes to the activity page of the first run, or to `/calendar` when there is none.
-  **(call)**
+- The Back button returns to the page the athlete came from (dashboard, activity page), as it was left.
+  When the page was opened directly, with nothing before it, Back goes to the activity page of the
+  first run, or to `/calendar` when there is none. (Changed by the athlete on 2026-12-16: it always
+  went to the first run.)
 - A slot without a run shows a "Choose a run" button, and a slot with one shows "Change". Both open the
   list of runs in the shared `DetailDrawer`, and choosing a run closes it. Below the cards there is
   nothing until both runs are chosen. (Changed by the athlete on 2026-12-16: the list was first drawn

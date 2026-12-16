@@ -478,6 +478,8 @@ rule and its limits). The code is in `apps/web/src/modules/compare-runs/`.
 - **URL**: both ids are read and written with nuqs and replace the history entry. The same id twice
   is an empty second slot. An id that is not a UUID, is unknown, deleted, of another athlete or not a
   run gives the not-found page, checked on the server for both slots.
+- **Back** returns to the page the athlete came from. Opened directly, it goes to the first run's
+  activity page, or to the calendar without one.
 - **Choosing a run**: an empty slot shows a "Choose a run" button and a filled one "Change". Both open
   the list of runs in a `DetailDrawer`. Closest distance to the other run first, 20 rows at a time.
   Below the cards there is nothing until both runs are chosen.

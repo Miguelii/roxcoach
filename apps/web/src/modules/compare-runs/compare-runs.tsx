@@ -13,6 +13,7 @@ import { compareSplits } from '@/modules/compare-runs/compare-splits'
 import { CompareSplitsTable } from '@/modules/compare-runs/compare-splits-table'
 import { CompareTiles } from '@/modules/compare-runs/compare-tiles'
 import { RUN_PLACES } from '@/modules/compare-runs/constants'
+import { returnToPreviousPage } from '@/modules/compare-runs/return-to-previous-page'
 import { RunList } from '@/modules/compare-runs/run-list'
 import { compareCaption, dateLabels, nameLabels } from '@/modules/compare-runs/run-labels'
 import { RunSlotCard, type RunSlot } from '@/modules/compare-runs/run-slot-card'
@@ -61,6 +62,7 @@ export function CompareRuns() {
                                 : `/activities/${ids.first}`
                         }
                         data-testid="compare-back"
+                        onClick={returnToPreviousPage}
                     />
                 }
             >
