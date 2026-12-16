@@ -1,6 +1,6 @@
 # Training volume over rolling four weeks
 
-Status: waiting for the athlete's approval (2026-12-16). Issue: [#31](https://github.com/Miguelii/roxcoach/issues/31).
+Status: approved on 2026-12-16, not implemented yet. Issue: [#31](https://github.com/Miguelii/roxcoach/issues/31).
 Amends when implemented: [dashboard-progress.md](../../core/dashboard-progress.md) and [ux-design.md](../../core/ux-design.md).
 
 Lines marked **(call)** were decided by the author of this document, not by the athlete.
