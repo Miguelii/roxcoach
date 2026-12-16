@@ -46,7 +46,13 @@ const MINIMUM_TEXT = `Needs ${MIN_ZONE_COMPARISON_S / 60} min and ${MIN_ZONE_COM
 function DirectionIcon({ direction }: Pick<EffortChange, 'direction'>) {
     if (direction === null) return null
     const Icon = DIRECTION_ICONS[direction]
-    return <Icon className="size-4 shrink-0" aria-hidden="true" />
+    return (
+        <Icon
+            data-testid={`zone-effort-icon-${direction}`}
+            className="size-4 shrink-0"
+            aria-hidden="true"
+        />
+    )
 }
 
 function PickedZone({ comparison, bounds, effort }: PickedZoneProps) {

@@ -601,6 +601,37 @@ describe('RunProgressView', () => {
         expect(screen.getByTestId('zone-effort-pace')).toHaveTextContent('5:42 /km')
     })
 
+    it('leaves All when the range has a single zone left', () => {
+        const { rerender } = view()
+        fireEvent.click(screen.getByTestId('zone-tab-all'))
+        const onlyZ2 = WEEKS.map((week) => ({ ...week, zones: zones(350, null) }))
+        rerender(<RunProgressView data={data({ buckets: onlyZ2 })} items={ITEMS} />)
+
+        expect(screen.getByTestId('zone-tab-2')).toHaveAttribute('aria-selected', 'true')
+        expect(screen.getByTestId('zone-chart-footnote')).toHaveTextContent(
+            "Markers are each week's average"
+        )
+    })
+
+    it.each([
+        [342, 'faster', '0:08 faster'],
+        [358, 'slower', '0:08 slower'],
+        [351, 'same', 'About the same'],
+    ])('shows a pace of %s against 350 as %s, with its icon', (pace, direction, text) => {
+        const zoneComparison = {
+            ...COMPARISON,
+            zones: COMPARISON.zones.map((effort) =>
+                effort.zone === 2
+                    ? { ...effort, recent: { ...effort.recent, paceSecPerKm: pace } }
+                    : effort
+            ),
+        }
+        view({ zoneComparison })
+
+        expect(screen.getByTestId('zone-effort-change')).toHaveTextContent(text)
+        expect(screen.getByTestId(`zone-effort-icon-${direction}`)).toBeInTheDocument()
+    })
+
     it('shows the average heart rate chart only when some run has a heart rate', () => {
         const { unmount } = view()
         expect(screen.queryByTestId('heart-rate-chart')).toBeNull()

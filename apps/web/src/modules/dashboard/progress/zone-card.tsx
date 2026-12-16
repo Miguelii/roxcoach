@@ -57,10 +57,9 @@ export function ZoneCard({ data }: Props) {
     const [picked, setPicked] = useState<ZonePick | null>(null)
 
     const withData = zonesWithData(buckets)
-    const pick: ZonePick | null =
-        picked === 'all' || (picked !== null && withData.includes(picked))
-            ? picked
-            : defaultZone(buckets)
+    const isPickOffered =
+        picked === 'all' ? withData.length > 1 : picked !== null && withData.includes(picked)
+    const pick = isPickOffered ? picked : defaultZone(buckets)
     const series = pick === null ? [] : zoneSeries(buckets, pick === 'all' ? withData : [pick])
     const hasZones = zoneBounds !== null && zoneComparison !== null
     const showChart = hasZones && hasZoneData && series.length > 0
