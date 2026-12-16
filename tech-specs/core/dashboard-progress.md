@@ -23,9 +23,9 @@ seconds, on a phone, from charts that are readable first and pretty second.
 - A Triathlon/Strength mode switch, persisted in `athlete_profiles`, in the desktop sidebar and in
   Settings (its own Dashboard tab). It is not on the dashboard page itself.
 - Triathlon mode: three tabs. Overview: the next event, this week's totals and goals, weekly volume
-  against the goal and the latest runs and rides. Run: personal bests, a headline for the week or month
-  you are looking at (distance, time or runs, with the change from the previous one and a bar per week
-  to pick another), the pace trend with the goal pace as a reference line, pace by heart rate zone, the
+  against the goal and the latest runs and rides. Run: personal bests, a headline that
+  opens on the last four complete weeks against the four before (distance, time or runs, with a bar per
+  week to pick one and a four-week average line), the pace trend with the goal pace as a reference line, pace by heart rate zone, the
   latest runs and average heart rate. Bike: weekly bike distance against the goal and the latest rides.
 - Strength mode: first one card per exercise for the top 4 most used by default, two columns on
   wide screens and one column on a phone, each with its picture, the latest top
@@ -161,13 +161,13 @@ links to Settings; the pace trend does not depend on zones and still works.
 New tRPC procedures in the training module (protected controllers, services, repositories, pure
 helpers, per the layering in [architecture.md](architecture.md)):
 
-| Procedure                       | Input                                 | Output                                            |
-| ------------------------------- | ------------------------------------- | ------------------------------------------------- |
-| `training.getRunProgress`       | `{ range: '3m' \| '6m' \| '12m' }`    | pace and zone series, KPIs, goal                  |
-| `training.getTriathlonProgress` | `{ range: '3m' \| '6m' \| '12m' }`    | weekly run, ride and strength buckets, next event |
-| `training.getPersonalBests`     | `{ range: '3m' \| '6m' \| '12m' }`    | best, goal and results per catalog distance       |
-| `training.getStrengthProgress`  | `{ range: '3m' \| '6m' \| '12m' }`    | top exercises with their top sets over time       |
-| `athlete.setDashboardMode`      | `{ mode: 'triathlon' \| 'strength' }` | `{ status: 200 }`                                 |
+| Procedure                       | Input                                 | Output                                             |
+| ------------------------------- | ------------------------------------- | -------------------------------------------------- |
+| `training.getRunProgress`       | `{ range: '3m' \| '6m' \| '12m' }`    | pace and zone series, four-week volume, KPIs, goal |
+| `training.getTriathlonProgress` | `{ range: '3m' \| '6m' \| '12m' }`    | weekly run, ride and strength buckets, next event  |
+| `training.getPersonalBests`     | `{ range: '3m' \| '6m' \| '12m' }`    | best, goal and results per catalog distance        |
+| `training.getStrengthProgress`  | `{ range: '3m' \| '6m' \| '12m' }`    | top exercises with their top sets over time        |
+| `athlete.setDashboardMode`      | `{ mode: 'triathlon' \| 'strength' }` | `{ status: 200 }`                                  |
 
 `athlete.getProfile` (`ProfileDTO`) gains `dashboardMode`. `updateProfile` never writes it, and
 `setDashboardMode` never writes anything else. The dashboard reads the mode from the profile query
@@ -242,6 +242,16 @@ no data are present in the response with `null` values so the x axis is continuo
   `null` when there is none (Hyrox races have no distance, so they never give a goal pace).
 - **Heart rate**: `avgHrBpm` per bucket is the average heart rate of the runs counted in the pace,
   weighted by moving time (from `activities.avg_hr`); null without any heart rate.
+- **Volume** (`volume`, built by `build-run-volume.helper.ts`): `recent` is the four complete weeks
+  before the week under way and `previous` the four before those (`rollingPeriods`), each with its dates,
+  distance, moving time, runs and weeks with runs. They never depend on the range.
+  `historyStartsOn` is the date of the first run (`selectFirstRunDate`, the oldest run that is not
+  deleted, in any range) when it leaves part of those eight weeks without history, and null otherwise; a
+  first run in the middle of the first week counts as full history.
+- **Four-week average**: each bucket carries `fourWeekAverage`, the mean of its week and the three before
+  it, where an empty week counts as zero. It is null in the week under way and while the athlete has
+  less than four weeks of history. The service reads three weeks before the range for it; those weeks
+  are not buckets and change no other series, KPI or empty state.
 - **Buckets** also carry `movingTimeS` (the headline's Time). The recent runs
   come from the same calendar window as the week strip (35 days), not from this query. Each run in
   Recent runs and Recent activities has a compare icon in place of the chevron, next to the row link
@@ -434,6 +444,26 @@ settings (link to Settings); no goal race with a distance (the pace trend has no
 data ("Sync Lyfta to see your progress", linking to the Lyfta settings tab). A chart is always drawn when there is data, even with one or two points (a
 dot or a short line); a chart with no data at all becomes an empty state with a way to fill it.
 
+### Training headline
+
+`ProgressHero` opens on the last four complete weeks: the total of the chosen metric, its change from the
+four weeks before in the unit and as a percentage, the mean week and how many weeks had runs. The
+metric tabs (distance, time, runs) change every figure, the bars and the line.
+
+- The change is worked out from the two values on screen, so they always add up. The same shown value
+  reads "Same as 19 Oct to 15 Nov". Without runs in the four weeks before there is no change ("No
+  recorded runs from 19 Oct to 15 Nov"), and when the history does not cover the eight weeks the card
+  says from when the first run is, with no change and no mean week. The copy is in
+  `volume-trend-utils.ts`.
+- The week under way is never compared: it has its own line ("This week so far: 12.3 km") and a dashed
+  bar.
+- A tap on a column picks its week, an empty one too, and the card shows that week against the one
+  before. The previous arrow goes from the four weeks to the week under way and then older; the next
+  arrow undoes it. "Last 4 weeks" goes back and moves the focus to the summary.
+- The picked week is kept by its date: it survives a range change, and the card shows the four weeks
+  when the new range does not hold it.
+- The legend names the average line (only when there is one) and the dashed bar.
+
 ### Personal bests card
 
 The first card of the triathlon Run tab, also when the range has no run (the running empty state
@@ -495,6 +525,7 @@ tabular-nums`). Chart colors are tokens (`var(--...)`), never raw hex, so dark m
 | Series     | Token and treatment               | On white |
 | ---------- | --------------------------------- | -------- |
 | Pace trend | `--blue`, solid, round markers    | 7.6:1    |
+| 4-week avg | `--blue`, solid, no markers       | 7.6:1    |
 | Goal pace  | `--tangerine`, dashed 6 4, label  | 4.5:1    |
 | Z1         | `--slate`, solid, circle marker   | 8.1:1    |
 | Z2         | `--blue`, solid, square marker    | 7.6:1    |
@@ -574,7 +605,9 @@ The cache is cleared on logout as today.
 - Pure helpers, unit tested: `buildHrHistogram` (pause gaps, stopped intervals, missing heart rate,
   cumulative distance versus speed), zone bounds and `zoneOfHeartRate` (edges, values above max),
   bucketing (week and month), pace aggregation, zone aggregation with the minimum sample rule, goal
-  selection, top exercise ranking and tie breaks, top set per date, exercise picture.
+  selection, top exercise ranking and tie breaks, top set per date, exercise picture,
+  the four-week periods and averages (turn of the year, week 53, short history, empty weeks) and the copy
+  of their change.
 - Parsers: each of FIT, TCX and GPX returns a histogram for its fixture, and `null`-safe output for
   a file without heart rate.
 - Services with a fake Supabase client; the backfill service with fake storage; repositories check
