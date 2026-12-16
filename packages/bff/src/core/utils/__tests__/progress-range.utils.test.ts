@@ -4,7 +4,22 @@ import {
     bucketStartOf,
     bucketStarts,
     rangeBounds,
+    rollingPeriods,
 } from '@roxcoach/bff/core/utils/progress-range.utils'
+
+describe('rollingPeriods', () => {
+    it.each([
+        ['a Wednesday', '2026-12-16', ['2026-11-16', '2026-12-13'], ['2026-10-19', '2026-11-15']],
+        ['a Monday', '2026-12-14', ['2026-11-16', '2026-12-13'], ['2026-10-19', '2026-11-15']],
+        ['a Sunday', '2026-12-13', ['2026-11-09', '2026-12-06'], ['2026-10-12', '2026-11-08']],
+        ['after week 53', '2027-01-06', ['2026-12-07', '2027-01-03'], ['2026-11-09', '2026-12-06']],
+    ])('takes the eight complete weeks before %s', (_name, today, recent, previous) => {
+        expect(rollingPeriods(today)).toEqual({
+            recent: { from: recent[0], to: recent[1] },
+            previous: { from: previous[0], to: previous[1] },
+        })
+    })
+})
 
 describe('rangeBounds', () => {
     it('starts 3m on the Monday 12 weeks before the current week', () => {

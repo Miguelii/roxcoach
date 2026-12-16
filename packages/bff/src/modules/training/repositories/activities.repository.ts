@@ -570,6 +570,39 @@ const triathlonRowSchema = z.object({
 })
 
 // Runs bounded by `from` and `to` (plain YYYY-MM-DD), oldest first.
+const firstRunRowSchema = z.object({ local_date: z.string() }).nullable()
+
+export const selectFirstRunDate = Effect.fn('selectFirstRunDate')(function* (
+    supabase: TrainingClient,
+    userId: string
+) {
+    const { data, error } = yield* Effect.tryPromise({
+        try: () =>
+            supabase
+                .from(DbTables.ACTIVITIES)
+                .select(selectColumns(DbTables.ACTIVITIES, ['local_date']))
+                .eq('user_id', userId)
+                .eq('category', 'run')
+                .is('deleted_at', null)
+                .order('local_date', { ascending: true })
+                .limit(1)
+                .maybeSingle(),
+        catch: (cause) =>
+            new ActivityQueryError({
+                cause: String(cause),
+                error_hash: ErrorCode.TRAINING_FIRST_RUN_SELECT,
+            }),
+    })
+
+    if (error) return yield* queryError(error, ErrorCode.TRAINING_FIRST_RUN_SELECT_ERR)
+
+    const parsed = firstRunRowSchema.safeParse(data)
+    if (!parsed.success)
+        return yield* parseError(parsed.error.issues, ErrorCode.TRAINING_FIRST_RUN_SELECT_PARSE)
+
+    return parsed.data?.local_date ?? null
+})
+
 export const selectRunsInRange = Effect.fn('selectRunsInRange')(function* (
     supabase: TrainingClient,
     userId: string,

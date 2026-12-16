@@ -4,7 +4,11 @@ import { describe, expect, it } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { withNuqsTestingAdapter } from 'nuqs/adapters/testing'
 import { zoneBoundsBpm } from '@roxcoach/bff/core/constants/hr-zones.constants'
-import type { RunBucketDTO, RunProgressDTO } from '@roxcoach/bff/modules/training/types/progress'
+import type {
+    RunBucketDTO,
+    RunProgressDTO,
+    RunVolumeDTO,
+} from '@roxcoach/bff/modules/training/types/progress'
 import { makeItem } from '@/modules/calendar/__tests__/fixtures'
 import { RecentActivities } from '@/modules/dashboard/progress/recent-activities'
 import { RunProgressView } from '@/modules/dashboard/progress/run-progress-view'
@@ -32,6 +36,7 @@ const bucket = (
     runs: pace === null ? 0 : 3,
     avgHrBpm,
     zones: zones(z2, z2 === null ? null : z2 - 30),
+    fourWeekAverage: null,
 })
 
 const WEEKS = [
@@ -42,12 +47,33 @@ const WEEKS = [
     { ...bucket('2026-11-09', 312, 345), distanceKm: 25 },
 ]
 
+const VOLUME: RunVolumeDTO = {
+    recent: {
+        from: '2026-10-12',
+        to: '2026-11-08',
+        distanceKm: 60,
+        movingTimeS: 18_000,
+        runs: 9,
+        weeksWithRuns: 3,
+    },
+    previous: {
+        from: '2026-09-14',
+        to: '2026-10-11',
+        distanceKm: 48,
+        movingTimeS: 14_400,
+        runs: 8,
+        weeksWithRuns: 4,
+    },
+    historyStartsOn: null,
+}
+
 const data = (overrides: Partial<RunProgressDTO> = {}): RunProgressDTO => ({
     range: '3m',
     granularity: 'week',
     buckets: WEEKS,
     zoneBounds: zoneBoundsBpm({ maxHr: 190, restingHr: 50 }),
     hasZoneData: true,
+    volume: VOLUME,
     goal: {
         raceId: 'r1',
         name: 'Lisbon 10K',

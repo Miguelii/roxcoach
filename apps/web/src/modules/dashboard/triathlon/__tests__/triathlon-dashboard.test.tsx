@@ -116,6 +116,7 @@ const RUN_PROGRESS: RunProgressDTO = {
                 { zone: 4, paceSecPerKm: null, minutes: 0 },
                 { zone: 5, paceSecPerKm: null, minutes: 0 },
             ],
+            fourWeekAverage: null,
         },
         {
             start: '2026-11-30',
@@ -131,10 +132,30 @@ const RUN_PROGRESS: RunProgressDTO = {
                 { zone: 4, paceSecPerKm: null, minutes: 0 },
                 { zone: 5, paceSecPerKm: null, minutes: 0 },
             ],
+            fourWeekAverage: null,
         },
     ],
     zoneBounds: zoneBoundsBpm({ maxHr: 190, restingHr: 50 }),
     hasZoneData: true,
+    volume: {
+        recent: {
+            from: '2026-11-02',
+            to: '2026-11-29',
+            distanceKm: 60,
+            movingTimeS: 18_000,
+            runs: 9,
+            weeksWithRuns: 3,
+        },
+        previous: {
+            from: '2026-10-05',
+            to: '2026-11-01',
+            distanceKm: 48,
+            movingTimeS: 14_400,
+            runs: 8,
+            weeksWithRuns: 4,
+        },
+        historyStartsOn: null,
+    },
     goal: null,
     kpis: {
         avgPaceSecPerKm: 326,

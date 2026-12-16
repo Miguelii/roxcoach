@@ -1,4 +1,4 @@
-import type { ProgressRange } from '@roxcoach/bff/core/constants/progress.constants'
+import { ROLLING_WEEKS, type ProgressRange } from '@roxcoach/bff/core/constants/progress.constants'
 import {
     addDays,
     formatIsoDate,
@@ -29,6 +29,17 @@ export function rangeBounds(today: string, range: ProgressRange): RangeBounds {
         from: addDays(startOfWeek(today), -7 * (WEEKS_BY_RANGE[range] - 1)),
         granularity: 'week',
     }
+}
+
+const periodEndingBefore = (end: string) => ({
+    from: addDays(end, -7 * ROLLING_WEEKS),
+    to: addDays(end, -1),
+})
+
+/** The last complete weeks and the same number before them, whatever the range of the charts. */
+export const rollingPeriods = (today: string) => {
+    const recent = periodEndingBefore(startOfWeek(today))
+    return { recent, previous: periodEndingBefore(recent.from) }
 }
 
 export function bucketStarts(from: string, today: string, granularity: Granularity): string[] {

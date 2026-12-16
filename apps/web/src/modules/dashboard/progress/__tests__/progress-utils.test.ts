@@ -24,6 +24,7 @@ const bucket = (start: string, paceSecPerKm: number | null): RunBucketDTO => ({
     movingTimeS: 0,
     runs: 0,
     avgHrBpm: null,
+    fourWeekAverage: null,
     zones: [],
 })
 

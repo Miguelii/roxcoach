@@ -32,6 +32,7 @@ const base = {
     range: '3m' as const,
     zoneBounds: BOUNDS,
     goalRace: null,
+    firstRunDate: '2025-01-01',
 }
 
 const goalRace: RaceDTO = {
@@ -102,6 +103,36 @@ describe('buildRunProgress buckets', () => {
         expect(dto.granularity).toBe('week')
         expect(dto.buckets).toHaveLength(52)
         expect(dto.buckets.at(-1)?.start).toBe('2026-11-16')
+    })
+})
+
+describe('buildRunProgress volume', () => {
+    it('reads the weeks before the range for the average only', () => {
+        const dto = buildRunProgress({
+            ...base,
+            today: '2026-12-16',
+            runs: [
+                run('2026-08-31', 20_000, 6000),
+                run('2026-09-07', 20_000, 6000),
+                run('2026-09-14', 20_000, 6000),
+            ],
+        })
+
+        expect(dto.buckets).toHaveLength(13)
+        expect(dto.buckets[0]).toMatchObject({ start: '2026-09-21', distanceKm: 0 })
+        expect(dto.buckets[0]?.fourWeekAverage?.distanceKm).toBe(15)
+        expect(dto.kpis.runs).toBe(0)
+    })
+
+    it('gives the same periods for every range', () => {
+        const runs = [run('2026-10-20', 8000, 2400), run('2026-11-10', 10_000, 3000)]
+        const [short, middle, long] = (['3m', '6m', '12m'] as const).map(
+            (range) => buildRunProgress({ ...base, range, runs }).volume
+        )
+
+        expect(short?.recent.runs).toBe(2)
+        expect(middle).toEqual(short)
+        expect(long).toEqual(short)
     })
 })
 
