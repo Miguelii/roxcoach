@@ -15,6 +15,7 @@ import {
 import { DAY_MS, parseIsoDate } from '@roxcoach/bff/core/utils/week-dates.utils'
 import type { RaceDTO } from '@roxcoach/bff/modules/races/types'
 import {
+    averageHeartRate,
     buildFourWeekAverages,
     buildRunVolume,
     isMeasuredRun,
@@ -50,9 +51,7 @@ type Accumulator = {
     distanceM: number
     movingTimeS: number
     runs: number
-    // Heart rate times moving time, and the moving time that has a heart rate.
-    hrTimeProduct: number
-    hrTimeS: number
+    heartRates: { avgHr: number | null; movingTimeS: number }[]
     zones: Map<ZoneNumber, ZoneTotals>
 }
 
@@ -116,8 +115,7 @@ export function buildRunProgress({
             distanceM: 0,
             movingTimeS: 0,
             runs: 0,
-            hrTimeProduct: 0,
-            hrTimeS: 0,
+            heartRates: [],
             zones: new Map(),
         })
     }
@@ -130,10 +128,7 @@ export function buildRunProgress({
             acc.distanceM += distanceM
             acc.movingTimeS += movingTimeS
             acc.runs += 1
-            if (run.avgHr !== null && run.avgHr > 0) {
-                acc.hrTimeProduct += run.avgHr * movingTimeS
-                acc.hrTimeS += movingTimeS
-            }
+            acc.heartRates.push({ avgHr: run.avgHr, movingTimeS })
         }
         if (run.hrHistogram !== null) addHistogram(acc, run.hrHistogram, zoneBounds)
     }
@@ -150,7 +145,7 @@ export function buildRunProgress({
         distanceKm: acc.distanceM / 1000,
         movingTimeS: acc.movingTimeS,
         runs: acc.runs,
-        avgHrBpm: acc.hrTimeS > 0 ? Math.round(acc.hrTimeProduct / acc.hrTimeS) : null,
+        avgHrBpm: averageHeartRate(acc.heartRates),
         zones: zonePoints(acc),
         fourWeekAverage: averages.get(start) ?? null,
     }))

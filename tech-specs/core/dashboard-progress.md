@@ -244,7 +244,8 @@ no data are present in the response with `null` values so the x axis is continuo
   weighted by moving time (from `activities.avg_hr`); null without any heart rate.
 - **Volume** (`volume`, built by `build-run-volume.helper.ts`): `recent` is the four complete weeks
   before the week under way and `previous` the four before those (`rollingPeriods`), each with its dates,
-  distance, moving time, runs and weeks with runs. They never depend on the range.
+  distance, moving time, runs, weeks with runs and average heart rate (weighted by moving time, over the
+  runs that have one, like the buckets). They never depend on the range.
   `historyStartsOn` is the date of the first run (`selectFirstRunDate`, the oldest run that is not
   deleted, in any range) when it leaves part of those eight weeks without history, and null otherwise; a
   first run in the middle of the first week counts as full history.
@@ -463,6 +464,8 @@ metric tabs (distance, time, runs) change every figure, the bars and the line.
   arrow undoes it. "Last 4 weeks" goes back and moves the focus to the summary.
 - The picked week is kept by its date: it survives a range change, and the card shows the four weeks
   when the new range does not hold it.
+- Under the chart: distance, time, runs, average pace and average heart rate of what is shown, four
+  weeks or one. Without a heart rate it reads "-".
 - The legend names the average line (only when there is one) and the dashed bar.
 
 ### Personal bests card
@@ -491,17 +494,19 @@ the Run tab.
   month starts (`monthTicks`), with a reversed time axis (faster is higher). A `--blue` line joins the
   best result of each period (`periodBests`), drawn at that result's own date: one per month, or one
   per week when the range is at most 100 days (`granularityOf`, so the 3 month range). An empty period
-  has no marker. Best markers: filled `--blue`
-  circle (new record), hollow `--blue` circle (best of the period), `--signal-deep` diamond (race).
+  has no marker. Best markers: filled `--blue` circle (new record), hollow `--blue` circle (best of
+  the period), `--signal-deep` diamond (race). When the all-time record is among the plotted results,
+  its marker keeps its shape and is colored `--green`, identified as "Current record" in the legend.
   Every other result is a small faint dot, except a race, which is always a diamond. Neither can be
-  picked. The goal is a dashed `--signal` reference line. A legend names the four markers.
+  picked. The goal is a dashed `--signal` reference line. A legend names the five marker types.
 - The y domain covers the bests, the races and the goal only, so one slow long run never flattens the line.
   Other results slower than the axis are not drawn, but they count in the panel.
 - There is no Recharts tooltip. A panel above the chart (`personal-bests-readout`) shows a time, its
   kind and date, and a link to the run or to the races. With nothing picked it shows the current
   record ("Current record: Race, 18 Oct 2026"). With a period picked it shows its best ("New record.
   In a run, 5 Oct 2026"), how many results that period had and the gap to the goal ("Best of 4 results,
-  October 2026. 48 s to go"). The whole plot is a pointer surface that
+  October 2026. 48 s to go"). The selected result's icon uses the current-record green when it matches
+  the all-time best; otherwise it keeps its marker color. The whole plot is a pointer surface that
   resolves to the period under the pointer, or the nearest one with a result (`periodStartNear`).
   Hovering previews it and leaving the plot goes back to the record. A click pins it, so the mouse can
   reach the link without changing it: while a period is pinned hovering does nothing, clicking another

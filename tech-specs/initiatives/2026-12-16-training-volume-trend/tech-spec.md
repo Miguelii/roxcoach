@@ -73,7 +73,7 @@ weekly bars, and the line of the 4-week average
 
 This week so far: 12.3 km
 
-Distance 148.0 km | Time 13h 20m | Runs 14 | Avg pace 5:24 /km
+Distance 148.0 km | Time 13h 20m | Runs 14 | Avg pace 5:24 /km | Avg HR 152 bpm
 ```
 
 - **Metric tabs** change the large number, the change, the weekly mean, the bars, the line and "This
@@ -88,7 +88,9 @@ Distance 148.0 km | Time 13h 20m | Runs 14 | Avg pace 5:24 /km
   under way reads "This week so far" and has no change.
 - **Going back**: a "Last 4 weeks" button appears while a week is picked. The previous arrow goes from
   the four weeks to the week under way, then to older weeks, and the next arrow undoes that. **(call)**
-- **The four values at the bottom** are the totals of what is shown, four weeks or one.
+- **The five values at the bottom** are the totals and averages of what is shown, four weeks or one. The
+  average heart rate (added at the athlete's request) is weighted by moving time and
+  reads "-" when no run has one.
 
 ## Change and missing history
 
@@ -118,7 +120,7 @@ Distance 148.0 km | Time 13h 20m | Runs 14 | Avg pace 5:24 /km
 ## Data
 
 - `training.getRunProgress` gains the two periods (dates, distance, moving time, runs, weeks with
-  runs), the date of the first run, and the four-week average of each weekly bucket.
+  runs, average heart rate), the date of the first run, and the four-week average of each weekly bucket.
 - The weeks read before the range feed only the average. They are not drawn, and they do not change
   the pace, zone and heart rate charts nor the empty state.
 - One more query, for the date of the first run, always filtered by `user_id`. No migration.

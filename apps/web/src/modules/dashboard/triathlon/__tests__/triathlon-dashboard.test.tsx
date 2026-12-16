@@ -145,6 +145,7 @@ const RUN_PROGRESS: RunProgressDTO = {
             movingTimeS: 18_000,
             runs: 9,
             weeksWithRuns: 3,
+            avgHrBpm: null,
         },
         previous: {
             from: '2026-10-05',
@@ -153,6 +154,7 @@ const RUN_PROGRESS: RunProgressDTO = {
             movingTimeS: 14_400,
             runs: 8,
             weeksWithRuns: 4,
+            avgHrBpm: null,
         },
         historyStartsOn: null,
     },

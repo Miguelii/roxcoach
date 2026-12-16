@@ -67,7 +67,7 @@ const SelectableBarChart = dynamic(
 
 const SECTION = 'space-y-5 rounded-[var(--radius-surface)] shadow-soft bg-card p-4 md:p-6'
 const TOOLBAR = 'flex flex-col gap-3 sm:flex-row sm:items-center'
-const STATS = 'grid grid-cols-2 gap-x-4 gap-y-3 border-t border-hairline pt-4 sm:grid-cols-4'
+const STATS = 'grid grid-cols-2 gap-x-4 gap-y-3 border-t border-hairline pt-4 sm:grid-cols-5'
 const STEP_BUTTON =
     'flex size-11 items-center justify-center rounded-full border border-ink/15 transition-colors enabled:hover:bg-muted disabled:opacity-40'
 
@@ -171,6 +171,11 @@ export function ProgressHero({ data }: Props) {
                 <Stat id="time" label="Time" value={formatValue('time', totals.movingTimeS)} />
                 <Stat id="runs" label="Runs" value={formatValue('runs', totals.runs)} />
                 <Stat id="pace" label="Avg pace" value={averagePace(totals)} />
+                <Stat
+                    id="heart-rate"
+                    label="Avg HR"
+                    value={totals.avgHrBpm === null ? '-' : `${totals.avgHrBpm} bpm`}
+                />
             </dl>
         </section>
     )
@@ -325,6 +330,7 @@ export function ProgressHeroLoading() {
                 <Stat id="time" label="Time" value={null} />
                 <Stat id="runs" label="Runs" value={null} />
                 <Stat id="pace" label="Avg pace" value={null} />
+                <Stat id="heart-rate" label="Avg HR" value={null} />
             </dl>
         </section>
     )

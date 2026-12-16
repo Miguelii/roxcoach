@@ -7,7 +7,12 @@ export type RunZonePointDTO = { zone: ZoneNumber; paceSecPerKm: number | null; m
 
 export type VolumeTotalsDTO = { distanceKm: number; movingTimeS: number; runs: number }
 
-export type VolumePeriodDTO = VolumeTotalsDTO & { from: string; to: string; weeksWithRuns: number }
+export type VolumePeriodDTO = VolumeTotalsDTO & {
+    from: string
+    to: string
+    weeksWithRuns: number
+    avgHrBpm: number | null
+}
 
 export type RunVolumeDTO = {
     recent: VolumePeriodDTO

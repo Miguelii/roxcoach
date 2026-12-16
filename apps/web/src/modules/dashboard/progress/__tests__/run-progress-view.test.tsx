@@ -56,6 +56,7 @@ const VOLUME: RunVolumeDTO = {
         movingTimeS: 18_000,
         runs: 9,
         weeksWithRuns: 3,
+        avgHrBpm: 152,
     },
     previous: {
         from: '2026-09-14',
@@ -64,6 +65,7 @@ const VOLUME: RunVolumeDTO = {
         movingTimeS: 14_400,
         runs: 8,
         weeksWithRuns: 4,
+        avgHrBpm: 155,
     },
     historyStartsOn: null,
 }
@@ -242,6 +244,7 @@ describe('ProgressHero', () => {
         expect(screen.getByTestId('hero-stat-time')).toHaveTextContent('5h 00m')
         expect(screen.getByTestId('hero-stat-runs')).toHaveTextContent('9')
         expect(screen.getByTestId('hero-stat-pace')).toHaveTextContent('5:00 /km')
+        expect(screen.getByTestId('hero-stat-heart-rate')).toHaveTextContent('152 bpm')
         expect(screen.getByTestId('hero-next')).toBeDisabled()
         expect(screen.getByTestId('hero-previous')).toHaveAttribute(
             'aria-label',
@@ -286,6 +289,16 @@ describe('ProgressHero', () => {
         expect(screen.queryByTestId('hero-delta')).toBeNull()
         expect(screen.getByTestId('hero-next')).toHaveAttribute('aria-label', 'Last 4 weeks')
         expect(screen.getByTestId('hero-previous')).toHaveAttribute('aria-label', 'Previous week')
+    })
+
+    it('shows the heart rate of the picked week, or a dash without one', () => {
+        const buckets = [...WEEKS.slice(0, -1), bucket('2026-11-09', 312, 345, 149)]
+        renderWithUrl(<ProgressHero data={data({ buckets })} />)
+        stepBack(1)
+        expect(screen.getByTestId('hero-stat-heart-rate')).toHaveTextContent('149 bpm')
+
+        stepBack(1)
+        expect(screen.getByTestId('hero-stat-heart-rate')).toHaveTextContent(/^-$/u)
     })
 
     it('compares a complete week with the one before', () => {

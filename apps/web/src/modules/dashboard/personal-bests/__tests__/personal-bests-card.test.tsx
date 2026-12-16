@@ -223,6 +223,7 @@ describe('PersonalBestsCard', () => {
 
         expect(screen.queryByTestId('personal-bests-footnote')).toBeNull()
         const legend = screen.getByTestId('personal-bests-legend')
+        expect(legend).toHaveTextContent('Current record')
         expect(legend).toHaveTextContent('New record')
         expect(legend).toHaveTextContent('Best of the period')
         expect(legend).toHaveTextContent('Race result')

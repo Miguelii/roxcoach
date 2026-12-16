@@ -9,6 +9,7 @@ import {
     gapText,
     goalGapOf,
     granularityOf,
+    isCurrentRecord,
     monthTicks,
     periodBests,
     periodResultLabel,
@@ -125,6 +126,17 @@ describe('granularityOf', () => {
     it('groups the 3 month range by week and the longer ones by month', () => {
         expect(granularityOf('2026-09-21', '2026-12-16')).toBe('week')
         expect(granularityOf('2026-06-22', '2026-12-16')).toBe('month')
+    })
+})
+
+describe('isCurrentRecord', () => {
+    it('matches the current result and rejects a different or missing record', () => {
+        const currentBest = best(1400, '2026-10-05')
+        const result = { ...currentBest, isNewBest: true }
+
+        expect(isCurrentRecord(currentBest, result)).toBe(true)
+        expect(isCurrentRecord({ ...currentBest, activityId: 'other-run' }, result)).toBe(false)
+        expect(isCurrentRecord(null, result)).toBe(false)
     })
 })
 
