@@ -15,6 +15,10 @@ export const DEFAULT_PROGRESS_RANGE: ProgressRange = '12m'
 // Minimum time in a zone for a bucket to report a pace for it.
 export const MIN_ZONE_SAMPLE_S = 300
 export const ROLLING_WEEKS = 4
+// Below this a run only passed through the zone, so it does not count in the comparison.
+export const MIN_ZONE_RUN_S = 60
+export const MIN_ZONE_COMPARISON_S = 1200
+export const MIN_ZONE_COMPARISON_RUNS = 3
 export const MAX_EXERCISES = 12
 export const STRENGTH_COMPARISON_HISTORY = 150
 

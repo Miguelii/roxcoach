@@ -1,32 +1,22 @@
-/* oxlint-disable import/max-dependencies -- the Run tab composes all its cards in one view */
 'use client'
 
 import dynamic from 'next/dynamic'
-import Link from 'next/link'
-import { useState } from 'react'
-import type { ZoneNumber } from '@roxcoach/bff/core/constants/hr-zones.constants'
 import type { CalendarItem } from '@roxcoach/bff/modules/training/types'
 import type { RunProgressDTO } from '@roxcoach/bff/modules/training/types/progress'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { BucketChartCard } from '@/modules/dashboard/progress/bucket-chart-card'
 import { ChartCard } from '@/modules/dashboard/progress/chart-card'
 import { ChartFrame, ChartFrameSkeleton } from '@/modules/dashboard/progress/chart-frame'
 import {
     bucketLabel,
     bucketRangeLabel,
-    defaultZone,
     paceSummary,
-    ZONE_TREND_WINDOW,
-    zoneSeries,
-    zonesWithData,
-    zoneSummary,
 } from '@/modules/dashboard/progress/progress-utils'
 import { RangeTabs } from '@/modules/dashboard/progress/range-tabs'
 import { ProgressHero, ProgressHeroLoading } from '@/modules/dashboard/progress/progress-hero'
 import { RecentActivities } from '@/modules/dashboard/progress/recent-activities'
 import { HEART_RATE_COLOR } from '@/modules/dashboard/progress/series-styles'
-import { ZoneMarker } from '@/modules/dashboard/progress/series-marker'
+import { ZONE_TITLE, ZoneCard } from '@/modules/dashboard/progress/zone-card'
 
 type Props = {
     data: RunProgressDTO
@@ -36,149 +26,25 @@ type ViewProps = Props & {
     items: CalendarItem[]
 }
 
-type ZonePick = ZoneNumber | 'all'
-
 const ChartSkeleton = () => <Skeleton className="h-full w-full" />
 
 const PaceChart = dynamic(
     () => import('@/modules/dashboard/progress/pace-chart').then((module) => module.PaceChart),
     { ssr: false, loading: ChartSkeleton }
 )
-const ZonePaceChart = dynamic(
-    () =>
-        import('@/modules/dashboard/progress/zone-pace-chart').then(
-            (module) => module.ZonePaceChart
-        ),
-    { ssr: false, loading: ChartSkeleton }
-)
-
-function ZoneEmpty({ testId, children }: { testId: string; children: React.ReactNode }) {
-    return (
-        <p data-testid={testId} className="text-sm text-muted-foreground">
-            {children}
-        </p>
-    )
-}
-
 const PACE_TITLE = 'Pace trend'
-const ZONE_TITLE = 'Pace by heart rate zone'
-const ZONE_TAKEAWAY = 'Average pace inside each zone, so you see if the same effort gets faster.'
-const ALL_ZONES_TAKEAWAY = 'The trend of every zone. Pick one to see its weekly points.'
-
-function ZoneCard({ data }: Props) {
-    const { buckets, granularity, zoneBounds, hasZoneData } = data
-    const [picked, setPicked] = useState<ZonePick | null>(null)
-
-    const withData = zonesWithData(buckets)
-    const pick: ZonePick | null =
-        picked === 'all' || (picked !== null && withData.includes(picked))
-            ? picked
-            : defaultZone(buckets)
-    const series = pick === null ? [] : zoneSeries(buckets, pick === 'all' ? withData : [pick])
-    const showChart = zoneBounds !== null && hasZoneData && series.length > 0
-    const summaries = series.map(({ zone, points }) => zoneSummary(points, zone))
-    let takeaway = ZONE_TAKEAWAY
-    if (showChart) takeaway = pick === 'all' ? ALL_ZONES_TAKEAWAY : (summaries[0] ?? ZONE_TAKEAWAY)
-    const footnote =
-        pick === 'all'
-            ? `Faster is up. Each line smooths the last ${ZONE_TREND_WINDOW} points of its zone. A point needs 5 minutes in the zone.`
-            : `Faster is up. Markers are each ${granularity}'s average and the line smooths the last ${ZONE_TREND_WINDOW}. A point needs 5 minutes in the zone.`
-
-    const picker =
-        showChart && pick !== null ? (
-            <Tabs
-                value={pick}
-                onValueChange={(value) => {
-                    const next = value === 'all' ? 'all' : withData.find((zone) => zone === value)
-                    if (next !== undefined) setPicked(next)
-                }}
-                className="w-full sm:w-auto"
-            >
-                <TabsList
-                    aria-label="Heart rate zone"
-                    className="grid h-auto w-full auto-cols-fr grid-flow-col sm:w-fit"
-                >
-                    {withData.map((value) => {
-                        return (
-                            <TabsTrigger
-                                key={value}
-                                value={value}
-                                data-testid={`zone-tab-${value}`}
-                                className="h-11 sm:h-8 sm:px-3"
-                            >
-                                <svg
-                                    width="12"
-                                    height="12"
-                                    viewBox="-6 -6 12 12"
-                                    aria-hidden="true"
-                                >
-                                    <ZoneMarker zone={value} />
-                                </svg>
-                                Z{value}
-                            </TabsTrigger>
-                        )
-                    })}
-                    {withData.length > 1 ? (
-                        <TabsTrigger
-                            value="all"
-                            data-testid="zone-tab-all"
-                            className="h-11 sm:h-8 sm:px-3"
-                        >
-                            All
-                        </TabsTrigger>
-                    ) : null}
-                </TabsList>
-            </Tabs>
-        ) : undefined
-
-    let body: React.ReactNode
-    if (zoneBounds === null)
-        body = (
-            <ZoneEmpty testId="zone-chart-empty-settings">
-                Add your max and resting heart rate in{' '}
-                <Link href="/settings" className="underline">
-                    Settings
-                </Link>{' '}
-                to see zones.
-            </ZoneEmpty>
-        )
-    else if (showChart)
-        body = (
-            <ChartFrame testId="zone-chart-figure" label={summaries.join(' ')}>
-                <ZonePaceChart series={series} granularity={granularity} />
-            </ChartFrame>
-        )
-    else
-        body = (
-            <ZoneEmpty testId="zone-chart-empty-data">
-                No zone data yet. Upload a run with heart rate.
-            </ZoneEmpty>
-        )
-
-    return (
-        <ChartCard
-            testId="zone-chart"
-            title={ZONE_TITLE}
-            takeaway={takeaway}
-            controls={picker}
-            footnote={showChart ? footnote : undefined}
-        >
-            {body}
-        </ChartCard>
-    )
-}
-
 function PaceCard({ data }: Props) {
-    const { buckets, granularity, goal, range } = data
+    const { buckets, granularity, goal, range, kpis } = data
+    const summary = paceSummary(kpis.avgPaceSecPerKm, range)
 
     return (
         <ChartCard
             testId="pace-chart"
             title={PACE_TITLE}
-            takeaway={paceSummary(buckets, range)}
+            takeaway={summary}
             footnote="Faster is up."
         >
-            <ChartFrame testId="pace-chart-figure" label={paceSummary(buckets, range)}>
+            <ChartFrame testId="pace-chart-figure" label={summary}>
                 <PaceChart buckets={buckets} goal={goal} granularity={granularity} />
             </ChartFrame>
         </ChartCard>
@@ -237,8 +103,10 @@ export function RunProgressView({ data, items }: ViewProps) {
             <div className="lg:col-span-2">
                 <ProgressHero data={data} />
             </div>
+            <div className="lg:col-span-2">
+                <ZoneCard data={data} />
+            </div>
             <PaceCard data={data} />
-            <ZoneCard data={data} />
             <RecentActivities items={items} categories={['run']} />
             <div className="lg:col-span-2">
                 <HeartRateCard data={data} />
@@ -257,10 +125,12 @@ export function RunProgressLoading() {
             <div className="lg:col-span-2">
                 <ProgressHeroLoading />
             </div>
+            <div className="lg:col-span-2">
+                <ChartCard testId="zone-chart" title={ZONE_TITLE} takeaway={null}>
+                    <ChartFrameSkeleton />
+                </ChartCard>
+            </div>
             <ChartCard testId="pace-chart" title={PACE_TITLE} takeaway={null}>
-                <ChartFrameSkeleton />
-            </ChartCard>
-            <ChartCard testId="zone-chart" title={ZONE_TITLE} takeaway={null}>
                 <ChartFrameSkeleton />
             </ChartCard>
         </div>

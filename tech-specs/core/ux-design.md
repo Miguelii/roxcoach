@@ -264,8 +264,8 @@ fails) and is not on the dashboard page. Every chart has its own range control (
 (`range`, default `12m`), so picking it on one chart moves them all; the page header has none.
 In triathlon mode the week summary and goals sit in the Overview tab with the next event, weekly run,
 ride or strength volume against the goal (a dashed goal line, "X of Y weeks at goal") and the latest runs
-and rides. The Run tab shows personal bests, a headline on the last four complete weeks against the four before (with a bar per week to pick one), pace trend, pace by
-heart rate zone, recent runs and average heart rate. The Bike tab shows weekly bike distance and recent rides.
+and rides. The Run tab shows personal bests, a headline on the last four complete weeks against the four before (with a bar per week to pick one), pace by heart rate
+zone at full width, then pace trend beside recent runs, and average heart rate. The Bike tab shows weekly bike distance and recent rides.
 Strength shows a progress summary, the top four
 exercises by default (or one exercise chosen from a dropdown on desktop and a bottom drawer on a
 phone), and training volume and workouts per week. Each exercise block shows its picture, latest

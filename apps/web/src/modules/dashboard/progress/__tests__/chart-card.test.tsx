@@ -45,6 +45,18 @@ describe('ChartCard', () => {
         expect(screen.getByTestId('card-takeaway-loading')).toBeInTheDocument()
         expect(screen.queryByTestId('card-takeaway')).toBeNull()
     })
+
+    it('draws no sentence, and is not busy, without a takeaway', () => {
+        renderWithUrl(
+            <ChartCard title="Pace" testId="card">
+                <div data-testid="chart-body" />
+            </ChartCard>
+        )
+
+        expect(screen.getByTestId('card')).toHaveAttribute('aria-busy', 'false')
+        expect(screen.queryByTestId('card-takeaway')).toBeNull()
+        expect(screen.queryByTestId('card-takeaway-loading')).toBeNull()
+    })
 })
 
 describe('ChangeBadge', () => {

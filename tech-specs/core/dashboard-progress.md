@@ -25,7 +25,8 @@ seconds, on a phone, from charts that are readable first and pretty second.
 - Triathlon mode: three tabs. Overview: the next event, this week's totals and goals, weekly volume
   against the goal and the latest runs and rides. Run: personal bests, a headline that
   opens on the last four complete weeks against the four before (distance, time or runs, with a bar per
-  week to pick one and a four-week average line), the pace trend with the goal pace as a reference line, pace by heart rate zone, the
+  week to pick one and a four-week average line), the pace trend with the goal pace as a reference line, pace by heart rate zone
+  (opening on the pace in the picked zone over the same four weeks against the four before), the
   latest runs and average heart rate. Bike: weekly bike distance against the goal and the latest rides.
 - Strength mode: first one card per exercise for the top 4 most used by default, two columns on
   wide screens and one column on a phone, each with its picture, the latest top
@@ -237,6 +238,13 @@ no data are present in the response with `null` values so the x axis is continuo
   with the current profile bounds. `paceSecPerKm` per zone and `minutes`. A zone point is `null`
   when the bucket has less than `MIN_ZONE_SAMPLE_S` (300 s, 5 minutes) in that zone, so a few
   seconds do not draw a wild point.
+- **Zone comparison** (`zoneComparison`, built by `build-zone-comparison.helper.ts`): per zone, the last
+  four complete weeks against the four before (`rollingPeriods`, whatever the range). Each period has
+  its dates, and per zone the pace (total time over total distance in the zone, never a mean of paces),
+  the minutes and the runs. A run counts from `MIN_ZONE_RUN_S` (60 s) in the zone; a shorter pass adds
+  nothing. `isComparable` needs `MIN_ZONE_COMPARISON_S` (1200 s) and `MIN_ZONE_COMPARISON_RUNS` (3) in
+  both periods. Both use the bounds of the current profile, whose max and resting heart rate travel with
+  it. Null without zones.
 - **Goal**: the next upcoming `running` race (priority A first, then the earliest date) with a
   distance. `paceSecPerKm = target_time_s / (distance_m / 1000)`, plus race name, date and days left.
   `null` when there is none (Hyrox races have no distance, so they never give a goal pace).
@@ -308,7 +316,7 @@ components live in `apps/web/src/modules/dashboard/triathlon/`.
 | Tab      | Content, in reading order                                                                                                |
 | -------- | ------------------------------------------------------------------------------------------------------------------------ |
 | Overview | Next event, week strip, weekly goals, weekly volume against the goal (Run, Bike, Strength picker), recent runs and rides |
-| Run      | Personal bests, training headline, pace trend, pace by heart rate zone, recent runs, average heart rate                  |
+| Run      | Personal bests, training headline, pace by heart rate zone, pace trend, recent runs, average heart rate                  |
 | Bike     | Weekly bike distance against the goal (with time, rides and average speed of the picked week), recent rides              |
 
 Run tab on a wide screen:
@@ -319,9 +327,9 @@ Run tab on a wide screen:
 +--------------------------------------+--------------------------------------+
 | Training headline (spans both columns)                                      |
 +--------------------------------------+--------------------------------------+
-| Pace trend                           | Pace by heart rate zone              |
+| Pace by heart rate zone (spans both columns)                                |
 +--------------------------------------+--------------------------------------+
-| Recent runs                          |                                      |
+| Pace trend                           | Recent runs                          |
 +--------------------------------------+--------------------------------------+
 | Average heart rate, when data exists (spans both columns)                   |
 +--------------------------------------+--------------------------------------+
@@ -441,7 +449,8 @@ copy in the query's `meta.errorMessage` ("Could not load your running progress."
 your strength progress.") and the card is not drawn.
 
 Empty states: no runs in the range ("Upload a run to see your pace"); zones need heart rate
-settings (link to Settings); no goal race with a distance (the pace trend has no goal line); no strength
+settings ("Add your max and resting heart rate in Settings to compare your pace at the same effort.");
+no run with zone data ("No zone data yet. Upload a run with heart rate to compare your pace at the same effort."); no goal race with a distance (the pace trend has no goal line); no strength
 data ("Sync Lyfta to see your progress", linking to the Lyfta settings tab). A chart is always drawn when there is data, even with one or two points (a
 dot or a short line); a chart with no data at all becomes an empty state with a way to fill it.
 
@@ -559,18 +568,25 @@ Chart rules:
   with the most minutes (a tie goes to the lower zone), since the five zone paces sit close
   together and five overlaid lines cross into noise. With two or more zones the control ends with
   "All" (`zone-tab-all`): every zone's trend line together, without the bucket markers, each line
-  named at its last point ("Z2") so none relies on color alone; the takeaway then asks to pick a
-  zone for its weekly points. Helpers in `progress-utils.ts`:
-  `zonesWithData`, `defaultZone`, `zoneSeries` and `zoneSummary`.
+  named at its last point ("Z2") so none relies on color alone. Helpers in `progress-utils.ts`:
+  `zonesWithData`, `defaultZone` and `zoneSeries`.
 - `zoneSeries` takes the zones to draw and starts all of them at the first bucket where any has
   data (the range does not open on empty months, and the series share their buckets). It gives
   each point a trailing trend: the mean of it and the points with data before it,
   up to `ZONE_TREND_WINDOW` (3). The chart draws the bucket averages as faint markers and the trend
   as the line; the pace axis covers the drawn values only (the bucket averages for one zone, the
   trends under "All"), with round ticks.
-- `zoneSummary` is the takeaway and the chart label (under "All", the label joins every zone's): the latest trend against the first trend built
-  on a full window (or the last one with fewer points), "faster" or "slower" with the change, or
-  "held steady" within 3 seconds. One point asks for more runs.
+- The zone card (`zone-card.tsx`) has no takeaway when it draws a chart. `ZoneEffortSummary`, between the
+  picker and the chart, shows the zone and its bounds, the recent pace, the change ("0:08 faster",
+  "About the same" up to 3 seconds) and the runs and minutes of each period. Below the minimum it says
+  "Not enough data to compare", with the minutes (rounded down) and runs there are and no pace. Under
+  "All" it names the two periods once and gives one line per zone. The change is worked out from the
+  rounded paces on screen. Copy in `zone-effort-utils.ts`; `effortSentence` is the chart label (under
+  "All", one sentence per zone). The footnote says that the start of a run counts while the heart rate is still rising (so a low zone
+  can look faster than it is), that terrain, heat and wind can also change the pace,
+  and which max and resting heart rate the zones use.
+- The pace trend takeaway is the average pace of the range, "easy and hard runs together"
+  (`paceSummary`), and gives no verdict: a different mix of runs moves it without any change in fitness.
 - Values are readable without hovering: the cards show latest value and change; tooltips are a bonus
   on hover and on tap.
 - A change is shown with a sign and an arrow icon plus text ("+5 kg"), never by color alone. An
@@ -581,8 +597,8 @@ Chart rules:
 
 ### Accessibility and motion
 
-- Each chart is `role="img"` with an `aria-label` summarising its message ("Average pace improved
-  from 5:30 to 5:12 per kilometre over 6 months"). The athlete asked for charts and no tables, so
+- Each chart is `role="img"` with an `aria-label` summarising its message ("Average pace
+  5:24 /km over 12 months, easy and hard runs together."). The athlete asked for charts and no tables, so
   there is no table fallback; the tooltip carries the exact value of every point.
 - Recharts `accessibilityLayer` is on, so the chart is reachable and navigable by keyboard. The
   personal bests chart is the exception: its markers are focusable buttons (see its card above).
@@ -613,7 +629,8 @@ The cache is cleared on logout as today.
   bucketing (week and month), pace aggregation, zone aggregation with the minimum sample rule, goal
   selection, top exercise ranking and tie breaks, top set per date, exercise picture,
   the four-week periods and averages (turn of the year, week 53, short history, empty weeks) and the copy
-  of their change.
+  of their change, the zone comparison (weighted pace, both minimums, short passes, other zone bounds) and
+  its copy.
 - Parsers: each of FIT, TCX and GPX returns a histogram for its fixture, and `null`-safe output for
   a file without heart rate.
 - Services with a fake Supabase client; the backfill service with fake storage; repositories check
@@ -637,6 +654,9 @@ sentence), [architecture.md](architecture.md) (module map and procedures), and t
   zone chart.
 - Zones use the profile as it is today, for every date in the range; the athlete's fitness changes
   are not modelled.
+- The zones count from the first second of a run, when the heart rate still lags behind the pace, so the
+  first minutes of a fast run fall in a low zone. The athlete chose to keep them in the comparison.
+- A zone is wide, so running near its top or its bottom also moves the pace in the zone comparison.
 - Hyrox activities are excluded from the running charts even when they contain running.
 - Exercises are matched by Lyfta's exercise id or by exact normalized name, so a renamed exercise can
   split into two series.

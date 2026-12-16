@@ -91,6 +91,7 @@ describe('getRunProgress', () => {
         expect(filters).toEqual([{ status: ['upcoming'] }])
         expect(dto.range).toBe('3m')
         expect(dto.zoneBounds).not.toBeNull()
+        expect(dto.zoneComparison).toMatchObject({ maxHr: 190, restingHr: 50 })
         expect(dto.goal?.raceId).toBe('race-1')
         expect(dto.kpis.runs).toBe(1)
     })
@@ -116,6 +117,8 @@ describe('getRunProgress', () => {
 
         expect(a.zoneBounds).toBeNull()
         expect(b.zoneBounds).toBeNull()
+        expect(a.zoneComparison).toBeNull()
+        expect(b.zoneComparison).toBeNull()
     })
 
     it('returns empty series, not an error, for an empty history', async () => {

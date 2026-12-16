@@ -8,6 +8,8 @@ import type {
     RunBucketDTO,
     RunProgressDTO,
     RunVolumeDTO,
+    ZoneComparisonDTO,
+    ZoneEffortDTO,
 } from '@roxcoach/bff/modules/training/types/progress'
 import { makeItem } from '@/modules/calendar/__tests__/fixtures'
 import { ProgressHero } from '@/modules/dashboard/progress/progress-hero'
@@ -70,12 +72,46 @@ const VOLUME: RunVolumeDTO = {
     historyStartsOn: null,
 }
 
+const NO_EFFORT = { paceSecPerKm: null, minutes: 0, runs: 0 }
+
+const emptyZone = (zone: ZoneEffortDTO['zone']): ZoneEffortDTO => ({
+    zone,
+    recent: NO_EFFORT,
+    previous: NO_EFFORT,
+    isComparable: false,
+})
+
+const COMPARISON: ZoneComparisonDTO = {
+    recent: { from: '2026-10-12', to: '2026-11-08' },
+    previous: { from: '2026-09-14', to: '2026-10-11' },
+    maxHr: 190,
+    restingHr: 50,
+    zones: [
+        emptyZone(1),
+        {
+            zone: 2,
+            recent: { paceSecPerKm: 342, minutes: 212, runs: 9 },
+            previous: { paceSecPerKm: 350, minutes: 168, runs: 7 },
+            isComparable: true,
+        },
+        {
+            zone: 3,
+            recent: { paceSecPerKm: 310, minutes: 6, runs: 1 },
+            previous: NO_EFFORT,
+            isComparable: false,
+        },
+        emptyZone(4),
+        emptyZone(5),
+    ],
+}
+
 const data = (overrides: Partial<RunProgressDTO> = {}): RunProgressDTO => ({
     range: '3m',
     granularity: 'week',
     buckets: WEEKS,
     zoneBounds: zoneBoundsBpm({ maxHr: 190, restingHr: 50 }),
     hasZoneData: true,
+    zoneComparison: COMPARISON,
     volume: VOLUME,
     goal: {
         raceId: 'r1',
@@ -432,7 +468,7 @@ describe('RunProgressView', () => {
     it('shows the cards in the order of a training app', () => {
         view()
 
-        const order = ['progress-hero', 'pace-chart', 'zone-chart', 'recent-runs'].map((id) =>
+        const order = ['progress-hero', 'zone-chart', 'pace-chart', 'recent-runs'].map((id) =>
             screen.getByTestId(id)
         )
         for (let index = 1; index < order.length; index += 1) {
@@ -452,28 +488,30 @@ describe('RunProgressView', () => {
         view()
 
         expect(screen.getByTestId('pace-chart-takeaway')).toHaveTextContent(
-            'Average pace improved from 5:30 /km to 5:12 /km over 3 months.'
+            'Average pace 5:21 /km over 3 months, easy and hard runs together.'
         )
         expect(screen.getByTestId('pace-chart-figure')).toHaveAttribute(
             'aria-label',
-            'Average pace improved from 5:30 /km to 5:12 /km over 3 months.'
+            'Average pace 5:21 /km over 3 months, easy and hard runs together.'
         )
         expect(screen.queryByTestId('pace-chart-table-toggle')).toBeNull()
     })
 
     it('explains the missing heart rates when the profile has no zones', () => {
-        view({ zoneBounds: null, hasZoneData: false })
+        view({ zoneBounds: null, hasZoneData: false, zoneComparison: null })
 
         expect(screen.getByTestId('zone-chart-empty-settings')).toHaveTextContent(
-            'Add your max and resting heart rate in Settings to see zones.'
+            'Add your max and resting heart rate in Settings to compare your pace at the same effort.'
         )
+        expect(screen.getByTestId('progress-hero')).toBeInTheDocument()
+        expect(screen.getByTestId('pace-chart-figure')).toBeInTheDocument()
     })
 
     it('asks for a run with heart rate when there is no zone data', () => {
         view({ hasZoneData: false })
 
         expect(screen.getByTestId('zone-chart-empty-data')).toHaveTextContent(
-            'No zone data yet. Upload a run with heart rate.'
+            'No zone data yet. Upload a run with heart rate to compare your pace at the same effort.'
         )
     })
 
@@ -483,37 +521,115 @@ describe('RunProgressView', () => {
         expect(screen.queryByTestId('zone-tab-1')).toBeNull()
         expect(screen.getByTestId('zone-tab-2')).toHaveAttribute('aria-selected', 'true')
         expect(screen.getByTestId('zone-tab-3')).toHaveAttribute('aria-selected', 'false')
-        expect(screen.getByTestId('zone-chart-takeaway')).toHaveTextContent(
-            'Z2 pace 5:50 /km, 0:05 faster than in October.'
+    })
+
+    it('opens on the recent pace in the zone against the four weeks before', () => {
+        view()
+
+        expect(screen.getByTestId('zone-effort-zone')).toHaveTextContent('Z2 · 134 to 147 bpm')
+        expect(screen.getByTestId('zone-effort-pace')).toHaveTextContent('5:42 /km')
+        expect(screen.getByTestId('zone-effort-change')).toHaveTextContent('0:08 faster')
+        expect(screen.getByTestId('zone-effort-recent')).toHaveTextContent(
+            '12 Oct to 8 Nov: 9 runs, 212 min'
         )
+        expect(screen.getByTestId('zone-effort-previous')).toHaveTextContent(
+            '14 Sept to 11 Oct: 5:50 /km, 7 runs, 168 min'
+        )
+        expect(screen.queryByTestId('zone-effort-minimum')).toBeNull()
+        expect(screen.queryByTestId('zone-chart-takeaway')).toBeNull()
         expect(screen.getByTestId('zone-chart-figure')).toHaveAttribute(
             'aria-label',
-            'Z2 pace 5:50 /km, 0:05 faster than in October.'
+            'Z2 pace 5:42 /km from 12 Oct to 8 Nov, 0:08 faster than 14 Sept to 11 Oct.'
         )
     })
 
-    it('switches the chart and the takeaway to the picked zone', () => {
+    it('says there is not enough data instead of a pace', () => {
         view()
         fireEvent.click(screen.getByTestId('zone-tab-3'))
 
         expect(screen.getByTestId('zone-tab-3')).toHaveAttribute('aria-selected', 'true')
-        expect(screen.getByTestId('zone-chart-takeaway')).toHaveTextContent(
-            'Z3 pace 5:20 /km, 0:05 faster than in October.'
+        expect(screen.queryByTestId('zone-effort-pace')).toBeNull()
+        expect(screen.getByTestId('zone-effort-change')).toHaveTextContent(
+            'Not enough data to compare'
+        )
+        expect(screen.getByTestId('zone-effort-recent')).toHaveTextContent(
+            '12 Oct to 8 Nov: 1 run, 6 min'
+        )
+        expect(screen.getByTestId('zone-effort-previous')).toHaveTextContent(
+            '14 Sept to 11 Oct: no runs in this zone'
+        )
+        expect(screen.getByTestId('zone-effort-minimum')).toHaveTextContent(
+            'Needs 20 min and 3 runs in each period.'
         )
     })
 
-    it('shows every zone together under All', () => {
+    it('gives one line per zone under All', () => {
         view()
         fireEvent.click(screen.getByTestId('zone-tab-all'))
 
         expect(screen.getByTestId('zone-tab-all')).toHaveAttribute('aria-selected', 'true')
-        expect(screen.getByTestId('zone-chart-takeaway')).toHaveTextContent(
-            'The trend of every zone. Pick one to see its weekly points.'
+        expect(screen.getByTestId('zone-effort-periods')).toHaveTextContent(
+            '12 Oct to 8 Nov against 14 Sept to 11 Oct'
+        )
+        expect(screen.getByTestId('zone-effort-line-2')).toHaveTextContent(
+            'Z2 5:42 /km, 0:08 faster'
+        )
+        expect(screen.getByTestId('zone-effort-line-3')).toHaveTextContent(
+            'Z3 Not enough data to compare'
         )
         expect(screen.getByTestId('zone-chart-figure')).toHaveAttribute(
             'aria-label',
-            'Z2 pace 5:50 /km, 0:05 faster than in October. Z3 pace 5:20 /km, 0:05 faster than in October.'
+            'Z2 pace 5:42 /km from 12 Oct to 8 Nov, 0:08 faster than 14 Sept to 11 Oct. Z3: not enough data to compare.'
         )
+    })
+
+    it('names what else changes the pace and the heart rates behind the zones', () => {
+        view()
+
+        expect(screen.getByTestId('zone-chart-footnote')).toHaveTextContent(
+            'The start of a run counts too, while your heart rate is still rising, so a low zone can look faster than it is. Terrain, heat and wind can also change your pace. Zones use your current max (190) and resting (50) heart rate.'
+        )
+    })
+
+    it('falls back to the zone with the most minutes when the range loses the picked one', () => {
+        const { rerender } = view()
+        fireEvent.click(screen.getByTestId('zone-tab-3'))
+        const onlyZ2 = WEEKS.map((week) => ({ ...week, zones: zones(350, null) }))
+        rerender(<RunProgressView data={data({ buckets: onlyZ2 })} items={ITEMS} />)
+
+        expect(screen.getByTestId('zone-effort-zone')).toHaveTextContent('Z2 · 134 to 147 bpm')
+        expect(screen.getByTestId('zone-effort-pace')).toHaveTextContent('5:42 /km')
+    })
+
+    it('leaves All when the range has a single zone left', () => {
+        const { rerender } = view()
+        fireEvent.click(screen.getByTestId('zone-tab-all'))
+        const onlyZ2 = WEEKS.map((week) => ({ ...week, zones: zones(350, null) }))
+        rerender(<RunProgressView data={data({ buckets: onlyZ2 })} items={ITEMS} />)
+
+        expect(screen.getByTestId('zone-tab-2')).toHaveAttribute('aria-selected', 'true')
+        expect(screen.getByTestId('zone-chart-footnote')).toHaveTextContent(
+            "Markers are each week's average"
+        )
+    })
+
+    it.each([
+        [342, 'faster', '0:08 faster'],
+        [358, 'slower', '0:08 slower'],
+        [351, 'same', 'About the same'],
+    ])('shows a pace of %s against 350 as %s, with its icon', (pace, direction, text) => {
+        const zoneComparison = {
+            ...COMPARISON,
+            zones: COMPARISON.zones.map((effort) =>
+                effort.zone === 2
+                    ? { ...effort, recent: { ...effort.recent, paceSecPerKm: pace } }
+                    : effort
+            ),
+        }
+        view({ zoneComparison })
+
+        expect(screen.getByTestId('zone-effort-change')).toHaveTextContent(text)
+        expect(screen.getByTestId(`zone-effort-icon-${direction}`)).toBeInTheDocument()
     })
 
     it('shows the average heart rate chart only when some run has a heart rate', () => {

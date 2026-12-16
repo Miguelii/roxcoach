@@ -1,6 +1,6 @@
 import { HR_ZONES, type ZoneNumber } from '@roxcoach/bff/core/constants/hr-zones.constants'
 import type { ProgressRange } from '@roxcoach/bff/core/constants/progress.constants'
-import { formatClock, formatPaceSeconds } from '@roxcoach/bff/core/utils/formatters.utils'
+import { formatPaceSeconds } from '@roxcoach/bff/core/utils/formatters.utils'
 import type { RunBucketDTO, TopExerciseDTO } from '@roxcoach/bff/modules/training/types/progress'
 import { addDays } from '@roxcoach/bff/core/utils/week-dates.utils'
 import { isoWeekNumber } from '@/modules/calendar/date-utils'
@@ -9,7 +9,7 @@ type Granularity = 'week' | 'month'
 
 type Verdict = 'progressing' | 'steady' | 'declining' | 'mixed'
 
-export type ZoneSeriesPoint = {
+type ZoneSeriesPoint = {
     start: string
     paceSecPerKm: number | null
     minutes: number
@@ -84,21 +84,12 @@ export const daysLeftLabel = (days: number) => {
     return `in ${days} days`
 }
 
-const PACE_STEADY_SECONDS = 3
+export const PACE_STEADY_SECONDS = 3
 
-export const paceSummary = (buckets: RunBucketDTO[], range: ProgressRange) => {
-    const paces = buckets.flatMap((bucket) => bucket.paceSecPerKm ?? [])
-    const first = paces[0]
-    const last = paces.at(-1)
-    if (first === undefined || last === undefined) return 'No pace data in this range.'
-    if (paces.length < 2) return `Average pace ${formatPaceSeconds(last) ?? ''}.`
-
-    const from = formatPaceSeconds(first) ?? ''
-    const to = formatPaceSeconds(last) ?? ''
-    const span = rangeLabel(range)
-    if (Math.abs(last - first) <= PACE_STEADY_SECONDS)
-        return `Average pace held steady near ${to} over ${span}.`
-    return `Average pace ${last < first ? 'improved' : 'slowed'} from ${from} to ${to} over ${span}.`
+export const paceSummary = (avgPaceSecPerKm: number | null, range: ProgressRange) => {
+    const pace = formatPaceSeconds(avgPaceSecPerKm)
+    if (pace === null) return 'No pace data in this range.'
+    return `Average pace ${pace} over ${rangeLabel(range)}, easy and hard runs together.`
 }
 
 export const ZONE_TREND_WINDOW = 3
@@ -160,30 +151,6 @@ const trailingTrend = (buckets: RunBucketDTO[], zone: ZoneNumber): ZoneSeriesPoi
             trendSecPerKm: recent.reduce((sum, value) => sum + value, 0) / recent.length,
         }
     })
-}
-
-const MONTH_NAME = new Intl.DateTimeFormat('en-GB', { month: 'long', timeZone: 'UTC' })
-
-/**
- * The zone chart takeaway. The change compares the latest trend with the first trend built on a
- * full window (or the last one, with fewer points), so one odd week neither starts nor ends it.
- */
-export const zoneSummary = (points: ZoneSeriesPoint[], zone: ZoneNumber) => {
-    const withData = points.filter((point) => point.trendSecPerKm !== null)
-    const label = `Z${zone}`
-    const first = withData[0]
-    const last = withData.at(-1)
-    if (first === undefined || last === undefined) return `No ${label} pace in this range.`
-
-    const now = formatPaceSeconds(last.trendSecPerKm) ?? ''
-    if (withData.length < 2) return `${label} pace ${now}. More runs needed for a trend.`
-
-    const baseline = withData[Math.min(ZONE_TREND_WINDOW, withData.length) - 1] ?? first
-    const delta = (last.trendSecPerKm ?? 0) - (baseline.trendSecPerKm ?? 0)
-    const since = MONTH_NAME.format(new Date(`${first.start}T00:00:00Z`))
-    if (Math.abs(delta) <= PACE_STEADY_SECONDS)
-        return `${label} pace held steady near ${now} since ${since}.`
-    return `${label} pace ${now}, ${formatClock(Math.abs(delta)) ?? ''} ${delta < 0 ? 'faster' : 'slower'} than in ${since}.`
 }
 
 const verdictOf = (loadDeltaKg: number, repsDelta: number): Verdict => {
