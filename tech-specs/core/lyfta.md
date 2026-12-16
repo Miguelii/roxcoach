@@ -97,8 +97,8 @@ request runs both buttons are disabled; a failure keeps the dialog open and show
   `sync.status` is `running`. The button shows a spinner and stays disabled while the stored state is
   `running` (not stale), so a reload keeps the spinner. `useSyncCompletion` remembers the
   `startedAt` the tab saw `running`; when the same run turns `succeeded` or `failed`, the hook
-  reports the outcome once and invalidates `training.getCalendar`, `training.getStrengthProgress` and
-  `training.getTriathlonProgress` (clearing the Lyfta activities invalidates the same ones).
+  reports the outcome once and invalidates `training.getCalendar` and `training.getStrengthProgress`
+  (clearing the Lyfta activities invalidates the same ones).
   A page that loads after the run ended reports nothing. The Settings card toasts that the sync started
   ("Syncing your activities. They will be available shortly."), that one is already running and any
   failure; the result is not toasted, it shows as

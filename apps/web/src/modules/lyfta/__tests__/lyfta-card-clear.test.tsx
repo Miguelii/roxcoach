@@ -137,7 +137,7 @@ describe('LyftaCard clear activities', () => {
         expect(mocks.invalidate).toHaveBeenCalled()
         expect(mocks.invalidateCalendar).toHaveBeenCalled()
         expect(mocks.invalidateStrength).toHaveBeenCalled()
-        expect(mocks.invalidateTriathlon).toHaveBeenCalled()
+        expect(mocks.invalidateTriathlon).not.toHaveBeenCalled()
         expect(mocks.refreshActivityPages).toHaveBeenCalledTimes(1)
     })
 

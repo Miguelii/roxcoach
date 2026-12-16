@@ -252,7 +252,7 @@ first name for the hour in their profile timezone ("Good morning, Miguel": morni
 afternoon from 12:00, evening from 18:00, `greetingFor` and `hourIn` in `modules/dashboard/utils.ts`),
 a skeleton while the profile loads and "Hello" when it fails. It shows the real-data weekly
 summary (time and sessions of this week, plus run and bike km in triathlon mode, with zeros when there is nothing yet), followed by
-this week's goals in a separate full-width block. The summary metrics fill their row without empty
+this week's goals (full width in strength mode, beside the running summary in triathlon mode). The summary metrics fill their row without empty
 grid cells. The mode-specific
 progress uses a two-column block grid on desktop and a single column on a phone. Triathlon has three
 tabs (Overview, Run, Bike); Strength gives its summary and exercise section full width, then pairs its
@@ -263,10 +263,9 @@ saved in `athlete_profiles.dashboard_mode` (applied at once, reverted with a toa
 fails) and is not on the dashboard page. Every chart has its own range control (3M, 6M, 1Y), and they all share the one range kept in the URL
 (`range`, default `12m`), so picking it on one chart moves them all; the page header has none.
 In triathlon mode the week summary and goals sit in the Overview tab with the next event, a running summary of the
-last four complete weeks (volume, consistency, pace at the same effort, and how many runs have heart rate data), weekly run,
-ride or strength volume against the goal (a dashed goal line, "X of Y weeks at goal") and the latest runs
-and rides. The Run tab shows personal bests, a headline on the last four complete weeks against the four before (with a bar per week to pick one), pace by heart rate
-zone at full width, then pace trend beside recent runs, and average heart rate. The Bike tab shows weekly bike distance and recent rides.
+last four complete weeks (volume, consistency, pace at the same effort, and how many runs have heart rate data) beside
+the goals on a wide screen, and the latest runs and rides at full width. The Run tab shows personal bests, a headline on the last four complete weeks against the four before (with a bar per week to pick one), pace by heart rate
+zone at full width, then pace trend beside recent runs, and average heart rate. The Bike tab shows weekly bike distance against the goal (a dashed goal line, "X of Y weeks at goal") and recent rides.
 Strength shows a progress summary, the top four
 exercises by default (or one exercise chosen from a dropdown on desktop and a bottom drawer on a
 phone), and training volume and workouts per week. Each exercise block shows its picture, latest

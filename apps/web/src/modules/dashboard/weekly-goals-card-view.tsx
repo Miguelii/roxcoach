@@ -42,7 +42,7 @@ function CardShell({ children, daysLeft }: CardShellProps) {
         <section
             data-testid="weekly-goals-card"
             aria-label="This week's goals"
-            className="min-h-40 rounded-[var(--radius-surface-inner)] bg-card p-4 shadow-soft"
+            className="@container min-h-40 rounded-[var(--radius-surface-inner)] bg-card p-4 shadow-soft"
         >
             <div className="flex items-baseline justify-between gap-3">
                 <h2 className="eyebrow text-muted-foreground">This week&apos;s goals</h2>
@@ -64,17 +64,22 @@ function GoalRow({ id, label, value, remaining, met, ratio }: GoalRowProps) {
     return (
         <li
             data-testid={`weekly-goal-${id}`}
-            className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 sm:grid-cols-[8rem_minmax(6rem,auto)_minmax(0,1fr)_auto]"
+            className={cn(
+                'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1',
+                ratio === undefined
+                    ? '@min-[26rem]:grid-cols-[7.5rem_auto_minmax(0,1fr)_auto]'
+                    : '@min-[26rem]:grid-cols-[7.5rem_minmax(6rem,auto)_minmax(0,1fr)_auto]'
+            )}
         >
             <span className="text-sm">{label}</span>
             <span
                 data-testid={`weekly-goal-${id}-value`}
-                className="text-right text-sm tabular-nums sm:text-left"
+                className="text-right text-sm tabular-nums @min-[26rem]:text-left"
             >
                 {value}
             </span>
             {ratio === undefined ? (
-                <span className="hidden sm:block" />
+                <span className="hidden @min-[26rem]:block" />
             ) : (
                 <div
                     role="progressbar"
@@ -82,7 +87,7 @@ function GoalRow({ id, label, value, remaining, met, ratio }: GoalRowProps) {
                     aria-valuemin={0}
                     aria-valuemax={100}
                     aria-valuenow={Math.round(ratio * 100)}
-                    className="col-span-2 h-2 overflow-hidden rounded-full bg-muted sm:col-span-1"
+                    className="col-span-2 h-2 overflow-hidden rounded-full bg-muted @min-[26rem]:col-span-1"
                 >
                     <div
                         className="h-full rounded-full bg-primary"
@@ -93,7 +98,7 @@ function GoalRow({ id, label, value, remaining, met, ratio }: GoalRowProps) {
             <span
                 data-testid={`weekly-goal-${id}-remaining`}
                 className={cn(
-                    'col-span-2 flex items-center gap-1 text-sm sm:col-span-1 sm:justify-end',
+                    'col-span-2 flex items-center gap-1 text-sm @min-[26rem]:col-span-1 @min-[26rem]:justify-end',
                     met ? 'text-foreground' : 'text-muted-foreground'
                 )}
             >

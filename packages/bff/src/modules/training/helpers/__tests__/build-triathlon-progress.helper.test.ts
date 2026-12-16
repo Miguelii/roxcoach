@@ -2,97 +2,56 @@ import { describe, expect, it } from 'vitest'
 import type { RaceDTO } from '@roxcoach/bff/modules/races/types'
 import { buildTriathlonProgress } from '@roxcoach/bff/modules/training/helpers/build-triathlon-progress.helper'
 
-type Row = Parameters<typeof buildTriathlonProgress>[0]['activities'][number]
+type Ride = Parameters<typeof buildTriathlonProgress>[0]['rides'][number]
 
 const TODAY = '2026-12-02'
 
-const row = (overrides: Partial<Row>): Row => ({
+const ride = (overrides: Partial<Ride> = {}): Ride => ({
     localDate: '2026-11-30',
-    category: 'run',
-    distanceM: 5000,
-    movingTimeS: 1500,
+    distanceM: 40000,
+    movingTimeS: 5400,
     ...overrides,
 })
 
-const bucketOf = (activities: Row[], start: string) =>
-    buildTriathlonProgress({ activities, today: TODAY, range: '3m', nextRace: null }).buckets.find(
+const bucketOf = (rides: Ride[], start: string) =>
+    buildTriathlonProgress({ rides, today: TODAY, range: '3m', nextRace: null }).buckets.find(
         (bucket) => bucket.start === start
     )
 
 describe('buildTriathlonProgress', () => {
     it('returns every week of the range, empty weeks as zeros', () => {
         const { buckets } = buildTriathlonProgress({
-            activities: [],
+            rides: [],
             today: TODAY,
             range: '3m',
             nextRace: null,
         })
 
         expect(buckets).toHaveLength(13)
-        expect(buckets[0]?.start).toBe('2026-09-07')
         expect(buckets.at(-1)?.start).toBe('2026-11-30')
-        expect(buckets[0]).toEqual({
-            start: '2026-09-07',
-            runDistanceM: 0,
-            runMovingTimeS: 0,
-            runs: 0,
-            rideDistanceM: 0,
-            rideMovingTimeS: 0,
-            rides: 0,
-            strengthSessions: 0,
-        })
+        expect(buckets[0]).toEqual({ start: '2026-09-07', distanceM: 0, movingTimeS: 0, rides: 0 })
     })
 
     it('puts a Sunday and the next Monday in different weeks', () => {
-        const activities = [row({ localDate: '2026-11-29' }), row({ localDate: '2026-11-30' })]
+        const rides = [ride({ localDate: '2026-11-29' }), ride({ localDate: '2026-11-30' })]
 
-        expect(bucketOf(activities, '2026-11-23')?.runs).toBe(1)
-        expect(bucketOf(activities, '2026-11-30')?.runs).toBe(1)
+        expect(bucketOf(rides, '2026-11-23')?.rides).toBe(1)
+        expect(bucketOf(rides, '2026-11-30')?.rides).toBe(1)
     })
 
-    it('sums run distance and moving time of a week', () => {
-        const bucket = bucketOf(
-            [
-                row({ distanceM: 5000, movingTimeS: 1500 }),
-                row({ distanceM: 10000, movingTimeS: 3000 }),
-            ],
-            '2026-11-30'
-        )
-
-        expect(bucket).toMatchObject({ runDistanceM: 15000, runMovingTimeS: 4500, runs: 2 })
+    it('sums the distance and moving time of the rides of a week', () => {
+        expect(
+            bucketOf([ride(), ride({ distanceM: 20000, movingTimeS: 2600 })], '2026-11-30')
+        ).toEqual({ start: '2026-11-30', distanceM: 60000, movingTimeS: 8000, rides: 2 })
     })
 
     it('counts a ride without distance or time as a ride with zero km', () => {
-        const bucket = bucketOf(
-            [row({ category: 'ride', distanceM: null, movingTimeS: null })],
-            '2026-11-30'
-        )
-
-        expect(bucket).toMatchObject({ rides: 1, rideDistanceM: 0, rideMovingTimeS: 0 })
-    })
-
-    it('counts every strength workout as a session, two on one day included', () => {
-        const bucket = bucketOf(
-            [row({ category: 'strength' }), row({ category: 'strength' })],
-            '2026-11-30'
-        )
-
-        expect(bucket?.strengthSessions).toBe(2)
-    })
-
-    it('never counts a ride in the run fields', () => {
-        const bucket = bucketOf(
-            [row({ category: 'ride', distanceM: 40000, movingTimeS: 5400 })],
-            '2026-11-30'
-        )
-
-        expect(bucket).toMatchObject({
-            runDistanceM: 0,
-            runMovingTimeS: 0,
-            runs: 0,
-            rideDistanceM: 40000,
-            rideMovingTimeS: 5400,
+        expect(
+            bucketOf([ride({ distanceM: null, movingTimeS: null })], '2026-11-30')
+        ).toMatchObject({
             rides: 1,
+            distanceM: 0,
+            movingTimeS: 0,
         })
     })
 })
@@ -115,7 +74,7 @@ describe('buildTriathlonProgress next race', () => {
 
     it('carries the race with its days left', () => {
         const { nextRace } = buildTriathlonProgress({
-            activities: [],
+            rides: [],
             today: TODAY,
             range: '3m',
             nextRace: RACE,
@@ -135,7 +94,7 @@ describe('buildTriathlonProgress next race', () => {
 
     it('carries the pace of a running race and of a hyrox', () => {
         const paceOf = (race: RaceDTO) =>
-            buildTriathlonProgress({ activities: [], today: TODAY, range: '3m', nextRace: race })
+            buildTriathlonProgress({ rides: [], today: TODAY, range: '3m', nextRace: race })
                 .nextRace?.racePaceSPerKm
 
         expect(paceOf({ ...RACE, raceType: 'running', distanceM: 10_000, targetTimeS: 2400 })).toBe(
@@ -146,7 +105,7 @@ describe('buildTriathlonProgress next race', () => {
 
     it('has no next race without one', () => {
         expect(
-            buildTriathlonProgress({ activities: [], today: TODAY, range: '3m', nextRace: null })
+            buildTriathlonProgress({ rides: [], today: TODAY, range: '3m', nextRace: null })
                 .nextRace
         ).toBeNull()
     })

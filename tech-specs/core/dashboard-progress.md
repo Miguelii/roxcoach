@@ -23,8 +23,8 @@ seconds, on a phone, from charts that are readable first and pretty second.
 - A Triathlon/Strength mode switch, persisted in `athlete_profiles`, in the desktop sidebar and in
   Settings (its own Dashboard tab). It is not on the dashboard page itself.
 - Triathlon mode: three tabs. Overview: the next event, this week's totals and goals, a running summary
-  of the last four complete weeks (volume, consistency, pace at the same effort), weekly volume
-  against the goal and the latest runs and rides. Run: personal bests, a headline that
+  of the last four complete weeks (volume, consistency, pace at the same effort) and the latest runs and
+  rides. Run: personal bests, a headline that
   opens on the last four complete weeks against the four before (distance, time or runs, with a bar per
   week to pick one and a four-week average line), the pace trend with the goal pace as a reference line, pace by heart rate zone
   (opening on the pace in the picked zone over the same four weeks against the four before), the
@@ -166,7 +166,7 @@ helpers, per the layering in [architecture.md](architecture.md)):
 | Procedure                       | Input                                 | Output                                             |
 | ------------------------------- | ------------------------------------- | -------------------------------------------------- |
 | `training.getRunProgress`       | `{ range: '3m' \| '6m' \| '12m' }`    | pace and zone series, four-week volume, KPIs, goal |
-| `training.getTriathlonProgress` | `{ range: '3m' \| '6m' \| '12m' }`    | weekly run, ride and strength buckets, next event  |
+| `training.getTriathlonProgress` | `{ range: '3m' \| '6m' \| '12m' }`    | weekly ride buckets, next event                    |
 | `training.getPersonalBests`     | `{ range: '3m' \| '6m' \| '12m' }`    | best, goal and results per catalog distance        |
 | `training.getStrengthProgress`  | `{ range: '3m' \| '6m' \| '12m' }`    | top exercises with their top sets over time        |
 | `athlete.setDashboardMode`      | `{ mode: 'triathlon' \| 'strength' }` | `{ status: 200 }`                                  |
@@ -202,10 +202,10 @@ value, split by hairlines (two by two on a phone, one row from `lg`). Below a ha
 gain and each slipping lift are feed rows: the exercise picture (a barbell placeholder when the
 source has none), the label in bold, the lift and, for the gain, the extra weight in green.
 
-### Next event and weekly volume
+### Next event and weekly bike distance
 
-`getTriathlonProgress` returns one bucket per week (run distance, moving time and count, the same for
-rides, and strength sessions) and `nextRace` (`pickNextEvent`): the upcoming race dated today (in
+`getTriathlonProgress` returns one bucket per week (distance, moving time and count of the
+rides, `RideBucketDTO`, for the Bike tab) and `nextRace` (`pickNextEvent`, for the Overview): the upcoming race dated today (in
 the athlete's timezone) or later with the highest
 priority, then the earliest date, then the name, among Hyrox, running with a distance, triathlon,
 duathlon and Ironman. Running and Hyrox show their race pace when there is one (`racePaceSPerKm`,
@@ -309,7 +309,11 @@ Every read of many workouts' sets embeds them under the workouts for the same re
 ### Layout
 
 The title and activity actions stay above the dashboard blocks. On a phone, blocks stack in reading
-order. The weekly summary and weekly goals each use a full-width row. The week strip has two columns
+order. The weekly summary uses a full-width row, and so do the weekly goals in Strength mode. In the
+Overview the goals and the running summary sit side by side from `lg`, at the same height; if one of them
+fails to load, the other takes the full row. Both cards lay out their rows by their own width (container
+queries: one line per row from 26rem inside the card), because the sidebar and the pair make the width of the
+screen a poor guide. The week strip has two columns
 in Strength mode, and two on a phone and four from `lg` in Triathlon mode, so no grid cell is left
 empty. Mode-specific progress uses a two-column grid at `lg`.
 
@@ -318,11 +322,11 @@ tab is in the URL as `view` (`overview`, `run`, `bike`, default `overview`, `his
 not saved in the profile. Only the open tab is mounted, so each tab loads only its own queries. The
 components live in `apps/web/src/modules/dashboard/triathlon/`.
 
-| Tab      | Content, in reading order                                                                                                                 |
-| -------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Overview | Next event, week strip, weekly goals, running summary, weekly volume against the goal (Run, Bike, Strength picker), recent runs and rides |
-| Run      | Personal bests, training headline, pace by heart rate zone, pace trend, recent runs, average heart rate                                   |
-| Bike     | Weekly bike distance against the goal (with time, rides and average speed of the picked week), recent rides                               |
+| Tab      | Content, in reading order                                                                                   |
+| -------- | ----------------------------------------------------------------------------------------------------------- |
+| Overview | Next event, week strip, weekly goals, running summary, recent runs and rides                                |
+| Run      | Personal bests, training headline, pace by heart rate zone, pace trend, recent runs, average heart rate     |
+| Bike     | Weekly bike distance against the goal (with time, rides and average speed of the picked week), recent rides |
 
 Run tab on a wide screen:
 
@@ -341,9 +345,8 @@ Run tab on a wide screen:
 ```
 
 Strength mode keeps the progress summary and Top exercises section full width. Exercise cards
-use two columns on wide screens, followed by training volume and workouts side by side. The Overview
-tab places the next event and the week summary across both columns and the weekly volume chart beside
-the recent activities. Blocks stack in their original reading order on a phone. Loading layouts use the
+use two columns on wide screens, followed by training volume and workouts side by side. In the
+Overview the next event, the week summary and the recent activities are full width. Blocks stack in their original reading order on a phone. Loading layouts use the
 same grids so the content does not jump when data arrives.
 
 On a phone, stat groups remain compact and strength exercise cards stay in one column. Exercise charts
@@ -382,7 +385,7 @@ strength sessions in strength mode), or a link to
   write the one `range` in the URL (nuqs, `useProgressRange`), so picking a range on one chart moves
   every chart of the mode and refetches its progress query. Where it sits: the top right of every
   `ChartCard` header (the zone picker of the zone card moves to a row under the header), beside the
-  metric tabs of the running headline and the sport tabs of the weekly volume card, beside the
+  metric tabs of the running headline, the top of the weekly bike card, beside the
   exercise filter in the Top exercises heading, and in the empty card of the Run tab and of strength mode
   (so a range with nothing in it is never a dead end). The strength progress summary is not a
   chart: it follows the same range without a control of its own.
@@ -437,7 +440,8 @@ strength sessions in strength mode), or a link to
       toast id is the query hash).
     - The triathlon loading layout matches the tab in the URL.
     - While the running series loads, the Overview shows `RunSummaryCardLoading` (title and row labels).
-      If it fails, the running summary is not drawn and the rest of the tab stays.
+      If it fails, the running summary is not drawn and the rest of the tab stays. The same holds for the
+      next event: each part of the Overview loads and fails on its own.
     - In the Run tab, while the running series loads, `RunProgressLoading` shows the headline card (metric tabs,
       disabled arrows, stat labels) and the pace trend and zone cards with their titles.
     - While the strength series loads, `StrengthProgressLoading` shows the progress summary (tile
@@ -488,7 +492,7 @@ metric tabs (distance, time, runs) change every figure, the bars and the line.
 
 ### Running summary
 
-`RunSummary` (`progress/run-summary.tsx`, card in `run-summary-card.tsx`) sits in the Overview after the weekly
+`RunSummary` (`progress/run-summary.tsx`, card in `run-summary-card.tsx`) sits in the Overview beside the weekly
 goals. It reads the same `training.getRunProgress` as the Run tab (`useRunProgress`), so the numbers always
 match and the Run tab opens from the cache. Its periods never change with the range, so it has no range
 control.
@@ -648,8 +652,8 @@ invalidate the training queries; add `training.getRunProgress` and `training.get
 to those invalidations. Uploading an activity, a Zepp sync and clearing the Zepp activities also
 invalidate `training.getTriathlonProgress` and `training.getPersonalBests`, as the race changes do,
 and `training.listRuns` (the runs to compare), which the race changes do not touch.
-A Lyfta sync and clearing the Lyfta activities invalidate `training.getTriathlonProgress` too. An
-upload and a Zepp sync also invalidate `athlete.getProfile` (they can raise `max_hr`); a mounted
+A Lyfta sync and clearing the Lyfta activities leave `training.getTriathlonProgress` alone: it holds no
+strength data. An upload and a Zepp sync also invalidate `athlete.getProfile` (they can raise `max_hr`); a mounted
 profile form takes the new values into the fields the athlete has not edited.
 Changing `max_hr` or `resting_hr` in Settings invalidates
 `training.getRunProgress` (the zones follow the profile, which is the point of the histogram).

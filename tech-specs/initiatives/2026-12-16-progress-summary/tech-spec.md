@@ -64,8 +64,10 @@ Heart rate data in 11 of 14 runs, 8 of 12 before.
 See your running
 ```
 
-- It sits after the weekly goals and before the weekly volume, at full width. **(call)**
-- Below `lg` each row stacks: label, value, change (from 768 px the sidebar leaves no room for three columns). Nothing is cut.
+- It sits beside the weekly goals on a wide screen and after them on a narrow one. The weekly volume chart of
+  the Overview, which showed the same weeks again, is gone and the recent activities take the full width
+  (decided by the athlete on 2026-12-16, after seeing the card).
+- A row is one line (label, value, change) from 26rem inside the card and stacks below it. Nothing is cut.
 - The periods never change with 3M, 6M or 1Y, so the card has no range control.
 - **Volume** is the distance, with the same sentence as the training headline. **Consistency** is the
   number of weeks with a run.

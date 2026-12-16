@@ -9,8 +9,8 @@ import {
 } from '@roxcoach/bff/core/constants/weekly-goals.constants'
 import type {
     PersonalBestsDTO,
+    RideBucketDTO,
     RunProgressDTO,
-    TriathlonBucketDTO,
     TriathlonProgressDTO,
 } from '@roxcoach/bff/modules/training/types/progress'
 import { makeItem } from '@/modules/calendar/__tests__/fixtures'
@@ -54,32 +54,18 @@ vi.mock('@tanstack/react-query', async (importOriginal) => {
 
 const TODAY = '2026-12-01'
 
-const bucket = (
-    start: string,
-    overrides: Partial<TriathlonBucketDTO> = {}
-): TriathlonBucketDTO => ({
+const bucket = (start: string, overrides: Partial<RideBucketDTO> = {}): RideBucketDTO => ({
     start,
-    runDistanceM: 0,
-    runMovingTimeS: 0,
-    runs: 0,
-    rideDistanceM: 0,
-    rideMovingTimeS: 0,
+    distanceM: 0,
+    movingTimeS: 0,
     rides: 0,
-    strengthSessions: 0,
     ...overrides,
 })
 
 const TRIATHLON: TriathlonProgressDTO = {
     buckets: [
-        bucket('2026-11-23', { runDistanceM: 20000, runs: 2 }),
-        bucket('2026-11-30', {
-            runDistanceM: 10000,
-            runMovingTimeS: 3000,
-            runs: 1,
-            rideDistanceM: 60000,
-            rideMovingTimeS: 7200,
-            rides: 2,
-        }),
+        bucket('2026-11-23'),
+        bucket('2026-11-30', { distanceM: 60000, movingTimeS: 7200, rides: 2 }),
     ],
     nextRace: {
         raceId: 'race-1',
@@ -312,7 +298,7 @@ describe('TriathlonDashboard', () => {
         expect(updates.at(-1)?.options.history).toBe('replace')
     })
 
-    it('shows the next event, the week, the goals, the volume and the recent activities in Overview', () => {
+    it('shows the next event, the week, the goals, the running summary and the recent activities in Overview', () => {
         setup()
 
         expectInOrder([
@@ -320,13 +306,52 @@ describe('TriathlonDashboard', () => {
             'week-strip',
             'weekly-goals-card',
             'run-summary',
-            'triathlon-hero',
             'recent-activities',
         ])
         expect(screen.getByTestId('race-banner-name')).toHaveTextContent('IRONMAN 70.3 Portugal')
-        expect(screen.getByTestId('triathlon-sport-run')).toBeInTheDocument()
+        expect(screen.queryByTestId('bike-hero')).toBeNull()
         expect(screen.getByTestId('recent-activity-run-1')).toBeInTheDocument()
         expect(screen.getByTestId('recent-activity-ride-1')).toBeInTheDocument()
+    })
+
+    it('puts the goals and the running summary side by side on a wide screen', () => {
+        setup()
+        const pair = screen.getByTestId('overview-pair')
+
+        expect(pair).toContainElement(screen.getByTestId('weekly-goals-card'))
+        expect(pair).toContainElement(screen.getByTestId('run-summary'))
+        expect(pair).toHaveClass('flex-col', 'lg:flex-row')
+        expect(pair).not.toContainElement(screen.getByTestId('recent-activities'))
+    })
+
+    it('keeps the rest of the Overview when the next event fails', () => {
+        mocks.getTriathlonProgressQuery.mockReturnValue({
+            data: undefined,
+            isPending: false,
+            isError: true,
+        })
+        setup()
+
+        expect(screen.queryByTestId('race-banner')).toBeNull()
+        expectInOrder(['week-strip', 'weekly-goals-card', 'run-summary', 'recent-activities'])
+    })
+
+    it('shows no event without one', () => {
+        mocks.getTriathlonProgressQuery.mockReturnValue(loaded({ ...TRIATHLON, nextRace: null }))
+        setup()
+
+        expect(screen.queryByTestId('race-banner')).toBeNull()
+        expect(screen.getByTestId('week-strip')).toBeInTheDocument()
+    })
+
+    it('holds the place of the recent activities while the calendar loads', () => {
+        mocks.getCalendarQuery.mockReturnValue({ data: undefined, isPending: true, isError: false })
+        setup()
+
+        expect(screen.getByTestId('recent-activities-loading')).toHaveTextContent(
+            'Recent activities'
+        )
+        expect(screen.queryByTestId('recent-activities')).toBeNull()
     })
 
     it('loads only the Overview queries in Overview', () => {
@@ -362,7 +387,8 @@ describe('TriathlonDashboard', () => {
         expect(screen.queryByTestId('run-summary')).toBeNull()
         expect(screen.queryByTestId('run-summary-loading')).toBeNull()
         expect(screen.getByTestId('week-strip')).toBeInTheDocument()
-        expect(screen.getByTestId('triathlon-hero')).toBeInTheDocument()
+        expect(screen.getByTestId('weekly-goals-card')).toBeInTheDocument()
+        expect(screen.getByTestId('recent-activities')).toBeInTheDocument()
     })
 
     it('shows the running cards in the Run tab without the banner, the week strip or the goals', () => {
@@ -409,13 +435,11 @@ describe('TriathlonDashboard', () => {
         expect(mocks.getTriathlonProgressQuery).not.toHaveBeenCalled()
     })
 
-    it('shows the bike week against its goal, with no sport picker and only rides', () => {
+    it('shows the bike week against its goal, with only rides', () => {
         setup('?view=bike')
 
-        expect(screen.getByTestId('triathlon-hero-value')).toHaveTextContent('60.0 km')
-        expect(screen.getByTestId('triathlon-hero-goal')).toHaveTextContent('of 120 km')
-        expect(screen.queryByTestId('triathlon-sport-run')).toBeNull()
-        expect(screen.queryByTestId('triathlon-sport-ride')).toBeNull()
+        expect(screen.getByTestId('bike-hero-value')).toHaveTextContent('60.0 km')
+        expect(screen.getByTestId('bike-hero-goal')).toHaveTextContent('of 120 km')
         expect(screen.getByTestId('recent-ride-ride-1')).toBeInTheDocument()
         expect(screen.queryByTestId('recent-ride-run-1')).toBeNull()
         expect(screen.queryByTestId('race-banner')).toBeNull()
@@ -425,36 +449,21 @@ describe('TriathlonDashboard', () => {
     it('shows the average speed of the selected week in the Bike tab', () => {
         setup('?view=bike')
 
-        expect(screen.getByTestId('triathlon-stat-speed')).toHaveTextContent('30.0 km/h')
+        expect(screen.getByTestId('bike-stat-speed')).toHaveTextContent('30.0 km/h')
         fireEvent.click(screen.getByTestId('hero-previous'))
-        expect(screen.getByTestId('triathlon-stat-speed')).toHaveTextContent(/^-$/u)
+        expect(screen.getByTestId('bike-stat-speed')).toHaveTextContent(/^-$/u)
     })
 
     it('shows no speed for a week with time on the bike but no distance', () => {
         mocks.getTriathlonProgressQuery.mockReturnValue(
             loaded({
                 ...TRIATHLON,
-                buckets: [bucket('2026-11-30', { rideMovingTimeS: 1800, rides: 1 })],
+                buckets: [bucket('2026-11-30', { movingTimeS: 1800, rides: 1 })],
             })
         )
         setup('?view=bike')
 
-        expect(screen.getByTestId('triathlon-stat-speed')).toHaveTextContent(/^-$/u)
-    })
-
-    it('asks for a ride in the Bike tab when the range has only runs', () => {
-        mocks.getTriathlonProgressQuery.mockReturnValue(
-            loaded({
-                ...TRIATHLON,
-                buckets: [bucket('2026-11-30', { runDistanceM: 10000, runs: 1 })],
-            })
-        )
-        setup('?view=bike')
-
-        expect(screen.getByTestId('triathlon-empty')).toHaveTextContent(
-            'Upload a ride to see your training.'
-        )
-        expect(screen.queryByTestId('triathlon-hero-value')).toBeNull()
+        expect(screen.getByTestId('bike-stat-speed')).toHaveTextContent(/^-$/u)
     })
 
     it('never asks for the run progress in the Bike tab', () => {
@@ -477,8 +486,12 @@ describe('TriathlonDashboardLoading', () => {
         )
         expect(screen.getByTestId('week-strip')).toHaveAttribute('aria-busy', 'true')
         expectInOrder(['weekly-goals-loading', 'run-summary-loading'])
-        expect(screen.getByTestId('triathlon-progress-loading')).toBeInTheDocument()
-        expect(screen.getByTestId('triathlon-sport-run')).toBeInTheDocument()
+        expect(screen.getByTestId('triathlon-overview-loading')).toHaveAttribute(
+            'aria-busy',
+            'true'
+        )
+        expectInOrder(['overview-pair', 'recent-activities-loading'])
+        expect(screen.queryByTestId('bike-hero-loading')).toBeNull()
     })
 
     it('draws the Run layout', () => {
@@ -491,14 +504,13 @@ describe('TriathlonDashboardLoading', () => {
         expect(screen.queryByTestId('week-strip')).toBeNull()
     })
 
-    it('draws the Bike layout without the sport picker', () => {
+    it('draws the Bike layout', () => {
         renderLoading('bike')
 
         expect(screen.getByTestId('triathlon-tab-bike')).toHaveAttribute('aria-selected', 'true')
         expect(screen.getByTestId('triathlon-bike-loading')).toBeInTheDocument()
         expect(screen.getByTestId('recent-activities-loading')).toHaveTextContent('Recent rides')
-        expect(screen.getByTestId('triathlon-hero-range-12m')).toBeInTheDocument()
-        expect(screen.queryByTestId('triathlon-sport-run')).toBeNull()
+        expect(screen.getByTestId('bike-hero-range-12m')).toBeInTheDocument()
         expect(screen.queryByTestId('week-strip')).toBeNull()
     })
 })

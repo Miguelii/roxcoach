@@ -41,7 +41,9 @@ const TITLE = `Running, last ${ROLLING_WEEKS} weeks`
 const VOLUME_LABEL = 'Volume'
 const CONSISTENCY_LABEL = 'Consistency'
 const PACE_LABEL = 'Pace at the same effort'
-const VALUE = 'display text-2xl tabular-nums'
+const VALUE = 'display text-2xl whitespace-nowrap tabular-nums @min-[26rem]:text-xl @2xl:text-2xl'
+const FOOTER =
+    'flex flex-col gap-4 @min-[26rem]:flex-row @min-[26rem]:items-center @min-[26rem]:justify-between'
 const DETAIL = 'flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground'
 
 const MISSING_PACE_TEXT = {
@@ -68,7 +70,10 @@ export function RunSummaryCard({ data, onOpenRun }: Props) {
 
     return (
         <Shell testId="run-summary">
-            <h2 data-testid="run-summary-heading" className="eyebrow text-muted-foreground">
+            <h2
+                data-testid="run-summary-heading"
+                className="eyebrow flex w-fit text-muted-foreground"
+            >
                 <span>
                     {TITLE} ·{' '}
                     <span data-testid="run-summary-period">
@@ -76,7 +81,7 @@ export function RunSummaryCard({ data, onOpenRun }: Props) {
                     </span>
                 </span>
             </h2>
-            <dl className="space-y-4 lg:space-y-3">
+            <dl className="space-y-4 @min-[26rem]:space-y-3">
                 <Row label={VOLUME_LABEL}>
                     <dd data-testid="run-summary-volume" className={VALUE}>
                         {formatValue('distance', recent.distanceKm)}
@@ -106,19 +111,21 @@ export function RunSummaryCard({ data, onOpenRun }: Props) {
                 </Row>
                 <PaceRow pace={pace} />
             </dl>
-            {coverage === null ? null : (
-                <p data-testid="run-summary-coverage" className="text-sm text-muted-foreground">
-                    {coverage}
-                </p>
-            )}
-            <Button
-                variant="outline"
-                data-testid="run-summary-open"
-                onClick={onOpenRun}
-                className="h-11 w-full sm:w-auto md:h-11"
-            >
-                See your running
-            </Button>
+            <div className={FOOTER}>
+                {coverage === null ? null : (
+                    <p data-testid="run-summary-coverage" className="text-sm text-muted-foreground">
+                        {coverage}
+                    </p>
+                )}
+                <Button
+                    variant="outline"
+                    data-testid="run-summary-open"
+                    onClick={onOpenRun}
+                    className="h-11 w-full @min-[26rem]:w-auto md:h-11"
+                >
+                    See your running
+                </Button>
+            </div>
         </Shell>
     )
 }
@@ -126,8 +133,8 @@ export function RunSummaryCard({ data, onOpenRun }: Props) {
 export function RunSummaryCardLoading() {
     return (
         <Shell testId="run-summary-loading" busy>
-            <h2 className="eyebrow text-muted-foreground">{TITLE}</h2>
-            <dl className="space-y-4 lg:space-y-3">
+            <h2 className="eyebrow flex w-fit text-muted-foreground">{TITLE}</h2>
+            <dl className="space-y-4 @min-[26rem]:space-y-3">
                 {[VOLUME_LABEL, CONSISTENCY_LABEL, PACE_LABEL].map((label) => (
                     <Row key={label} label={label}>
                         <dd>
@@ -139,8 +146,10 @@ export function RunSummaryCardLoading() {
                     </Row>
                 ))}
             </dl>
-            <Skeleton className="h-4 w-72 max-w-full" />
-            <Skeleton className="h-11 w-full sm:w-40" />
+            <div className={FOOTER}>
+                <Skeleton className="h-4 w-64 max-w-full" />
+                <Skeleton className="h-11 w-full @min-[26rem]:w-32" />
+            </div>
         </Shell>
     )
 }
@@ -151,7 +160,7 @@ function Shell({ testId, busy = false, children }: ShellProps) {
             data-testid={testId}
             aria-label="Running progress"
             aria-busy={busy}
-            className="space-y-4 rounded-[var(--radius-surface-inner)] bg-card p-4 shadow-soft"
+            className="@container space-y-4 rounded-[var(--radius-surface-inner)] bg-card p-4 shadow-soft"
         >
             {children}
         </section>
@@ -160,7 +169,7 @@ function Shell({ testId, busy = false, children }: ShellProps) {
 
 function Row({ label, labelTestId, children }: RowProps) {
     return (
-        <div className="grid grid-cols-1 gap-x-4 gap-y-1 lg:grid-cols-[11rem_9rem_minmax(0,1fr)] lg:items-baseline">
+        <div className="grid grid-cols-1 gap-x-3 gap-y-1 @min-[26rem]:grid-cols-[5rem_7.25rem_minmax(0,1fr)] @min-[26rem]:items-baseline @2xl:grid-cols-[11rem_9rem_minmax(0,1fr)]">
             <dt data-testid={labelTestId} className="text-sm">
                 {label}
             </dt>
@@ -175,7 +184,7 @@ function PaceRow({ pace }: PaceRowProps) {
             <Row label={PACE_LABEL} labelTestId="run-summary-pace-label">
                 <dd
                     data-testid="run-summary-pace-missing"
-                    className="text-sm text-muted-foreground lg:col-span-2"
+                    className="text-sm text-muted-foreground @min-[26rem]:col-span-2"
                 >
                     {pace.kind === 'no-heart-rates' ? (
                         <>

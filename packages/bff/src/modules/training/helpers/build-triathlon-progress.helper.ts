@@ -8,35 +8,29 @@ import { racePaceSPerKm } from '@roxcoach/bff/core/utils/race-pace.utils'
 import { DAY_MS, parseIsoDate } from '@roxcoach/bff/core/utils/week-dates.utils'
 import type { RaceDTO } from '@roxcoach/bff/modules/races/types'
 import type {
-    TriathlonBucketDTO,
-    TriathlonCategory,
+    RideBucketDTO,
     TriathlonProgressDTO,
     TriathlonRaceDTO,
 } from '@roxcoach/bff/modules/training/types/progress'
 
-type ActivityRow = {
+type RideRow = {
     localDate: string
-    category: TriathlonCategory
     distanceM: number | null
     movingTimeS: number | null
 }
 
 type Input = {
-    activities: ActivityRow[]
+    rides: RideRow[]
     today: string
     range: ProgressRange
     nextRace: RaceDTO | null
 }
 
-const emptyBucket = (start: string): TriathlonBucketDTO => ({
+const emptyBucket = (start: string): RideBucketDTO => ({
     start,
-    runDistanceM: 0,
-    runMovingTimeS: 0,
-    runs: 0,
-    rideDistanceM: 0,
-    rideMovingTimeS: 0,
+    distanceM: 0,
+    movingTimeS: 0,
     rides: 0,
-    strengthSessions: 0,
 })
 
 const toTriathlonRace = (race: RaceDTO, today: string): TriathlonRaceDTO => ({
@@ -53,10 +47,9 @@ const toTriathlonRace = (race: RaceDTO, today: string): TriathlonRaceDTO => ({
     racePaceSPerKm: racePaceSPerKm(race),
 })
 
-// Weekly run, ride and strength volume over the range, every week present so a week with nothing
-// reads as zero against the goal.
+// Every week of the range is present, so a week without rides reads as zero against the goal.
 export function buildTriathlonProgress({
-    activities,
+    rides,
     today,
     range,
     nextRace,
@@ -66,22 +59,12 @@ export function buildTriathlonProgress({
         bucketStarts(from, today, granularity).map((start) => [start, emptyBucket(start)])
     )
 
-    for (const activity of activities) {
-        const bucket = buckets.get(bucketStartOf(activity.localDate, granularity))
+    for (const ride of rides) {
+        const bucket = buckets.get(bucketStartOf(ride.localDate, granularity))
         if (!bucket) continue
-        const distanceM = activity.distanceM ?? 0
-        const movingTimeS = activity.movingTimeS ?? 0
-        if (activity.category === 'run') {
-            bucket.runDistanceM += distanceM
-            bucket.runMovingTimeS += movingTimeS
-            bucket.runs += 1
-        } else if (activity.category === 'ride') {
-            bucket.rideDistanceM += distanceM
-            bucket.rideMovingTimeS += movingTimeS
-            bucket.rides += 1
-        } else {
-            bucket.strengthSessions += 1
-        }
+        bucket.distanceM += ride.distanceM ?? 0
+        bucket.movingTimeS += ride.movingTimeS ?? 0
+        bucket.rides += 1
     }
 
     return {

@@ -18,7 +18,7 @@ import { listRaces } from '@roxcoach/bff/modules/races/services/list-races.servi
 import type { RaceDTO, RaceFilter } from '@roxcoach/bff/modules/races/types'
 import { buildTriathlonProgress } from '@roxcoach/bff/modules/training/helpers/build-triathlon-progress.helper'
 import { pickNextEvent } from '@roxcoach/bff/modules/training/helpers/pick-next-race.helper'
-import { selectTriathlonActivitiesInRange } from '@roxcoach/bff/modules/training/repositories/activities.repository'
+import { selectRidesInRange } from '@roxcoach/bff/modules/training/repositories/activities.repository'
 import type { TrainingClient } from '@roxcoach/bff/modules/training/types'
 
 type TriathlonProgressDeps = {
@@ -52,16 +52,16 @@ export const getTriathlonProgress = Effect.fn('getTriathlonProgress')(function* 
     const profile = yield* deps.getProfile(user)
     const today = todayIn(profile.timezone, deps.now())
     const { from } = rangeBounds(today, range)
-    const [activities, races] = yield* Effect.all(
+    const [rides, races] = yield* Effect.all(
         [
-            selectTriathlonActivitiesInRange(supabase, user.id, from, today),
+            selectRidesInRange(supabase, user.id, from, today),
             deps.listRaces(user, { status: ['upcoming'] }),
         ],
         { concurrency: 2 }
     )
 
     return buildTriathlonProgress({
-        activities,
+        rides,
         today,
         range,
         nextRace: pickNextEvent(races, today),

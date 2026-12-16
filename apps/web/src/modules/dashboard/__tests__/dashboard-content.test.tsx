@@ -117,7 +117,7 @@ describe('DashboardContent', () => {
     it('keeps the progress summary and shared actions without calendar content', () => {
         renderContent()
 
-        expect(screen.getByTestId('dashboard-overview')).toHaveClass('space-y-4')
+        expect(screen.getByTestId('triathlon-overview')).toHaveClass('space-y-4')
         expect(screen.getByTestId('week-strip')).toBeInTheDocument()
         expect(screen.getByTestId('weekly-goals-loading')).toBeInTheDocument()
         expect(screen.getByTestId('activity-actions')).toBeInTheDocument()
@@ -135,14 +135,14 @@ describe('DashboardContent', () => {
         expect(screen.getByTestId('week-strip-grid')).toHaveClass(...classes)
     })
 
-    it.each([
-        ['strength', 'strength-progress-loading'],
-        ['triathlon', 'triathlon-progress-loading'],
-    ] as const)('uses the responsive block layout for %s progress', (mode, testId) => {
-        mocks.getProfileQuery.mockReturnValue(profile(mode))
+    it('uses the responsive block layout for strength progress', () => {
+        mocks.getProfileQuery.mockReturnValue(profile('strength'))
         renderContent()
 
-        expect(screen.getByTestId(testId)).toHaveClass('grid-cols-1', 'lg:grid-cols-2')
+        expect(screen.getByTestId('strength-progress-loading')).toHaveClass(
+            'grid-cols-1',
+            'lg:grid-cols-2'
+        )
     })
 
     it('gives every chart its own range control, all following the one range', async () => {
@@ -183,7 +183,7 @@ describe('DashboardContent', () => {
         expect(screen.getByTestId('week-strip')).toHaveAttribute('aria-busy', 'true')
         expect(screen.getByTestId('week-tile-time-loading')).toBeInTheDocument()
         expect(screen.queryByTestId('week-tile-time-value')).toBeNull()
-        expect(screen.getByTestId('triathlon-progress-loading')).toBeInTheDocument()
+        expect(screen.getByTestId('triathlon-overview-loading')).toBeInTheDocument()
         unmount()
 
         mocks.getProfileQuery.mockReturnValue({
@@ -195,7 +195,7 @@ describe('DashboardContent', () => {
         expect(screen.getByTestId('dashboard-title')).toHaveTextContent('Hello')
         expect(screen.queryByTestId('dashboard-profile-error')).toBeNull()
         expect(screen.queryByTestId('week-strip')).toBeNull()
-        expect(screen.queryByTestId('triathlon-progress-loading')).toBeNull()
+        expect(screen.queryByTestId('triathlon-overview-loading')).toBeNull()
         expect(mocks.queryMeta.get(JSON.stringify(['athlete', 'getProfile']))).toEqual({
             errorMessage: 'Could not load your profile.',
         })
@@ -212,7 +212,7 @@ describe('DashboardContent', () => {
         expect(screen.getByTestId('dashboard-title-loading')).toBeInTheDocument()
         expect(screen.getByTestId('activity-actions')).toBeInTheDocument()
         expect(screen.queryByTestId('week-strip')).toBeNull()
-        expect(screen.queryByTestId('triathlon-progress-loading')).toBeNull()
+        expect(screen.queryByTestId('triathlon-overview-loading')).toBeNull()
         expect(screen.queryByTestId('strength-progress-loading')).toBeNull()
     })
 
@@ -225,7 +225,7 @@ describe('DashboardContent', () => {
         render(<DashboardContent loadingMode="strength" />, { wrapper: withNuqsTestingAdapter() })
 
         expect(screen.getByTestId('strength-progress-loading')).toBeInTheDocument()
-        expect(screen.queryByTestId('triathlon-progress-loading')).toBeNull()
+        expect(screen.queryByTestId('triathlon-overview-loading')).toBeNull()
         expect(screen.queryByTestId('week-tile-run')).toBeNull()
     })
 
@@ -246,7 +246,7 @@ describe('DashboardContent', () => {
                 'aria-selected',
                 'true'
             )
-            expect(screen.getByTestId('triathlon-progress-loading')).toBeInTheDocument()
+            expect(screen.getByTestId('triathlon-overview-loading')).toBeInTheDocument()
             expect(screen.getByTestId('week-tile-ride')).toBeInTheDocument()
         }
     )
@@ -262,7 +262,7 @@ describe('DashboardContent', () => {
 
         expect(screen.getByTestId('triathlon-tab-overview')).toBeInTheDocument()
         expect(screen.getByTestId('week-strip')).toBeInTheDocument()
-        expect(screen.getByTestId('triathlon-progress')).toBeInTheDocument()
+        expect(screen.getByTestId('triathlon-overview')).toBeInTheDocument()
         expect(screen.queryByTestId('run-progress-loading')).toBeNull()
         expect(mocks.queryMeta.get(JSON.stringify(['training', 'getTriathlonProgress']))).toEqual({
             errorMessage: 'Could not load your training progress.',

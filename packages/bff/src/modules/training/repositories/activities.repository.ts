@@ -562,9 +562,8 @@ const runRowSchema = z.object({
     hr_histogram: z.unknown(),
 })
 
-const triathlonRowSchema = z.object({
+const rideRowSchema = z.object({
     local_date: z.string(),
-    category: z.enum(['run', 'ride', 'strength']),
     distance_m: numeric,
     moving_time_s: numeric,
 })
@@ -751,49 +750,50 @@ export const selectStrengthHistoryBefore = Effect.fn('selectStrengthHistoryBefor
 // Strength workouts bounded by `from` and `to` (plain YYYY-MM-DD), oldest first, each with its sets.
 // The sets are embedded: PostgREST's max rows counts only the workouts of the top level, so a long
 // range cannot be cut short the way a separate read of thousands of set rows would be.
-export const selectTriathlonActivitiesInRange = Effect.fn('selectTriathlonActivitiesInRange')(
-    function* (supabase: TrainingClient, userId: string, from: string, to: string) {
-        const { data, error } = yield* Effect.tryPromise({
-            try: () =>
-                supabase
-                    .from(DbTables.ACTIVITIES)
-                    .select(
-                        selectColumns(DbTables.ACTIVITIES, [
-                            'local_date',
-                            'category',
-                            'distance_m',
-                            'moving_time_s',
-                        ])
-                    )
-                    .eq('user_id', userId)
-                    .in('category', ['run', 'ride', 'strength'])
-                    .is('deleted_at', null)
-                    .gte('local_date', from)
-                    .lte('local_date', to),
-            catch: (cause) =>
-                new ActivityQueryError({
-                    cause: String(cause),
-                    error_hash: ErrorCode.TRAINING_TRIATHLON_PROGRESS_SELECT,
-                }),
-        })
+export const selectRidesInRange = Effect.fn('selectRidesInRange')(function* (
+    supabase: TrainingClient,
+    userId: string,
+    from: string,
+    to: string
+) {
+    const { data, error } = yield* Effect.tryPromise({
+        try: () =>
+            supabase
+                .from(DbTables.ACTIVITIES)
+                .select(
+                    selectColumns(DbTables.ACTIVITIES, [
+                        'local_date',
+                        'distance_m',
+                        'moving_time_s',
+                    ])
+                )
+                .eq('user_id', userId)
+                .eq('category', 'ride')
+                .is('deleted_at', null)
+                .gte('local_date', from)
+                .lte('local_date', to),
+        catch: (cause) =>
+            new ActivityQueryError({
+                cause: String(cause),
+                error_hash: ErrorCode.TRAINING_TRIATHLON_PROGRESS_SELECT,
+            }),
+    })
 
-        if (error) return yield* queryError(error, ErrorCode.TRAINING_TRIATHLON_PROGRESS_SELECT_ERR)
+    if (error) return yield* queryError(error, ErrorCode.TRAINING_TRIATHLON_PROGRESS_SELECT_ERR)
 
-        const parsed = z.array(triathlonRowSchema).safeParse(data)
-        if (!parsed.success)
-            return yield* parseError(
-                parsed.error.issues,
-                ErrorCode.TRAINING_TRIATHLON_PROGRESS_SELECT_PARSE
-            )
+    const parsed = z.array(rideRowSchema).safeParse(data)
+    if (!parsed.success)
+        return yield* parseError(
+            parsed.error.issues,
+            ErrorCode.TRAINING_TRIATHLON_PROGRESS_SELECT_PARSE
+        )
 
-        return parsed.data.map((row) => ({
-            localDate: row.local_date,
-            category: row.category,
-            distanceM: row.distance_m,
-            movingTimeS: row.moving_time_s,
-        }))
-    }
-)
+    return parsed.data.map((row) => ({
+        localDate: row.local_date,
+        distanceM: row.distance_m,
+        movingTimeS: row.moving_time_s,
+    }))
+})
 
 export const selectStrengthWorkoutsInRange = Effect.fn('selectStrengthWorkoutsInRange')(function* (
     supabase: TrainingClient,
