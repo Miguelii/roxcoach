@@ -165,10 +165,23 @@ describe('RecentActivities', () => {
         expect(screen.getByTestId('recent-activity-r2')).toHaveTextContent('/km')
 
         const compare = screen.getByTestId('recent-activity-r2-compare')
-        expect(compare).toHaveAttribute('href', '/activities/compare?first=r2')
+        expect(compare).toHaveAttribute('href', '/activities/compare?first=r2&from=/dashboard')
         expect(compare).toHaveAttribute('aria-label', 'Compare Long run, Wed 18 Nov')
         expect(screen.getByTestId('recent-activity-r2')).not.toContainElement(compare)
         expect(screen.queryByTestId('recent-activity-b1-compare')).toBeNull()
+    })
+
+    it('hands the open tab and range to the comparison, so Back returns to them', () => {
+        render(<RecentActivities items={ITEMS} categories={['run']} />, {
+            wrapper: withNuqsTestingAdapter({ searchParams: '?view=run&range=12m' }),
+        })
+
+        const href = screen.getByTestId('recent-run-r2-compare').getAttribute('href') ?? ''
+        const from = new URL(href, 'http://localhost').searchParams.get('from') ?? ''
+        const origin = new URL(from, 'http://localhost')
+        expect(origin.pathname).toBe('/dashboard')
+        expect(origin.searchParams.get('view')).toBe('run')
+        expect(origin.searchParams.get('range')).toBe('12m')
     })
 
     it('renders nothing without runs', () => {

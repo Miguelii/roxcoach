@@ -256,7 +256,7 @@ export function ActivityView({
                         className="h-11! md:h-8! w-fit gap-2 px-4"
                         render={
                             <Link
-                                href={compareRunsHref(activity.id)}
+                                href={compareRunsHref(activity.id, `/activities/${activity.id}`)}
                                 data-testid="activity-compare"
                             />
                         }

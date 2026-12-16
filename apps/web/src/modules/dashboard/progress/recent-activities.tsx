@@ -1,4 +1,7 @@
+'use client'
+
 import Link from 'next/link'
+import { useQueryStates } from 'nuqs'
 import { IconArrowsLeftRight, IconChevronRight } from '@tabler/icons-react'
 import { formatDuration, formatPace, formatSpeed } from '@roxcoach/bff/core/utils/formatters.utils'
 import type { CalendarItem } from '@roxcoach/bff/modules/training/types'
@@ -7,6 +10,10 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 import { KINDS } from '@/modules/calendar/kinds'
 import { compareRunsHref } from '@/modules/compare-runs/constants'
+import {
+    DASHBOARD_SEARCH_PARAMS,
+    serializeDashboardSearchParams,
+} from '@/modules/dashboard/constants'
 import { dayLabel } from '@/modules/dashboard/progress/progress-utils'
 
 type Props = {
@@ -51,6 +58,8 @@ const feedLabels = (categories: readonly FeedCategory[]) => {
 
 export function RecentActivities({ items, categories }: Props) {
     const { prefix, testId: sectionTestId, title } = feedLabels(categories)
+    const [openView] = useQueryStates(DASHBOARD_SEARCH_PARAMS)
+    const dashboardHref = serializeDashboardSearchParams('/dashboard', openView)
     const mixed = categories.length > 1
     const runs = items
         .flatMap((item) =>
@@ -109,7 +118,7 @@ export function RecentActivities({ items, categories }: Props) {
                         </ActivityLink>
                         {run.category === 'run' && (
                             <Link
-                                href={compareRunsHref(run.id)}
+                                href={compareRunsHref(run.id, dashboardHref)}
                                 data-testid={`${prefix}-${run.id}-compare`}
                                 aria-label={`Compare ${run.name}, ${dayLabel(run.localDate)}`}
                                 className={cn(

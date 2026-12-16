@@ -43,8 +43,11 @@ export const useCompareRuns = ({ choosing }: Options) => {
         })
     )
 
+    const firstRunHref = first.slot.status === 'empty' ? null : `/activities/${ids.first}`
+
     return {
         ids,
+        backHref: params.from ?? firstRunHref ?? '/calendar',
         slots: { first: first.slot, second: second.slot },
         runs:
             first.run === null || second.run === null

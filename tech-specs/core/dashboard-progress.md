@@ -245,7 +245,7 @@ no data are present in the response with `null` values so the x axis is continuo
 - **Buckets** also carry `movingTimeS` (the headline's Time). The recent runs
   come from the same calendar window as the week strip (35 days), not from this query. Each run in
   Recent runs and Recent activities has a compare icon in place of the chevron, next to the row link
-  and never inside it (`/activities/compare?first=<id>`); a ride keeps its chevron in a slot of the same
+  and never inside it (`/activities/compare?first=<id>&from=<dashboard URL>`, so Back returns to the same tab and range); a ride keeps its chevron in a slot of the same
   width.
 - **KPIs**: average pace, total distance and number of runs in the range, and the difference of the
   recent pace (last bucket with data) against the goal pace.

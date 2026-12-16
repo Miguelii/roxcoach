@@ -64,7 +64,7 @@ adds little to opening both runs.
 
 ## Page
 
-Route `/activities/compare?first=<id>&second=<id>`, title "Compare runs". It is already behind the
+Route `/activities/compare?first=<id>&second=<id>&from=<page>`, title "Compare runs". It is already behind the
 `/activities` protected path. It uses `main-container-lg`.
 
 ```
@@ -89,10 +89,12 @@ they are never cut.
 
 - `first` and `second` are read and written with nuqs. Changing a run replaces the URL entry, so Back
   leaves the page instead of walking through earlier choices. **(call)**
-- The Back button returns to the page the athlete came from (dashboard, activity page), as it was left.
-  When the page was opened directly, with nothing before it, Back goes to the activity page of the
-  first run, or to `/calendar` when there is none. (Changed by the athlete on 2026-12-16: it always
-  went to the first run.)
+- Back is a plain link to the page the athlete came from. Every link to the comparison carries that
+  page in `from` (`/dashboard` with its open tab and range, or the run's activity page), and changing
+  a run keeps it. Only those two pages are accepted, so a crafted URL cannot turn Back into a link to
+  another site. Without a valid `from`, Back goes to the activity page of the first run, or to
+  `/calendar` when there is none. (Changed by the athlete on 2026-12-16: it always went to the first
+  run.)
 - A slot without a run shows a "Choose a run" button, and a slot with one shows "Change". Both open the
   list of runs in the shared `DetailDrawer`, and choosing a run closes it. Below the cards there is
   nothing until both runs are chosen. (Changed by the athlete on 2026-12-16: the list was first drawn
@@ -121,7 +123,7 @@ they are never cut.
   <date>") next to the row link, never inside it, because a link cannot contain another one. It
   replaces the chevron of run rows. Ride rows keep their chevron, centred in a slot of the same width,
   so the numbers stay aligned.
-- All of them link to `/activities/compare?first=<id>`.
+- All of them link to `/activities/compare?first=<id>&from=<page>`.
 
 ## Comparison rules
 

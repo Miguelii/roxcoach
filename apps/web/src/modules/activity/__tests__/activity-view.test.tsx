@@ -34,7 +34,7 @@ describe('ActivityView', () => {
 
         expect(screen.getByTestId('activity-compare')).toHaveAttribute(
             'href',
-            '/activities/compare?first=act-1'
+            '/activities/compare?first=act-1&from=/activities/act-1'
         )
         expect(screen.getByTestId('activity-compare')).toHaveTextContent('Compare')
     })

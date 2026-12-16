@@ -13,7 +13,6 @@ import { compareSplits } from '@/modules/compare-runs/compare-splits'
 import { CompareSplitsTable } from '@/modules/compare-runs/compare-splits-table'
 import { CompareTiles } from '@/modules/compare-runs/compare-tiles'
 import { RUN_PLACES } from '@/modules/compare-runs/constants'
-import { returnToPreviousPage } from '@/modules/compare-runs/return-to-previous-page'
 import { RunList } from '@/modules/compare-runs/run-list'
 import { compareCaption, dateLabels, nameLabels } from '@/modules/compare-runs/run-labels'
 import { RunSlotCard, type RunSlot } from '@/modules/compare-runs/run-slot-card'
@@ -40,7 +39,7 @@ const chartedRunOf = ({ activity, track }: ComparedRuns[Place]) => ({
 export function CompareRuns() {
     const [drawerOpen, setDrawerOpen] = useState(false)
     const [chosenPlace, setChosenPlace] = useState<Place>('first')
-    const { ids, slots, runs, options, choose } = useCompareRuns({ choosing: drawerOpen })
+    const { ids, backHref, slots, runs, options, choose } = useCompareRuns({ choosing: drawerOpen })
 
     const otherPlace = chosenPlace === 'first' ? 'second' : 'first'
     const otherSlot = slots[otherPlace]
@@ -54,17 +53,7 @@ export function CompareRuns() {
                 variant="outline"
                 nativeButton={false}
                 className="h-11! md:h-8! w-fit gap-2 px-4"
-                render={
-                    <Link
-                        href={
-                            ids.first === null || slots.first.status === 'empty'
-                                ? '/calendar'
-                                : `/activities/${ids.first}`
-                        }
-                        data-testid="compare-back"
-                        onClick={returnToPreviousPage}
-                    />
-                }
+                render={<Link href={backHref} data-testid="compare-back" />}
             >
                 <IconArrowLeft aria-hidden="true" /> Back
             </Button>

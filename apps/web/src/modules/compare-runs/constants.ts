@@ -1,4 +1,4 @@
-import { createLoader, parseAsString } from 'nuqs/server'
+import { createLoader, createParser, createSerializer, parseAsString } from 'nuqs/server'
 import { z } from 'zod'
 import type { RunType } from '@roxcoach/bff/core/constants/weekly-goals.constants'
 
@@ -35,7 +35,20 @@ export const METRIC_LABELS: Record<MetricId, string> = {
     elevation: 'Elevation gain',
 }
 
-export const COMPARE_SEARCH_PARAMS = { first: parseAsString, second: parseAsString }
+// Only pages of this app that link to the comparison, so a crafted URL cannot turn Back into a link to
+// another site.
+const ORIGIN_PATH = /^\/(?:dashboard|activities\/[\da-f-]{36})(?:\?.*)?$/iu
+
+const parseAsOrigin = createParser({
+    parse: (value) => (ORIGIN_PATH.test(value) ? value : null),
+    serialize: (value: string) => value,
+})
+
+export const COMPARE_SEARCH_PARAMS = {
+    first: parseAsString,
+    second: parseAsString,
+    from: parseAsOrigin,
+}
 
 export const loadCompareSearchParams = createLoader(COMPARE_SEARCH_PARAMS)
 
@@ -46,4 +59,7 @@ export const comparedIds = ({ first, second }: ComparedIds): ComparedIds | null 
     return { first, second: second === first ? null : second }
 }
 
-export const compareRunsHref = (firstId: string) => `/activities/compare?first=${firstId}`
+const serializeCompareSearchParams = createSerializer(COMPARE_SEARCH_PARAMS)
+
+export const compareRunsHref = (firstId: string, from: string) =>
+    serializeCompareSearchParams('/activities/compare', { first: firstId, from })

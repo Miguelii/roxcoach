@@ -19,7 +19,12 @@ describe('comparedIds', () => {
 })
 
 describe('compareRunsHref', () => {
-    it('opens the page with the first run chosen', () => {
-        expect(compareRunsHref(first)).toBe(`/activities/compare?first=${first}`)
+    it('opens the page with the first run chosen and the page to go back to', () => {
+        const href = compareRunsHref(first, '/dashboard?view=run&range=12m')
+        const params = new URL(href, 'http://localhost').searchParams
+
+        expect(href.startsWith('/activities/compare?')).toBe(true)
+        expect(params.get('first')).toBe(first)
+        expect(params.get('from')).toBe('/dashboard?view=run&range=12m')
     })
 })

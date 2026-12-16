@@ -100,7 +100,6 @@ describe('CompareRuns', () => {
 
     afterEach(() => {
         vi.unstubAllGlobals()
-        vi.restoreAllMocks()
     })
 
     it('compares the two runs of the URL', () => {
@@ -249,44 +248,39 @@ describe('CompareRuns', () => {
         expect(screen.queryByTestId('compare-second-loading')).toBeNull()
     })
 
-    describe('Back', () => {
-        const arrivedFromAnotherPage = () => {
-            vi.stubGlobal('navigation', { canGoBack: true })
-            return vi.spyOn(window.history, 'back').mockImplementation(() => {})
-        }
+    it.each([
+        ['/dashboard?view=run&range=12m', '/dashboard?view=run&range=12m'],
+        [`/activities/${THIRD_RUN.id}`, `/activities/${THIRD_RUN.id}`],
+        ['https://example.com', `/activities/${FIRST_RUN.id}`],
+        ['//example.com/dashboard', `/activities/${FIRST_RUN.id}`],
+        ['/dashboard.example.com', `/activities/${FIRST_RUN.id}`],
+    ])('links Back for a page opened from %s', (from, href) => {
+        renderPage({ first: FIRST_RUN.id, from })
 
-        it('returns to the page the athlete came from', () => {
-            const back = arrivedFromAnotherPage()
-            renderPage({ first: FIRST_RUN.id })
+        expect(screen.getByTestId('compare-back')).toHaveAttribute('href', href)
+    })
 
-            const followsTheLink = fireEvent.click(screen.getByTestId('compare-back'))
+    it('keeps the origin when a run changes', async () => {
+        renderPage({ first: FIRST_RUN.id, from: '/dashboard?view=run' })
 
-            expect(back).toHaveBeenCalledTimes(1)
-            expect(followsTheLink).toBe(false)
-        })
+        fireEvent.click(screen.getByTestId('compare-second-choose'))
+        fireEvent.click(screen.getByTestId(`run-option-${SECOND_RUN.id}`))
 
-        it('keeps a click that opens a new tab as a link', () => {
-            const back = arrivedFromAnotherPage()
-            renderPage({ first: FIRST_RUN.id })
+        await waitFor(() => expect(screen.getByTestId('compare-caption')).toBeInTheDocument())
+        expect(screen.getByTestId('compare-back')).toHaveAttribute('href', '/dashboard?view=run')
+    })
 
-            fireEvent.click(screen.getByTestId('compare-back'), { metaKey: true })
+    it('links Back to the first run without an origin', () => {
+        renderPage({ first: FIRST_RUN.id })
+        expect(screen.getByTestId('compare-back')).toHaveAttribute(
+            'href',
+            `/activities/${FIRST_RUN.id}`
+        )
+    })
 
-            expect(back).not.toHaveBeenCalled()
-        })
+    it('links Back to the calendar without an origin and a first run', () => {
+        renderPage({})
 
-        it('links to the first run for a page that was opened directly', () => {
-            renderPage({ first: FIRST_RUN.id })
-
-            expect(screen.getByTestId('compare-back')).toHaveAttribute(
-                'href',
-                `/activities/${FIRST_RUN.id}`
-            )
-        })
-
-        it('links to the calendar without a first run', () => {
-            renderPage({})
-
-            expect(screen.getByTestId('compare-back')).toHaveAttribute('href', '/calendar')
-        })
+        expect(screen.getByTestId('compare-back')).toHaveAttribute('href', '/calendar')
     })
 })
