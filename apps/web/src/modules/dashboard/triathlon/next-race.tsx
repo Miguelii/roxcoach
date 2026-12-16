@@ -1,10 +1,10 @@
 import { MULTISPORT_RACE_TYPES, type RaceType } from '@roxcoach/bff/core/constants/race.constants'
-import type { TriathlonRaceDTO } from '@roxcoach/bff/modules/training/types/progress'
+import type { NextRaceDTO } from '@roxcoach/bff/modules/training/types/progress'
 import { RaceBanner } from '@/modules/dashboard/progress/race-banner'
 import { RACE_TYPE_LABELS } from '@/modules/races/utils'
 
 type Props = {
-    race: TriathlonRaceDTO
+    race: NextRaceDTO
 }
 
 const isMultisport = (raceType: RaceType) =>

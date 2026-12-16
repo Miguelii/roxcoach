@@ -1,9 +1,9 @@
-import { ROLLING_WEEKS } from '@roxcoach/bff/core/constants/progress.constants'
+import { ROLLING_WEEKS, type EnduranceSport } from '@roxcoach/bff/core/constants/progress.constants'
 import { formatCompact, formatDuration } from '@roxcoach/bff/core/utils/formatters.utils'
 import { startOfWeek } from '@roxcoach/bff/core/utils/week-dates.utils'
 import type {
-    RunBucketDTO,
-    RunVolumeDTO,
+    SportBucketDTO,
+    SportVolumeDTO,
     VolumeTotalsDTO,
 } from '@roxcoach/bff/modules/training/types/progress'
 import { formatResultDate } from '@/modules/dashboard/personal-bests/personal-bests-utils'
@@ -13,26 +13,26 @@ import {
     dateRangeLabel,
 } from '@/modules/dashboard/progress/progress-utils'
 import type { BarPoint } from '@/modules/dashboard/progress/selectable-bar-chart'
+import { SPORT_COPY } from '@/modules/dashboard/progress/sport-copy'
 
-export type Metric = 'distance' | 'time' | 'runs'
+export type Metric = 'distance' | 'time' | 'sessions'
 
 export type VolumeChange = { delta: number | null; text: string }
 
-export const METRICS: { value: Metric; label: string }[] = [
-    { value: 'distance', label: 'Distance' },
-    { value: 'time', label: 'Time' },
-    { value: 'runs', label: 'Runs' },
-]
+export const METRICS: Metric[] = ['distance', 'time', 'sessions']
 
-export const asMetric = (value: string) => METRICS.find((metric) => metric.value === value)?.value
+export const asMetric = (value: string) => METRICS.find((metric) => metric === value)
 
-export const metricLabel = (metric: Metric) =>
-    METRICS.find(({ value }) => value === metric)?.label ?? ''
+export const metricLabel = (metric: Metric, sport: EnduranceSport) => {
+    if (metric === 'distance') return 'Distance'
+    if (metric === 'time') return 'Time'
+    return SPORT_COPY[sport].sessionsLabel
+}
 
 export const valueOf = (totals: VolumeTotalsDTO, metric: Metric) => {
     if (metric === 'distance') return totals.distanceKm
     if (metric === 'time') return totals.movingTimeS
-    return totals.runs
+    return totals.sessions
 }
 
 export const formatValue = (metric: Metric, value: number) => {
@@ -49,8 +49,11 @@ export const formatAxis = (metric: Metric, value: number) => {
     return formatCompact(value)
 }
 
-const formatWithUnit = (metric: Metric, value: number) =>
-    metric === 'runs' ? `${value} ${value === 1 ? 'run' : 'runs'}` : formatValue(metric, value)
+const formatWithUnit = (metric: Metric, value: number, sport: EnduranceSport) => {
+    if (metric !== 'sessions') return formatValue(metric, value)
+    const { session, sessions } = SPORT_COPY[sport]
+    return `${value} ${value === 1 ? session : sessions}`
+}
 
 // The change must match the two values the athlete reads, so both are rounded as they are shown.
 const shownValueOf = (totals: VolumeTotalsDTO, metric: Metric) => {
@@ -68,17 +71,19 @@ const percentageText = (delta: number, before: number) => {
 }
 
 export const volumeChange = (
-    { recent, previous, historyStartsOn }: RunVolumeDTO,
-    metric: Metric
+    { recent, previous, historyStartsOn }: SportVolumeDTO,
+    metric: Metric,
+    sport: EnduranceSport
 ): VolumeChange => {
     if (historyStartsOn !== null)
         return {
             delta: null,
-            text: `Your first run here is from ${formatResultDate(historyStartsOn)}, so there are not ${2 * ROLLING_WEEKS} full weeks to compare yet.`,
+            text: `Your first ${SPORT_COPY[sport].session} here is from ${formatResultDate(historyStartsOn)}, so there are not ${2 * ROLLING_WEEKS} full weeks to compare yet.`,
         }
 
     const dates = dateRangeLabel(previous.from, previous.to)
-    if (previous.runs === 0) return { delta: null, text: `No recorded runs from ${dates}` }
+    if (previous.sessions === 0)
+        return { delta: null, text: `No recorded ${SPORT_COPY[sport].sessions} from ${dates}` }
 
     const before = shownValueOf(previous, metric)
     const delta = shownValueOf(recent, metric) - before
@@ -86,39 +91,45 @@ export const volumeChange = (
 
     return {
         delta,
-        text: `${percentageText(delta, before)}vs ${formatWithUnit(metric, before)}, ${dates}`,
+        text: `${percentageText(delta, before)}vs ${formatWithUnit(metric, before, sport)}, ${dates}`,
     }
 }
 
-export const weeklyText = ({ recent, previous, historyStartsOn }: RunVolumeDTO, metric: Metric) => {
-    const ran = `Ran in ${recent.weeksWithRuns} of ${ROLLING_WEEKS} weeks`
-    // A mean over weeks before the first run would read too low.
-    if (historyStartsOn !== null && startOfWeek(historyStartsOn) > recent.from) return `${ran}.`
+export const weeklyText = (
+    { recent, previous, historyStartsOn }: SportVolumeDTO,
+    metric: Metric,
+    sport: EnduranceSport
+) => {
+    const { did, sessions } = SPORT_COPY[sport]
+    const active = `${did} in ${recent.activeWeeks} of ${ROLLING_WEEKS} weeks`
+    // A mean over weeks before the first activity would read too low.
+    if (historyStartsOn !== null && startOfWeek(historyStartsOn) > recent.from) return `${active}.`
 
     const mean = valueOf(recent, metric) / ROLLING_WEEKS
-    const meanText = metric === 'runs' ? `${mean.toFixed(1)} runs` : formatValue(metric, mean)
+    const meanText =
+        metric === 'sessions' ? `${mean.toFixed(1)} ${sessions}` : formatValue(metric, mean)
     const before =
-        historyStartsOn === null ? `, ${previous.weeksWithRuns} of ${ROLLING_WEEKS} before` : ''
-    return `${meanText} a week. ${ran}${before}.`
+        historyStartsOn === null ? `, ${previous.activeWeeks} of ${ROLLING_WEEKS} before` : ''
+    return `${meanText} a week. ${active}${before}.`
 }
 
-export const currentWeekText = (week: VolumeTotalsDTO, metric: Metric) =>
-    `This week so far: ${week.runs === 0 ? 'no recorded runs' : formatWithUnit(metric, valueOf(week, metric))}`
+export const currentWeekText = (week: VolumeTotalsDTO, metric: Metric, sport: EnduranceSport) =>
+    `This week so far: ${week.sessions === 0 ? `no recorded ${SPORT_COPY[sport].sessions}` : formatWithUnit(metric, valueOf(week, metric), sport)}`
 
-export const fourWeeksSummary = (volume: RunVolumeDTO, metric: Metric) => {
+export const fourWeeksSummary = (volume: SportVolumeDTO, metric: Metric, sport: EnduranceSport) => {
     const { recent, previous } = volume
-    const { delta, text } = volumeChange(volume, metric)
-    const total = formatWithUnit(metric, valueOf(recent, metric))
-    const intro = `${metricLabel(metric)} per week. Last ${ROLLING_WEEKS} weeks, ${dateRangeLabel(recent.from, recent.to)}: ${total}`
+    const { delta, text } = volumeChange(volume, metric, sport)
+    const total = formatWithUnit(metric, valueOf(recent, metric), sport)
+    const intro = `${metricLabel(metric, sport)} per week. Last ${ROLLING_WEEKS} weeks, ${dateRangeLabel(recent.from, recent.to)}: ${total}`
     if (delta === null) return `${intro}. ${text.replace(/\.$/u, '')}.`
 
     const direction = delta > 0 ? 'more' : 'less'
-    return `${intro}, ${formatWithUnit(metric, Math.abs(delta))} ${direction} than ${dateRangeLabel(previous.from, previous.to)}.`
+    return `${intro}, ${formatWithUnit(metric, Math.abs(delta), sport)} ${direction} than ${dateRangeLabel(previous.from, previous.to)}.`
 }
 
 /** One bar per week. The last one is the week under way. */
 export const volumeBars = (
-    weeks: RunBucketDTO[],
+    weeks: SportBucketDTO[],
     metric: Metric,
     shown: { from: string; to: string }
 ): BarPoint[] =>

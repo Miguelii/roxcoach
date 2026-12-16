@@ -53,7 +53,7 @@ const MISSING_PACE_TEXT = {
 }
 
 export function RunSummaryCard({ data, onOpenRun }: Props) {
-    if (!data.hasRuns)
+    if (!data.hasSessions)
         return (
             <Shell testId="run-summary">
                 <p data-testid="run-summary-empty" className="text-sm text-muted-foreground">
@@ -63,7 +63,7 @@ export function RunSummaryCard({ data, onOpenRun }: Props) {
         )
 
     const { recent, previous, historyStartsOn } = data.volume
-    const { delta, text } = volumeChange(data.volume, 'distance')
+    const { delta, text } = volumeChange(data.volume, 'distance', 'run')
     const pace = summaryPace(data)
     const coverage =
         pace.kind === 'compared' || pace.kind === 'not-enough' ? coverageText(data.volume) : null
@@ -101,11 +101,11 @@ export function RunSummaryCard({ data, onOpenRun }: Props) {
                 </Row>
                 <Row label={CONSISTENCY_LABEL}>
                     <dd data-testid="run-summary-consistency" className={VALUE}>
-                        {recent.weeksWithRuns} of {ROLLING_WEEKS} weeks
+                        {recent.activeWeeks} of {ROLLING_WEEKS} weeks
                     </dd>
                     {historyStartsOn === null ? (
                         <dd data-testid="run-summary-consistency-before" className={DETAIL}>
-                            {previous.weeksWithRuns} of {ROLLING_WEEKS} before
+                            {previous.activeWeeks} of {ROLLING_WEEKS} before
                         </dd>
                     ) : null}
                 </Row>

@@ -21,7 +21,7 @@ export const summaryPace = ({
     volume: { recent, previous },
     zoneComparison,
 }: Pick<RunProgressDTO, 'volume' | 'zoneComparison'>): SummaryPace => {
-    if (recent.runs + previous.runs === 0) return { kind: 'no-runs' }
+    if (recent.sessions + previous.sessions === 0) return { kind: 'no-runs' }
     if (zoneComparison === null) return { kind: 'no-heart-rates' }
     if (recent.runsWithHeartRate + previous.runsWithHeartRate === 0)
         return { kind: 'no-heart-rate-data' }

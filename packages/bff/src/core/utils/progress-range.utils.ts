@@ -31,6 +31,10 @@ export function rangeBounds(today: string, range: ProgressRange): RangeBounds {
     }
 }
 
+/** Where to read from so the first week of the range has the weeks of its rolling average. */
+export const firstAverageFrom = (today: string, range: ProgressRange) =>
+    addDays(rangeBounds(today, range).from, -7 * (ROLLING_WEEKS - 1))
+
 const periodEndingBefore = (end: string) => ({
     from: addDays(end, -7 * ROLLING_WEEKS),
     to: addDays(end, -1),

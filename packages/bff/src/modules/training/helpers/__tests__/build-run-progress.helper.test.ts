@@ -55,7 +55,7 @@ describe('buildRunProgress buckets', () => {
     it('creates every bucket, empty ones with null pace', () => {
         const dto = buildRunProgress({ ...base, runs: [] })
         expect(dto.buckets).toHaveLength(13)
-        expect(dto.buckets[0]).toMatchObject({ paceSecPerKm: null, distanceKm: 0, runs: 0 })
+        expect(dto.buckets[0]).toMatchObject({ paceSecPerKm: null, distanceKm: 0, sessions: 0 })
         expect(dto.buckets[0]?.zones).toHaveLength(5)
         expect(dto.kpis).toMatchObject({ avgPaceSecPerKm: null, runs: 0, recentPaceSecPerKm: null })
     })
@@ -69,7 +69,7 @@ describe('buildRunProgress buckets', () => {
         expect(last?.paceSecPerKm).toBe(310)
         expect(last?.distanceKm).toBe(10)
         expect(last?.movingTimeS).toBe(3100)
-        expect(last?.runs).toBe(2)
+        expect(last?.sessions).toBe(2)
     })
 
     it('leaves out zero distance or null moving time without dividing by zero', () => {
@@ -82,7 +82,7 @@ describe('buildRunProgress buckets', () => {
             ],
         })
         const last = dto.buckets.at(-1)
-        expect(last?.runs).toBe(1)
+        expect(last?.sessions).toBe(1)
         expect(last?.paceSecPerKm).toBe(300)
     })
 
@@ -131,16 +131,38 @@ describe('buildRunProgress volume', () => {
             (range) => buildRunProgress({ ...base, range, runs }).volume
         )
 
-        expect(short?.recent.runs).toBe(2)
+        expect(short?.recent.sessions).toBe(2)
         expect(middle).toEqual(short)
         expect(long).toEqual(short)
+    })
+
+    it('counts the runs with heart rate data among the runs of each period', () => {
+        const withHeartRate = (localDate: string) => run(localDate, 5000, 1500, [[150, 600, 2000]])
+        const { volume } = buildRunProgress({
+            ...base,
+            today: '2026-12-16',
+            runs: [
+                withHeartRate('2026-10-18'),
+                withHeartRate('2026-10-19'),
+                withHeartRate('2026-11-15'),
+                withHeartRate('2026-11-16'),
+                run('2026-11-20', 5000, 1500),
+                run('2026-11-21', 5000, 1500, []),
+                run('2026-11-22', null, 1500, [[150, 600, 2000]]),
+                withHeartRate('2026-12-13'),
+                withHeartRate('2026-12-14'),
+            ],
+        })
+
+        expect(volume.recent).toMatchObject({ sessions: 4, runsWithHeartRate: 2 })
+        expect(volume.previous).toMatchObject({ sessions: 2, runsWithHeartRate: 2 })
     })
 })
 
 describe('buildRunProgress history', () => {
     it('tells an athlete with older runs from one with none', () => {
-        expect(buildRunProgress({ ...base, runs: [] }).hasRuns).toBe(true)
-        expect(buildRunProgress({ ...base, runs: [], firstRunDate: null }).hasRuns).toBe(false)
+        expect(buildRunProgress({ ...base, runs: [] }).hasSessions).toBe(true)
+        expect(buildRunProgress({ ...base, runs: [], firstRunDate: null }).hasSessions).toBe(false)
     })
 })
 

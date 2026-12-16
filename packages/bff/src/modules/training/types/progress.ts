@@ -1,48 +1,55 @@
-import type { RaceDistanceId } from '@roxcoach/bff/core/constants/race-distances.constants'
+import type { BestEffortDistanceId } from '@roxcoach/bff/core/constants/best-efforts.constants'
 import type { RaceType } from '@roxcoach/bff/core/constants/race.constants'
 import type { HrZoneBounds, ZoneNumber } from '@roxcoach/bff/core/constants/hr-zones.constants'
 import type { ProgressRange } from '@roxcoach/bff/core/constants/progress.constants'
 
 export type RunZonePointDTO = { zone: ZoneNumber; paceSecPerKm: number | null; minutes: number }
 
-export type VolumeTotalsDTO = { distanceKm: number; movingTimeS: number; runs: number }
+export type VolumeTotalsDTO = { distanceKm: number; movingTimeS: number; sessions: number }
 
-export type VolumePeriodDTO = VolumeTotalsDTO & {
+export type SportPeriodDTO = VolumeTotalsDTO & {
     from: string
     to: string
-    weeksWithRuns: number
+    activeWeeks: number
     avgHrBpm: number | null
-    runsWithHeartRate: number
 }
 
-export type RunVolumeDTO = {
-    recent: VolumePeriodDTO
-    previous: VolumePeriodDTO
-    // Date of the first run when it leaves part of the eight weeks without history, otherwise null.
+export type RunPeriodDTO = SportPeriodDTO & { runsWithHeartRate: number }
+
+type VolumeDTO<Period extends SportPeriodDTO> = {
+    recent: Period
+    previous: Period
+    // Date of the first activity when it leaves part of the eight weeks without history, otherwise null.
     historyStartsOn: string | null
 }
 
-export type RunBucketDTO = {
+export type SportVolumeDTO = VolumeDTO<SportPeriodDTO>
+
+export type RunVolumeDTO = VolumeDTO<RunPeriodDTO>
+
+export type SportBucketDTO = VolumeTotalsDTO & {
     start: string
-    paceSecPerKm: number | null
-    distanceKm: number
-    movingTimeS: number
-    runs: number
-    // Average heart rate of the runs in the bucket, weighted by moving time.
+    // Average heart rate of the activities in the bucket, weighted by moving time.
     avgHrBpm: number | null
-    zones: RunZonePointDTO[]
     // This week and the three before it. Null in the week under way and without four weeks of history.
     fourWeekAverage: VolumeTotalsDTO | null
 }
 
-export type RideBucketDTO = {
-    start: string
-    distanceM: number
-    movingTimeS: number
-    rides: number
+export type RunBucketDTO = SportBucketDTO & {
+    paceSecPerKm: number | null
+    zones: RunZonePointDTO[]
 }
 
-export type TriathlonRaceDTO = {
+export type SportProgressDTO = {
+    range: ProgressRange
+    granularity: 'week' | 'month'
+    hasSessions: boolean
+    buckets: SportBucketDTO[]
+    volume: SportVolumeDTO
+    totals: VolumeTotalsDTO
+}
+
+export type NextRaceDTO = {
     raceId: string
     name: string
     raceType: RaceType
@@ -51,11 +58,6 @@ export type TriathlonRaceDTO = {
     targetTimeS: number
     priority: string
     racePaceSPerKm: number | null
-}
-
-export type TriathlonProgressDTO = {
-    buckets: RideBucketDTO[]
-    nextRace: TriathlonRaceDTO | null
 }
 
 export type RunGoalDTO = {
@@ -88,7 +90,7 @@ export type ZoneComparisonDTO = {
 export type RunProgressDTO = {
     range: ProgressRange
     granularity: 'week' | 'month'
-    hasRuns: boolean
+    hasSessions: boolean
     buckets: RunBucketDTO[]
     zoneBounds: HrZoneBounds[] | null
     hasZoneData: boolean
@@ -166,7 +168,7 @@ export type Track = { v: 1; step_s: number; points: TrackPoint[] }
 
 export type BestEffort = { time_s: number; start_s: number }
 
-export type BestEfforts = { v: number; efforts: Partial<Record<RaceDistanceId, BestEffort>> }
+export type BestEfforts = { v: number; efforts: Partial<Record<BestEffortDistanceId, BestEffort>> }
 
 export type TrackDTO = { stepS: number; points: TrackPoint[] }
 
@@ -191,7 +193,7 @@ export type PersonalBestGoalDTO = {
 }
 
 export type PersonalBestDTO = {
-    distance: RaceDistanceId
+    distance: BestEffortDistanceId
     best: PersonalBestResultDTO | null
     goal: PersonalBestGoalDTO | null
     points: (PersonalBestResultDTO & { isNewBest: boolean })[]
@@ -199,7 +201,7 @@ export type PersonalBestDTO = {
 
 export type PersonalBestsDTO = { from: string; to: string; distances: PersonalBestDTO[] }
 
-export type BestEffortRun = {
+export type BestEffortActivity = {
     activityId: string
     localDate: string
     distanceM: number | null

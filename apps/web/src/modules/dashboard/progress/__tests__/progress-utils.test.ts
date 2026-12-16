@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import type { RunBucketDTO } from '@roxcoach/bff/modules/training/types/progress'
 import {
+    averageSpeed,
     bucketLabel,
     bucketRangeLabel,
     exerciseInsights,
@@ -12,7 +13,7 @@ import {
     emptyRangeText,
     paceSummary,
     rangeLabel,
-    weeksAtGoal,
+    speedSummary,
     zoneSeries,
     zonesWithData,
 } from '@/modules/dashboard/progress/progress-utils'
@@ -22,7 +23,7 @@ const bucket = (start: string, paceSecPerKm: number | null): RunBucketDTO => ({
     paceSecPerKm,
     distanceKm: 0,
     movingTimeS: 0,
-    runs: 0,
+    sessions: 0,
     avgHrBpm: null,
     fourWeekAverage: null,
     zones: [],
@@ -96,8 +97,36 @@ describe('emptyRangeText', () => {
         ['6m', true, 'No recorded runs in the last 6 months. Pick a longer range or upload a run.'],
         ['12m', true, 'No recorded runs in the last 12 months. Upload a run to see your pace.'],
         ['3m', false, 'Upload a run to see your pace.'],
-    ] as const)('explains an empty range of %s, with older runs %s', (range, hasRuns, text) => {
-        expect(emptyRangeText(range, hasRuns)).toBe(text)
+    ] as const)('explains an empty range of %s, with older runs %s', (range, hasSessions, text) => {
+        expect(emptyRangeText(range, hasSessions, 'run')).toBe(text)
+    })
+
+    it.each([
+        [
+            '3m',
+            true,
+            'No recorded rides in the last 3 months. Pick a longer range or upload a ride.',
+        ],
+        ['12m', true, 'No recorded rides in the last 12 months. Upload a ride to see your speed.'],
+        ['3m', false, 'Upload a ride to see your speed.'],
+    ] as const)('explains an empty range of rides, %s, %s', (range, hasSessions, text) => {
+        expect(emptyRangeText(range, hasSessions, 'ride')).toBe(text)
+    })
+})
+
+describe('average speed', () => {
+    it('divides the distance by the moving time', () => {
+        expect(averageSpeed({ distanceKm: 24.9, movingTimeS: 4506, sessions: 1 })).toBe('19.9 km/h')
+        expect(averageSpeed({ distanceKm: 0, movingTimeS: 0, sessions: 0 })).toBeNull()
+    })
+
+    it('says the average of the range without a verdict', () => {
+        expect(speedSummary({ distanceKm: 24.9, movingTimeS: 4506, sessions: 1 }, '12m')).toBe(
+            'Average speed 19.9 km/h over 12 months, easy and hard rides together.'
+        )
+        expect(speedSummary({ distanceKm: 0, movingTimeS: 0, sessions: 0 }, '3m')).toBe(
+            'No speed data in this range.'
+        )
     })
 })
 
@@ -305,19 +334,5 @@ describe('strengthSummary', () => {
             avgRepsDelta: null,
             bestGain: null,
         })
-    })
-})
-
-describe('weeksAtGoal', () => {
-    it('leaves the current week out while it is below the goal', () => {
-        expect(weeksAtGoal([40, 20, 45, 10], 40, 3)).toEqual({ met: 2, total: 3 })
-    })
-
-    it('counts the current week once it reaches the goal', () => {
-        expect(weeksAtGoal([40, 20, 45, 41], 40, 3)).toEqual({ met: 3, total: 4 })
-    })
-
-    it('is null without a goal', () => {
-        expect(weeksAtGoal([40, 20], null, 1)).toBeNull()
     })
 })

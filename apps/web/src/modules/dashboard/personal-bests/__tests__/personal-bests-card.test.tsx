@@ -69,7 +69,9 @@ const DATA: PersonalBestsDTO = {
 }
 
 const renderCard = () =>
-    render(<PersonalBestsCard data={DATA} range="12m" />, { wrapper: withNuqsTestingAdapter() })
+    render(<PersonalBestsCard data={DATA} range="12m" sport="run" />, {
+        wrapper: withNuqsTestingAdapter(),
+    })
 
 const pick = (distance: string) =>
     fireEvent.click(screen.getByTestId(`personal-best-tile-${distance}`))
@@ -159,7 +161,7 @@ describe('PersonalBestsCard', () => {
     })
 
     it('says nothing about the range while showing the previous range data', () => {
-        render(<PersonalBestsCard data={DATA} range="3m" isPreviousRange />, {
+        render(<PersonalBestsCard data={DATA} range="3m" sport="run" isPreviousRange />, {
             wrapper: withNuqsTestingAdapter(),
         })
 
@@ -237,9 +239,96 @@ describe('PersonalBestsCard', () => {
     })
 })
 
+const RIDES: PersonalBestsDTO = {
+    from: '2025-12-01',
+    to: '2026-12-01',
+    distances: [
+        {
+            distance: '20k',
+            best: { timeS: 2400, date: '2026-11-22', kind: 'segment', activityId: 'ride-1' },
+            goal: null,
+            points: [
+                {
+                    timeS: 2400,
+                    date: '2026-11-22',
+                    kind: 'segment',
+                    activityId: 'ride-1',
+                    isNewBest: true,
+                },
+            ],
+        },
+        { distance: '40k', best: null, goal: null, points: [] },
+        { distance: '60k', best: null, goal: null, points: [] },
+        { distance: '90k', best: null, goal: null, points: [] },
+    ],
+}
+
+const renderRides = () =>
+    render(<PersonalBestsCard data={RIDES} range="12m" sport="ride" />, {
+        wrapper: withNuqsTestingAdapter(),
+    })
+
+describe('PersonalBestsCard of the rides', () => {
+    it('shows the four ride distances with the speed in place of the goal', () => {
+        renderRides()
+
+        for (const [id, label] of [
+            ['20k', '20K'],
+            ['40k', '40K'],
+            ['60k', '60K'],
+            ['90k', '90K'],
+        ])
+            expect(screen.getByTestId(`personal-best-tile-${id}-label`)).toHaveTextContent(
+                label ?? ''
+            )
+        expect(screen.getByTestId('personal-best-tile-20k-time')).toHaveTextContent('40:00')
+        expect(screen.getByTestId('personal-best-tile-20k-speed')).toHaveTextContent('30.0 km/h')
+        expect(screen.getByTestId('personal-best-tile-20k-source')).toHaveTextContent(
+            'In a ride, 22 Nov 2026'
+        )
+        expect(screen.getByTestId('personal-best-tile-40k-source')).toHaveTextContent(
+            'No full 40K yet'
+        )
+        expect(screen.queryByTestId('personal-best-tile-40k-speed')).toBeNull()
+        expect(screen.queryByTestId('personal-best-tile-20k-gap')).toBeNull()
+        expect(screen.getByTestId('personal-bests')).not.toHaveTextContent('No goal set')
+    })
+
+    it('gives the time, the speed and the ride of the record', () => {
+        renderRides()
+
+        expect(screen.getByTestId('personal-bests-readout-time')).toHaveTextContent('40:00')
+        expect(screen.getByTestId('personal-bests-readout-speed')).toHaveTextContent('30.0 km/h')
+        expect(screen.getByTestId('personal-best-detail')).toHaveTextContent(
+            'Current record: In a ride, 22 Nov 2026'
+        )
+        expect(screen.getByTestId('personal-best-source')).toHaveTextContent('See the ride')
+        expect(screen.getByTestId('personal-best-source')).toHaveAttribute(
+            'href',
+            '/activities/ride-1'
+        )
+    })
+
+    it('has no race in the legend, since races never hold a ride distance', () => {
+        renderRides()
+
+        expect(screen.getByTestId('personal-bests-legend')).toHaveTextContent('Current record')
+        expect(screen.getByTestId('personal-bests-legend')).not.toHaveTextContent('Race result')
+    })
+
+    it('asks for a full ride for a distance without a result', () => {
+        renderRides()
+        pick('90k')
+
+        expect(screen.getByTestId('personal-bests-empty')).toHaveTextContent(
+            'Ride the full distance to see it here.'
+        )
+    })
+})
+
 describe('PersonalBestsCardLoading', () => {
     it('keeps the title and reserves the tiles and the chart', () => {
-        render(<PersonalBestsCardLoading />, { wrapper: withNuqsTestingAdapter() })
+        render(<PersonalBestsCardLoading sport="run" />, { wrapper: withNuqsTestingAdapter() })
 
         expect(screen.getByTestId('personal-bests')).toHaveAttribute('aria-busy', 'true')
         expect(screen.getByTestId('personal-bests-tiles-loading')).toBeInTheDocument()

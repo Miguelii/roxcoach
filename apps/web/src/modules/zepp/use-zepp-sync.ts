@@ -48,7 +48,7 @@ export function useZeppSync({ sync, onStarted, onInProgress, onSynced, onFailed 
                 queryClient.invalidateQueries(trpc.training.getCalendar.queryFilter()),
                 queryClient.invalidateQueries(trpc.training.listRuns.queryFilter()),
                 queryClient.invalidateQueries(trpc.training.getRunProgress.queryFilter()),
-                queryClient.invalidateQueries(trpc.training.getTriathlonProgress.queryFilter()),
+                queryClient.invalidateQueries(trpc.training.getRideProgress.queryFilter()),
                 queryClient.invalidateQueries(trpc.training.getPersonalBests.queryFilter()),
             ])
             if (zeppSyncChangedActivities(finished)) refreshActivityPages()

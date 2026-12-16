@@ -67,7 +67,8 @@ const TRACK_150: Track = {
     step_s: 5,
     points: [[0, 9, null, null, 150, null]],
 }
-const BEST_EFFORTS_150 = buildBestEfforts(TRACK_150)
+const BEST_EFFORTS_150 = buildBestEfforts(TRACK_150, 'run')
+const RIDE_EFFORTS_150 = buildBestEfforts(TRACK_150, 'ride')
 const COMPLETE: Stored = {
     hr_histogram: { v: 1, bins: [] },
     pace_histogram: { v: 1, bins: [] },
@@ -187,7 +188,10 @@ describe('backfillHistograms', () => {
         })
         await Effect.runPromise(backfillHistograms(client, USER_ID))
 
-        expect(db.chains[1]?.update).toHaveBeenCalledWith({ track: TRACK_150 })
+        expect(db.chains[1]?.update).toHaveBeenCalledWith({
+            track: TRACK_150,
+            best_efforts: RIDE_EFFORTS_150,
+        })
     })
 
     it('does not write best efforts when the track was already stored', async () => {
@@ -211,7 +215,11 @@ describe('backfillHistograms', () => {
         })
         const result = await Effect.runPromise(backfillHistograms(client, USER_ID))
 
-        expect(db.chains[1]?.update).toHaveBeenCalledWith({ category: 'ride', track: TRACK_150 })
+        expect(db.chains[1]?.update).toHaveBeenCalledWith({
+            category: 'ride',
+            track: TRACK_150,
+            best_efforts: RIDE_EFFORTS_150,
+        })
         expect(result).toMatchObject({ updated: 1, skipped: 0 })
     })
 

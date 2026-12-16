@@ -1,44 +1,44 @@
 import { z } from 'zod'
-import { MIN_PACE_S_PER_KM } from '@roxcoach/bff/core/constants/progress.constants'
 import {
-    RACE_DISTANCES,
-    RACE_DISTANCE_CATALOG_VERSION,
-} from '@roxcoach/bff/core/constants/race-distances.constants'
+    BEST_EFFORTS,
+    BEST_EFFORT_DISTANCE_IDS,
+} from '@roxcoach/bff/core/constants/best-efforts.constants'
+import {
+    isEnduranceSport,
+    type EnduranceSport,
+} from '@roxcoach/bff/core/constants/progress.constants'
 import type { BestEffort, BestEfforts, Track } from '@roxcoach/bff/modules/training/types/progress'
 
 type Sample = { t: number; d: number }
 
 type Candidate = { time: number; start: number }
 
-const MAX_PLAUSIBLE_SPEED_MPS = 10
 const MAX_SIGNAL_GAP_S = 60
 const MAX_PAUSE_ADVANCE_M = 50
 const DISTANCE_EPSILON_M = 1e-6
 
-const RACE_DISTANCE_IDS = RACE_DISTANCES.map((distance) => distance.id)
-
 const bestEffortsSchema = z.object({
     v: z.number(),
     efforts: z.partialRecord(
-        z.enum(RACE_DISTANCE_IDS),
+        z.enum(BEST_EFFORT_DISTANCE_IDS),
         z.object({ time_s: z.number(), start_s: z.number() })
     ),
 })
 
-const isBreak = (a: Sample, b: Sample) => {
+const isBreak = (a: Sample, b: Sample, maxSpeedMps: number) => {
     const dt = b.t - a.t
     const dd = b.d - a.d
     if (dd < 0) return true
-    if (dt > 0 && dd / dt > MAX_PLAUSIBLE_SPEED_MPS) return true
+    if (dt > 0 && dd / dt > maxSpeedMps) return true
     return dt > MAX_SIGNAL_GAP_S && dd > MAX_PAUSE_ADVANCE_M
 }
 
-const splitStretches = (samples: Sample[]): Sample[][] => {
+const splitStretches = (samples: Sample[], maxSpeedMps: number): Sample[][] => {
     const stretches: Sample[][] = []
     let current: Sample[] = []
     for (const sample of samples) {
         const previous = current.at(-1)
-        if (previous && isBreak(previous, sample)) {
+        if (previous && isBreak(previous, sample, maxSpeedMps)) {
             stretches.push(current)
             current = []
         }
@@ -83,19 +83,23 @@ const candidatesForDistance = (stretch: Sample[], distanceM: number): Candidate[
     return candidates
 }
 
-export function buildBestEfforts(track: Track): BestEfforts {
+export function buildBestEfforts(track: Track, sport: EnduranceSport): BestEfforts {
+    const { version, distances, maxSpeedMps, minPaceSPerKm } = BEST_EFFORTS[sport]
     const efforts: BestEfforts['efforts'] = {}
     const hasPosition = track.points.some(([, , lat, lon]) => lat !== null && lon !== null)
     if (track.points.length < 2 || !hasPosition) {
-        return { v: RACE_DISTANCE_CATALOG_VERSION, efforts }
+        return { v: version, efforts }
     }
-    const stretches = splitStretches(track.points.map(([t, d]) => ({ t, d })))
-    for (const { id, distanceM } of RACE_DISTANCES) {
+    const stretches = splitStretches(
+        track.points.map(([t, d]) => ({ t, d })),
+        maxSpeedMps
+    )
+    for (const { id, distanceM } of distances) {
         let best: BestEffort | null = null
         for (const stretch of stretches) {
             for (const candidate of candidatesForDistance(stretch, distanceM)) {
                 if (candidate.time <= 0) continue
-                if ((candidate.time / distanceM) * 1000 < MIN_PACE_S_PER_KM) continue
+                if ((candidate.time / distanceM) * 1000 < minPaceSPerKm) continue
                 const time_s = Math.round(candidate.time)
                 const start_s = Math.round(candidate.start)
                 if (
@@ -109,12 +113,12 @@ export function buildBestEfforts(track: Track): BestEfforts {
         }
         if (best) efforts[id] = best
     }
-    return { v: RACE_DISTANCE_CATALOG_VERSION, efforts }
+    return { v: version, efforts }
 }
 
 export function bestEffortsForCategory(category: string, track: Track | null): BestEfforts | null {
-    if (category !== 'run' || track === null) return null
-    return buildBestEfforts(track)
+    if (!isEnduranceSport(category) || track === null) return null
+    return buildBestEfforts(track, category)
 }
 
 // oxlint-disable-next-line anti-slop/no-unknown-parameters -- parsed by the zod schema right below

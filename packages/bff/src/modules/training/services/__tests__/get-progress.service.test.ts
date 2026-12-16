@@ -5,8 +5,9 @@ import { Effect } from 'effect'
 import type { User } from '@supabase/supabase-js'
 import { failureTag } from '@roxcoach/bff/lib/tests-utils'
 import { makeFakeDb, ok } from '@roxcoach/bff/lib/fake-bd'
-import { getTriathlonProgress } from '@roxcoach/bff/modules/training/services/get-triathlon-progress.service'
+import { getNextRace } from '@roxcoach/bff/modules/training/services/get-next-race.service'
 import { getPersonalBests } from '@roxcoach/bff/modules/training/services/get-personal-bests.service'
+import { getRideProgress } from '@roxcoach/bff/modules/training/services/get-ride-progress.service'
 import { getRunProgress } from '@roxcoach/bff/modules/training/services/get-run-progress.service'
 import { getStrengthProgress } from '@roxcoach/bff/modules/training/services/get-strength-progress.service'
 import type { RaceDTO, RaceFilter } from '@roxcoach/bff/modules/races/types'
@@ -88,7 +89,7 @@ describe('getRunProgress', () => {
         expect(chains[1]?.eq).toHaveBeenCalledWith('user_id', 'user-1')
         expect(chains[1]?.limit).toHaveBeenCalledWith(1)
         expect(dto.volume.historyStartsOn).toBe('2026-11-10')
-        expect(dto.hasRuns).toBe(true)
+        expect(dto.hasSessions).toBe(true)
         expect(filters).toEqual([{ status: ['upcoming'] }])
         expect(dto.range).toBe('3m')
         expect(dto.zoneBounds).not.toBeNull()
@@ -127,9 +128,9 @@ describe('getRunProgress', () => {
         const dto = await Effect.runPromise(getRunProgress(USER, '6m', runDeps(supabase).deps))
 
         expect(dto.kpis.runs).toBe(0)
-        expect(dto.hasRuns).toBe(false)
+        expect(dto.hasSessions).toBe(false)
         expect(dto.goal).toBeNull()
-        expect(dto.buckets.every((bucket) => bucket.runs === 0)).toBe(true)
+        expect(dto.buckets.every((bucket) => bucket.sessions === 0)).toBe(true)
     })
 
     it('fails when the first run cannot be read', async () => {
@@ -138,6 +139,60 @@ describe('getRunProgress', () => {
             { data: null, error: { code: '42501', message: 'denied' } },
         ])
         const exit = await Effect.runPromiseExit(getRunProgress(USER, '3m', runDeps(supabase).deps))
+
+        expect(failureTag(exit)).toBe('ActivityQueryError')
+    })
+})
+
+describe('getRideProgress', () => {
+    it('reads only rides, from three weeks before the range, in the athlete timezone', async () => {
+        const { chains, supabase } = makeFakeDb([
+            okRows([
+                {
+                    local_date: '2026-11-10',
+                    distance_m: 40000,
+                    moving_time_s: 7200,
+                    avg_hr: 132,
+                },
+            ]),
+            ok({ local_date: '2026-11-10' }),
+        ])
+        const { deps, filters } = runDeps(supabase, { timezone: 'Pacific/Auckland' })
+        const dto = await Effect.runPromise(getRideProgress(USER, '3m', deps))
+
+        for (const chain of chains) {
+            expect(chain.eq).toHaveBeenCalledWith('user_id', 'user-1')
+            expect(chain.eq).toHaveBeenCalledWith('category', 'ride')
+        }
+        expect(chains[0]?.gte).toHaveBeenCalledWith('local_date', '2026-08-03')
+        expect(chains[0]?.lte).toHaveBeenCalledWith('local_date', '2026-11-22')
+        expect(filters).toEqual([])
+        expect(dto).toMatchObject({
+            range: '3m',
+            granularity: 'week',
+            hasSessions: true,
+            totals: { distanceKm: 40, movingTimeS: 7200, sessions: 1 },
+            volume: { recent: { sessions: 1, avgHrBpm: 132 }, historyStartsOn: '2026-11-10' },
+        })
+    })
+
+    it('returns empty series, not an error, for an athlete without rides', async () => {
+        const { supabase } = makeFakeDb([okRows([]), ok(null)])
+        const dto = await Effect.runPromise(getRideProgress(USER, '6m', runDeps(supabase).deps))
+
+        expect(dto.hasSessions).toBe(false)
+        expect(dto.totals).toEqual({ distanceKm: 0, movingTimeS: 0, sessions: 0 })
+        expect(dto.buckets.every((bucket) => bucket.sessions === 0)).toBe(true)
+    })
+
+    it('fails when the rides cannot be read', async () => {
+        const { supabase } = makeFakeDb([
+            { data: null, error: { code: '42501', message: 'denied' } },
+            ok(null),
+        ])
+        const exit = await Effect.runPromiseExit(
+            getRideProgress(USER, '3m', runDeps(supabase).deps)
+        )
 
         expect(failureTag(exit)).toBe('ActivityQueryError')
     })
@@ -190,33 +245,8 @@ describe('getStrengthProgress', () => {
     })
 })
 
-describe('getTriathlonProgress', () => {
-    it('ends the range on the local day of the athlete, Sunday night included', async () => {
-        const { chains, supabase } = makeFakeDb([
-            okRows([
-                {
-                    local_date: '2026-12-06',
-                    distance_m: 40000,
-                    moving_time_s: 5400,
-                },
-            ]),
-        ])
-        const dto = await Effect.runPromise(
-            getTriathlonProgress(USER, '3m', {
-                createClient: () => Effect.succeed(supabase),
-                getProfile: () => Effect.succeed({ ...PROFILE, timezone: 'Europe/Lisbon' }),
-                listRaces: () => Effect.succeed([]),
-                now: () => new Date('2026-12-06T23:30:00Z'),
-            })
-        )
-
-        expect(chains[0]?.lte).toHaveBeenCalledWith('local_date', '2026-12-06')
-        expect(chains[0]?.eq).toHaveBeenCalledWith('user_id', 'user-1')
-        expect(dto.buckets.at(-1)).toMatchObject({ start: '2026-11-30', distanceM: 40000 })
-    })
-
+describe('getNextRace', () => {
     it('reads the upcoming races and picks the next event, not an other race', async () => {
-        const { supabase } = makeFakeDb([okRows([])])
         const filters: RaceFilter[] = []
         const triathlon: RaceDTO = {
             ...RACE,
@@ -224,10 +254,9 @@ describe('getTriathlonProgress', () => {
             raceType: 'triathlon',
             raceDate: '2027-05-01',
         }
-        const dto = await Effect.runPromise(
-            getTriathlonProgress(USER, '3m', {
-                createClient: () => Effect.succeed(supabase),
-                getProfile: () => Effect.succeed({ ...PROFILE, timezone: 'Europe/Lisbon' }),
+        const race = await Effect.runPromise(
+            getNextRace(USER, {
+                getProfile: () => Effect.succeed(PROFILE),
                 listRaces: (_user: User, filter: RaceFilter) => {
                     filters.push(filter)
                     return Effect.succeed([{ ...RACE, raceType: 'other' }, triathlon])
@@ -237,7 +266,19 @@ describe('getTriathlonProgress', () => {
         )
 
         expect(filters).toEqual([{ status: ['upcoming'] }])
-        expect(dto.nextRace).toMatchObject({ raceId: 'tri', raceType: 'triathlon' })
+        expect(race).toMatchObject({ raceId: 'tri', raceType: 'triathlon' })
+    })
+
+    it('counts the days from the local day of the athlete', async () => {
+        const race = await Effect.runPromise(
+            getNextRace(USER, {
+                getProfile: () => Effect.succeed({ ...PROFILE, timezone: 'Pacific/Auckland' }),
+                listRaces: () => Effect.succeed([{ ...RACE, raceDate: '2026-12-10' }]),
+                now: () => new Date('2026-12-06T12:00:00Z'),
+            })
+        )
+
+        expect(race?.daysLeft).toBe(3)
     })
 })
 
@@ -254,7 +295,9 @@ describe('getPersonalBests', () => {
             ]),
         ])
         const { deps, filters } = runDeps(supabase, { timezone: 'Pacific/Auckland' })
-        const dto = await Effect.runPromise(getPersonalBests(USER, '3m', deps))
+        const dto = await Effect.runPromise(
+            getPersonalBests(USER, { range: '3m', sport: 'run' }, deps)
+        )
 
         expect(filters).toEqual([{ status: ['upcoming', 'completed'] }])
         expect(chains[0]?.eq).toHaveBeenCalledWith('user_id', 'user-1')
@@ -273,8 +316,31 @@ describe('getPersonalBests', () => {
             resultTimeS: 2900,
         }
         const { deps } = runDeps(supabase, { races: [completed] })
-        const dto = await Effect.runPromise(getPersonalBests(USER, '3m', deps))
+        const dto = await Effect.runPromise(
+            getPersonalBests(USER, { range: '3m', sport: 'run' }, deps)
+        )
 
         expect(dto.distances[1]?.best).toMatchObject({ timeS: 2900, kind: 'race' })
+    })
+
+    it('reads only rides for a ride and never asks for races', async () => {
+        const { chains, supabase } = makeFakeDb([
+            okRows([
+                {
+                    id: 'b1',
+                    local_date: '2026-11-10',
+                    distance_m: 41000,
+                    best_efforts: { v: 1, efforts: { '20k': { time_s: 2400, start_s: 0 } } },
+                },
+            ]),
+        ])
+        const { deps, filters } = runDeps(supabase, { races: [RACE] })
+        const dto = await Effect.runPromise(
+            getPersonalBests(USER, { range: '3m', sport: 'ride' }, deps)
+        )
+
+        expect(chains[0]?.eq).toHaveBeenCalledWith('category', 'ride')
+        expect(filters).toEqual([])
+        expect(dto.distances[0]).toMatchObject({ distance: '20k', best: { timeS: 2400 } })
     })
 })

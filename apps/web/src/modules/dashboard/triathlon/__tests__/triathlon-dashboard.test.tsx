@@ -9,12 +9,12 @@ import {
 } from '@roxcoach/bff/core/constants/weekly-goals.constants'
 import type {
     PersonalBestsDTO,
-    RideBucketDTO,
+    NextRaceDTO,
     RunProgressDTO,
-    TriathlonProgressDTO,
 } from '@roxcoach/bff/modules/training/types/progress'
 import { makeItem } from '@/modules/calendar/__tests__/fixtures'
 import type { TrpcKeyed } from '@/lib/__mocks__/trpc-path'
+import { makeRideProgress } from '@/modules/dashboard/progress/__tests__/fixtures'
 import { stubMatchMedia } from '@/modules/compare-runs/__tests__/stub-match-media'
 import {
     TriathlonDashboard,
@@ -25,7 +25,8 @@ const mocks = vi.hoisted(() => ({
     getCalendarQuery: vi.fn(),
     getWeeklyGoalsQuery: vi.fn(),
     getRunProgressQuery: vi.fn(),
-    getTriathlonProgressQuery: vi.fn(),
+    getRideProgressQuery: vi.fn(),
+    getNextRaceQuery: vi.fn(),
     getPersonalBestsQuery: vi.fn(),
     personalBestsOptions: new Array<TrpcKeyed & { meta?: { errorMessage?: string } }>(),
 }))
@@ -41,7 +42,8 @@ vi.mock('@tanstack/react-query', async (importOriginal) => {
                     'training.getCalendar': mocks.getCalendarQuery,
                     'athlete.getWeeklyGoals': mocks.getWeeklyGoalsQuery,
                     'training.getRunProgress': mocks.getRunProgressQuery,
-                    'training.getTriathlonProgress': mocks.getTriathlonProgressQuery,
+                    'training.getRideProgress': mocks.getRideProgressQuery,
+                    'training.getNextRace': mocks.getNextRaceQuery,
                     'training.getPersonalBests': () => {
                         mocks.personalBestsOptions.push(options)
                         return mocks.getPersonalBestsQuery()
@@ -54,29 +56,15 @@ vi.mock('@tanstack/react-query', async (importOriginal) => {
 
 const TODAY = '2026-12-01'
 
-const bucket = (start: string, overrides: Partial<RideBucketDTO> = {}): RideBucketDTO => ({
-    start,
-    distanceM: 0,
-    movingTimeS: 0,
-    rides: 0,
-    ...overrides,
-})
-
-const TRIATHLON: TriathlonProgressDTO = {
-    buckets: [
-        bucket('2026-11-23'),
-        bucket('2026-11-30', { distanceM: 60000, movingTimeS: 7200, rides: 2 }),
-    ],
-    nextRace: {
-        raceId: 'race-1',
-        name: 'IRONMAN 70.3 Portugal',
-        raceType: 'ironman',
-        raceDate: '2027-03-21',
-        daysLeft: 110,
-        targetTimeS: 21600,
-        priority: 'A',
-        racePaceSPerKm: null,
-    },
+const NEXT_RACE: NextRaceDTO = {
+    raceId: 'race-1',
+    name: 'IRONMAN 70.3 Portugal',
+    raceType: 'ironman',
+    raceDate: '2027-03-21',
+    daysLeft: 110,
+    targetTimeS: 21600,
+    priority: 'A',
+    racePaceSPerKm: null,
 }
 
 const GOALS: WeeklyGoals = {
@@ -88,14 +76,14 @@ const GOALS: WeeklyGoals = {
 const RUN_PROGRESS: RunProgressDTO = {
     range: '12m',
     granularity: 'week',
-    hasRuns: true,
+    hasSessions: true,
     buckets: [
         {
             start: '2026-11-23',
             paceSecPerKm: 330,
             distanceKm: 20,
             movingTimeS: 6600,
-            runs: 2,
+            sessions: 2,
             avgHrBpm: 150,
             zones: [
                 { zone: 1, paceSecPerKm: null, minutes: 0 },
@@ -111,7 +99,7 @@ const RUN_PROGRESS: RunProgressDTO = {
             paceSecPerKm: 320,
             distanceKm: 10,
             movingTimeS: 3200,
-            runs: 1,
+            sessions: 1,
             avgHrBpm: 148,
             zones: [
                 { zone: 1, paceSecPerKm: null, minutes: 0 },
@@ -132,8 +120,8 @@ const RUN_PROGRESS: RunProgressDTO = {
             to: '2026-11-29',
             distanceKm: 60,
             movingTimeS: 18_000,
-            runs: 9,
-            weeksWithRuns: 3,
+            sessions: 9,
+            activeWeeks: 3,
             avgHrBpm: null,
             runsWithHeartRate: 6,
         },
@@ -142,8 +130,8 @@ const RUN_PROGRESS: RunProgressDTO = {
             to: '2026-11-01',
             distanceKm: 48,
             movingTimeS: 14_400,
-            runs: 8,
-            weeksWithRuns: 4,
+            sessions: 8,
+            activeWeeks: 4,
             avgHrBpm: null,
             runsWithHeartRate: 8,
         },
@@ -182,6 +170,24 @@ const PERSONAL_BESTS: PersonalBestsDTO = {
     ],
 }
 
+const RIDE_BESTS: PersonalBestsDTO = {
+    from: '2025-12-01',
+    to: '2026-12-01',
+    distances: [
+        {
+            distance: '20k',
+            best: { timeS: 2400, date: '2026-11-30', kind: 'segment', activityId: 'ride-1' },
+            goal: null,
+            points: [],
+        },
+        { distance: '40k', best: null, goal: null, points: [] },
+        { distance: '60k', best: null, goal: null, points: [] },
+        { distance: '90k', best: null, goal: null, points: [] },
+    ],
+}
+
+const FAILED = { data: undefined, isPending: false, isError: true }
+
 const ITEMS = [
     makeItem({
         id: 'run-1',
@@ -207,14 +213,14 @@ const loaded = <Data,>(data: Data) => ({ data, isPending: false, isError: false,
 
 const setup = (searchParams = '') => {
     const updates: UrlUpdateEvent[] = []
-    render(<TriathlonDashboard range="12m" today={TODAY} />, {
+    const { unmount } = render(<TriathlonDashboard range="12m" today={TODAY} />, {
         wrapper: withNuqsTestingAdapter({
             searchParams,
             hasMemory: true,
             onUrlUpdate: (event) => updates.push(event),
         }),
     })
-    return { updates }
+    return { updates, unmount }
 }
 
 const renderLoading = (view: 'overview' | 'run' | 'bike') =>
@@ -222,6 +228,13 @@ const renderLoading = (view: 'overview' | 'run' | 'bike') =>
 
 beforeEach(() => {
     stubMatchMedia()
+    mocks.getCalendarQuery.mockReset().mockReturnValue(loaded(ITEMS))
+    mocks.getWeeklyGoalsQuery.mockReset().mockReturnValue(loaded(GOALS))
+    mocks.getRunProgressQuery.mockReset().mockReturnValue(loaded(RUN_PROGRESS))
+    mocks.getRideProgressQuery.mockReset().mockReturnValue(loaded(makeRideProgress()))
+    mocks.getNextRaceQuery.mockReset().mockReturnValue(loaded(NEXT_RACE))
+    mocks.getPersonalBestsQuery.mockReset().mockReturnValue(loaded(PERSONAL_BESTS))
+    mocks.personalBestsOptions.length = 0
 })
 
 afterEach(() => {
@@ -242,15 +255,6 @@ const expectInOrder = (testIds: string[]) => {
 }
 
 describe('TriathlonDashboard', () => {
-    beforeEach(() => {
-        mocks.getCalendarQuery.mockReset().mockReturnValue(loaded(ITEMS))
-        mocks.getWeeklyGoalsQuery.mockReset().mockReturnValue(loaded(GOALS))
-        mocks.getRunProgressQuery.mockReset().mockReturnValue(loaded(RUN_PROGRESS))
-        mocks.getTriathlonProgressQuery.mockReset().mockReturnValue(loaded(TRIATHLON))
-        mocks.getPersonalBestsQuery.mockReset().mockReturnValue(loaded(PERSONAL_BESTS))
-        mocks.personalBestsOptions.length = 0
-    })
-
     it('offers the Overview, Run and Bike tabs, tall enough to tap, opening on Overview', () => {
         setup()
 
@@ -309,7 +313,7 @@ describe('TriathlonDashboard', () => {
             'recent-activities',
         ])
         expect(screen.getByTestId('race-banner-name')).toHaveTextContent('IRONMAN 70.3 Portugal')
-        expect(screen.queryByTestId('bike-hero')).toBeNull()
+        expect(screen.queryByTestId('progress-hero')).toBeNull()
         expect(screen.getByTestId('recent-activity-run-1')).toBeInTheDocument()
         expect(screen.getByTestId('recent-activity-ride-1')).toBeInTheDocument()
     })
@@ -325,11 +329,7 @@ describe('TriathlonDashboard', () => {
     })
 
     it('keeps the rest of the Overview when the next event fails', () => {
-        mocks.getTriathlonProgressQuery.mockReturnValue({
-            data: undefined,
-            isPending: false,
-            isError: true,
-        })
+        mocks.getNextRaceQuery.mockReturnValue(FAILED)
         setup()
 
         expect(screen.queryByTestId('race-banner')).toBeNull()
@@ -337,7 +337,7 @@ describe('TriathlonDashboard', () => {
     })
 
     it('shows no event without one', () => {
-        mocks.getTriathlonProgressQuery.mockReturnValue(loaded({ ...TRIATHLON, nextRace: null }))
+        mocks.getNextRaceQuery.mockReturnValue(loaded(null))
         setup()
 
         expect(screen.queryByTestId('race-banner')).toBeNull()
@@ -357,10 +357,11 @@ describe('TriathlonDashboard', () => {
     it('loads only the Overview queries in Overview', () => {
         setup()
 
-        expect(mocks.getTriathlonProgressQuery).toHaveBeenCalled()
+        expect(mocks.getNextRaceQuery).toHaveBeenCalled()
         expect(mocks.getWeeklyGoalsQuery).toHaveBeenCalled()
         expect(mocks.getCalendarQuery).toHaveBeenCalled()
         expect(mocks.getRunProgressQuery).toHaveBeenCalled()
+        expect(mocks.getRideProgressQuery).not.toHaveBeenCalled()
         expect(mocks.getPersonalBestsQuery).not.toHaveBeenCalled()
     })
 
@@ -425,54 +426,82 @@ describe('TriathlonDashboard', () => {
         )
     })
 
-    it('never asks for the goals or the triathlon progress in the Run tab', () => {
+    it('never asks for the goals, the next event or the rides in the Run tab', () => {
         setup('?view=run')
 
         expect(mocks.getRunProgressQuery).toHaveBeenCalled()
         expect(mocks.getPersonalBestsQuery).toHaveBeenCalled()
         expect(mocks.getCalendarQuery).toHaveBeenCalled()
         expect(mocks.getWeeklyGoalsQuery).not.toHaveBeenCalled()
-        expect(mocks.getTriathlonProgressQuery).not.toHaveBeenCalled()
+        expect(mocks.getNextRaceQuery).not.toHaveBeenCalled()
+        expect(mocks.getRideProgressQuery).not.toHaveBeenCalled()
+        expect(mocks.personalBestsOptions.at(-1)?.queryKey?.[1]).toMatchObject({
+            input: { range: '12m', sport: 'run' },
+        })
+    })
+})
+
+describe('TriathlonDashboard Bike tab', () => {
+    beforeEach(() => {
+        mocks.getPersonalBestsQuery.mockReturnValue(loaded(RIDE_BESTS))
     })
 
-    it('shows the bike week against its goal, with only rides', () => {
+    it('shows the cards of the Run tab for the rides, without the zones', () => {
         setup('?view=bike')
 
-        expect(screen.getByTestId('bike-hero-value')).toHaveTextContent('60.0 km')
-        expect(screen.getByTestId('bike-hero-goal')).toHaveTextContent('of 120 km')
+        expectInOrder([
+            'personal-bests',
+            'progress-hero',
+            'speed-chart',
+            'recent-rides',
+            'heart-rate-chart',
+        ])
+        expect(screen.getByTestId('personal-best-tile-90k')).toBeInTheDocument()
+        expect(screen.getByTestId('hero-stat-speed')).toHaveTextContent('21.4 km/h')
         expect(screen.getByTestId('recent-ride-ride-1')).toBeInTheDocument()
         expect(screen.queryByTestId('recent-ride-run-1')).toBeNull()
+        expect(screen.queryByTestId('zone-chart')).toBeNull()
         expect(screen.queryByTestId('race-banner')).toBeNull()
         expect(screen.queryByTestId('week-strip')).toBeNull()
     })
 
-    it('shows the average speed of the selected week in the Bike tab', () => {
+    it('asks only for the rides', () => {
         setup('?view=bike')
 
-        expect(screen.getByTestId('bike-stat-speed')).toHaveTextContent('30.0 km/h')
-        fireEvent.click(screen.getByTestId('hero-previous'))
-        expect(screen.getByTestId('bike-stat-speed')).toHaveTextContent(/^-$/u)
-    })
-
-    it('shows no speed for a week with time on the bike but no distance', () => {
-        mocks.getTriathlonProgressQuery.mockReturnValue(
-            loaded({
-                ...TRIATHLON,
-                buckets: [bucket('2026-11-30', { movingTimeS: 1800, rides: 1 })],
-            })
-        )
-        setup('?view=bike')
-
-        expect(screen.getByTestId('bike-stat-speed')).toHaveTextContent(/^-$/u)
-    })
-
-    it('never asks for the run progress in the Bike tab', () => {
-        setup('?view=bike')
-
-        expect(mocks.getTriathlonProgressQuery).toHaveBeenCalled()
-        expect(mocks.getWeeklyGoalsQuery).toHaveBeenCalled()
+        expect(mocks.getRideProgressQuery).toHaveBeenCalled()
+        expect(mocks.getCalendarQuery).toHaveBeenCalled()
+        expect(mocks.personalBestsOptions.at(-1)?.queryKey?.[1]).toMatchObject({
+            input: { range: '12m', sport: 'ride' },
+        })
         expect(mocks.getRunProgressQuery).not.toHaveBeenCalled()
-        expect(mocks.getPersonalBestsQuery).not.toHaveBeenCalled()
+        expect(mocks.getNextRaceQuery).not.toHaveBeenCalled()
+        expect(mocks.getWeeklyGoalsQuery).not.toHaveBeenCalled()
+    })
+
+    it('keeps the records when the progress fails, and the reverse', () => {
+        mocks.getRideProgressQuery.mockReturnValue(FAILED)
+        const { unmount } = setup('?view=bike')
+        expect(screen.getByTestId('personal-bests')).toBeInTheDocument()
+        expect(screen.queryByTestId('progress-hero')).toBeNull()
+        expect(screen.queryByTestId('ride-progress-loading')).toBeNull()
+        unmount()
+
+        mocks.getRideProgressQuery.mockReturnValue(loaded(makeRideProgress()))
+        mocks.getPersonalBestsQuery.mockReturnValue(FAILED)
+        setup('?view=bike')
+        expect(screen.queryByTestId('personal-bests')).toBeNull()
+        expect(screen.getByTestId('progress-hero')).toBeInTheDocument()
+    })
+
+    it('holds the place of the cards while the rides load', () => {
+        mocks.getRideProgressQuery.mockReturnValue({
+            data: undefined,
+            isPending: true,
+            isError: false,
+        })
+        setup('?view=bike')
+
+        expectInOrder(['personal-bests', 'ride-progress-loading'])
     })
 })
 
@@ -491,7 +520,7 @@ describe('TriathlonDashboardLoading', () => {
             'true'
         )
         expectInOrder(['overview-pair', 'recent-activities-loading'])
-        expect(screen.queryByTestId('bike-hero-loading')).toBeNull()
+        expect(screen.queryByTestId('progress-hero-loading')).toBeNull()
     })
 
     it('draws the Run layout', () => {
@@ -508,9 +537,11 @@ describe('TriathlonDashboardLoading', () => {
         renderLoading('bike')
 
         expect(screen.getByTestId('triathlon-tab-bike')).toHaveAttribute('aria-selected', 'true')
-        expect(screen.getByTestId('triathlon-bike-loading')).toBeInTheDocument()
-        expect(screen.getByTestId('recent-activities-loading')).toHaveTextContent('Recent rides')
-        expect(screen.getByTestId('bike-hero-range-12m')).toBeInTheDocument()
+        expectInOrder(['personal-bests', 'ride-progress-loading'])
+        expect(screen.getByTestId('personal-bests')).toHaveAttribute('aria-busy', 'true')
+        expect(screen.getByTestId('hero-metric-sessions')).toHaveTextContent('Rides')
+        expect(screen.getByTestId('speed-chart')).toHaveAttribute('aria-busy', 'true')
+        expect(screen.queryByTestId('zone-chart')).toBeNull()
         expect(screen.queryByTestId('week-strip')).toBeNull()
     })
 })

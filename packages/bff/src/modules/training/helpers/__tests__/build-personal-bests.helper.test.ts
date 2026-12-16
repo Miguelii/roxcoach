@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { buildPersonalBests } from '@roxcoach/bff/modules/training/helpers/build-personal-bests.helper'
 import type { RaceDTO } from '@roxcoach/bff/modules/races/types'
-import type { BestEffortRun } from '@roxcoach/bff/modules/training/types/progress'
+import type { BestEffortActivity } from '@roxcoach/bff/modules/training/types/progress'
 
 const TODAY = '2026-12-15'
 const FROM = '2026-09-01'
@@ -9,9 +9,9 @@ const FROM = '2026-09-01'
 const run = (
     activityId: string,
     localDate: string,
-    efforts: BestEffortRun['bestEfforts']['efforts'],
+    efforts: BestEffortActivity['bestEfforts']['efforts'],
     distanceM: number | null = null
-): BestEffortRun => ({ activityId, localDate, distanceM, bestEfforts: { v: 1, efforts } })
+): BestEffortActivity => ({ activityId, localDate, distanceM, bestEfforts: { v: 1, efforts } })
 
 const race = (overrides: Partial<RaceDTO>): RaceDTO => ({
     id: 'race-1',
@@ -29,8 +29,15 @@ const race = (overrides: Partial<RaceDTO>): RaceDTO => ({
     ...overrides,
 })
 
-const build = (input: { runs?: BestEffortRun[]; races?: RaceDTO[] }) =>
-    buildPersonalBests({ runs: [], races: [], today: TODAY, from: FROM, ...input })
+const build = (input: { activities?: BestEffortActivity[]; races?: RaceDTO[] }) =>
+    buildPersonalBests({
+        sport: 'run',
+        activities: [],
+        races: [],
+        today: TODAY,
+        from: FROM,
+        ...input,
+    })
 
 const at = (dto: ReturnType<typeof build>, id: string) =>
     dto.distances.find((distance) => distance.distance === id)
@@ -49,9 +56,30 @@ describe('buildPersonalBests', () => {
         }
     })
 
+    it('returns the four ride distances, with the best segment and no goal', () => {
+        const dto = buildPersonalBests({
+            sport: 'ride',
+            activities: [
+                run('b1', '2026-10-02', { '20k': { time_s: 2500, start_s: 0 } }, 25000),
+                run('b2', '2026-11-02', { '20k': { time_s: 2400, start_s: 60 } }, 41000),
+            ],
+            races: [],
+            today: TODAY,
+            from: FROM,
+        })
+
+        expect(dto.distances.map(({ distance }) => distance)).toEqual(['20k', '40k', '60k', '90k'])
+        expect(dto.distances[0]).toMatchObject({
+            best: { timeS: 2400, date: '2026-11-02', kind: 'segment', activityId: 'b2' },
+            goal: null,
+        })
+        expect(dto.distances[0]?.points.map(({ isNewBest }) => isNewBest)).toEqual([true, true])
+        expect(dto.distances[1]?.best).toBeNull()
+    })
+
     it('prefers the race over a slower segment and the earlier date on a tie', () => {
         const dto = build({
-            runs: [run('a1', '2026-10-01', { '5k': { time_s: 1300, start_s: 0 } })],
+            activities: [run('a1', '2026-10-01', { '5k': { time_s: 1300, start_s: 0 } })],
             races: [race({})],
         })
         expect(at(dto, '5k')?.best).toEqual({
@@ -62,7 +90,7 @@ describe('buildPersonalBests', () => {
         })
 
         const tie = build({
-            runs: [
+            activities: [
                 run('b2', '2026-11-02', { '5k': { time_s: 1300, start_s: 0 } }),
                 run('b1', '2026-10-02', { '5k': { time_s: 1300, start_s: 0 } }),
             ],
@@ -96,7 +124,7 @@ describe('buildPersonalBests', () => {
 
     it('links the single run on the race date and drops only its own segment', () => {
         const dto = build({
-            runs: [
+            activities: [
                 run(
                     'r1',
                     '2026-10-18',
@@ -119,13 +147,16 @@ describe('buildPersonalBests', () => {
     it('leaves the race unlinked with no run or two runs, and keeps the segments', () => {
         const efforts = { '5k': { time_s: 1200, start_s: 0 } }
         const none = build({
-            runs: [run('r1', '2026-10-17', efforts, 5000)],
+            activities: [run('r1', '2026-10-17', efforts, 5000)],
             races: [race({})],
         })
         expect(at(none, '5k')?.points.map((p) => p.activityId)).toEqual(['r1', null])
 
         const two = build({
-            runs: [run('r1', '2026-10-18', efforts, 5000), run('r2', '2026-10-18', efforts, 5100)],
+            activities: [
+                run('r1', '2026-10-18', efforts, 5000),
+                run('r2', '2026-10-18', efforts, 5100),
+            ],
             races: [race({})],
         })
         const points = at(two, '5k')?.points ?? []
@@ -135,7 +166,7 @@ describe('buildPersonalBests', () => {
 
     it('ignores a run on the date that is not within 5% of the distance', () => {
         const dto = build({
-            runs: [run('r1', '2026-10-18', { '5k': { time_s: 1200, start_s: 0 } }, 5400)],
+            activities: [run('r1', '2026-10-18', { '5k': { time_s: 1200, start_s: 0 } }, 5400)],
             races: [race({})],
         })
         expect(at(dto, '5k')?.best?.activityId).toBe('r1')
@@ -144,7 +175,7 @@ describe('buildPersonalBests', () => {
 
     it('matches a 21.4 km run to a half marathon race', () => {
         const dto = build({
-            runs: [run('r1', '2026-10-18', { half: { time_s: 5000, start_s: 0 } }, 21400)],
+            activities: [run('r1', '2026-10-18', { half: { time_s: 5000, start_s: 0 } }, 21400)],
             races: [race({ distanceM: 21097.5, resultTimeS: 5900 })],
         })
         expect(at(dto, 'half')?.best).toMatchObject({ timeS: 5900, activityId: 'r1' })
@@ -153,7 +184,7 @@ describe('buildPersonalBests', () => {
 
     it('uses the earliest upcoming race at the distance as goal, today included', () => {
         const dto = build({
-            runs: [run('r1', '2026-10-01', { '5k': { time_s: 1338, start_s: 0 } })],
+            activities: [run('r1', '2026-10-01', { '5k': { time_s: 1338, start_s: 0 } })],
             races: [
                 race({ id: 'late', status: 'upcoming', raceDate: '2027-03-01', targetTimeS: 1200 }),
                 race({ id: 'today', status: 'upcoming', raceDate: TODAY, targetTimeS: 1290 }),
@@ -180,7 +211,7 @@ describe('buildPersonalBests', () => {
 
     it('has a negative gap when the best beats the goal', () => {
         const dto = build({
-            runs: [run('r1', '2026-10-01', { '5k': { time_s: 1280, start_s: 0 } })],
+            activities: [run('r1', '2026-10-01', { '5k': { time_s: 1280, start_s: 0 } })],
             races: [race({ status: 'upcoming', raceDate: '2027-01-01', targetTimeS: 1290 })],
         })
         expect(at(dto, '5k')?.goal?.gapS).toBe(-10)
@@ -188,7 +219,7 @@ describe('buildPersonalBests', () => {
 
     it('marks new bests against everything before, including before the range', () => {
         const dto = build({
-            runs: [
+            activities: [
                 run('a', '2026-08-01', { '5k': { time_s: 1400, start_s: 0 } }),
                 run('b', '2026-10-01', { '5k': { time_s: 1410, start_s: 0 } }),
                 run('c', '2026-11-01', { '5k': { time_s: 1380, start_s: 0 } }),
@@ -200,7 +231,7 @@ describe('buildPersonalBests', () => {
 
     it('orders two results of one day by time so only the faster is a new best', () => {
         const dto = build({
-            runs: [
+            activities: [
                 run('a', '2026-10-01', { '5k': { time_s: 1400, start_s: 0 } }),
                 run('b', '2026-10-01', { '5k': { time_s: 1380, start_s: 0 } }),
             ],

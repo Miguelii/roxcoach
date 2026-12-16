@@ -5,7 +5,7 @@ import { Effect } from 'effect'
 import { failureTag } from '@roxcoach/bff/lib/tests-utils'
 import { makeFakeDb, ok } from '@roxcoach/bff/lib/fake-bd'
 import {
-    selectFirstRunDate,
+    selectFirstActivityDate,
     selectRidesInRange,
     selectRunsInRange,
     selectStrengthWorkoutsInRange,
@@ -16,10 +16,10 @@ const USER_ID = 'user-1'
 // SAFETY: the fake only carries rows through; a jsonb column is not a flat FakeRow value.
 const okRows = (rows: unknown[]) => ok(rows as never)
 
-describe('selectFirstRunDate', () => {
+describe('selectFirstActivityDate', () => {
     it('reads the oldest run of the user that is not deleted', async () => {
         const { chains, from, supabase } = makeFakeDb([ok({ local_date: '2026-03-02' })])
-        const date = await Effect.runPromise(selectFirstRunDate(supabase, USER_ID))
+        const date = await Effect.runPromise(selectFirstActivityDate(supabase, USER_ID, 'run'))
 
         expect(from).toHaveBeenCalledWith('activities')
         expect(chains[0]?.eq).toHaveBeenCalledWith('user_id', USER_ID)
@@ -30,15 +30,26 @@ describe('selectFirstRunDate', () => {
         expect(date).toBe('2026-03-02')
     })
 
+    it('reads the oldest ride for a ride', async () => {
+        const { chains, supabase } = makeFakeDb([ok({ local_date: '2026-05-04' })])
+        await Effect.runPromise(selectFirstActivityDate(supabase, USER_ID, 'ride'))
+
+        expect(chains[0]?.eq).toHaveBeenCalledWith('category', 'ride')
+    })
+
     it('is null without runs', async () => {
         const { supabase } = makeFakeDb([ok(null)])
 
-        expect(await Effect.runPromise(selectFirstRunDate(supabase, USER_ID))).toBeNull()
+        expect(
+            await Effect.runPromise(selectFirstActivityDate(supabase, USER_ID, 'run'))
+        ).toBeNull()
     })
 
     it('tags thrown, returned and malformed results as ActivityQueryError', async () => {
         const run = (queue: Parameters<typeof makeFakeDb>[0]) =>
-            Effect.runPromiseExit(selectFirstRunDate(makeFakeDb(queue).supabase, USER_ID))
+            Effect.runPromiseExit(
+                selectFirstActivityDate(makeFakeDb(queue).supabase, USER_ID, 'run')
+            )
 
         expect(failureTag(await run([new Error('x')]))).toBe('ActivityQueryError')
         expect(
@@ -168,6 +179,7 @@ describe('selectRidesInRange', () => {
                     local_date: '2026-11-10',
                     distance_m: null,
                     moving_time_s: 5400,
+                    avg_hr: '131.5',
                 },
             ]),
         ])
@@ -180,7 +192,9 @@ describe('selectRidesInRange', () => {
         expect(chains[0]?.is).toHaveBeenCalledWith('deleted_at', null)
         expect(chains[0]?.gte).toHaveBeenCalledWith('local_date', '2026-08-21')
         expect(chains[0]?.lte).toHaveBeenCalledWith('local_date', '2026-11-21')
-        expect(rows).toEqual([{ localDate: '2026-11-10', distanceM: null, movingTimeS: 5400 }])
+        expect(rows).toEqual([
+            { localDate: '2026-11-10', distanceM: null, movingTimeS: 5400, avgHr: 131.5 },
+        ])
     })
 
     it('tags thrown, returned and malformed results as ActivityQueryError', async () => {

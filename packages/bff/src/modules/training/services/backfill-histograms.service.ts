@@ -50,7 +50,7 @@ const processTarget = (client: BackfillClient, userId: string, target: Target) =
             paceHistogram: missing.paceHistogram ? parsed.paceHistogram : null,
             hrSeries: missing.hrSeries ? parsed.hrSeries : null,
             track,
-            bestEfforts: track === null ? null : bestEffortsForCategory(target.category, track),
+            bestEfforts: bestEffortsForCategory(becomesRide ? 'ride' : target.category, track),
             category: becomesRide ? ('ride' as const) : null,
         }
         if (Object.values(values).every((value) => value === null)) return 'skipped' as const

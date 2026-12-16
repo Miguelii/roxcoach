@@ -67,11 +67,11 @@ maps and charts (see [2026-12-01-run-route-map-design.md](../initiatives/2026-12
 [2026-12-01-ride-activity-design.md](../initiatives/2026-12-01-ride-activity/tech-spec.md)). Other categories store `null`.
 Anything else a later feature needs is re-parsed from the stored file.
 
-A run with a track also gets `activities.best_efforts` (migration `0035`), written in the same insert:
-for each distance of `RACE_DISTANCES`, the fastest continuous segment of the track, in elapsed time,
+A run or a ride with a track also gets `activities.best_efforts` (migration `0035`), written in the same insert:
+for each distance of the sport in `BEST_EFFORTS` (a run: `RACE_DISTANCES`, a ride: `RIDE_DISTANCES`), the fastest continuous segment of the track, in elapsed time,
 with one end interpolated (`buildBestEfforts`). It needs at least two points and a GPS position, never
-extends past the last point, and does not cross falling distance, speed above 10 m/s or lost signal
-(over 60 s without points advancing over 50 m); a segment faster than 150 s/km is discarded. Other
+extends past the last point, and does not cross falling distance, speed above 10 m/s for a run or 25 m/s for a ride, or lost signal
+(over 60 s without points advancing over 50 m); a segment faster than 150 s/km for a run or 60 s/km for a ride is discarded. Other
 categories store `null`. See [dashboard-progress.md](dashboard-progress.md) for how it is read.
 
 An uploaded `run` gets `activities.run_type` (long, fast, chill or null) from `classifyRun` with the athlete's
@@ -96,9 +96,9 @@ run or a ride, the track), parses it again and writes only the missing ones. A f
 says `ride`, its category becomes `ride` and its track is written. It is safe to rerun (only rows still missing one are touched), a failing file does
 not stop it, and it prints `updated: N, skipped: S, failed: M` (skipped: reparsed with nothing to write) plus one `failed <activity id>: <error code>`
 line per failure (never a path or file content). `--conditions=react-server` lets the
-server-only modules load outside Next. A backfill that writes a run's track writes its best efforts too.
+server-only modules load outside Next. A backfill that writes the track of a run or a ride writes its best efforts too.
 
-Runs that already have a track but no best efforts, or ones from an older catalog version, are filled by
+Runs and rides that already have a track but no best efforts, or ones from an older catalog version, are filled by
 `pnpm dlx tsx --conditions=react-server tools/backfill-best-efforts.ts <user_id>` (run it after `0035`).
 It reads the stored track only (no file), works in pages of 20, can be run again, continues after a
 failure and prints the same counts.

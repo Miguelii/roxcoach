@@ -10,7 +10,7 @@ import { getProfile } from '@roxcoach/bff/modules/athlete/services/get-profile.s
 import type { ProfileDTO } from '@roxcoach/bff/modules/athlete/types'
 import {
     STRENGTH_COMPARISON_HISTORY,
-    storesTrack,
+    isEnduranceSport,
 } from '@roxcoach/bff/core/constants/progress.constants'
 import { buildStrengthComparison } from '@roxcoach/bff/modules/training/helpers/build-strength-comparison.helper'
 import {
@@ -104,7 +104,7 @@ export const getActivity = Effect.fn('getActivity')(function* (
         hrSeries = { stepS: detail.hrSeries.step_s, points: detail.hrSeries.points }
         hasHeartRate = detail.hrSeries.points.length > 0
     }
-    if (storesTrack(activity.category)) {
+    if (isEnduranceSport(activity.category)) {
         hrHistogram = detail.hrHistogram
         hasHeartRate = (hrHistogram?.bins.length ?? 0) > 0
         if (detail.track !== null)

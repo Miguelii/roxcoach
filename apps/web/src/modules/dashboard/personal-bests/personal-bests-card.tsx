@@ -3,11 +3,11 @@
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { useState } from 'react'
-import type { ProgressRange } from '@roxcoach/bff/core/constants/progress.constants'
+import type { EnduranceSport, ProgressRange } from '@roxcoach/bff/core/constants/progress.constants'
 import {
-    RACE_DISTANCES,
-    type RaceDistanceId,
-} from '@roxcoach/bff/core/constants/race-distances.constants'
+    BEST_EFFORTS,
+    type BestEffortDistanceId,
+} from '@roxcoach/bff/core/constants/best-efforts.constants'
 import { formatClock } from '@roxcoach/bff/core/utils/formatters.utils'
 import type {
     PersonalBestDTO,
@@ -37,17 +37,24 @@ import {
     periodSummary,
     resultHref,
     resultSourceLabel,
+    resultSpeed,
 } from '@/modules/dashboard/personal-bests/personal-bests-utils'
 import { ChartCard } from '@/modules/dashboard/progress/chart-card'
 import { ChartFrame, ChartFrameSkeleton } from '@/modules/dashboard/progress/chart-frame'
+import { SPORT_COPY } from '@/modules/dashboard/progress/sport-copy'
 
 type Props = {
     data: PersonalBestsDTO
     range: ProgressRange
+    sport: EnduranceSport
     isPreviousRange?: boolean
 }
 
-type TileProps = {
+type SportProps = {
+    sport: EnduranceSport
+}
+
+type TileProps = SportProps & {
     item: PersonalBestDTO
     selected: boolean
     onPick: () => void
@@ -57,7 +64,12 @@ type GoalProps = {
     item: PersonalBestDTO
 }
 
-type ResultPanelProps = {
+type TileDetailProps = {
+    item: PersonalBestDTO
+    testId: string
+}
+
+type ResultPanelProps = SportProps & {
     item: PersonalBestDTO
     period: PeriodBest | undefined
 }
@@ -76,9 +88,37 @@ const PersonalBestsChart = dynamic(
     { ssr: false, loading: ChartSkeleton }
 )
 
-function DistanceTile({ item, selected, onPick }: TileProps) {
-    const testId = `personal-best-tile-${item.distance}`
+function GoalGap({ item, testId }: TileDetailProps) {
     const gap = gapText(item.goal)
+
+    return (
+        <span
+            data-testid={`${testId}-gap`}
+            className={cn(
+                'text-xs break-words tabular-nums',
+                gap.met ? 'font-medium text-foreground' : 'text-muted-foreground'
+            )}
+        >
+            {gap.text}
+        </span>
+    )
+}
+
+function RecordSpeed({ item, testId }: TileDetailProps) {
+    if (item.best === null) return null
+
+    return (
+        <span
+            data-testid={`${testId}-speed`}
+            className="text-xs break-words text-muted-foreground tabular-nums"
+        >
+            {resultSpeed(item.distance, item.best.timeS)}
+        </span>
+    )
+}
+
+function DistanceTile({ item, sport, selected, onPick }: TileProps) {
+    const testId = `personal-best-tile-${item.distance}`
 
     return (
         <button
@@ -107,28 +147,27 @@ function DistanceTile({ item, selected, onPick }: TileProps) {
             >
                 {item.best === null
                     ? `No full ${distanceName(item.distance)} yet`
-                    : resultSourceLabel(item.best)}
+                    : resultSourceLabel(item.best, sport)}
             </span>
-            <span
-                data-testid={`${testId}-gap`}
-                className={cn(
-                    'text-xs break-words tabular-nums',
-                    gap.met ? 'font-medium text-foreground' : 'text-muted-foreground'
-                )}
-            >
-                {gap.text}
-            </span>
+            {sport === 'run' ? (
+                <GoalGap item={item} testId={testId} />
+            ) : (
+                <RecordSpeed item={item} testId={testId} />
+            )}
         </button>
     )
 }
 
-function Legend() {
+function Legend({ sport }: SportProps) {
+    const markers =
+        sport === 'run' ? POINT_MARKERS : POINT_MARKERS.filter((marker) => marker !== 'race')
+
     return (
         <ul
             data-testid="personal-bests-legend"
             className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground"
         >
-            {POINT_MARKERS.map((marker) => (
+            {markers.map((marker) => (
                 <li key={marker} className="flex items-center gap-1.5">
                     <svg width="14" height="14" viewBox="-7 -7 14 14" aria-hidden="true">
                         <PersonalBestMarker marker={marker} />
@@ -140,7 +179,7 @@ function Legend() {
     )
 }
 
-function ResultPanel({ item, period }: ResultPanelProps) {
+function ResultPanel({ item, sport, period }: ResultPanelProps) {
     const result = period?.best ?? item.best
     if (result === null) return null
     const gap = period === undefined ? null : goalGapOf(item.goal, period.best.timeS)
@@ -153,11 +192,15 @@ function ResultPanel({ item, period }: ResultPanelProps) {
             className="flex min-h-20 flex-wrap items-center justify-between gap-x-4 gap-y-1"
         >
             <div className="min-w-0">
-                <p
-                    data-testid="personal-bests-readout-time"
-                    className="display text-3xl tabular-nums"
-                >
-                    {formatClock(result.timeS)}
+                <p className="flex flex-wrap items-baseline gap-x-2 tabular-nums">
+                    <span data-testid="personal-bests-readout-time" className="display text-3xl">
+                        {formatClock(result.timeS)}
+                    </span>
+                    {sport === 'run' ? null : (
+                        <span data-testid="personal-bests-readout-speed" className="text-sm">
+                            {resultSpeed(item.distance, result.timeS)}
+                        </span>
+                    )}
                 </p>
                 <p
                     data-testid="personal-best-detail"
@@ -173,8 +216,8 @@ function ResultPanel({ item, period }: ResultPanelProps) {
                     )}
                     <span>
                         {period === undefined
-                            ? `Current record: ${resultSourceLabel(result)}`
-                            : periodResultLabel(period)}
+                            ? `Current record: ${resultSourceLabel(result, sport)}`
+                            : periodResultLabel(period, sport)}
                     </span>
                 </p>
                 {period === undefined ? null : (
@@ -192,7 +235,9 @@ function ResultPanel({ item, period }: ResultPanelProps) {
                 href={resultHref(result)}
                 className="inline-flex min-h-11 items-center text-sm underline underline-offset-4"
             >
-                {result.activityId === null ? 'See your races' : 'See the run'}
+                {result.activityId === null
+                    ? 'See your races'
+                    : `See the ${SPORT_COPY[sport].session}`}
             </Link>
         </div>
     )
@@ -210,8 +255,8 @@ function GoalDetail({ item }: GoalProps) {
     )
 }
 
-export function PersonalBestsCard({ data, range, isPreviousRange = false }: Props) {
-    const [picked, setPicked] = useState<RaceDistanceId | null>(null)
+export function PersonalBestsCard({ data, range, sport, isPreviousRange = false }: Props) {
+    const [picked, setPicked] = useState<BestEffortDistanceId | null>(null)
     const [pinnedStart, setPinnedStart] = useState<string | null>(null)
     const [previewStart, setPreviewStart] = useState<string | null>(null)
     const distance = picked ?? defaultDistance(data.distances)
@@ -229,6 +274,7 @@ export function PersonalBestsCard({ data, range, isPreviousRange = false }: Prop
                 <DistanceTile
                     key={entry.distance}
                     item={entry}
+                    sport={sport}
                     selected={entry.distance === distance}
                     onPick={() => {
                         setPicked(entry.distance)
@@ -244,15 +290,16 @@ export function PersonalBestsCard({ data, range, isPreviousRange = false }: Prop
         <ChartCard testId={TEST_ID} title={TITLE} takeaway={takeaway} controls={tiles}>
             {showChart ? (
                 <>
-                    <ResultPanel item={item} period={period} />
+                    <ResultPanel item={item} sport={sport} period={period} />
                     <ChartFrame
                         testId="personal-bests-figure"
-                        label={`${distanceLabel(distance)} record over time. ${takeaway ?? ''}`.trim()}
+                        label={`${distanceLabel(item.distance)} record over time. ${takeaway ?? ''}`.trim()}
                         interactive
                     >
                         <PersonalBestsChart
-                            key={distance}
+                            key={item.distance}
                             item={item}
+                            sport={sport}
                             from={data.from}
                             to={data.to}
                             pinnedStart={pinnedStart}
@@ -261,11 +308,11 @@ export function PersonalBestsCard({ data, range, isPreviousRange = false }: Prop
                             onPreview={setPreviewStart}
                         />
                     </ChartFrame>
-                    <Legend />
+                    <Legend sport={sport} />
                 </>
             ) : (
                 <p data-testid="personal-bests-empty" className="text-sm text-muted-foreground">
-                    Run the full distance to see it here.
+                    {SPORT_COPY[sport].doIt} the full distance to see it here.
                 </p>
             )}
             {item === undefined ? null : <GoalDetail item={item} />}
@@ -273,11 +320,11 @@ export function PersonalBestsCard({ data, range, isPreviousRange = false }: Prop
     )
 }
 
-export function PersonalBestsCardLoading() {
+export function PersonalBestsCardLoading({ sport }: SportProps) {
     return (
         <ChartCard testId={TEST_ID} title={TITLE} takeaway={null}>
             <div data-testid="personal-bests-tiles-loading" className={TILES_GRID}>
-                {RACE_DISTANCES.map((entry) => (
+                {BEST_EFFORTS[sport].distances.map((entry) => (
                     <Skeleton key={entry.id} className="h-24 rounded-xl" />
                 ))}
             </div>

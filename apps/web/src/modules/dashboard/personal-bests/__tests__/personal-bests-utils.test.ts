@@ -15,6 +15,7 @@ import {
     periodResultLabel,
     periodStartNear,
     periodSummary,
+    resultSpeed,
 } from '@/modules/dashboard/personal-bests/personal-bests-utils'
 
 type Point = PersonalBestDTO['points'][number]
@@ -74,9 +75,10 @@ describe('defaultDistance', () => {
         ).toBe('10k')
     })
 
-    it('otherwise opens on 5K', () => {
-        expect(defaultDistance([item({ distance: 'marathon' })])).toBe('5k')
-        expect(defaultDistance([])).toBe('5k')
+    it('otherwise opens on the first distance of the sport', () => {
+        expect(defaultDistance([item({ distance: '5k' }), item({ distance: '10k' })])).toBe('5k')
+        expect(defaultDistance([item({ distance: '20k' }), item({ distance: '40k' })])).toBe('20k')
+        expect(defaultDistance([])).toBeUndefined()
     })
 })
 
@@ -122,6 +124,13 @@ describe('averageSentence', () => {
     })
 })
 
+describe('resultSpeed', () => {
+    it('is the distance over the time of the result', () => {
+        expect(resultSpeed('20k', 2400)).toBe('30.0 km/h')
+        expect(resultSpeed('40k', 4990)).toBe('28.9 km/h')
+    })
+})
+
 describe('granularityOf', () => {
     it('groups the 3 month range by week and the longer ones by month', () => {
         expect(granularityOf('2026-09-21', '2026-12-16')).toBe('week')
@@ -150,8 +159,8 @@ describe('periodBests', () => {
 
     it('keeps the fastest result of each month with the number of results', () => {
         expect(periodBests(POINTS, 'month')).toEqual([
-            { start: '2026-09-01', granularity: 'month', best: POINTS[0], runCount: 1 },
-            { start: '2026-10-01', granularity: 'month', best: POINTS[3], runCount: 3 },
+            { start: '2026-09-01', granularity: 'month', best: POINTS[0], resultCount: 1 },
+            { start: '2026-10-01', granularity: 'month', best: POINTS[3], resultCount: 3 },
         ])
     })
 
@@ -195,8 +204,14 @@ describe('period texts', () => {
     const [single] = periodBests([{ ...point('2026-10-05', 1400, false), kind: 'race' }], 'month')
 
     it('says the kind of the result and whether it set a record', () => {
-        expect(period && periodResultLabel(period)).toBe('New record. In a run, 5 Oct 2026')
-        expect(single && periodResultLabel(single)).toBe('Race, 5 Oct 2026')
+        expect(period && periodResultLabel(period, 'run')).toBe('New record. In a run, 5 Oct 2026')
+        expect(single && periodResultLabel(single, 'run')).toBe('Race, 5 Oct 2026')
+    })
+
+    it('names the ride a result came from', () => {
+        expect(period && periodResultLabel(period, 'ride')).toBe(
+            'New record. In a ride, 5 Oct 2026'
+        )
     })
 
     it('says how many results it was the best of', () => {

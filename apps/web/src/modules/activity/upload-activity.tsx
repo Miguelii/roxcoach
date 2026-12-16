@@ -17,7 +17,7 @@ export function UploadActivity() {
                 void queryClient.invalidateQueries(trpc.training.listRuns.queryFilter())
                 void queryClient.invalidateQueries(trpc.training.getRunProgress.queryFilter())
                 void queryClient.invalidateQueries(trpc.training.getStrengthProgress.queryFilter())
-                void queryClient.invalidateQueries(trpc.training.getTriathlonProgress.queryFilter())
+                void queryClient.invalidateQueries(trpc.training.getRideProgress.queryFilter())
                 void queryClient.invalidateQueries(trpc.training.getPersonalBests.queryFilter())
             }}
         />

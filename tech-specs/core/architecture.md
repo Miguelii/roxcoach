@@ -102,12 +102,12 @@ modules only through their services (`getProfile`, `getWeeklyGoals`, `getAthlete
 `listRaces`, `getCalendar`, `getActivity`); `training.listRuns` gives every live run of the athlete, newest
 first, to the Compare runs page (the comparison rules are pure functions of the web, in
 `apps/web/src/modules/compare-runs/`); the dashboard progress queries `training.getRunProgress`,
-`training.getTriathlonProgress`, `training.getPersonalBests` and `training.getStrengthProgress` (pure aggregation helpers under `training/helpers`, zones in
+`training.getRideProgress`, `training.getNextRace`, `training.getPersonalBests` and `training.getStrengthProgress` (pure aggregation helpers under `training/helpers`, zones in
 `core/constants/hr-zones.constants.ts`, see [dashboard-progress.md](dashboard-progress.md)); the week totals it shares with the
 dashboard summary and calendar page live in `packages/bff/src/core/utils/week-stats.utils.ts` and
-`week-dates.utils.ts`. The race distance catalog of the personal bests is
-`core/constants/race-distances.constants.ts`, and `tools/backfill-best-efforts.ts` fills the best efforts
-of old runs.
+`week-dates.utils.ts`. The distances and limits of the personal bests per sport are in
+`core/constants/best-efforts.constants.ts`, and `tools/backfill-best-efforts.ts` fills the best efforts
+of old runs and rides.
 
 ## Layer rules
 

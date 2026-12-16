@@ -3,7 +3,7 @@ import 'server-only'
 import type { User } from '@supabase/supabase-js'
 import { Effect } from 'effect'
 import { bestEffortsForCategory } from '@roxcoach/bff/modules/training/helpers/build-best-efforts.helper'
-import { storesTrack } from '@roxcoach/bff/core/constants/progress.constants'
+import { isEnduranceSport } from '@roxcoach/bff/core/constants/progress.constants'
 import {
     DEFAULT_RUN_TYPE_RULES,
     type RunTypeRules,
@@ -140,7 +140,7 @@ export const uploadActivity = Effect.fn('uploadActivity')(function* (
 
     yield* putActivityFile(storage, storagePath, input.bytes, 'application/octet-stream')
 
-    const track = storesTrack(category) ? parsed.track : null
+    const track = isEnduranceSport(category) ? parsed.track : null
 
     return yield* Effect.gen(function* () {
         const activityId = yield* insertActivity(supabase, user.id, {
