@@ -1,6 +1,6 @@
 # Running progress summary that shows its evidence
 
-Status: in review. Issue: [#36](https://github.com/Miguelii/roxcoach/issues/36).
+Status: approved on 2026-12-16, not implemented yet. Issue: [#36](https://github.com/Miguelii/roxcoach/issues/36).
 Amends when implemented: [dashboard-progress.md](../../core/dashboard-progress.md) and [ux-design.md](../../core/ux-design.md).
 
 Lines marked **(call)** were decided by the author of this document, not by the athlete.
