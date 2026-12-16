@@ -17,6 +17,7 @@ type EffortDirection = 'faster' | 'slower' | 'same'
 
 export type EffortChange = { direction: EffortDirection | null; text: string }
 
+export const NOT_ENOUGH_TEXT = 'Not enough data to compare'
 export const MINIMUM_TEXT = `Needs ${MIN_ZONE_COMPARISON_S / 60} min and ${MIN_ZONE_COMPARISON_RUNS} runs in each period.`
 
 const runCount = (runs: number) => `${runs} ${runs === 1 ? 'run' : 'runs'}`
@@ -29,7 +30,7 @@ export const zoneBoundsText = ({ fromBpm, toBpm }: HrZoneBounds) => {
 
 export const effortChange = ({ isComparable, recent, previous }: ZoneEffortDTO): EffortChange => {
     if (!isComparable || recent.paceSecPerKm === null || previous.paceSecPerKm === null)
-        return { direction: null, text: 'Not enough data to compare' }
+        return { direction: null, text: NOT_ENOUGH_TEXT }
 
     const delta = Math.round(recent.paceSecPerKm) - Math.round(previous.paceSecPerKm)
     if (Math.abs(delta) <= PACE_STEADY_SECONDS) return { direction: 'same', text: 'About the same' }

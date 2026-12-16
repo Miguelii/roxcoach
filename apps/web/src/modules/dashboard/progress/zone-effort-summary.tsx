@@ -41,7 +41,7 @@ const DIRECTION_ICONS = {
     same: IconMinus,
 }
 
-function DirectionIcon({ direction }: Pick<EffortChange, 'direction'>) {
+export function DirectionIcon({ direction }: Pick<EffortChange, 'direction'>) {
     if (direction === null) return null
     const Icon = DIRECTION_ICONS[direction]
     return (
