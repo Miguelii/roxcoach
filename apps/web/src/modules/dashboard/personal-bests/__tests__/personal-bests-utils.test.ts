@@ -4,6 +4,7 @@ import type {
     PersonalBestGoalDTO,
 } from '@roxcoach/bff/modules/training/types/progress'
 import {
+    averageSentence,
     defaultDistance,
     gapText,
     goalGapOf,
@@ -13,7 +14,6 @@ import {
     periodResultLabel,
     periodStartNear,
     periodSummary,
-    progressSentence,
 } from '@/modules/dashboard/personal-bests/personal-bests-utils'
 
 type Point = PersonalBestDTO['points'][number]
@@ -39,7 +39,6 @@ const item = (overrides: Partial<PersonalBestDTO> = {}): PersonalBestDTO => ({
     distance: '5k',
     best: null,
     goal: null,
-    previousBestS: null,
     points: [],
     ...overrides,
 })
@@ -103,68 +102,22 @@ describe('gapText', () => {
     })
 })
 
-describe('progressSentence', () => {
-    it('says how much faster the record got over the range', () => {
-        expect(
-            progressSentence(
-                item({
-                    best: best(1338),
-                    previousBestS: 1422,
-                    points: [point('2026-11-22', 1338, true)],
-                }),
-                '12m'
-            )
-        ).toBe('1:24 faster over 5K in the last 12 months.')
-    })
-
-    it('says there is no new best without an improvement', () => {
-        expect(
-            progressSentence(
-                item({
-                    best: best(1338, '2026-05-01'),
-                    previousBestS: 1338,
-                    points: [point('2026-11-22', 1400, false)],
-                }),
-                '3m'
-            )
-        ).toBe('No new 5K best in the last 3 months.')
-    })
-
-    it('compares with the first point of the range when there was no record before it', () => {
-        expect(
-            progressSentence(
-                item({
-                    best: best(1380),
-                    points: [point('2026-10-01', 1410, true), point('2026-11-22', 1380, true)],
-                }),
-                '6m'
-            )
-        ).toBe('30 s faster over 5K in the last 6 months.')
-    })
-
-    it('makes no comparison with a single point and no record before it', () => {
-        expect(
-            progressSentence(
-                item({ best: best(1338), points: [point('2026-11-22', 1338, true)] }),
-                '12m'
-            )
-        ).toBe('Your first 5K result in this period.')
-    })
-
-    it('says there is no result at all', () => {
-        expect(progressSentence(item(), '12m')).toBe('No full 5K yet.')
-        expect(progressSentence(item({ distance: 'marathon' }), '12m')).toBe(
-            'No full marathon yet.'
+describe('averageSentence', () => {
+    it('averages every result of the range', () => {
+        const points = [point('2026-10-01', 1410, true), point('2026-11-22', 1381, true)]
+        expect(averageSentence(item({ best: best(1381), points }), '6m')).toBe(
+            'Average 23:16 for 5K in the last 6 months.'
         )
     })
 
-    it('names the half marathon in lower case inside the sentence', () => {
-        expect(
-            progressSentence(
-                item({ distance: 'half', best: best(6400), previousBestS: 6400 }),
-                '3m'
-            )
-        ).toBe('No new half marathon best in the last 3 months.')
+    it('says there is no result in the range', () => {
+        expect(averageSentence(item({ distance: 'half', best: best(6400) }), '3m')).toBe(
+            'No half marathon results in the last 3 months.'
+        )
+    })
+
+    it('says there is no result at all', () => {
+        expect(averageSentence(item({ distance: 'marathon' }), '12m')).toBe('No full marathon yet.')
     })
 })
 

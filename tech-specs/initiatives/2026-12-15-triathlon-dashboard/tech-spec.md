@@ -300,3 +300,5 @@ this section and the core specs win.
 - The personal bests chart joins the best result of each month (each week in the 3 month range) instead
   of stepping through every record, with the other results as faint dots. A panel above the chart
   replaces the tooltip, and the footnote is gone.
+- The personal bests sentence is the average time of the range ("Average 23:14 for 5K in the last 12
+  months."), not the improvement of the record, so `previousBestS` is no longer in the DTO.

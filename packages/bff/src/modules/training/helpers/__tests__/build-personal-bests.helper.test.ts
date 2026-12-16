@@ -45,7 +45,6 @@ describe('buildPersonalBests', () => {
         for (const distance of dto.distances) {
             expect(distance.best).toBeNull()
             expect(distance.goal).toBeNull()
-            expect(distance.previousBestS).toBeNull()
             expect(distance.points).toEqual([])
         }
     })
@@ -196,7 +195,6 @@ describe('buildPersonalBests', () => {
             ],
         })
         const five = at(dto, '5k')
-        expect(five?.previousBestS).toBe(1400)
         expect(five?.points.map((p) => p.isNewBest)).toEqual([false, true])
     })
 

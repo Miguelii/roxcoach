@@ -161,7 +161,6 @@ export type PersonalBestDTO = {
     distance: RaceDistanceId
     best: PersonalBestResultDTO | null
     goal: PersonalBestGoalDTO | null
-    previousBestS: number | null
     points: (PersonalBestResultDTO & { isNewBest: boolean })[]
 }
 

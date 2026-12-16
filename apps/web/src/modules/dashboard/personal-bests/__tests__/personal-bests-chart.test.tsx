@@ -8,7 +8,6 @@ const ITEM: PersonalBestDTO = {
     distance: '5k',
     best: { timeS: 1338, date: '2026-10-18', kind: 'race', activityId: 'run-race' },
     goal: null,
-    previousBestS: 1422,
     points: [
         {
             timeS: 1460,

@@ -21,7 +21,6 @@ const DATA: PersonalBestsDTO = {
                 targetTimeS: 1290,
                 gapS: 48,
             },
-            previousBestS: 1422,
             points: [
                 {
                     timeS: 1450,
@@ -49,7 +48,6 @@ const DATA: PersonalBestsDTO = {
                 targetTimeS: 2700,
                 gapS: 125,
             },
-            previousBestS: null,
             points: [
                 {
                     timeS: 2825,
@@ -64,10 +62,9 @@ const DATA: PersonalBestsDTO = {
             distance: 'half',
             best: { timeS: 6400, date: '2025-04-12', kind: 'race', activityId: null },
             goal: null,
-            previousBestS: 6400,
             points: [],
         },
-        { distance: 'marathon', best: null, goal: null, previousBestS: null, points: [] },
+        { distance: 'marathon', best: null, goal: null, points: [] },
     ],
 }
 
@@ -97,7 +94,7 @@ describe('PersonalBestsCard', () => {
         }
     })
 
-    it('opens on the distance of the earliest goal and says how the record moved', () => {
+    it('opens on the distance of the earliest goal and says the average time of the range', () => {
         renderCard()
 
         expect(screen.getByTestId('personal-best-tile-5k')).toHaveAttribute('aria-pressed', 'true')
@@ -106,7 +103,7 @@ describe('PersonalBestsCard', () => {
             'false'
         )
         expect(screen.getByTestId('personal-bests-takeaway')).toHaveTextContent(
-            '1:24 faster over 5K in the last 12 months.'
+            'Average 23:14 for 5K in the last 12 months.'
         )
     })
 
@@ -134,7 +131,7 @@ describe('PersonalBestsCard', () => {
             expect.stringContaining('10K')
         )
         expect(screen.getByTestId('personal-bests-takeaway')).toHaveTextContent(
-            'Your first 10K result in this period.'
+            'Average 47:05 for 10K in the last 12 months.'
         )
     })
 
@@ -217,7 +214,7 @@ describe('PersonalBestsCard', () => {
 
         expect(screen.getByTestId('personal-bests-figure')).toBeInTheDocument()
         expect(screen.getByTestId('personal-bests-takeaway')).toHaveTextContent(
-            'No new half marathon best in the last 12 months.'
+            'No half marathon results in the last 12 months.'
         )
     })
 

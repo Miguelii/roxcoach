@@ -217,7 +217,7 @@ marathon and marathon. A result is either the best effort of a run (`activities.
 catalog distance. The source run of a race is the single run of that day within 5% of the distance;
 its own segment at that distance is then left out. The candidates are only runs that have best
 efforts, so a same-day run without a track is invisible to that rule. The goal is the earliest upcoming `running` race of
-that distance. `previousBestS` is the record standing before the range.
+that distance.
 
 ### Buckets
 
@@ -439,7 +439,7 @@ personal bests." and lives in `apps/web/src/modules/dashboard/personal-bests/`: 
 (query), `personal-bests-card.tsx` (card and loading layout), `personal-bests-chart.tsx` (Recharts,
 loaded with `next/dynamic`, `ssr: false`), `personal-best-marker.tsx` (marker shapes shared by the
 chart and its legend) and `personal-bests-utils.ts` (`defaultDistance`, `gapText`,
-`progressSentence`, `monthTicks`, `periodBests`, `periodStartNear`). The server prefetches it with the run progress when the URL opens
+`averageSentence`, `monthTicks`, `periodBests`, `periodStartNear`). The server prefetches it with the run progress when the URL opens
 the Run tab.
 
 - Four record tiles (`personal-best-tile-<id>`, `grid-cols-2 lg:grid-cols-4`, buttons at least 44 px
@@ -448,9 +448,10 @@ the Run tab.
   the goal gap ("48 s to go", "2:05 to go", "Goal met", "Goal 21:30" without a best, "No goal set").
 - The card opens on the distance of the earliest goal, otherwise the first with a best, otherwise
   5K. The pick is local state.
-- The range (shared `RangeTabs`) changes the chart and the takeaway only: "1:24 faster over 5K in
-  the last 12 months.", "No new 5K best in the last 3 months.", "Your first 5K result in this
-  period." (one point and no earlier record) or "No full 5K yet.". While the previous range's data
+- The range (shared `RangeTabs`) changes the chart and the takeaway only. The takeaway is the mean of
+  every result of the distance in the range, including those too slow for the chart: "Average 23:14
+  for 5K in the last 12 months.", "No half marathon results in the last 3 months." or "No full 5K
+  yet.". While the previous range's data
   is still on screen, the takeaway shows its loading placeholder.
 - The chart is a `ComposedChart` on a numeric axis from the range start to its end, ticked at UTC
   month starts (`monthTicks`), with a reversed time axis (faster is higher). A `--blue` line joins the

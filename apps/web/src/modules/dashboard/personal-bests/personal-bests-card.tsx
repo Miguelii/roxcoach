@@ -21,6 +21,7 @@ import {
     POINT_MARKERS,
 } from '@/modules/dashboard/personal-bests/personal-best-marker'
 import {
+    averageSentence,
     defaultDistance,
     distanceLabel,
     distanceName,
@@ -33,7 +34,6 @@ import {
     periodBests,
     periodResultLabel,
     periodSummary,
-    progressSentence,
     resultHref,
     resultSourceLabel,
 } from '@/modules/dashboard/personal-bests/personal-bests-utils'
@@ -211,7 +211,7 @@ export function PersonalBestsCard({ data, range, isPreviousRange = false }: Prop
     const [previewStart, setPreviewStart] = useState<string | null>(null)
     const distance = picked ?? defaultDistance(data.distances)
     const item = data.distances.find((entry) => entry.distance === distance)
-    const sentence = item === undefined ? '' : progressSentence(item, range)
+    const sentence = item === undefined ? '' : averageSentence(item, range)
     const takeaway = isPreviousRange ? null : sentence
     const period = periodBests(item?.points ?? [], granularityOf(data.from, data.to)).find(
         (entry) => entry.start === (pinnedStart ?? previewStart)

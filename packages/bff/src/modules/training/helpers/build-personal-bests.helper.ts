@@ -99,9 +99,8 @@ const buildDistance = (distance: RaceDistance, input: Input): PersonalBestDTO =>
     const results = [...raceResults, ...segmentResults].toSorted(compareResults)
     const best = results.toSorted(compareByTime)[0] ?? null
     const before = results.filter((result) => result.date < input.from)
-    const previousBestS = before.length > 0 ? Math.min(...before.map((r) => r.timeS)) : null
 
-    let record = previousBestS ?? Number.POSITIVE_INFINITY
+    let record = Math.min(...before.map((result) => result.timeS))
     const points = results.flatMap((result) => {
         if (result.date < input.from) return []
         const isNewBest = result.timeS < record
@@ -113,7 +112,6 @@ const buildDistance = (distance: RaceDistance, input: Input): PersonalBestDTO =>
         distance: distance.id,
         best,
         goal: buildGoal(input.races, distance, input.today, best),
-        previousBestS,
         points,
     }
 }

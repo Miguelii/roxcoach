@@ -76,18 +76,14 @@ export const gapText = (goal: PersonalBestGoalDTO | null): GapText => {
     return { text: `${formatTimeDifference(goal.gapS)} to go`, met: false }
 }
 
-export const progressSentence = (item: PersonalBestDTO, range: ProgressRange) => {
+export const averageSentence = (item: PersonalBestDTO, range: ProgressRange) => {
     const name = distanceName(item.distance)
     if (item.best === null) return `No full ${name} yet.`
+    if (item.points.length === 0) return `No ${name} results in the last ${rangeLabel(range)}.`
 
-    const [first] = item.points
-    if (item.previousBestS === null && item.points.length === 1)
-        return `Your first ${name} result in this period.`
-
-    const baseline = item.previousBestS ?? first?.timeS
-    const improvement = baseline === undefined ? 0 : baseline - item.best.timeS
-    if (improvement <= 0) return `No new ${name} best in the last ${rangeLabel(range)}.`
-    return `${formatTimeDifference(improvement)} faster over ${name} in the last ${rangeLabel(range)}.`
+    const totalS = item.points.reduce((sum, point) => sum + point.timeS, 0)
+    const average = formatClock(Math.round(totalS / item.points.length)) ?? ''
+    return `Average ${average} for ${name} in the last ${rangeLabel(range)}.`
 }
 
 export const monthTicks = (from: string, to: string) => {

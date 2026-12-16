@@ -152,7 +152,6 @@ const PERSONAL_BESTS: PersonalBestsDTO = {
             distance: '5k',
             best: { timeS: 1338, date: '2026-11-30', kind: 'segment', activityId: 'run-1' },
             goal: null,
-            previousBestS: 1422,
             points: [
                 {
                     timeS: 1338,
@@ -163,9 +162,9 @@ const PERSONAL_BESTS: PersonalBestsDTO = {
                 },
             ],
         },
-        { distance: '10k', best: null, goal: null, previousBestS: null, points: [] },
-        { distance: 'half', best: null, goal: null, previousBestS: null, points: [] },
-        { distance: 'marathon', best: null, goal: null, previousBestS: null, points: [] },
+        { distance: '10k', best: null, goal: null, points: [] },
+        { distance: 'half', best: null, goal: null, points: [] },
+        { distance: 'marathon', best: null, goal: null, points: [] },
     ],
 }
 
