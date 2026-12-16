@@ -1,10 +1,11 @@
 'use client'
 
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import type { ProgressRange } from '@roxcoach/bff/core/constants/progress.constants'
 import { useTRPC } from '@/lib/trpc'
 import { DASHBOARD_QUERY_STALE_TIME } from '@/modules/dashboard/constants'
 import { RunProgressLoading, RunProgressView } from '@/modules/dashboard/progress/run-progress-view'
+import { useRunProgress } from '@/modules/dashboard/progress/use-run-progress'
 import { weekStripWindow } from '@/modules/dashboard/utils'
 
 type Props = {
@@ -14,16 +15,7 @@ type Props = {
 
 export function RunProgress({ range, today }: Props) {
     const trpc = useTRPC()
-    const query = useQuery(
-        trpc.training.getRunProgress.queryOptions(
-            { range },
-            {
-                staleTime: DASHBOARD_QUERY_STALE_TIME,
-                placeholderData: keepPreviousData,
-                meta: { errorMessage: 'Could not load your running progress.' },
-            }
-        )
-    )
+    const query = useRunProgress(range)
 
     // The same window as the recent activity list, so both share one request.
     const calendar = useQuery(

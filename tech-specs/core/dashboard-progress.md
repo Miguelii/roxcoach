@@ -22,8 +22,9 @@ seconds, on a phone, from charts that are readable first and pretty second.
 
 - A Triathlon/Strength mode switch, persisted in `athlete_profiles`, in the desktop sidebar and in
   Settings (its own Dashboard tab). It is not on the dashboard page itself.
-- Triathlon mode: three tabs. Overview: the next event, this week's totals and goals, weekly volume
-  against the goal and the latest runs and rides. Run: personal bests, a headline that
+- Triathlon mode: three tabs. Overview: the next event, this week's totals and goals, a running summary
+  of the last four complete weeks (volume, consistency, pace at the same effort) and the latest runs and
+  rides. Run: personal bests, a headline that
   opens on the last four complete weeks against the four before (distance, time or runs, with a bar per
   week to pick one and a four-week average line), the pace trend with the goal pace as a reference line, pace by heart rate zone
   (opening on the pace in the picked zone over the same four weeks against the four before), the
@@ -165,7 +166,7 @@ helpers, per the layering in [architecture.md](architecture.md)):
 | Procedure                       | Input                                 | Output                                             |
 | ------------------------------- | ------------------------------------- | -------------------------------------------------- |
 | `training.getRunProgress`       | `{ range: '3m' \| '6m' \| '12m' }`    | pace and zone series, four-week volume, KPIs, goal |
-| `training.getTriathlonProgress` | `{ range: '3m' \| '6m' \| '12m' }`    | weekly run, ride and strength buckets, next event  |
+| `training.getTriathlonProgress` | `{ range: '3m' \| '6m' \| '12m' }`    | weekly ride buckets, next event                    |
 | `training.getPersonalBests`     | `{ range: '3m' \| '6m' \| '12m' }`    | best, goal and results per catalog distance        |
 | `training.getStrengthProgress`  | `{ range: '3m' \| '6m' \| '12m' }`    | top exercises with their top sets over time        |
 | `athlete.setDashboardMode`      | `{ mode: 'triathlon' \| 'strength' }` | `{ status: 200 }`                                  |
@@ -201,10 +202,10 @@ value, split by hairlines (two by two on a phone, one row from `lg`). Below a ha
 gain and each slipping lift are feed rows: the exercise picture (a barbell placeholder when the
 source has none), the label in bold, the lift and, for the gain, the extra weight in green.
 
-### Next event and weekly volume
+### Next event and weekly bike distance
 
-`getTriathlonProgress` returns one bucket per week (run distance, moving time and count, the same for
-rides, and strength sessions) and `nextRace` (`pickNextEvent`): the upcoming race dated today (in
+`getTriathlonProgress` returns one bucket per week (distance, moving time and count of the
+rides, `RideBucketDTO`, for the Bike tab) and `nextRace` (`pickNextEvent`, for the Overview): the upcoming race dated today (in
 the athlete's timezone) or later with the highest
 priority, then the earliest date, then the name, among Hyrox, running with a distance, triathlon,
 duathlon and Ironman. Running and Hyrox show their race pace when there is one (`racePaceSPerKm`,
@@ -252,8 +253,10 @@ no data are present in the response with `null` values so the x axis is continuo
   weighted by moving time (from `activities.avg_hr`); null without any heart rate.
 - **Volume** (`volume`, built by `build-run-volume.helper.ts`): `recent` is the four complete weeks
   before the week under way and `previous` the four before those (`rollingPeriods`), each with its dates,
-  distance, moving time, runs, weeks with runs and average heart rate (weighted by moving time, over the
-  runs that have one, like the buckets). They never depend on the range.
+  distance, moving time, runs, weeks with runs, average heart rate (weighted by moving time, over the
+  runs that have one, like the buckets) and `runsWithHeartRate`, how many of those runs have a heart rate
+  histogram with at least one entry (one never computed and an empty one both count as without data). They
+  never depend on the range.
   `historyStartsOn` is the date of the first run (`selectFirstRunDate`, the oldest run that is not
   deleted, in any range) when it leaves part of those eight weeks without history, and null otherwise; a
   first run in the middle of the first week counts as full history.
@@ -266,6 +269,8 @@ no data are present in the response with `null` values so the x axis is continuo
   Recent runs and Recent activities has a compare icon in place of the chevron, next to the row link
   and never inside it (`/activities/compare?first=<id>&from=<dashboard URL>`, so Back returns to the same tab and range); a ride keeps its chevron in a slot of the same
   width.
+- **History**: `hasRuns` tells whether the athlete has any run at all, so an empty range is not mistaken
+  for an athlete who never recorded one.
 - **KPIs**: average pace, total distance and number of runs in the range, and the difference of the
   recent pace (last bucket with data) against the goal pace.
 
@@ -304,7 +309,11 @@ Every read of many workouts' sets embeds them under the workouts for the same re
 ### Layout
 
 The title and activity actions stay above the dashboard blocks. On a phone, blocks stack in reading
-order. The weekly summary and weekly goals each use a full-width row. The week strip has two columns
+order. The weekly summary uses a full-width row, and so do the weekly goals in Strength mode. In the
+Overview the goals and the running summary sit side by side from `lg`, at the same height; if one of them
+fails to load, the other takes the full row. Both cards lay out their rows by their own width (container
+queries: one line per row from 26rem inside the card), because the sidebar and the pair make the width of the
+screen a poor guide. The week strip has two columns
 in Strength mode, and two on a phone and four from `lg` in Triathlon mode, so no grid cell is left
 empty. Mode-specific progress uses a two-column grid at `lg`.
 
@@ -313,11 +322,11 @@ tab is in the URL as `view` (`overview`, `run`, `bike`, default `overview`, `his
 not saved in the profile. Only the open tab is mounted, so each tab loads only its own queries. The
 components live in `apps/web/src/modules/dashboard/triathlon/`.
 
-| Tab      | Content, in reading order                                                                                                |
-| -------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Overview | Next event, week strip, weekly goals, weekly volume against the goal (Run, Bike, Strength picker), recent runs and rides |
-| Run      | Personal bests, training headline, pace by heart rate zone, pace trend, recent runs, average heart rate                  |
-| Bike     | Weekly bike distance against the goal (with time, rides and average speed of the picked week), recent rides              |
+| Tab      | Content, in reading order                                                                                   |
+| -------- | ----------------------------------------------------------------------------------------------------------- |
+| Overview | Next event, week strip, weekly goals, running summary, recent runs and rides                                |
+| Run      | Personal bests, training headline, pace by heart rate zone, pace trend, recent runs, average heart rate     |
+| Bike     | Weekly bike distance against the goal (with time, rides and average speed of the picked week), recent rides |
 
 Run tab on a wide screen:
 
@@ -336,9 +345,8 @@ Run tab on a wide screen:
 ```
 
 Strength mode keeps the progress summary and Top exercises section full width. Exercise cards
-use two columns on wide screens, followed by training volume and workouts side by side. The Overview
-tab places the next event and the week summary across both columns and the weekly volume chart beside
-the recent activities. Blocks stack in their original reading order on a phone. Loading layouts use the
+use two columns on wide screens, followed by training volume and workouts side by side. In the
+Overview the next event, the week summary and the recent activities are full width. Blocks stack in their original reading order on a phone. Loading layouts use the
 same grids so the content does not jump when data arrives.
 
 On a phone, stat groups remain compact and strength exercise cards stay in one column. Exercise charts
@@ -377,7 +385,7 @@ strength sessions in strength mode), or a link to
   write the one `range` in the URL (nuqs, `useProgressRange`), so picking a range on one chart moves
   every chart of the mode and refetches its progress query. Where it sits: the top right of every
   `ChartCard` header (the zone picker of the zone card moves to a row under the header), beside the
-  metric tabs of the running headline and the sport tabs of the weekly volume card, beside the
+  metric tabs of the running headline, the top of the weekly bike card, beside the
   exercise filter in the Top exercises heading, and in the empty card of the Run tab and of strength mode
   (so a range with nothing in it is never a dead end). The strength progress summary is not a
   chart: it follows the same range without a control of its own.
@@ -395,8 +403,8 @@ strength sessions in strength mode), or a link to
   params there would suspend the static shell). Inside it, the cookie gives the mode and the loading
   layout of that mode is drawn (see below). Then the profile first (for the timezone and mode), then in parallel the week strip calendar
   window (`weekStripWindow(today)`, the last 35 days) and the progress query of the current mode, or
-  of the triathlon tab in the URL (Run: run progress and personal bests; Overview and Bike: triathlon
-  progress), for the `range` in the URL (parsed with `loadProgressSearchParams`, a nuqs loader of
+  of the triathlon tab in the URL (Run: run progress and personal bests; Overview: triathlon progress
+  and run progress; Bike: triathlon progress), for the `range` in the URL (parsed with `loadProgressSearchParams`, a nuqs loader of
   `range` and `view`). The results reach the client cache through a `HydrationBoundary`, so the page
   opens with data and no client round-trip. A failed server read is left out of the cache and the client
   query fetches it with its own loading and error states.
@@ -431,7 +439,10 @@ strength sessions in strength mode), or a link to
       drawn; the calendar query is shared with the week strip, so its failure is toasted once (the
       toast id is the query hash).
     - The triathlon loading layout matches the tab in the URL.
-    - While the running series loads, `RunProgressLoading` shows the headline card (metric tabs,
+    - While the running series loads, the Overview shows `RunSummaryCardLoading` (title and row labels).
+      If it fails, the running summary is not drawn and the rest of the tab stays. The same holds for the
+      next event: each part of the Overview loads and fails on its own.
+    - In the Run tab, while the running series loads, `RunProgressLoading` shows the headline card (metric tabs,
       disabled arrows, stat labels) and the pace trend and zone cards with their titles.
     - While the strength series loads, `StrengthProgressLoading` shows the progress summary (tile
       labels), the Top exercises heading with two exercise card frames, and the volume and workouts
@@ -448,7 +459,9 @@ own loading and empty state. A failed load is toasted by the global query error 
 copy in the query's `meta.errorMessage` ("Could not load your running progress.", "Could not load
 your strength progress.") and the card is not drawn.
 
-Empty states: no runs in the range ("Upload a run to see your pace"); zones need heart rate
+Empty states: no run at all ("Upload a run to see your pace."); older runs but none in the range ("No recorded
+runs in the last 3 months. Pick a longer range or upload a run.", and for 1Y "Upload a run to see your pace."
+in place of the longer range, `emptyRangeText`); zones need heart rate
 settings ("Add your max and resting heart rate in Settings to compare your pace at the same effort.");
 no run with zone data ("No zone data yet. Upload a run with heart rate to compare your pace at the same effort."); no goal race with a distance (the pace trend has no goal line); no strength
 data ("Sync Lyfta to see your progress", linking to the Lyfta settings tab). A chart is always drawn when there is data, even with one or two points (a
@@ -476,6 +489,29 @@ metric tabs (distance, time, runs) change every figure, the bars and the line.
 - Under the chart: distance, time, runs, average pace and average heart rate of what is shown, four
   weeks or one. Without a heart rate it reads "-".
 - The legend names the average line (only when there is one) and the dashed bar.
+
+### Running summary
+
+`RunSummary` (`progress/run-summary.tsx`, card in `run-summary-card.tsx`) sits in the Overview beside the weekly
+goals. It reads the same `training.getRunProgress` as the Run tab (`useRunProgress`), so the numbers always
+match and the Run tab opens from the cache. Its periods never change with the range, so it has no range
+control.
+
+- **Volume**: the distance of the last four complete weeks and the sentence of the training headline
+  (`volumeChange`). **Consistency**: "4 of 4 weeks" with a run, and "4 of 4 before" when the history covers
+  both periods.
+- **Pace** (`summaryPace`, `run-summary-utils.ts`): among the zones that can be compared, the one with the most
+  minutes over both periods (a tie goes to the lower zone), with the words of the zone card. The row says why
+  that zone: "0:08 faster in your most run zone", or "in your most run zone with enough data" when a zone with
+  more minutes cannot be compared. The Run tab can
+  open on another zone, since it picks its own from the range.
+- Under the rows, the coverage line of the zone card, when there is a pace or too little data for one.
+- Without a pace it says why, in this order: no runs in the eight weeks ("No recorded runs in these weeks."),
+  no heart rates in the profile (the link to Settings), no run with heart rate data ("None of these runs has
+  heart rate data."), or the minimum ("Not enough data to compare. Needs 20 min and 3 runs in each period.").
+- An athlete with no run at all (`hasRuns`) sees only "Upload a run to see your running progress.".
+- "See your running" switches to the Run tab in place, keeps the range, scrolls to the top and moves the focus
+  to the content of the tab. It is a button and not a link: a navigation would wait for the server.
 
 ### Personal bests card
 
@@ -579,7 +615,10 @@ Chart rules:
 - The zone card (`zone-card.tsx`) has no takeaway when it draws a chart. `ZoneEffortSummary`, between the
   picker and the chart, shows the zone and its bounds, the recent pace, the change ("0:08 faster",
   "About the same" up to 3 seconds) and the runs and minutes of each period. Below the minimum it says
-  "Not enough data to compare", with the minutes (rounded down) and runs there are and no pace. Under
+  "Not enough data to compare", with the minutes (rounded down) and runs there are and no pace. A period with
+  nothing in the zone says why: "no recorded runs", "no heart rate data in 12 runs" or "no runs in this zone".
+  The last line is the coverage, "Heart rate data in 11 of 14 runs, 8 of 12 before." (`coverageText`, shown also
+  when every run has data; a period without runs is left out). Low coverage never hides the comparison. Under
   "All" it names the two periods once and gives one line per zone. The change is worked out from the
   rounded paces on screen. Copy in `zone-effort-utils.ts`; `effortSentence` is the chart label (under
   "All", one sentence per zone). The footnote says that the start of a run counts while the heart rate is still rising (so a low zone
@@ -615,8 +654,8 @@ invalidate the training queries; add `training.getRunProgress` and `training.get
 to those invalidations. Uploading an activity, a Zepp sync and clearing the Zepp activities also
 invalidate `training.getTriathlonProgress` and `training.getPersonalBests`, as the race changes do,
 and `training.listRuns` (the runs to compare), which the race changes do not touch.
-A Lyfta sync and clearing the Lyfta activities invalidate `training.getTriathlonProgress` too. An
-upload and a Zepp sync also invalidate `athlete.getProfile` (they can raise `max_hr`); a mounted
+A Lyfta sync and clearing the Lyfta activities leave `training.getTriathlonProgress` alone: it holds no
+strength data. An upload and a Zepp sync also invalidate `athlete.getProfile` (they can raise `max_hr`); a mounted
 profile form takes the new values into the fields the athlete has not edited.
 Changing `max_hr` or `resting_hr` in Settings invalidates
 `training.getRunProgress` (the zones follow the profile, which is the point of the histogram).
@@ -630,7 +669,8 @@ The cache is cleared on logout as today.
   selection, top exercise ranking and tie breaks, top set per date, exercise picture,
   the four-week periods and averages (turn of the year, week 53, short history, empty weeks) and the copy
   of their change, the zone comparison (weighted pace, both minimums, short passes, other zone bounds) and
-  its copy.
+  its copy, the runs with heart rate data in each period, and the zone and the missing data of the running
+  summary.
 - Parsers: each of FIT, TCX and GPX returns a histogram for its fixture, and `null`-safe output for
   a file without heart rate.
 - Services with a fake Supabase client; the backfill service with fake storage; repositories check

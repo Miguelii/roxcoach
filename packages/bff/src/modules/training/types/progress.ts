@@ -12,6 +12,7 @@ export type VolumePeriodDTO = VolumeTotalsDTO & {
     to: string
     weeksWithRuns: number
     avgHrBpm: number | null
+    runsWithHeartRate: number
 }
 
 export type RunVolumeDTO = {
@@ -34,17 +35,11 @@ export type RunBucketDTO = {
     fourWeekAverage: VolumeTotalsDTO | null
 }
 
-export type TriathlonCategory = 'run' | 'ride' | 'strength'
-
-export type TriathlonBucketDTO = {
+export type RideBucketDTO = {
     start: string
-    runDistanceM: number
-    runMovingTimeS: number
-    runs: number
-    rideDistanceM: number
-    rideMovingTimeS: number
+    distanceM: number
+    movingTimeS: number
     rides: number
-    strengthSessions: number
 }
 
 export type TriathlonRaceDTO = {
@@ -59,7 +54,7 @@ export type TriathlonRaceDTO = {
 }
 
 export type TriathlonProgressDTO = {
-    buckets: TriathlonBucketDTO[]
+    buckets: RideBucketDTO[]
     nextRace: TriathlonRaceDTO | null
 }
 
@@ -93,6 +88,7 @@ export type ZoneComparisonDTO = {
 export type RunProgressDTO = {
     range: ProgressRange
     granularity: 'week' | 'month'
+    hasRuns: boolean
     buckets: RunBucketDTO[]
     zoneBounds: HrZoneBounds[] | null
     hasZoneData: boolean

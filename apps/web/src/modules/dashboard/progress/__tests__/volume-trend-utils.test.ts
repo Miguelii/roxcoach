@@ -26,6 +26,7 @@ const volume = ({ recent, previous, historyStartsOn }: Overrides = {}): RunVolum
         runs: 14,
         weeksWithRuns: 4,
         avgHrBpm: null,
+        runsWithHeartRate: 14,
         ...recent,
     },
     previous: {
@@ -36,6 +37,7 @@ const volume = ({ recent, previous, historyStartsOn }: Overrides = {}): RunVolum
         runs: 12,
         weeksWithRuns: 4,
         avgHrBpm: null,
+        runsWithHeartRate: 12,
         ...previous,
     },
     historyStartsOn: historyStartsOn ?? null,

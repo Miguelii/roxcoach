@@ -183,7 +183,7 @@ describe('useSyncLyfta', () => {
             expect(mocks.invalidateCalendar).toHaveBeenCalledTimes(1)
         })
         expect(mocks.invalidateStrength).toHaveBeenCalledTimes(1)
-        expect(mocks.invalidateTriathlon).toHaveBeenCalledTimes(1)
+        expect(mocks.invalidateTriathlon).not.toHaveBeenCalled()
         expect(mocks.refreshActivityPages).toHaveBeenCalledTimes(1)
         expect(mocks.success).toHaveBeenCalledTimes(1)
         expect(mocks.success).toHaveBeenCalledWith(

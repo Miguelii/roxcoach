@@ -88,6 +88,7 @@ describe('getRunProgress', () => {
         expect(chains[1]?.eq).toHaveBeenCalledWith('user_id', 'user-1')
         expect(chains[1]?.limit).toHaveBeenCalledWith(1)
         expect(dto.volume.historyStartsOn).toBe('2026-11-10')
+        expect(dto.hasRuns).toBe(true)
         expect(filters).toEqual([{ status: ['upcoming'] }])
         expect(dto.range).toBe('3m')
         expect(dto.zoneBounds).not.toBeNull()
@@ -126,6 +127,7 @@ describe('getRunProgress', () => {
         const dto = await Effect.runPromise(getRunProgress(USER, '6m', runDeps(supabase).deps))
 
         expect(dto.kpis.runs).toBe(0)
+        expect(dto.hasRuns).toBe(false)
         expect(dto.goal).toBeNull()
         expect(dto.buckets.every((bucket) => bucket.runs === 0)).toBe(true)
     })
@@ -193,11 +195,9 @@ describe('getTriathlonProgress', () => {
         const { chains, supabase } = makeFakeDb([
             okRows([
                 {
-                    id: 'a1',
                     local_date: '2026-12-06',
-                    category: 'run',
-                    distance_m: 10000,
-                    moving_time_s: 3000,
+                    distance_m: 40000,
+                    moving_time_s: 5400,
                 },
             ]),
         ])
@@ -212,7 +212,7 @@ describe('getTriathlonProgress', () => {
 
         expect(chains[0]?.lte).toHaveBeenCalledWith('local_date', '2026-12-06')
         expect(chains[0]?.eq).toHaveBeenCalledWith('user_id', 'user-1')
-        expect(dto.buckets.at(-1)).toMatchObject({ start: '2026-11-30', runDistanceM: 10000 })
+        expect(dto.buckets.at(-1)).toMatchObject({ start: '2026-11-30', distanceM: 40000 })
     })
 
     it('reads the upcoming races and picks the next event, not an other race', async () => {

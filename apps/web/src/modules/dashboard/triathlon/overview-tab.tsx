@@ -1,8 +1,18 @@
 'use client'
 
+import { useQuery } from '@tanstack/react-query'
 import type { ProgressRange } from '@roxcoach/bff/core/constants/progress.constants'
-import { TriathlonProgress } from '@/modules/dashboard/progress/triathlon-progress'
-import { TriathlonProgressLoading } from '@/modules/dashboard/progress/triathlon-progress-view'
+import { useTRPC } from '@/lib/trpc'
+import { DASHBOARD_QUERY_STALE_TIME } from '@/modules/dashboard/constants'
+import {
+    RecentActivities,
+    RecentActivitiesLoading,
+} from '@/modules/dashboard/progress/recent-activities'
+import { RunSummary } from '@/modules/dashboard/progress/run-summary'
+import { RunSummaryCardLoading } from '@/modules/dashboard/progress/run-summary-card'
+import { NextRace } from '@/modules/dashboard/triathlon/next-race'
+import { useTriathlonProgress } from '@/modules/dashboard/triathlon/use-triathlon-progress'
+import { weekStripWindow } from '@/modules/dashboard/utils'
 import { WeekStrip } from '@/modules/dashboard/week-strip'
 import { WeekStripLoading } from '@/modules/dashboard/week-strip-view'
 import { WeeklyGoalsCard } from '@/modules/dashboard/weekly-goals-card'
@@ -11,30 +21,64 @@ import { WeeklyGoalsCardLoading } from '@/modules/dashboard/weekly-goals-card-vi
 type Props = {
     range: ProgressRange
     today: string
+    onOpenRun: () => void
+}
+
+type PairProps = {
+    children: React.ReactNode
 }
 
 const OVERVIEW = 'space-y-4'
+const CATEGORIES = ['run', 'ride'] as const
 
-export function OverviewTab({ range, today }: Props) {
+export function OverviewTab({ range, today, onOpenRun }: Props) {
+    const trpc = useTRPC()
+    const progress = useTriathlonProgress(range)
+    const calendar = useQuery(
+        trpc.training.getCalendar.queryOptions(weekStripWindow(today), {
+            staleTime: DASHBOARD_QUERY_STALE_TIME,
+        })
+    )
+    const nextRace = progress.data?.nextRace ?? null
+
     return (
-        <div data-testid="triathlon-overview">
-            <TriathlonProgress range={range} today={today}>
-                <div data-testid="dashboard-overview" className={OVERVIEW}>
-                    <WeekStrip today={today} mode="triathlon" />
-                    <WeeklyGoalsCard today={today} mode="triathlon" />
-                </div>
-            </TriathlonProgress>
+        <div data-testid="triathlon-overview" className={OVERVIEW}>
+            {nextRace === null ? null : <NextRace race={nextRace} />}
+            <WeekStrip today={today} mode="triathlon" />
+            <Pair>
+                <WeeklyGoalsCard today={today} mode="triathlon" />
+                <RunSummary range={range} onOpenRun={onOpenRun} />
+            </Pair>
+            {calendar.data === undefined && calendar.isPending ? (
+                <RecentActivitiesLoading categories={CATEGORIES} />
+            ) : (
+                <RecentActivities items={calendar.data ?? []} categories={CATEGORIES} />
+            )}
         </div>
     )
 }
 
 export function OverviewTabLoading() {
     return (
-        <TriathlonProgressLoading>
-            <div data-testid="dashboard-overview" className={OVERVIEW}>
-                <WeekStripLoading mode="triathlon" />
+        <div data-testid="triathlon-overview-loading" aria-busy className={OVERVIEW}>
+            <WeekStripLoading mode="triathlon" />
+            <Pair>
                 <WeeklyGoalsCardLoading />
-            </div>
-        </TriathlonProgressLoading>
+                <RunSummaryCardLoading />
+            </Pair>
+            <RecentActivitiesLoading categories={CATEGORIES} />
+        </div>
+    )
+}
+
+// Flex and not a grid: a card that failed to load leaves no gap, the other one takes the full row.
+function Pair({ children }: PairProps) {
+    return (
+        <div
+            data-testid="overview-pair"
+            className="flex flex-col gap-4 lg:flex-row lg:*:min-w-0 lg:*:flex-1"
+        >
+            {children}
+        </div>
     )
 }

@@ -1,6 +1,12 @@
 import type { HrZoneBounds } from '@roxcoach/bff/core/constants/hr-zones.constants'
+import {
+    MIN_ZONE_COMPARISON_RUNS,
+    MIN_ZONE_COMPARISON_S,
+} from '@roxcoach/bff/core/constants/progress.constants'
 import { formatClock, formatPaceSeconds } from '@roxcoach/bff/core/utils/formatters.utils'
 import type {
+    RunVolumeDTO,
+    VolumePeriodDTO,
     ZoneComparisonDTO,
     ZoneEffortDTO,
     ZoneEffortPeriodDTO,
@@ -11,6 +17,11 @@ type EffortDirection = 'faster' | 'slower' | 'same'
 
 export type EffortChange = { direction: EffortDirection | null; text: string }
 
+export const NOT_ENOUGH_TEXT = 'Not enough data to compare'
+export const MINIMUM_TEXT = `Needs ${MIN_ZONE_COMPARISON_S / 60} min and ${MIN_ZONE_COMPARISON_RUNS} runs in each period.`
+
+const runCount = (runs: number) => `${runs} ${runs === 1 ? 'run' : 'runs'}`
+
 export const zoneBoundsText = ({ fromBpm, toBpm }: HrZoneBounds) => {
     if (toBpm === null) return `from ${fromBpm} bpm`
     if (fromBpm === 0) return `up to ${toBpm} bpm`
@@ -19,7 +30,7 @@ export const zoneBoundsText = ({ fromBpm, toBpm }: HrZoneBounds) => {
 
 export const effortChange = ({ isComparable, recent, previous }: ZoneEffortDTO): EffortChange => {
     if (!isComparable || recent.paceSecPerKm === null || previous.paceSecPerKm === null)
-        return { direction: null, text: 'Not enough data to compare' }
+        return { direction: null, text: NOT_ENOUGH_TEXT }
 
     const delta = Math.round(recent.paceSecPerKm) - Math.round(previous.paceSecPerKm)
     if (Math.abs(delta) <= PACE_STEADY_SECONDS) return { direction: 'same', text: 'About the same' }
@@ -27,20 +38,35 @@ export const effortChange = ({ isComparable, recent, previous }: ZoneEffortDTO):
     return { direction, text: `${formatClock(Math.abs(delta)) ?? ''} ${direction}` }
 }
 
-const evidenceText = ({ runs, minutes }: ZoneEffortPeriodDTO) =>
-    runs === 0
-        ? 'no runs in this zone'
-        : `${runs} ${runs === 1 ? 'run' : 'runs'}, ${Math.floor(minutes)} min`
+const evidenceText = (
+    { runs, runsWithHeartRate }: VolumePeriodDTO,
+    effort: ZoneEffortPeriodDTO
+) => {
+    if (effort.runs > 0) return `${runCount(effort.runs)}, ${Math.floor(effort.minutes)} min`
+    if (runs === 0) return 'no recorded runs'
+    if (runsWithHeartRate === 0) return `no heart rate data in ${runCount(runs)}`
+    return 'no runs in this zone'
+}
 
-export const recentPeriodText = ({ recent }: ZoneComparisonDTO, effort: ZoneEffortDTO) =>
-    `${dateRangeLabel(recent.from, recent.to)}: ${evidenceText(effort.recent)}`
+export const recentPeriodText = ({ recent }: RunVolumeDTO, effort: ZoneEffortDTO) =>
+    `${dateRangeLabel(recent.from, recent.to)}: ${evidenceText(recent, effort.recent)}`
 
 export const previousPeriodText = (
-    { previous }: ZoneComparisonDTO,
+    { previous }: RunVolumeDTO,
     { isComparable, previous: effort }: ZoneEffortDTO
 ) => {
     const pace = isComparable ? `${formatPaceSeconds(effort.paceSecPerKm) ?? ''}, ` : ''
-    return `${dateRangeLabel(previous.from, previous.to)}: ${pace}${evidenceText(effort)}`
+    return `${dateRangeLabel(previous.from, previous.to)}: ${pace}${evidenceText(previous, effort)}`
+}
+
+const coverageOf = ({ runs, runsWithHeartRate }: VolumePeriodDTO) =>
+    `Heart rate data in ${runsWithHeartRate} of ${runCount(runs)}`
+
+export const coverageText = ({ recent, previous }: RunVolumeDTO) => {
+    if (previous.runs === 0) return recent.runs === 0 ? null : `${coverageOf(recent)}.`
+    if (recent.runs === 0)
+        return `${coverageOf(previous)} from ${dateRangeLabel(previous.from, previous.to)}.`
+    return `${coverageOf(recent)}, ${previous.runsWithHeartRate} of ${previous.runs} before.`
 }
 
 export const effortSentence = ({ recent, previous }: ZoneComparisonDTO, effort: ZoneEffortDTO) => {

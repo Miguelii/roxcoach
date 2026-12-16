@@ -3,12 +3,14 @@ import {
     buildFourWeekAverages,
     buildRunVolume,
 } from '@roxcoach/bff/modules/training/helpers/build-run-volume.helper'
+import type { HrHistogram } from '@roxcoach/bff/modules/training/types/progress'
 
 type Run = {
     localDate: string
     distanceM: number | null
     movingTimeS: number | null
     avgHr: number | null
+    hrHistogram: HrHistogram | null
 }
 
 const TODAY = '2026-12-16'
@@ -19,6 +21,7 @@ const weekly = (entries: [monday: string, km: number][]): Run[] =>
         distanceM: km * 1000,
         movingTimeS: km * 300,
         avgHr: null,
+        hrHistogram: null,
     }))
 
 const EIGHT_WEEKS = weekly([
@@ -36,6 +39,16 @@ const EIGHT_WEEKS = weekly([
 const volumeOf = (firstRunDate: string | null, runs = EIGHT_WEEKS) =>
     buildRunVolume({ runs, today: TODAY, firstRunDate })
 
+const WITH_HEART_RATE: HrHistogram = { v: 1, bins: [[150, 600, 2000]] }
+
+const runOn = (localDate: string, hrHistogram: HrHistogram | null): Run => ({
+    localDate,
+    distanceM: 5000,
+    movingTimeS: 1500,
+    avgHr: null,
+    hrHistogram,
+})
+
 const averagesOf = (runs: Run[], weekStarts: string[], firstRunDate: string | null) =>
     buildFourWeekAverages({ runs, weekStarts, today: TODAY, firstRunDate })
 
@@ -50,6 +63,7 @@ describe('buildRunVolume', () => {
                 runs: 4,
                 weeksWithRuns: 4,
                 avgHrBpm: null,
+                runsWithHeartRate: 0,
             },
             previous: {
                 from: '2026-10-19',
@@ -59,6 +73,7 @@ describe('buildRunVolume', () => {
                 runs: 4,
                 weeksWithRuns: 4,
                 avgHrBpm: null,
+                runsWithHeartRate: 0,
             },
             historyStartsOn: null,
         })
@@ -75,10 +90,34 @@ describe('buildRunVolume', () => {
 
     it('leaves out a run without distance or moving time', () => {
         const runs = [
-            { localDate: '2026-12-07', distanceM: null, movingTimeS: 1500, avgHr: 190 },
-            { localDate: '2026-12-08', distanceM: 0, movingTimeS: 1500, avgHr: 190 },
-            { localDate: '2026-12-09', distanceM: 5000, movingTimeS: null, avgHr: 190 },
-            { localDate: '2026-12-10', distanceM: 5000, movingTimeS: 0, avgHr: 190 },
+            {
+                localDate: '2026-12-07',
+                distanceM: null,
+                movingTimeS: 1500,
+                avgHr: 190,
+                hrHistogram: null,
+            },
+            {
+                localDate: '2026-12-08',
+                distanceM: 0,
+                movingTimeS: 1500,
+                avgHr: 190,
+                hrHistogram: null,
+            },
+            {
+                localDate: '2026-12-09',
+                distanceM: 5000,
+                movingTimeS: null,
+                avgHr: 190,
+                hrHistogram: null,
+            },
+            {
+                localDate: '2026-12-10',
+                distanceM: 5000,
+                movingTimeS: 0,
+                avgHr: 190,
+                hrHistogram: null,
+            },
         ]
 
         expect(volumeOf('2026-01-01', runs).recent).toMatchObject({
@@ -92,17 +131,64 @@ describe('buildRunVolume', () => {
 
     it('averages the heart rate by moving time, over the runs of the period that have one', () => {
         const runs = [
-            { localDate: '2026-11-10', distanceM: 5000, movingTimeS: 1500, avgHr: 120 },
-            { localDate: '2026-11-16', distanceM: 5000, movingTimeS: 1500, avgHr: 150 },
-            { localDate: '2026-12-07', distanceM: 10_000, movingTimeS: 3000, avgHr: 160 },
-            { localDate: '2026-12-08', distanceM: 10_000, movingTimeS: 3000, avgHr: null },
-            { localDate: '2026-12-14', distanceM: 5000, movingTimeS: 1500, avgHr: 180 },
+            {
+                localDate: '2026-11-10',
+                distanceM: 5000,
+                movingTimeS: 1500,
+                avgHr: 120,
+                hrHistogram: null,
+            },
+            {
+                localDate: '2026-11-16',
+                distanceM: 5000,
+                movingTimeS: 1500,
+                avgHr: 150,
+                hrHistogram: null,
+            },
+            {
+                localDate: '2026-12-07',
+                distanceM: 10_000,
+                movingTimeS: 3000,
+                avgHr: 160,
+                hrHistogram: null,
+            },
+            {
+                localDate: '2026-12-08',
+                distanceM: 10_000,
+                movingTimeS: 3000,
+                avgHr: null,
+                hrHistogram: null,
+            },
+            {
+                localDate: '2026-12-14',
+                distanceM: 5000,
+                movingTimeS: 1500,
+                avgHr: 180,
+                hrHistogram: null,
+            },
         ]
         const volume = volumeOf('2026-01-01', runs)
 
         // (150 * 1500 + 160 * 3000) / 4500
         expect(volume.recent.avgHrBpm).toBe(157)
         expect(volume.previous.avgHrBpm).toBe(120)
+    })
+
+    it('counts the runs with heart rate data among the runs of each period', () => {
+        const volume = volumeOf('2026-01-01', [
+            runOn('2026-10-18', WITH_HEART_RATE),
+            runOn('2026-10-19', WITH_HEART_RATE),
+            runOn('2026-11-15', WITH_HEART_RATE),
+            runOn('2026-11-16', WITH_HEART_RATE),
+            runOn('2026-11-20', null),
+            runOn('2026-11-21', { v: 1, bins: [] }),
+            { ...runOn('2026-11-22', WITH_HEART_RATE), distanceM: null },
+            runOn('2026-12-13', WITH_HEART_RATE),
+            runOn('2026-12-14', WITH_HEART_RATE),
+        ])
+
+        expect(volume.recent).toMatchObject({ runs: 4, runsWithHeartRate: 2 })
+        expect(volume.previous).toMatchObject({ runs: 2, runsWithHeartRate: 2 })
     })
 
     it.each([

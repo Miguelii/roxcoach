@@ -5,6 +5,9 @@ Status: implemented on 2026-12-15 (see "Changes after approval"). Covers issue
 [dashboard-progress.md](../../core/dashboard-progress.md) and the
 [Ironman dashboard design](../2026-12-01-ironman-dashboard/tech-spec.md).
 
+> Amended on 2026-12-16: the weekly volume card of the Overview and its sport picker are gone, and
+> `training.getTriathlonProgress` returns only the rides of each week. The Bike tab keeps its chart.
+
 ## Intent
 
 Running and Ironman are two dashboard modes today. Running answers "am I getting better?" and Ironman

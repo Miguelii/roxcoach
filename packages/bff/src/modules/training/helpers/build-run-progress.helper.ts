@@ -163,6 +163,7 @@ export function buildRunProgress({
     return {
         range,
         granularity,
+        hasRuns: firstRunDate !== null,
         buckets,
         zoneBounds,
         hasZoneData:
