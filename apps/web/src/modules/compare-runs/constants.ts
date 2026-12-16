@@ -10,3 +10,8 @@ export const RUN_TYPE_LABELS: Record<RunType, string> = {
     fast: 'Fast run',
     chill: 'Chill run',
 }
+
+export const RUN_LINES: Record<'first' | 'second', { color: string; dash?: string }> = {
+    first: { color: 'var(--color-blue)' },
+    second: { color: 'var(--color-slate)', dash: '5 3' },
+}
