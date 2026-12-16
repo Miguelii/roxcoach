@@ -14,7 +14,6 @@ import {
     weeksAtGoal,
     zoneSeries,
     zonesWithData,
-    zoneSummary,
 } from '@/modules/dashboard/progress/progress-utils'
 
 const bucket = (start: string, paceSecPerKm: number | null): RunBucketDTO => ({
@@ -82,28 +81,11 @@ describe('daysLeftLabel', () => {
 })
 
 describe('paceSummary', () => {
-    it('says the pace improved when it fell', () => {
-        const buckets = [bucket('a', 330), bucket('b', null), bucket('c', 312)]
-        expect(paceSummary(buckets, '6m')).toBe(
-            'Average pace improved from 5:30 /km to 5:12 /km over 6 months.'
+    it('gives the average of the range without a verdict', () => {
+        expect(paceSummary(324, '12m')).toBe(
+            'Average pace 5:24 /km over 12 months, easy and hard runs together.'
         )
-    })
-
-    it('says the pace slowed when it rose', () => {
-        expect(paceSummary([bucket('a', 300), bucket('b', 320)], '3m')).toBe(
-            'Average pace slowed from 5:00 /km to 5:20 /km over 3 months.'
-        )
-    })
-
-    it('says it held steady within a few seconds', () => {
-        expect(paceSummary([bucket('a', 300), bucket('b', 302)], '3m')).toBe(
-            'Average pace held steady near 5:02 /km over 3 months.'
-        )
-    })
-
-    it('handles a single point and no data', () => {
-        expect(paceSummary([bucket('a', 300)], '3m')).toBe('Average pace 5:00 /km.')
-        expect(paceSummary([bucket('a', null)], '3m')).toBe('No pace data in this range.')
+        expect(paceSummary(null, '3m')).toBe('No pace data in this range.')
     })
 })
 
@@ -159,27 +141,6 @@ describe('zoneSeries', () => {
             STARTS.slice(1, 3),
         ])
         expect(series[0]?.points.map((point) => point.paceSecPerKm)).toEqual([null, 360])
-    })
-})
-
-describe('zoneSummary', () => {
-    const summary = (paces: Array<number | null>) =>
-        zoneSummary(zoneSeries(z2Weeks(paces), [2])[0]?.points ?? [], 2)
-
-    it('compares the latest trend with the first full-window trend', () => {
-        expect(summary([null, 360, 350, null, 340, 330])).toBe(
-            'Z2 pace 5:40 /km, 0:10 faster than in October.'
-        )
-        expect(summary([330, 330, 330, 360])).toBe('Z2 pace 5:40 /km, 0:10 slower than in October.')
-    })
-
-    it('calls a change of 3 seconds or less steady', () => {
-        expect(summary([340, 341, 340])).toBe('Z2 pace held steady near 5:40 /km since October.')
-    })
-
-    it('asks for more runs with a single point and says so without any', () => {
-        expect(summary([360])).toBe('Z2 pace 6:00 /km. More runs needed for a trend.')
-        expect(zoneSummary([], 2)).toBe('No Z2 pace in this range.')
     })
 })
 

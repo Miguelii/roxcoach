@@ -1,7 +1,7 @@
 # Pace at the same effort over rolling four weeks
 
-Status: approved on 2026-12-16, not implemented yet. Issue: [#32](https://github.com/Miguelii/roxcoach/issues/32).
-Amends when implemented: [dashboard-progress.md](../../core/dashboard-progress.md).
+Status: implemented on 2026-12-16. Issue: [#32](https://github.com/Miguelii/roxcoach/issues/32).
+Amends: [dashboard-progress.md](../../core/dashboard-progress.md).
 
 Lines marked **(call)** were decided by the author of this document, not by the athlete.
 

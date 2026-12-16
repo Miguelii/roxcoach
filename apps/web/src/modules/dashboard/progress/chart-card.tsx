@@ -5,7 +5,8 @@ import { RangeTabs } from '@/modules/dashboard/progress/range-tabs'
 type Props = {
     title: string
     // Null while the data loads: the card keeps its title and shows a placeholder line.
-    takeaway: string | null
+    // Left out when the card opens its body with its own summary.
+    takeaway?: string | null
     testId: string
     controls?: ReactNode
     footnote?: ReactNode
@@ -28,7 +29,7 @@ export function ChartCard({ title, takeaway, testId, controls, footnote, childre
                             data-testid={`${testId}-takeaway-loading`}
                             className="mt-1.5 h-4 w-64 max-w-full"
                         />
-                    ) : (
+                    ) : takeaway === undefined ? null : (
                         <p
                             data-testid={`${testId}-takeaway`}
                             className="text-sm text-muted-foreground"
