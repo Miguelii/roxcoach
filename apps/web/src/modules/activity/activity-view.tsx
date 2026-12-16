@@ -24,7 +24,7 @@ import type {
     HrSeriesDTO,
     TrackDTO,
 } from '@roxcoach/bff/modules/training/types/progress'
-import { activityDurationS } from '@roxcoach/bff/core/utils/activity-time.utils'
+import { activityDurationS, speedOf } from '@roxcoach/bff/core/utils/activity-time.utils'
 import { Button } from '@/components/ui/button'
 import { longDateLabel } from '@/modules/calendar/date-utils'
 import { KINDS } from '@/modules/calendar/kinds'
@@ -67,9 +67,6 @@ type Metric = {
 const DASH = '-'
 // A free activity shows its distance only when it moved this far (a walk, not a SkiErg).
 const FREE_ACTIVITY_MIN_DISTANCE_M = 100
-
-const speedOf = (speed: number | null, distanceM: number | null, timeS: number | null) =>
-    speed ?? (distanceM && timeS ? distanceM / timeS : null)
 
 const paceOf = (speed: number | null, distanceM: number | null, timeS: number | null) =>
     formatPace(speedOf(speed, distanceM, timeS))
