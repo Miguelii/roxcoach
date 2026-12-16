@@ -254,7 +254,9 @@ describe('getPersonalBests', () => {
             ]),
         ])
         const { deps, filters } = runDeps(supabase, { timezone: 'Pacific/Auckland' })
-        const dto = await Effect.runPromise(getPersonalBests(USER, '3m', deps))
+        const dto = await Effect.runPromise(
+            getPersonalBests(USER, { range: '3m', sport: 'run' }, deps)
+        )
 
         expect(filters).toEqual([{ status: ['upcoming', 'completed'] }])
         expect(chains[0]?.eq).toHaveBeenCalledWith('user_id', 'user-1')
@@ -273,8 +275,31 @@ describe('getPersonalBests', () => {
             resultTimeS: 2900,
         }
         const { deps } = runDeps(supabase, { races: [completed] })
-        const dto = await Effect.runPromise(getPersonalBests(USER, '3m', deps))
+        const dto = await Effect.runPromise(
+            getPersonalBests(USER, { range: '3m', sport: 'run' }, deps)
+        )
 
         expect(dto.distances[1]?.best).toMatchObject({ timeS: 2900, kind: 'race' })
+    })
+
+    it('reads only rides for a ride and never asks for races', async () => {
+        const { chains, supabase } = makeFakeDb([
+            okRows([
+                {
+                    id: 'b1',
+                    local_date: '2026-11-10',
+                    distance_m: 41000,
+                    best_efforts: { v: 1, efforts: { '20k': { time_s: 2400, start_s: 0 } } },
+                },
+            ]),
+        ])
+        const { deps, filters } = runDeps(supabase, { races: [RACE] })
+        const dto = await Effect.runPromise(
+            getPersonalBests(USER, { range: '3m', sport: 'ride' }, deps)
+        )
+
+        expect(chains[0]?.eq).toHaveBeenCalledWith('category', 'ride')
+        expect(filters).toEqual([])
+        expect(dto.distances[0]).toMatchObject({ distance: '20k', best: { timeS: 2400 } })
     })
 })

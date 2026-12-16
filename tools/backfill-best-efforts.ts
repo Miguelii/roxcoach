@@ -1,7 +1,8 @@
 // Run with: pnpm dlx tsx --conditions=react-server tools/backfill-best-efforts.ts <user_id | --all>
-// Recomputes the best efforts of every run of that user (or of every athlete) that has a track and no best efforts of the
-// current catalog version. Run it once after applying migration 0035. It is safe to rerun: only
-// runs still missing current best efforts are touched. Output is the counts and one line per
+// Recomputes the best efforts of every run and ride of that user (or of every athlete) that has a
+// track and no best efforts of the current catalog version of its sport. Run it once after applying
+// migration 0035 and once after the release of the ride distances. It is safe to rerun: only the
+// activities still missing current best efforts are touched. Output is the counts and one line per
 // failure with the activity id and error code only.
 
 import { fileURLToPath } from 'node:url'

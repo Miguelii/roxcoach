@@ -87,7 +87,7 @@ describe('importZeppActivity', () => {
         )
 
         expect(insertedRow(chains[1]).best_efforts).toEqual(
-            buildBestEfforts(buildTrack(activity.samples, activity.startedAt))
+            buildBestEfforts(buildTrack(activity.samples, activity.startedAt), 'run')
         )
     })
 
@@ -103,7 +103,9 @@ describe('importZeppActivity', () => {
         expect(row.category).toBe('ride')
         expect(row.run_type).toBeNull()
         expect(row.track).toEqual(buildTrack(activity.samples, activity.startedAt))
-        expect(row.best_efforts).toBeNull()
+        expect(row.best_efforts).toEqual(
+            buildBestEfforts(buildTrack(activity.samples, activity.startedAt), 'ride')
+        )
     })
 
     it('a Zepp run gets its type from context.runTypeRules', async () => {

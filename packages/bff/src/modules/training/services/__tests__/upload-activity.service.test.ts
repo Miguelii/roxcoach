@@ -164,14 +164,16 @@ describe('uploadActivity', () => {
         await run(runTcx(), false)
         const inserted = insertedActivity(db.chains[2])
         const track = trackSchema.parse(inserted.track)
-        expect(inserted.best_efforts).toEqual(buildBestEfforts(track))
+        expect(inserted.best_efforts).toEqual(buildBestEfforts(track, 'run'))
         expect(inserted.best_efforts).not.toBeNull()
     })
 
-    it('an uploaded ride stores no best efforts', async () => {
+    it('an uploaded ride stores the best efforts of its track', async () => {
         const { db, run } = setup(HAPPY)
         await run(rideTcx(), false)
-        expect(insertedActivity(db.chains[2]).best_efforts).toBeNull()
+        const inserted = insertedActivity(db.chains[2])
+        const track = trackSchema.parse(inserted.track)
+        expect(inserted.best_efforts).toEqual(buildBestEfforts(track, 'ride'))
     })
 
     it('an uploaded ride stores its track and gets no run type', async () => {

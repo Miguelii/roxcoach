@@ -151,28 +151,33 @@ describe('progress controllers', () => {
         }
     )
 
-    it('passes the user and range to the personal bests service', async () => {
+    it('passes the user, range and sport to the personal bests service', async () => {
         bestsMock.mockReturnValue(Effect.succeed({ distances: [] }))
 
-        await expect(caller.training.getPersonalBests({ range: '6m' })).resolves.toEqual({
-            distances: [],
-        })
-        expect(bestsMock).toHaveBeenCalledWith(USER, '6m')
+        await expect(
+            caller.training.getPersonalBests({ range: '6m', sport: 'ride' })
+        ).resolves.toEqual({ distances: [] })
+        expect(bestsMock).toHaveBeenCalledWith(USER, { range: '6m', sport: 'ride' })
     })
 
-    it('rejects an invalid range before the personal bests service', async () => {
-        // SAFETY: deliberately invalid input to exercise the zod enum.
-        const input = { range: '1m' } as never
-        expect((await caught(caller.training.getPersonalBests(input))).code).toBe('BAD_REQUEST')
-        expect(bestsMock).not.toHaveBeenCalled()
-    })
+    it.each([{ range: '1m', sport: 'run' }, { range: '3m', sport: 'strength' }, { range: '3m' }])(
+        'rejects %j before the personal bests service',
+        async (invalid) => {
+            // SAFETY: deliberately invalid input to exercise the zod enums.
+            const input = invalid as never
+            expect((await caught(caller.training.getPersonalBests(input))).code).toBe('BAD_REQUEST')
+            expect(bestsMock).not.toHaveBeenCalled()
+        }
+    )
 
     it.each(ERRORS.map((error) => [error._tag, error] as const))(
         'maps %s to INTERNAL_SERVER_ERROR on the personal bests query',
         async (_tag, error) => {
             bestsMock.mockReturnValue(Effect.fail(error))
 
-            const failure = await caught(caller.training.getPersonalBests({ range: '3m' }))
+            const failure = await caught(
+                caller.training.getPersonalBests({ range: '3m', sport: 'run' })
+            )
 
             expect(failure.code).toBe('INTERNAL_SERVER_ERROR')
             expect(failure.message).toBe(error.error_hash)

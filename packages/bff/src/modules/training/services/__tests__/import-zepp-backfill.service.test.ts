@@ -95,13 +95,13 @@ describe('backfillZeppRun', () => {
         expect(chains).toHaveLength(1)
         expect(chains[0]?.update).toHaveBeenCalledWith({
             track: buildTrack(activity.samples, activity.startedAt),
-            best_efforts: buildBestEfforts(buildTrack(activity.samples, activity.startedAt)),
+            best_efforts: buildBestEfforts(buildTrack(activity.samples, activity.startedAt), 'run'),
         })
         expect(chains[0]?.eq).toHaveBeenCalledWith('id', 'activity-1')
         expect(chains[0]?.eq).toHaveBeenCalledWith('user_id', USER)
     })
 
-    it('writes null best efforts with the track of a ride', async () => {
+    it('writes the best efforts with the track of a ride', async () => {
         const { chains, supabase } = makeFakeDb([ok()])
         const ride = { ...activity, category: 'ride' as const }
 
@@ -117,7 +117,7 @@ describe('backfillZeppRun', () => {
 
         expect(chains[0]?.update).toHaveBeenCalledWith({
             track: buildTrack(ride.samples, ride.startedAt),
-            best_efforts: null,
+            best_efforts: buildBestEfforts(buildTrack(ride.samples, ride.startedAt), 'ride'),
         })
     })
 

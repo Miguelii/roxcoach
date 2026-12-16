@@ -1,9 +1,9 @@
 import type { PointMarker } from '@/modules/dashboard/personal-bests/personal-best-marker'
 import type { ProgressRange } from '@roxcoach/bff/core/constants/progress.constants'
 import {
-    RACE_DISTANCES,
-    type RaceDistanceId,
-} from '@roxcoach/bff/core/constants/race-distances.constants'
+    BEST_EFFORTS,
+    type BestEffortDistanceId,
+} from '@roxcoach/bff/core/constants/best-efforts.constants'
 import { formatClock } from '@roxcoach/bff/core/utils/formatters.utils'
 import { bucketStartOf } from '@roxcoach/bff/core/utils/progress-range.utils'
 import type {
@@ -25,14 +25,7 @@ const MAX_DAYS_SHOWN_BY_WEEK = 100
 
 const DAY_MS = 86_400_000
 
-const DEFAULT_DISTANCE: RaceDistanceId = '5k'
-
-const SENTENCE_NAMES: Record<RaceDistanceId, string> = {
-    '5k': '5K',
-    '10k': '10K',
-    half: 'half marathon',
-    marathon: 'marathon',
-}
+const DISTANCES = [...BEST_EFFORTS.run.distances, ...BEST_EFFORTS.ride.distances]
 
 const RESULT_DATE = new Intl.DateTimeFormat('en-GB', {
     day: 'numeric',
@@ -41,10 +34,14 @@ const RESULT_DATE = new Intl.DateTimeFormat('en-GB', {
     timeZone: 'UTC',
 })
 
-export const distanceLabel = (distance: RaceDistanceId) =>
-    RACE_DISTANCES.find((entry) => entry.id === distance)?.label ?? distance
+export const distanceLabel = (distance: BestEffortDistanceId) =>
+    DISTANCES.find((entry) => entry.id === distance)?.label ?? distance
 
-export const distanceName = (distance: RaceDistanceId) => SENTENCE_NAMES[distance]
+/** The label inside a sentence: "half marathon", but "5K". */
+export const distanceName = (distance: BestEffortDistanceId) => {
+    const label = distanceLabel(distance)
+    return /^\d/u.test(label) ? label : label.toLowerCase()
+}
 
 export const formatResultDate = (date: string) => RESULT_DATE.format(new Date(`${date}T00:00:00Z`))
 
@@ -57,14 +54,14 @@ export const resultHref = (result: PersonalBestResultDTO) =>
 const formatTimeDifference = (seconds: number) =>
     seconds < 60 ? `${seconds} s` : (formatClock(seconds) ?? '')
 
-export const defaultDistance = (distances: PersonalBestDTO[]): RaceDistanceId => {
+export const defaultDistance = (distances: PersonalBestDTO[]): BestEffortDistanceId | undefined => {
     const withGoal = distances
         .flatMap((item) => (item.goal === null ? [] : [{ ...item, goal: item.goal }]))
         .toSorted((a, b) => a.goal.raceDate.localeCompare(b.goal.raceDate))
     return (
         withGoal[0]?.distance ??
         distances.find((item) => item.best !== null)?.distance ??
-        DEFAULT_DISTANCE
+        distances[0]?.distance
     )
 }
 

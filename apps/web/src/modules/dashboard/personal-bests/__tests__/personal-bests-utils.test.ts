@@ -74,9 +74,10 @@ describe('defaultDistance', () => {
         ).toBe('10k')
     })
 
-    it('otherwise opens on 5K', () => {
-        expect(defaultDistance([item({ distance: 'marathon' })])).toBe('5k')
-        expect(defaultDistance([])).toBe('5k')
+    it('otherwise opens on the first distance of the sport', () => {
+        expect(defaultDistance([item({ distance: '5k' }), item({ distance: '10k' })])).toBe('5k')
+        expect(defaultDistance([item({ distance: '20k' }), item({ distance: '40k' })])).toBe('20k')
+        expect(defaultDistance([])).toBeUndefined()
     })
 })
 

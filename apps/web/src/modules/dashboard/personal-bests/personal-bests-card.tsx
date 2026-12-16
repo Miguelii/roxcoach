@@ -4,10 +4,8 @@ import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { useState } from 'react'
 import type { ProgressRange } from '@roxcoach/bff/core/constants/progress.constants'
-import {
-    RACE_DISTANCES,
-    type RaceDistanceId,
-} from '@roxcoach/bff/core/constants/race-distances.constants'
+import type { BestEffortDistanceId } from '@roxcoach/bff/core/constants/best-efforts.constants'
+import { RACE_DISTANCES } from '@roxcoach/bff/core/constants/race-distances.constants'
 import { formatClock } from '@roxcoach/bff/core/utils/formatters.utils'
 import type {
     PersonalBestDTO,
@@ -211,7 +209,7 @@ function GoalDetail({ item }: GoalProps) {
 }
 
 export function PersonalBestsCard({ data, range, isPreviousRange = false }: Props) {
-    const [picked, setPicked] = useState<RaceDistanceId | null>(null)
+    const [picked, setPicked] = useState<BestEffortDistanceId | null>(null)
     const [pinnedStart, setPinnedStart] = useState<string | null>(null)
     const [previewStart, setPreviewStart] = useState<string | null>(null)
     const distance = picked ?? defaultDistance(data.distances)
@@ -247,11 +245,11 @@ export function PersonalBestsCard({ data, range, isPreviousRange = false }: Prop
                     <ResultPanel item={item} period={period} />
                     <ChartFrame
                         testId="personal-bests-figure"
-                        label={`${distanceLabel(distance)} record over time. ${takeaway ?? ''}`.trim()}
+                        label={`${distanceLabel(item.distance)} record over time. ${takeaway ?? ''}`.trim()}
                         interactive
                     >
                         <PersonalBestsChart
-                            key={distance}
+                            key={item.distance}
                             item={item}
                             from={data.from}
                             to={data.to}

@@ -6,8 +6,9 @@ import { Effect } from 'effect'
 import { z } from 'zod'
 import {
     RIDE_SPORT_NAMES,
-    storesTrack,
-    TRACK_CATEGORIES,
+    ENDURANCE_SPORTS,
+    isEnduranceSport,
+    type EnduranceSport,
 } from '@roxcoach/bff/core/constants/progress.constants'
 import { ErrorCode } from '@roxcoach/bff/lib/error-codes'
 import { ActivityQueryError, ActivityWriteError } from '@roxcoach/bff/lib/errors'
@@ -26,7 +27,7 @@ import { parseHrHistogram } from '@roxcoach/bff/modules/training/helpers/build-h
 import { parseHrSeries } from '@roxcoach/bff/modules/training/helpers/build-hr-series.helper'
 import { parseTrack } from '@roxcoach/bff/modules/training/helpers/build-track.helper'
 import type {
-    BestEffortRun,
+    BestEffortActivity,
     BestEfforts,
     HrHistogram,
     HrSeries,
@@ -34,7 +35,7 @@ import type {
     Track,
 } from '@roxcoach/bff/modules/training/types/progress'
 import { RUN_TYPES, type RunType } from '@roxcoach/bff/core/constants/weekly-goals.constants'
-import { RACE_DISTANCE_CATALOG_VERSION } from '@roxcoach/bff/core/constants/race-distances.constants'
+import { BEST_EFFORTS } from '@roxcoach/bff/core/constants/best-efforts.constants'
 import { selectColumns } from '@roxcoach/bff/core/db/columns'
 import { DbTables } from '@roxcoach/bff/core/db/tables'
 
@@ -349,7 +350,7 @@ export const selectBackfillTargets = Effect.fn('selectBackfillTargets')(function
                 )
                 .eq('user_id', userId)
                 .or(
-                    `hr_histogram.is.null,pace_histogram.is.null,hr_series.is.null,and(category.in.(${TRACK_CATEGORIES.join(',')}),track.is.null),and(category.eq.other,track.is.null,or(${RIDE_SPORT_FILTER}))`
+                    `hr_histogram.is.null,pace_histogram.is.null,hr_series.is.null,and(category.in.(${ENDURANCE_SPORTS.join(',')}),track.is.null),and(category.eq.other,track.is.null,or(${RIDE_SPORT_FILTER}))`
                 )
                 .is('deleted_at', null)
                 .eq('activity_files.status', 'parsed')
@@ -375,7 +376,7 @@ export const selectBackfillTargets = Effect.fn('selectBackfillTargets')(function
             hrHistogram: row.hr_histogram === null,
             paceHistogram: row.pace_histogram === null,
             hrSeries: row.hr_series === null,
-            track: (storesTrack(row.category) && row.track === null) || category,
+            track: (isEnduranceSport(row.category) && row.track === null) || category,
             category,
         }
         return [
@@ -967,6 +968,7 @@ export const updateTrack = Effect.fn('updateTrack')(function* (
 export const selectBestEffortTargets = Effect.fn('selectBestEffortTargets')(function* (
     supabase: TrainingClient,
     userId: string,
+    sport: EnduranceSport,
     afterId: string | null,
     limit: number
 ) {
@@ -976,10 +978,10 @@ export const selectBestEffortTargets = Effect.fn('selectBestEffortTargets')(func
                 .from(DbTables.ACTIVITIES)
                 .select(selectColumns(DbTables.ACTIVITIES, ['id', 'track']))
                 .eq('user_id', userId)
-                .eq('category', 'run')
+                .eq('category', sport)
                 .is('deleted_at', null)
                 .not('track', 'is', null)
-                .or(`best_efforts.is.null,best_efforts->>v.neq.${RACE_DISTANCE_CATALOG_VERSION}`)
+                .or(`best_efforts.is.null,best_efforts->>v.neq.${BEST_EFFORTS[sport].version}`)
                 .order('id', { ascending: true })
                 .limit(limit)
             return afterId === null ? query : query.gt('id', afterId)
@@ -1240,18 +1242,19 @@ export const setActivityRunType = Effect.fn('setActivityRunType')(function* (
     return (data?.length ?? 0) > 0
 })
 
-const bestEffortRunRowSchema = z.object({
+const bestEffortActivityRowSchema = z.object({
     id: z.string(),
     local_date: z.string(),
     distance_m: numeric,
     best_efforts: z.unknown(),
 })
 
-export const selectBestEffortRuns = Effect.fn('selectBestEffortRuns')(function* (
+export const selectBestEffortActivities = Effect.fn('selectBestEffortActivities')(function* (
     supabase: TrainingClient,
-    userId: string
+    userId: string,
+    sport: EnduranceSport
 ) {
-    const runs: BestEffortRun[] = []
+    const activities: BestEffortActivity[] = []
     for (let offset = 0; ; offset += RUNS_PAGE_SIZE) {
         const { data, error } = yield* Effect.tryPromise({
             try: () =>
@@ -1266,7 +1269,7 @@ export const selectBestEffortRuns = Effect.fn('selectBestEffortRuns')(function* 
                         ])
                     )
                     .eq('user_id', userId)
-                    .eq('category', 'run')
+                    .eq('category', sport)
                     .is('deleted_at', null)
                     .not('best_efforts', 'is', null)
                     .order('started_at', { ascending: true })
@@ -1281,7 +1284,7 @@ export const selectBestEffortRuns = Effect.fn('selectBestEffortRuns')(function* 
 
         if (error) return yield* queryError(error, ErrorCode.TRAINING_BEST_EFFORT_RUNS_SELECT_ERR)
 
-        const parsed = z.array(bestEffortRunRowSchema).safeParse(data)
+        const parsed = z.array(bestEffortActivityRowSchema).safeParse(data)
         if (!parsed.success)
             return yield* parseError(
                 parsed.error.issues,
@@ -1291,14 +1294,14 @@ export const selectBestEffortRuns = Effect.fn('selectBestEffortRuns')(function* 
         for (const row of parsed.data) {
             const bestEfforts = parseBestEfforts(row.best_efforts)
             if (!bestEfforts) continue
-            runs.push({
+            activities.push({
                 activityId: row.id,
                 localDate: row.local_date,
                 distanceM: row.distance_m,
                 bestEfforts,
             })
         }
-        if (parsed.data.length < RUNS_PAGE_SIZE) return runs
+        if (parsed.data.length < RUNS_PAGE_SIZE) return activities
     }
 })
 

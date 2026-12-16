@@ -17,7 +17,7 @@ export function PersonalBests({ range }: Props) {
     const trpc = useTRPC()
     const query = useQuery(
         trpc.training.getPersonalBests.queryOptions(
-            { range },
+            { range, sport: 'run' },
             {
                 staleTime: DASHBOARD_QUERY_STALE_TIME,
                 placeholderData: keepPreviousData,

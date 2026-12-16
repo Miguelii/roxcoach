@@ -22,9 +22,12 @@ export const MIN_ZONE_COMPARISON_RUNS = 3
 export const MAX_EXERCISES = 12
 export const STRENGTH_COMPARISON_HISTORY = 150
 
-export const TRACK_CATEGORIES = ['run', 'ride'] as const
+// The activity categories that store a track, and so have best efforts.
+export const ENDURANCE_SPORTS = ['run', 'ride'] as const
 
-export const storesTrack = (category: string) =>
-    TRACK_CATEGORIES.some((trackCategory) => trackCategory === category)
+export type EnduranceSport = (typeof ENDURANCE_SPORTS)[number]
+
+export const isEnduranceSport = (category: string): category is EnduranceSport =>
+    ENDURANCE_SPORTS.some((sport) => sport === category)
 
 export const RIDE_SPORT_NAMES = ['cycling', 'biking', 'ride', 'road_biking'] as const

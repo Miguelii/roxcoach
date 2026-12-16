@@ -1,23 +1,30 @@
 import {
-    RACE_DISTANCES,
-    matchRaceDistance,
-    type RaceDistance,
-} from '@roxcoach/bff/core/constants/race-distances.constants'
+    BEST_EFFORTS,
+    type BestEffortDistance,
+} from '@roxcoach/bff/core/constants/best-efforts.constants'
+import type { EnduranceSport } from '@roxcoach/bff/core/constants/progress.constants'
+import { matchRaceDistance } from '@roxcoach/bff/core/constants/race-distances.constants'
 import type { RaceDTO } from '@roxcoach/bff/modules/races/types'
 import type {
-    BestEffortRun,
+    BestEffortActivity,
     PersonalBestDTO,
     PersonalBestGoalDTO,
     PersonalBestResultDTO,
     PersonalBestsDTO,
 } from '@roxcoach/bff/modules/training/types/progress'
 
-type Input = { runs: BestEffortRun[]; races: RaceDTO[]; today: string; from: string }
+type Input = {
+    sport: EnduranceSport
+    activities: BestEffortActivity[]
+    races: RaceDTO[]
+    today: string
+    from: string
+}
 
-const SOURCE_RUN_TOLERANCE = 0.05
+const SOURCE_ACTIVITY_TOLERANCE = 0.05
 
 const isNearDistance = (distanceM: number | null, catalogM: number) =>
-    distanceM !== null && Math.abs(distanceM - catalogM) <= catalogM * SOURCE_RUN_TOLERANCE
+    distanceM !== null && Math.abs(distanceM - catalogM) <= catalogM * SOURCE_ACTIVITY_TOLERANCE
 
 const compareResults = (a: PersonalBestResultDTO, b: PersonalBestResultDTO) =>
     a.date.localeCompare(b.date) || a.timeS - b.timeS
@@ -25,7 +32,7 @@ const compareResults = (a: PersonalBestResultDTO, b: PersonalBestResultDTO) =>
 const compareByTime = (a: PersonalBestResultDTO, b: PersonalBestResultDTO) =>
     a.timeS - b.timeS || a.date.localeCompare(b.date)
 
-const raceResultsAt = (races: RaceDTO[], distance: RaceDistance, today: string) =>
+const raceResultsAt = (races: RaceDTO[], distance: BestEffortDistance, today: string) =>
     races.filter(
         (race) =>
             race.status === 'completed' &&
@@ -36,17 +43,21 @@ const raceResultsAt = (races: RaceDTO[], distance: RaceDistance, today: string) 
             matchRaceDistance(race.distanceM)?.id === distance.id
     )
 
-const sourceRunOf = (race: RaceDTO, runs: BestEffortRun[], distance: RaceDistance) => {
-    const candidates = runs.filter(
-        (run) =>
-            run.localDate === race.raceDate && isNearDistance(run.distanceM, distance.distanceM)
+const sourceActivityOf = (
+    race: RaceDTO,
+    activities: BestEffortActivity[],
+    distance: BestEffortDistance
+) => {
+    const candidates = activities.filter(
+        ({ localDate, distanceM }) =>
+            localDate === race.raceDate && isNearDistance(distanceM, distance.distanceM)
     )
     return candidates.length === 1 ? candidates[0] : null
 }
 
 const buildGoal = (
     races: RaceDTO[],
-    distance: RaceDistance,
+    distance: BestEffortDistance,
     today: string,
     best: PersonalBestResultDTO | null
 ): PersonalBestGoalDTO | null => {
@@ -70,11 +81,11 @@ const buildGoal = (
     }
 }
 
-const buildDistance = (distance: RaceDistance, input: Input): PersonalBestDTO => {
+const buildDistance = (distance: BestEffortDistance, input: Input): PersonalBestDTO => {
     const raceResults: PersonalBestResultDTO[] = []
     const excludedActivityIds = new Set<string>()
     for (const race of raceResultsAt(input.races, distance, input.today)) {
-        const source = sourceRunOf(race, input.runs, distance)
+        const source = sourceActivityOf(race, input.activities, distance)
         if (source) excludedActivityIds.add(source.activityId)
         raceResults.push({
             timeS: race.resultTimeS ?? 0,
@@ -85,14 +96,14 @@ const buildDistance = (distance: RaceDistance, input: Input): PersonalBestDTO =>
     }
 
     const segmentResults: PersonalBestResultDTO[] = []
-    for (const run of input.runs) {
-        const effort = run.bestEfforts.efforts[distance.id]
-        if (!effort || excludedActivityIds.has(run.activityId)) continue
+    for (const { activityId, localDate, bestEfforts } of input.activities) {
+        const effort = bestEfforts.efforts[distance.id]
+        if (!effort || excludedActivityIds.has(activityId)) continue
         segmentResults.push({
             timeS: effort.time_s,
-            date: run.localDate,
+            date: localDate,
             kind: 'segment',
-            activityId: run.activityId,
+            activityId,
         })
     }
 
@@ -120,6 +131,8 @@ export function buildPersonalBests(input: Input): PersonalBestsDTO {
     return {
         from: input.from,
         to: input.today,
-        distances: RACE_DISTANCES.map((distance) => buildDistance(distance, input)),
+        distances: BEST_EFFORTS[input.sport].distances.map((distance) =>
+            buildDistance(distance, input)
+        ),
     }
 }
