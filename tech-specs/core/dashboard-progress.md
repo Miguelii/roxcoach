@@ -23,8 +23,8 @@ seconds, on a phone, from charts that are readable first and pretty second.
 - A Triathlon/Strength mode switch, persisted in `athlete_profiles`, in the desktop sidebar and in
   Settings (its own Dashboard tab). It is not on the dashboard page itself.
 - Triathlon mode: three tabs. Overview: the next event, this week's totals and goals, a running summary
-  of the last four complete weeks (volume, consistency, pace at the same effort) and the latest runs and
-  rides. Run: personal bests, a headline that
+  of the last four complete weeks (volume, consistency, pace at the same effort), a heart rate zone
+  reference, and the latest runs and rides. Run: personal bests, a headline that
   opens on the last four complete weeks against the four before (distance, time or runs, with a bar per
   week to pick one and a four-week average line), the pace trend with the goal pace as a reference line, pace by heart rate zone
   (opening on the pace in the picked zone over the same four weeks against the four before), the
@@ -158,6 +158,17 @@ A heart rate belongs to the last zone whose floor is at or below it, so Z1 inclu
 
 Both `max_hr` and `resting_hr` are required. Without them the zone chart shows an empty state that
 links to Settings; the pace trend does not depend on zones and still works.
+
+The Overview tab shows all five ranges and a short explanation of the Karvonen calculation in a
+dedicated card after the weekly goals and running summary. It remains visible when the selected range
+has no runs. It links to Settings instead of showing ranges when either profile value is missing or
+invalid. Run keeps its separate pace-by-zone chart.
+
+The card shows the zones as five tiles of equal size on the same neutral background: a Z1 to Z5
+badge, the name, the bpm range as the main value and a neutral five-segment meter filled up to the
+zone's level. They are stacked rows in a narrow card and five columns in a wide one. Only the badge
+has color, from the `data-tone` palette (slate, blue, green, amber, red), next to its label. The
+calculation text is folded behind "How your zones are calculated".
 
 ## Backend
 

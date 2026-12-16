@@ -37,9 +37,9 @@ const effort = (
 
 describe('zoneBoundsText', () => {
     it('names the bounds of a zone', () => {
-        expect(zoneBoundsText({ zone: 2, fromBpm: 134, toBpm: 147 })).toBe('134 to 147 bpm')
-        expect(zoneBoundsText({ zone: 1, fromBpm: 0, toBpm: 133 })).toBe('up to 133 bpm')
-        expect(zoneBoundsText({ zone: 5, fromBpm: 176, toBpm: null })).toBe('from 176 bpm')
+        expect(zoneBoundsText({ zone: 2, fromBpm: 134, toBpm: 147 })).toBe('134-147 bpm')
+        expect(zoneBoundsText({ zone: 1, fromBpm: 0, toBpm: 133 })).toBe('0-133 bpm')
+        expect(zoneBoundsText({ zone: 5, fromBpm: 176, toBpm: null })).toBe('176+ bpm')
     })
 })
 

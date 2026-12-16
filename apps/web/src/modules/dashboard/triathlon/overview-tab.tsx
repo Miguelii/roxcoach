@@ -8,8 +8,15 @@ import {
     RecentActivities,
     RecentActivitiesLoading,
 } from '@/modules/dashboard/progress/recent-activities'
-import { RunSummary } from '@/modules/dashboard/progress/run-summary'
-import { RunSummaryCardLoading } from '@/modules/dashboard/progress/run-summary-card'
+import {
+    HeartRateZonesCard,
+    HeartRateZonesCardLoading,
+} from '@/modules/dashboard/progress/heart-rate-zones-card'
+import {
+    RunSummaryCard,
+    RunSummaryCardLoading,
+} from '@/modules/dashboard/progress/run-summary-card'
+import { useRunProgress } from '@/modules/dashboard/progress/use-run-progress'
 import { NextRace } from '@/modules/dashboard/triathlon/next-race'
 import { weekStripWindow } from '@/modules/dashboard/utils'
 import { WeekStrip } from '@/modules/dashboard/week-strip'
@@ -43,6 +50,24 @@ export function OverviewTab({ range, today, onOpenRun }: Props) {
             staleTime: DASHBOARD_QUERY_STALE_TIME,
         })
     )
+    const runProgress = useRunProgress(range)
+    const runProgressData = runProgress.data
+    const runSummary =
+        runProgressData === undefined ? (
+            runProgress.isPending ? (
+                <RunSummaryCardLoading />
+            ) : null
+        ) : (
+            <RunSummaryCard data={runProgressData} onOpenRun={onOpenRun} />
+        )
+    const heartRateZones =
+        runProgressData === undefined ? (
+            runProgress.isPending ? (
+                <HeartRateZonesCardLoading />
+            ) : null
+        ) : (
+            <HeartRateZonesCard zoneBounds={runProgressData.zoneBounds} />
+        )
 
     return (
         <div data-testid="triathlon-overview" className={OVERVIEW}>
@@ -50,8 +75,9 @@ export function OverviewTab({ range, today, onOpenRun }: Props) {
             <WeekStrip today={today} mode="triathlon" />
             <Pair>
                 <WeeklyGoalsCard today={today} mode="triathlon" />
-                <RunSummary range={range} onOpenRun={onOpenRun} />
+                {runSummary}
             </Pair>
+            {heartRateZones}
             {calendar.data === undefined && calendar.isPending ? (
                 <RecentActivitiesLoading categories={CATEGORIES} />
             ) : (
@@ -69,6 +95,7 @@ export function OverviewTabLoading() {
                 <WeeklyGoalsCardLoading />
                 <RunSummaryCardLoading />
             </Pair>
+            <HeartRateZonesCardLoading />
             <RecentActivitiesLoading categories={CATEGORIES} />
         </div>
     )

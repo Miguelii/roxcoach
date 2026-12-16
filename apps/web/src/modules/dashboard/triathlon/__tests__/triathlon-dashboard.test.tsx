@@ -310,11 +310,26 @@ describe('TriathlonDashboard', () => {
             'week-strip',
             'weekly-goals-card',
             'run-summary',
+            'heart-rate-zones',
             'recent-activities',
         ])
         expect(screen.getByTestId('race-banner-name')).toHaveTextContent('IRONMAN 70.3 Portugal')
         expect(screen.queryByTestId('progress-hero')).toBeNull()
         expect(screen.getByTestId('recent-activity-run-1')).toBeInTheDocument()
+    })
+
+    it('keeps the heart rate zone reference in Overview when the selected range has no runs', () => {
+        mocks.getRunProgressQuery.mockReturnValue(
+            loaded({
+                ...RUN_PROGRESS,
+                hasSessions: false,
+                kpis: { ...RUN_PROGRESS.kpis, runs: 0 },
+            })
+        )
+        setup()
+
+        expect(screen.getByTestId('run-summary-empty')).toBeInTheDocument()
+        expect(screen.getByTestId('heart-rate-zone-2')).toHaveTextContent('134-147 bpm')
         expect(screen.getByTestId('recent-activity-ride-1')).toBeInTheDocument()
     })
 
@@ -387,6 +402,8 @@ describe('TriathlonDashboard', () => {
 
         expect(screen.queryByTestId('run-summary')).toBeNull()
         expect(screen.queryByTestId('run-summary-loading')).toBeNull()
+        expect(screen.queryByTestId('heart-rate-zones')).toBeNull()
+        expect(screen.queryByTestId('heart-rate-zones-loading')).toBeNull()
         expect(screen.getByTestId('week-strip')).toBeInTheDocument()
         expect(screen.getByTestId('weekly-goals-card')).toBeInTheDocument()
         expect(screen.getByTestId('recent-activities')).toBeInTheDocument()
@@ -416,6 +433,7 @@ describe('TriathlonDashboard', () => {
 
         expectInOrder(['personal-bests', 'run-progress-empty'])
         expect(screen.getByTestId('personal-best-tile-5k-time')).toHaveTextContent('22:18')
+        expect(screen.queryByTestId('heart-rate-zones')).toBeNull()
     })
 
     it('loads the personal bests of the range with their own error message', () => {
@@ -519,7 +537,7 @@ describe('TriathlonDashboardLoading', () => {
             'aria-busy',
             'true'
         )
-        expectInOrder(['overview-pair', 'recent-activities-loading'])
+        expectInOrder(['overview-pair', 'heart-rate-zones-loading', 'recent-activities-loading'])
         expect(screen.queryByTestId('progress-hero-loading')).toBeNull()
     })
 

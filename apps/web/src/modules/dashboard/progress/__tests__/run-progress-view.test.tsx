@@ -14,7 +14,7 @@ import type {
 import { makeItem } from '@/modules/calendar/__tests__/fixtures'
 import { ProgressHero } from '@/modules/dashboard/progress/progress-hero'
 import { RecentActivities } from '@/modules/dashboard/progress/recent-activities'
-import { RunProgressView } from '@/modules/dashboard/progress/run-progress-view'
+import { RunProgressLoading, RunProgressView } from '@/modules/dashboard/progress/run-progress-view'
 
 const renderWithUrl = (ui: ReactElement) => render(ui, { wrapper: withNuqsTestingAdapter() })
 
@@ -504,6 +504,12 @@ describe('RunProgressView', () => {
         }
     })
 
+    it('loads the Run view without the Overview heart rate zone reference', () => {
+        renderWithUrl(<RunProgressLoading />)
+
+        expect(screen.queryByTestId('heart-rate-zones-loading')).toBeNull()
+    })
+
     it('summarises the pace trend in a chart and never shows a table', () => {
         view()
 
@@ -546,7 +552,7 @@ describe('RunProgressView', () => {
     it('opens on the recent pace in the zone against the four weeks before', () => {
         view()
 
-        expect(screen.getByTestId('zone-effort-zone')).toHaveTextContent('Z2 · 134 to 147 bpm')
+        expect(screen.getByTestId('zone-effort-zone')).toHaveTextContent('Z2 · 134-147 bpm')
         expect(screen.getByTestId('zone-effort-pace')).toHaveTextContent('5:42 /km')
         expect(screen.getByTestId('zone-effort-change')).toHaveTextContent('0:08 faster')
         expect(screen.getByTestId('zone-effort-recent')).toHaveTextContent(
@@ -626,7 +632,7 @@ describe('RunProgressView', () => {
         const onlyZ2 = WEEKS.map((week) => ({ ...week, zones: zones(350, null) }))
         rerender(<RunProgressView data={data({ buckets: onlyZ2 })} items={ITEMS} />)
 
-        expect(screen.getByTestId('zone-effort-zone')).toHaveTextContent('Z2 · 134 to 147 bpm')
+        expect(screen.getByTestId('zone-effort-zone')).toHaveTextContent('Z2 · 134-147 bpm')
         expect(screen.getByTestId('zone-effort-pace')).toHaveTextContent('5:42 /km')
     })
 

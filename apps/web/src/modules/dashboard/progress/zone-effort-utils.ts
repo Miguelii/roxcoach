@@ -22,11 +22,10 @@ export const MINIMUM_TEXT = `Needs ${MIN_ZONE_COMPARISON_S / 60} min and ${MIN_Z
 
 const runCount = (runs: number) => `${runs} ${runs === 1 ? 'run' : 'runs'}`
 
-export const zoneBoundsText = ({ fromBpm, toBpm }: HrZoneBounds) => {
-    if (toBpm === null) return `from ${fromBpm} bpm`
-    if (fromBpm === 0) return `up to ${toBpm} bpm`
-    return `${fromBpm} to ${toBpm} bpm`
-}
+export const zoneRangeText = ({ fromBpm, toBpm }: HrZoneBounds) =>
+    toBpm === null ? `${fromBpm}+` : `${fromBpm}-${toBpm}`
+
+export const zoneBoundsText = (bounds: HrZoneBounds) => `${zoneRangeText(bounds)} bpm`
 
 export const effortChange = ({ isComparable, recent, previous }: ZoneEffortDTO): EffortChange => {
     if (!isComparable || recent.paceSecPerKm === null || previous.paceSecPerKm === null)

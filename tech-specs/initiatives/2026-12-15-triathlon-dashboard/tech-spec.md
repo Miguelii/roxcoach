@@ -78,11 +78,11 @@ The tabs sit below the page header. The tab is in the URL as `view` (`overview`,
 `overview`, with `history: 'replace'`, so a refresh and the way back from an activity keep it. An unknown value
 reads as `overview`. It is not saved in the profile. Strength has no tabs and ignores `view`.
 
-| Tab      | Content, in reading order                                                                                                                |
-| -------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Overview | Next event, week strip, weekly goals, weekly volume against the goal (Run, Bike, Strength picker), recent runs and rides                 |
-| Run      | Personal bests, training headline, pace trend, pace by heart rate zone, goal pace, readiness, week dots, recent runs, average heart rate |
-| Bike     | Weekly bike distance against the goal, recent rides                                                                                      |
+| Tab      | Content, in reading order                                                                                                                                             |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Overview | Next event, week strip, weekly goals, weekly volume against the goal (Run, Bike, Strength picker), running summary, heart rate zones reference, recent runs and rides |
+| Run      | Personal bests, training headline, pace trend, pace by heart rate zone, goal pace, readiness, week dots, recent runs, average heart rate                              |
+| Bike     | Weekly bike distance against the goal, recent rides                                                                                                                   |
 
 - The week strip and goals use today's Ironman content: time and sessions of runs, rides and strength, run km,
   bike km and every goal set. They appear only in Overview. In Strength they stay where they are.
