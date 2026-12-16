@@ -1,14 +1,14 @@
 import type { ActivityDTO } from '@roxcoach/bff/modules/training/types'
 import { daysBetween, shortDateLabel } from '@/modules/calendar/date-utils'
+import { RUN_PLACES } from '@/modules/compare-runs/constants'
+import { dayLabel } from '@/modules/dashboard/progress/progress-utils'
 
 export type RunLabels = { first: string; second: string }
-
-const PLACE_LABELS: RunLabels = { first: 'First run', second: 'Second run' }
 
 const yearOf = (iso: string) => iso.slice(0, 4)
 
 export const dateLabels = (first: ActivityDTO, second: ActivityDTO): RunLabels => {
-    if (first.localDate === second.localDate) return PLACE_LABELS
+    if (first.localDate === second.localDate) return RUN_PLACES
 
     const withYear = yearOf(first.localDate) !== yearOf(second.localDate)
     const label = (iso: string) =>
@@ -31,3 +31,5 @@ export const compareCaption = (first: ActivityDTO, second: ActivityDTO) => {
     const direction = days > 0 ? 'earlier' : 'later'
     return `Differences describe the ${labels.first} run against the ${labels.second} run, ${distance} ${direction}.`
 }
+
+export const dayWithYearLabel = (iso: string) => `${dayLabel(iso)} ${yearOf(iso)}`
