@@ -19,18 +19,12 @@ const TITLE = 'Average speed'
 const SECONDS_PER_HOUR = 3600
 const KMH_PER_MPS = 3.6
 
-const speedKmh = ({ distanceKm, movingTimeS }: SportProgressDTO['buckets'][number]) =>
-    distanceKm > 0 && movingTimeS > 0 ? distanceKm / (movingTimeS / SECONDS_PER_HOUR) : null
+const speedKmh = ({ distanceKm, movingTimeS, sessions }: SportProgressDTO['buckets'][number]) =>
+    sessions === 0 ? null : distanceKm / (movingTimeS / SECONDS_PER_HOUR)
 
 export function SpeedCard({ data }: Props) {
     const { buckets, granularity, range, totals } = data
     const summary = speedSummary(totals, range)
-    const points = buckets.map((bucket) => ({
-        label: bucketLabel(bucket.start, granularity),
-        range: bucketRangeLabel(bucket.start, granularity),
-        value: speedKmh(bucket),
-    }))
-    if (points.every(({ value }) => value === null)) return null
 
     return (
         <BucketChartCard
@@ -40,7 +34,11 @@ export function SpeedCard({ data }: Props) {
             ariaLabel={summary}
             kind="line"
             color={PACE_COLOR}
-            data={points}
+            data={buckets.map((bucket) => ({
+                label: bucketLabel(bucket.start, granularity),
+                range: bucketRangeLabel(bucket.start, granularity),
+                value: speedKmh(bucket),
+            }))}
             format={(value) => formatSpeed(value / KMH_PER_MPS) ?? '-'}
             formatAxis={String}
             valueName="Speed"

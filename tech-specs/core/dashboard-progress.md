@@ -479,8 +479,7 @@ your cycling progress.", "Could not load your next event.", "Could not load your
 
 Empty states: no run at all ("Upload a run to see your pace."); older runs but none in the range ("No recorded
 runs in the last 3 months. Pick a longer range or upload a run.", and for 1Y "Upload a run to see your pace."
-in place of the longer range, `emptyRangeText`); the Bike tab says the same about rides and speed, and has no speed
-card when no ride has a distance; zones need heart rate
+in place of the longer range, `emptyRangeText`); the Bike tab says the same about rides and speed; zones need heart rate
 settings ("Add your max and resting heart rate in Settings to compare your pace at the same effort.");
 no run with zone data ("No zone data yet. Upload a run with heart rate to compare your pace at the same effort."); no goal race with a distance (the pace trend has no goal line); no strength
 data ("Sync Lyfta to see your progress", linking to the Lyfta settings tab). A chart is always drawn when there is data, even with one or two points (a

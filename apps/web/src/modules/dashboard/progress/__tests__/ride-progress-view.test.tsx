@@ -36,16 +36,6 @@ describe('RideProgressView', () => {
         expect(screen.getByTestId('speed-chart')).toBeInTheDocument()
     })
 
-    it('has no speed card when no ride has a distance', () => {
-        view({
-            totals: { distanceKm: 0, movingTimeS: 1800, sessions: 1 },
-            buckets: makeRideProgress().buckets.map((week) => ({ ...week, distanceKm: 0 })),
-        })
-
-        expect(screen.getByTestId('hero-stat-speed')).toHaveTextContent('21.4 km/h')
-        expect(screen.queryByTestId('speed-chart')).toBeNull()
-    })
-
     it('asks for a ride when there is none, and keeps the range to pick another', () => {
         const { unmount } = view({ ...NO_RIDES, hasSessions: false })
         expect(screen.getByTestId('ride-progress-empty')).toHaveTextContent(
