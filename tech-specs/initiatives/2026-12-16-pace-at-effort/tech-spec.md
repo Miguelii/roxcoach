@@ -1,6 +1,6 @@
 # Pace at the same effort over rolling four weeks
 
-Status: implemented on 2026-12-16, check by hand pending. Issue: [#32](https://github.com/Miguelii/roxcoach/issues/32).
+Status: implemented on 2026-12-16, with the 10 minute rule chosen by the athlete after the check by hand. Issue: [#32](https://github.com/Miguelii/roxcoach/issues/32).
 Amends: [dashboard-progress.md](../../core/dashboard-progress.md).
 
 Lines marked **(call)** were decided by the author of this document, not by the athlete.
@@ -75,23 +75,24 @@ Zones use your current max (190) and resting (52) heart rate.
 - **Periods**: the last four complete ISO weeks and the four before, in the athlete's timezone, the same
   as the training headline. The week under way never counts.
 - **Pace**: total time in the zone divided by total distance in the zone, from the histograms.
-- **Run that counts**: at least 1 minute in the zone (`MIN_ZONE_RUN_S`, 60). A shorter pass through the
-  zone adds neither time, distance nor a run. **(call)**
-- **Minimum to compare**: 20 minutes (`MIN_ZONE_COMPARISON_S`, 1200) and 3 runs
-  (`MIN_ZONE_COMPARISON_RUNS`) in the zone, in each period. 20 minutes is today's 5 per week, times
-  four. Z5 will often not reach it. **(call)**
+- **Run that counts**: at least 10 minutes in the zone (`MIN_ZONE_RUN_S`, 600), chosen by the athlete. A
+  shorter stay adds neither time, distance nor a run. The first version counted from 1 minute, and the
+  check with real data showed why not: the heart rate lags at the start of a run, so 26 of 43 minutes in
+  Z2 were the first 10 minutes of faster runs, and the card said "0:59 slower". Short repetitions in Z4
+  and Z5 do not count.
+- **Minimum to compare**: 3 runs (`MIN_ZONE_COMPARISON_RUNS`) in each period, so at least 30 minutes.
 - **Difference**: worked out from the rounded paces on screen, so it always matches them. Up to 3 seconds
   (`PACE_STEADY_SECONDS`) reads "About the same".
 - **Zones**: both periods use the bounds of the current profile. Changing the max or resting heart rate
   recalculates both.
 
-| Case                                  | What the card says                                                                                                                  |
-| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| Both periods reach the minimum        | The pace, the difference, and the runs and minutes of each period                                                                   |
-| One or both do not                    | "Not enough data to compare", the runs and minutes of each, and "Needs 20 min and 3 runs in each period." No pace and no difference |
-| A period has no time in the zone      | The same, with "no runs in this zone" for that period                                                                               |
-| No max or resting heart rate          | Today's notice with the link to Settings, now "to compare your pace at the same effort"                                             |
-| Heart rates set, no run has zone data | "No zone data yet. Upload a run with heart rate to compare your pace at the same effort."                                           |
+| Case                                  | What the card says                                                                                                                                |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Both periods reach the minimum        | The pace, the difference, and the runs and minutes of each period                                                                                 |
+| One or both do not                    | "Not enough data to compare", the runs and minutes of each, and "Needs 3 runs with 10 min in this zone in each period." No pace and no difference |
+| A period has no run that counts       | The same, with "no runs with 10 min in this zone" for that period                                                                                 |
+| No max or resting heart rate          | Today's notice with the link to Settings, now "to compare your pace at the same effort"                                                           |
+| Heart rates set, no run has zone data | "No zone data yet. Upload a run with heart rate to compare your pace at the same effort."                                                         |
 
 In the last two cases the distance, the pace trend and the training headline still work.
 
@@ -110,8 +111,7 @@ gains the max and resting heart rate used. No migration.
 ## Testing
 
 - Weighted pace: a long and a short run at different paces give total time over total distance.
-- The minimum at, just under and just over 20 minutes and 3 runs, in either period. A run with under 1
-  minute in the zone.
+- The minimum at and just under 10 minutes and 3 runs, in either period.
 - Runs on the first and last day of each period, and in the week under way. The same result for 3M, 6M
   and 1Y.
 - Runs without a histogram, and no max or resting heart rate: no comparison, distance and pace intact.

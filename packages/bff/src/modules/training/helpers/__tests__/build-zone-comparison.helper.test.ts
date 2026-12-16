@@ -81,29 +81,30 @@ describe('buildZoneComparison', () => {
     })
 
     it.each([
-        ['20 minutes in 3 runs', [400, 400, 400], true],
-        ['just under 20 minutes', [400, 400, 399], false],
-        ['2 runs', [900, 900], false],
-        ['a third run under 1 minute', [900, 900, 59], false],
-        ['a third run of 1 minute', [900, 900, 60], true],
-    ])('needs 20 minutes and 3 runs in each period: %s', (_name, times, isComparable) => {
-        const enough = [400, 400, 400]
-        const thinRecent = compare([
-            ...runsOn('2026-12-01', times),
-            ...runsOn('2026-11-01', enough),
-        ])
-        const thinPrevious = compare([
-            ...runsOn('2026-12-01', enough),
-            ...runsOn('2026-11-01', times),
-        ])
+        ['3 runs of 10 minutes', [600, 600, 600], true],
+        ['a third run just under 10 minutes', [1800, 1800, 599], false],
+        ['2 long runs', [3000, 3000], false],
+    ])(
+        'needs 3 runs with 10 minutes in the zone in each period: %s',
+        (_name, times, isComparable) => {
+            const enough = [600, 600, 600]
+            const thinRecent = compare([
+                ...runsOn('2026-12-01', times),
+                ...runsOn('2026-11-01', enough),
+            ])
+            const thinPrevious = compare([
+                ...runsOn('2026-12-01', enough),
+                ...runsOn('2026-11-01', times),
+            ])
 
-        expect(zone(thinRecent, 2)?.isComparable).toBe(isComparable)
-        expect(zone(thinPrevious, 2)?.isComparable).toBe(isComparable)
-    })
+            expect(zone(thinRecent, 2)?.isComparable).toBe(isComparable)
+            expect(zone(thinPrevious, 2)?.isComparable).toBe(isComparable)
+        }
+    )
 
-    it('adds nothing for a pass under 1 minute, or for a run without heart rate', () => {
+    it('leaves out a stay under 10 minutes, and a run without heart rate', () => {
         const dto = compare([
-            z2Run('2026-12-01', 59, 200),
+            z2Run('2026-12-01', 240, 800),
             { localDate: '2026-12-01', hrHistogram: null },
             { localDate: '2026-12-01', hrHistogram: { v: 1, bins: [] } },
         ])

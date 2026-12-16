@@ -241,8 +241,9 @@ no data are present in the response with `null` values so the x axis is continuo
 - **Zone comparison** (`zoneComparison`, built by `build-zone-comparison.helper.ts`): per zone, the last
   four complete weeks against the four before (`rollingPeriods`, whatever the range). Each period has
   its dates, and per zone the pace (total time over total distance in the zone, never a mean of paces),
-  the minutes and the runs. A run counts from `MIN_ZONE_RUN_S` (60 s) in the zone; a shorter pass adds
-  nothing. `isComparable` needs `MIN_ZONE_COMPARISON_S` (1200 s) and `MIN_ZONE_COMPARISON_RUNS` (3) in
+  the minutes and the runs. A run counts from `MIN_ZONE_RUN_S` (600 s)
+  in the zone; a shorter stay adds nothing, because the heart rate lags at the start of a run and a fast
+  run spends its first minutes in a low zone. `isComparable` needs `MIN_ZONE_COMPARISON_RUNS` (3) in
   both periods. Both use the bounds of the current profile, whose max and resting heart rate travel with
   it. Null without zones.
 - **Goal**: the next upcoming `running` race (priority A first, then the earliest date) with a
@@ -628,7 +629,7 @@ The cache is cleared on logout as today.
   bucketing (week and month), pace aggregation, zone aggregation with the minimum sample rule, goal
   selection, top exercise ranking and tie breaks, top set per date, exercise picture,
   the four-week periods and averages (turn of the year, week 53, short history, empty weeks) and the copy
-  of their change, the zone comparison (weighted pace, both minimums, short passes, other zone bounds) and
+  of their change, the zone comparison (weighted pace, the minimums, short stays, other zone bounds) and
   its copy.
 - Parsers: each of FIT, TCX and GPX returns a histogram for its fixture, and `null`-safe output for
   a file without heart rate.

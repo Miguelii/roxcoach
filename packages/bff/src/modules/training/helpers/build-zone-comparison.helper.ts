@@ -7,7 +7,6 @@ import {
 } from '@roxcoach/bff/core/constants/hr-zones.constants'
 import {
     MIN_ZONE_COMPARISON_RUNS,
-    MIN_ZONE_COMPARISON_S,
     MIN_ZONE_RUN_S,
 } from '@roxcoach/bff/core/constants/progress.constants'
 import { rollingPeriods } from '@roxcoach/bff/core/utils/progress-range.utils'
@@ -71,10 +70,8 @@ const effortIn = (totalsByRun: ZoneTotalsByRun, zone: ZoneNumber): ZoneEffortPer
     }
 }
 
-const isEnough = ({ paceSecPerKm, minutes, runs }: ZoneEffortPeriodDTO) =>
-    paceSecPerKm !== null &&
-    minutes >= MIN_ZONE_COMPARISON_S / 60 &&
-    runs >= MIN_ZONE_COMPARISON_RUNS
+const isEnough = ({ paceSecPerKm, runs }: ZoneEffortPeriodDTO) =>
+    paceSecPerKm !== null && runs >= MIN_ZONE_COMPARISON_RUNS
 
 export function buildZoneComparison({
     runs,

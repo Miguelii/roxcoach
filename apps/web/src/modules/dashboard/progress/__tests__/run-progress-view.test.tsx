@@ -96,7 +96,7 @@ const COMPARISON: ZoneComparisonDTO = {
         },
         {
             zone: 3,
-            recent: { paceSecPerKm: 310, minutes: 6, runs: 1 },
+            recent: { paceSecPerKm: 310, minutes: 12, runs: 1 },
             previous: NO_EFFORT,
             isComparable: false,
         },
@@ -553,13 +553,13 @@ describe('RunProgressView', () => {
             'Not enough data to compare'
         )
         expect(screen.getByTestId('zone-effort-recent')).toHaveTextContent(
-            '12 Oct to 8 Nov: 1 run, 6 min'
+            '12 Oct to 8 Nov: 1 run, 12 min'
         )
         expect(screen.getByTestId('zone-effort-previous')).toHaveTextContent(
-            '14 Sept to 11 Oct: no runs in this zone'
+            '14 Sept to 11 Oct: no runs with 10 min in this zone'
         )
         expect(screen.getByTestId('zone-effort-minimum')).toHaveTextContent(
-            'Needs 20 min and 3 runs in each period.'
+            'Needs 3 runs with 10 min in this zone in each period.'
         )
     })
 
