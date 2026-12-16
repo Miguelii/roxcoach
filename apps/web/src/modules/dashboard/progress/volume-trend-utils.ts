@@ -2,7 +2,7 @@ import { ROLLING_WEEKS } from '@roxcoach/bff/core/constants/progress.constants'
 import { formatCompact, formatDuration } from '@roxcoach/bff/core/utils/formatters.utils'
 import type { RunVolumeDTO, VolumeTotalsDTO } from '@roxcoach/bff/modules/training/types/progress'
 import { formatResultDate } from '@/modules/dashboard/personal-bests/personal-bests-utils'
-import { dateRangeLabel } from '@/modules/dashboard/progress/progress-utils'
+import { bucketRangeLabel, dateRangeLabel } from '@/modules/dashboard/progress/progress-utils'
 
 export type Metric = 'distance' | 'time' | 'runs'
 
@@ -30,6 +30,9 @@ export const formatValue = (metric: Metric, value: number) => {
     if (metric === 'time') return formatDuration(value) ?? '0m'
     return String(value)
 }
+
+export const weekTitle = (start: string, isCurrent: boolean) =>
+    isCurrent ? 'This week so far' : bucketRangeLabel(start, 'week')
 
 export const formatAxis = (metric: Metric, value: number) => {
     if (metric === 'time') return `${Math.round(value / 3600)}h`

@@ -182,8 +182,8 @@ export function TriathlonHero({ buckets, goals, sport: fixedSport }: Props) {
                         data={buckets.map((item, position) => ({
                             label: bucketLabel(item.start, 'week'),
                             value: values[position] ?? 0,
+                            isSelected: position === index,
                         }))}
-                        selected={index}
                         onSelect={setPicked}
                         formatAxis={String}
                         goal={goal}

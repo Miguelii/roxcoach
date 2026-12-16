@@ -10,6 +10,7 @@ import type {
     RunVolumeDTO,
 } from '@roxcoach/bff/modules/training/types/progress'
 import { makeItem } from '@/modules/calendar/__tests__/fixtures'
+import { ProgressHero } from '@/modules/dashboard/progress/progress-hero'
 import { RecentActivities } from '@/modules/dashboard/progress/recent-activities'
 import { RunProgressView } from '@/modules/dashboard/progress/run-progress-view'
 
@@ -217,55 +218,170 @@ describe('RecentActivities', () => {
     })
 })
 
+const stepBack = (times: number) => {
+    for (let step = 0; step < times; step += 1) fireEvent.click(screen.getByTestId('hero-previous'))
+}
+
+const expectFourWeeks = () =>
+    expect(screen.getByTestId('hero-eyebrow')).toHaveTextContent('Last 4 weeks · 12 Oct to 8 Nov')
+
 describe('ProgressHero', () => {
-    it('opens on this week with its distance, the change from last week and the stats', () => {
+    it('opens on the last four weeks with the change from the four before', () => {
         view()
 
-        expect(screen.getByTestId('hero-eyebrow')).toHaveTextContent('This week')
-        expect(screen.getByTestId('hero-value')).toHaveTextContent('25.0 km')
-        expect(screen.getByTestId('hero-delta')).toHaveTextContent('+5.0 km')
-        expect(screen.getByTestId('hero-stat-time')).toHaveTextContent('1h 40m')
-        expect(screen.getByTestId('hero-stat-runs')).toHaveTextContent('3')
-        expect(screen.getByTestId('hero-stat-pace')).toHaveTextContent('5:12 /km')
+        expectFourWeeks()
+        expect(screen.getByTestId('hero-value')).toHaveTextContent('60.0 km')
+        expect(screen.getByTestId('hero-delta')).toHaveTextContent('+12.0 km')
+        expect(screen.getByTestId('hero-change')).toHaveTextContent(
+            '(+25%) vs 48.0 km, 14 Sept to 11 Oct'
+        )
+        expect(screen.getByTestId('hero-weekly')).toHaveTextContent(
+            '15.0 km a week. Ran in 3 of 4 weeks, 4 of 4 before.'
+        )
+        expect(screen.getByTestId('hero-stat-distance')).toHaveTextContent('60.0 km')
+        expect(screen.getByTestId('hero-stat-time')).toHaveTextContent('5h 00m')
+        expect(screen.getByTestId('hero-stat-runs')).toHaveTextContent('9')
+        expect(screen.getByTestId('hero-stat-pace')).toHaveTextContent('5:00 /km')
         expect(screen.getByTestId('hero-next')).toBeDisabled()
+        expect(screen.queryByTestId('hero-four-weeks')).toBeNull()
     })
 
-    it('steps back to an earlier week and forward again', () => {
+    it('shows the week under way apart', () => {
         view()
-        fireEvent.click(screen.getByTestId('hero-previous'))
 
-        expect(screen.getByTestId('hero-eyebrow')).toHaveTextContent('Week 45 · 2 to 8 Nov')
-        expect(screen.getByTestId('hero-value')).toHaveTextContent('20.0 km')
-        expect(screen.getByTestId('hero-next')).not.toBeDisabled()
-        fireEvent.click(screen.getByTestId('hero-next'))
-        expect(screen.getByTestId('hero-eyebrow')).toHaveTextContent('This week')
+        expect(screen.getByTestId('hero-current-week')).toHaveTextContent(
+            'This week so far: 25.0 km'
+        )
+    })
+
+    it('switches every figure with the metric', () => {
+        view()
+        fireEvent.click(screen.getByTestId('hero-metric-time'))
+        expect(screen.getByTestId('hero-metric-time')).toHaveAttribute('aria-selected', 'true')
+        expect(screen.getByTestId('hero-value')).toHaveTextContent('5h 00m')
+        expect(screen.getByTestId('hero-delta')).toHaveTextContent('+1h 00m')
+        expect(screen.getByTestId('hero-current-week')).toHaveTextContent(
+            'This week so far: 1h 40m'
+        )
+
+        fireEvent.click(screen.getByTestId('hero-metric-runs'))
+        expect(screen.getByTestId('hero-value')).toHaveTextContent('9')
+        expect(screen.getByTestId('hero-delta')).toHaveTextContent('+1')
+        expect(screen.getByTestId('hero-current-week')).toHaveTextContent(
+            'This week so far: 3 runs'
+        )
+    })
+
+    it('steps to the week under way, which has no change', () => {
+        view()
+        stepBack(1)
+
+        expect(screen.getByTestId('hero-eyebrow')).toHaveTextContent('This week so far')
+        expect(screen.getByTestId('hero-value')).toHaveTextContent('25.0 km')
+        expect(screen.getByTestId('hero-stat-time')).toHaveTextContent('1h 40m')
+        expect(screen.queryByTestId('hero-delta')).toBeNull()
+        expect(screen.getByTestId('hero-next')).toHaveAttribute('aria-label', 'Last 4 weeks')
+    })
+
+    it('compares a complete week with the one before', () => {
+        view()
+        stepBack(4)
+
+        expect(screen.getByTestId('hero-eyebrow')).toHaveTextContent('Week 43 · 19 to 25 Oct')
+        expect(screen.getByTestId('hero-delta')).toHaveTextContent('0.0 km')
+        expect(screen.getByTestId('hero-next')).toHaveAttribute('aria-label', 'Next week')
+    })
+
+    it('says a complete week has no recorded runs', () => {
+        view()
+        stepBack(3)
+
+        expect(screen.getByTestId('hero-eyebrow')).toHaveTextContent('Week 44 · 26 Oct to 1 Nov')
+        expect(screen.getByTestId('hero-value')).toHaveTextContent('0.0 km')
+        expect(screen.getByTestId('hero-note')).toHaveTextContent('No recorded runs')
+        expect(screen.queryByTestId('hero-delta')).toBeNull()
     })
 
     it('cannot step before the first week, which has no previous to compare', () => {
         view()
-        for (let step = 0; step < 4; step += 1) fireEvent.click(screen.getByTestId('hero-previous'))
+        stepBack(5)
 
+        expect(screen.getByTestId('hero-eyebrow')).toHaveTextContent('Week 42 · 12 to 18 Oct')
         expect(screen.getByTestId('hero-previous')).toBeDisabled()
         expect(screen.getByTestId('hero-delta')).toHaveTextContent('-')
     })
 
-    it('switches the headline to time and to runs', () => {
+    it('goes back to the four weeks with the arrow', () => {
         view()
-        fireEvent.click(screen.getByTestId('hero-metric-time'))
-        expect(screen.getByTestId('hero-value')).toHaveTextContent('1h 40m')
-        expect(screen.getByTestId('hero-metric-time')).toHaveAttribute('aria-selected', 'true')
+        stepBack(1)
+        fireEvent.click(screen.getByTestId('hero-next'))
 
-        fireEvent.click(screen.getByTestId('hero-metric-runs'))
-        expect(screen.getByTestId('hero-value')).toHaveTextContent('3')
+        expectFourWeeks()
+    })
+
+    it('goes back with the button and keeps the focus in the card', () => {
+        view()
+        stepBack(2)
+        fireEvent.click(screen.getByTestId('hero-four-weeks'))
+
+        expectFourWeeks()
+        expect(screen.queryByTestId('hero-four-weeks')).toBeNull()
+        expect(screen.getByTestId('hero-summary')).toHaveFocus()
+    })
+
+    it('keeps the picked week when the range grows', () => {
+        const { rerender } = renderWithUrl(<ProgressHero data={data()} />)
+        stepBack(2)
+        const older = ['2026-09-21', '2026-09-28', '2026-10-05'].map((start) => bucket(start, 330))
+        rerender(<ProgressHero data={data({ range: '6m', buckets: [...older, ...WEEKS] })} />)
+
+        expect(screen.getByTestId('hero-eyebrow')).toHaveTextContent('Week 45 · 2 to 8 Nov')
+    })
+
+    it('goes back to the four weeks when the range loses the picked week', () => {
+        const { rerender } = renderWithUrl(<ProgressHero data={data()} />)
+        stepBack(5)
+        rerender(<ProgressHero data={data({ buckets: WEEKS.slice(1) })} />)
+
+        expectFourWeeks()
+    })
+
+    it('explains a short history instead of a change', () => {
+        renderWithUrl(
+            <ProgressHero data={data({ volume: { ...VOLUME, historyStartsOn: '2026-10-20' } })} />
+        )
+
+        expect(screen.getByTestId('hero-change')).toHaveTextContent(
+            'Your first run here is from 20 Oct 2026, so there are not 8 full weeks to compare yet.'
+        )
+        expect(screen.queryByTestId('hero-delta')).toBeNull()
     })
 
     it('describes the chart for screen readers', () => {
         view()
-
         expect(screen.getByTestId('hero-figure')).toHaveAttribute(
             'aria-label',
-            'Distance per week, this week: 25.0 km.'
+            'Distance per week. Last 4 weeks, 12 Oct to 8 Nov: 60.0 km, 12.0 km more than 14 Sept to 11 Oct.'
         )
+
+        stepBack(2)
+        expect(screen.getByTestId('hero-figure')).toHaveAttribute(
+            'aria-label',
+            'Distance per week, week 45 · 2 to 8 nov: 20.0 km.'
+        )
+    })
+
+    it('names the average line only when there is one', () => {
+        const average = { distanceKm: 15, movingTimeS: 4500, runs: 2.25 }
+        const withAverage = WEEKS.map((week) =>
+            week.start === '2026-11-02' ? { ...week, fourWeekAverage: average } : week
+        )
+        const { rerender } = renderWithUrl(<ProgressHero data={data({ buckets: withAverage })} />)
+        expect(screen.getByTestId('hero-legend')).toHaveTextContent('4-week average')
+        expect(screen.getByTestId('hero-legend')).toHaveTextContent('This week so far')
+
+        rerender(<ProgressHero data={data()} />)
+        expect(screen.getByTestId('hero-legend')).not.toHaveTextContent('4-week average')
     })
 })
 
