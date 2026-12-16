@@ -4,6 +4,7 @@
 import type { User } from '@supabase/supabase-js'
 import { describe, expect, it, vi } from 'vitest'
 import {
+    ActivityFileMissingTimeError,
     ActivityFileParseError,
     ActivityFileStorageError,
     ActivityFileTooLargeError,
@@ -87,6 +88,11 @@ describe('createUploadHandler', () => {
     it.each([
         [tagOf(UnsupportedActivityFileError), 415, 'This file is not a valid FIT, TCX or GPX file'],
         [tagOf(ActivityFileParseError), 422, 'This file is not a valid FIT, TCX or GPX file'],
+        [
+            tagOf(ActivityFileMissingTimeError),
+            422,
+            'This GPX file has no timestamps. Upload the original file from your own recording or log the activity manually.',
+        ],
         [tagOf(DuplicateActivityFileError), 409, 'This file was already uploaded'],
         [tagOf(ActivityFileTooLargeError), 413, 'The file is larger than 10 MB'],
         [tagOf(ActivityFileStorageError), 500, 'Something went wrong. Try again.'],

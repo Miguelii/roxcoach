@@ -1,5 +1,9 @@
 import { Effect } from 'effect'
-import { ActivityFileParseError, UnsupportedActivityFileError } from '@roxcoach/bff/lib/errors'
+import {
+    ActivityFileMissingTimeError,
+    ActivityFileParseError,
+    UnsupportedActivityFileError,
+} from '@roxcoach/bff/lib/errors'
 import { ErrorCode } from '@roxcoach/bff/lib/error-codes'
 import { detectActivityFormat } from '@roxcoach/bff/modules/training/helpers/detect-activity-format.helper'
 import type { ParsedActivity } from '@roxcoach/bff/modules/training/types'
@@ -9,7 +13,10 @@ import { parseTcx } from '@roxcoach/bff/modules/training/helpers/parse-tcx.helpe
 
 export function parseActivityFile(
     bytes: Uint8Array
-): Effect.Effect<ParsedActivity, UnsupportedActivityFileError | ActivityFileParseError> {
+): Effect.Effect<
+    ParsedActivity,
+    UnsupportedActivityFileError | ActivityFileParseError | ActivityFileMissingTimeError
+> {
     const format = detectActivityFormat(bytes)
     if (format === 'fit') return parseFit(bytes)
     if (format === 'tcx') return parseTcx(bytes)

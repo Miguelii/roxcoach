@@ -67,6 +67,9 @@ export class UnsupportedActivityFileError extends Data.TaggedError(
 export class ActivityFileParseError extends Data.TaggedError(
     'ActivityFileParseError'
 )<ServiceErrorFields> {}
+export class ActivityFileMissingTimeError extends Data.TaggedError(
+    'ActivityFileMissingTimeError'
+)<ServiceErrorFields> {}
 export class DuplicateActivityFileError extends Data.TaggedError(
     'DuplicateActivityFileError'
 )<ServiceErrorFields> {}

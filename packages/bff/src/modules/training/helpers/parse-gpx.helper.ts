@@ -1,6 +1,6 @@
 import { Effect } from 'effect'
 import { z } from 'zod'
-import { ActivityFileParseError } from '@roxcoach/bff/lib/errors'
+import { ActivityFileMissingTimeError, ActivityFileParseError } from '@roxcoach/bff/lib/errors'
 import { ErrorCode } from '@roxcoach/bff/lib/error-codes'
 import {
     isoOf,
@@ -119,12 +119,13 @@ function segmentStats(segment: Point[]) {
     }
 }
 
-function build(root: XmlTree): ParsedActivity | null {
+function build(root: XmlTree): ParsedActivity | 'missing-time' | null {
     const trks = gpxSchema.parse(root).gpx.trk
     const segments = trks.flatMap((t) => t.trkseg.map((s) => s.trkpt.map(readPoint)))
     const points = segments.flat()
     const times = points.flatMap((p) => p.time ?? []).map((t) => Date.parse(t))
-    if (times.length === 0) return null
+    if (points.length === 0) return null
+    if (times.length === 0) return 'missing-time'
     const min = times.reduce((a, b) => Math.min(a, b), Infinity)
     const max = times.reduce((a, b) => Math.max(a, b), -Infinity)
     const first = new Date(min).toISOString()
@@ -163,17 +164,27 @@ function build(root: XmlTree): ParsedActivity | null {
     }
 }
 
+const invalidGpx = (cause: unknown) =>
+    new ActivityFileParseError({
+        cause: cause instanceof Error ? cause.name : 'unknown',
+        error_hash: ErrorCode.TRAINING_FILE_PARSE,
+    })
+
 export function parseGpx(bytes: Uint8Array) {
-    return Effect.try({
-        try: () => {
-            const activity = build(parseXml(bytes))
-            if (!activity) throw new Error('empty gpx')
-            return activity
-        },
-        catch: (cause) =>
-            new ActivityFileParseError({
-                cause: cause instanceof Error ? cause.name : 'unknown',
-                error_hash: ErrorCode.TRAINING_FILE_PARSE,
-            }),
+    return Effect.gen(function* () {
+        const activity = yield* Effect.try({
+            try: () => {
+                const parsed = build(parseXml(bytes))
+                if (!parsed) throw new Error('empty gpx')
+                return parsed
+            },
+            catch: invalidGpx,
+        })
+        if (activity === 'missing-time')
+            return yield* new ActivityFileMissingTimeError({
+                cause: 'no track point has a time',
+                error_hash: ErrorCode.TRAINING_FILE_MISSING_TIME,
+            })
+        return activity
     })
 }

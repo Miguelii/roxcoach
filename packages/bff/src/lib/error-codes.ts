@@ -82,6 +82,7 @@ export enum ErrorCode {
 
     TRAINING_FILE_UNSUPPORTED = 'u4f7n2xc',
     TRAINING_FILE_PARSE = 'p9k3w6ze',
+    TRAINING_FILE_MISSING_TIME = 'w3t8k5qn',
     TRAINING_FILE_DUPLICATE = 'd3n8r5kz',
     TRAINING_FILE_TOO_LARGE = 'x6q1m4ph',
     TRAINING_FILE_STORAGE_PUT = 'g8w2e7bt',

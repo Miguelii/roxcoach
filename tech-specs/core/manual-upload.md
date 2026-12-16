@@ -190,7 +190,9 @@ readable. Client-side checks
     2. `parseActivityFile` detects the real format from the content (FIT header `.FIT` at byte 8,
        `TrainingCenterDatabase` or `gpx` root element), never from the extension or file name
        (`UnsupportedActivityFileError` otherwise), then parses to the normalized result (below). A
-       parse failure returns `ActivityFileParseError` and stores nothing.
+       parse failure returns `ActivityFileParseError` and stores nothing. A GPX with track points but
+       no `time` on any of them (for example a Strava export of another athlete's activity) returns
+       `ActivityFileMissingTimeError` instead.
     3. Hashes the bytes (sha256) and rejects a duplicate for that user: same hash, or an activity
        of that user starting within 300 seconds of this one (`DUPLICATE_WINDOW_SECONDS`, so the same
        workout in another format, or already synced from Zepp, is also a duplicate). Both are
@@ -224,9 +226,13 @@ every error body is `{ "error": "<fixed message>" }`:
 | 6     | `file.size` above 10 MB                                      | 413    | The file is larger than 10 MB                 |
 | 7     | `UnsupportedActivityFileError`                               | 415    | This file is not a valid FIT, TCX or GPX file |
 | 7     | `ActivityFileParseError`                                     | 422    | This file is not a valid FIT, TCX or GPX file |
+| 7     | `ActivityFileMissingTimeError`                               | 422    | This GPX file has no timestamps (1)           |
 | 7     | `DuplicateActivityFileError`                                 | 409    | This file was already uploaded                |
 | 7     | `ActivityFileTooLargeError`                                  | 413    | The file is larger than 10 MB                 |
 | 7     | Any other error or defect                                    | 500    | Something went wrong. Try again.              |
+
+(1) The full message is "This GPX file has no timestamps. Upload the original file from your own
+recording or log the activity manually."
 
 Authentication and the access check run before anything is read (the proxy matcher excludes
 `api/`). The optional form field `hyrox` is `true` only when the string is `"true"`. Logs carry the
@@ -329,7 +335,8 @@ Parsing is server-only and runs in Node, never in the browser.
 ## Errors
 
 Tagged errors in `packages/bff/src/lib/errors.ts` (codes `TRAINING_FILE_*` in `error-codes.ts`):
-`UnsupportedActivityFileError`, `ActivityFileParseError`, `DuplicateActivityFileError`,
+`UnsupportedActivityFileError`, `ActivityFileParseError`, `ActivityFileMissingTimeError`,
+`DuplicateActivityFileError`,
 `ActivityFileTooLargeError`, `ActivityFileStorageError`, plus `ActivityWriteError` for database
 writes. The user sees only the fixed messages in "Route behavior" (415 and 422 share "This file is
 not a valid FIT, TCX or GPX file"; storage and database failures are the generic 500). File content

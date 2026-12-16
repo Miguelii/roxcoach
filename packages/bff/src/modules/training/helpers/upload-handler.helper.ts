@@ -23,12 +23,15 @@ const MAX_FILE_BYTES = 10 * 1024 * 1024
 const MULTIPART_OVERHEAD_BYTES = 64 * 1024
 
 const INVALID_FILE = 'This file is not a valid FIT, TCX or GPX file'
+const MISSING_TIME =
+    'This GPX file has no timestamps. Upload the original file from your own recording or log the activity manually.'
 const GENERIC = 'Something went wrong. Try again.'
 const TOO_LARGE = 'The file is larger than 10 MB'
 
 const ERROR_RESPONSES = new Map([
     ['UnsupportedActivityFileError', { status: 415, message: INVALID_FILE }],
     ['ActivityFileParseError', { status: 422, message: INVALID_FILE }],
+    ['ActivityFileMissingTimeError', { status: 422, message: MISSING_TIME }],
     ['DuplicateActivityFileError', { status: 409, message: 'This file was already uploaded' }],
     ['ActivityFileTooLargeError', { status: 413, message: TOO_LARGE }],
 ])

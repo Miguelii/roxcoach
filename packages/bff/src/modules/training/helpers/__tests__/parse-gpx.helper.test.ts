@@ -76,6 +76,13 @@ describe('parseGpx', () => {
     it('fails when no point has a timestamp', () => {
         const result = run(gpx('running', '<trkpt lat="0" lon="0"><ele>1</ele></trkpt>'))
         expect(Result.isFailure(result)).toBe(true)
+        if (Result.isFailure(result))
+            expect(result.failure._tag).toBe('ActivityFileMissingTimeError')
+    })
+
+    it('fails as an invalid file when there are no track points', () => {
+        const result = run(gpx('running', ''))
+        expect(Result.isFailure(result)).toBe(true)
         if (Result.isFailure(result)) expect(result.failure._tag).toBe('ActivityFileParseError')
     })
 
