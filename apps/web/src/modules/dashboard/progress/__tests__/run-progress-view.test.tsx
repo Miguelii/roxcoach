@@ -173,7 +173,7 @@ describe('RecentActivities', () => {
 
     it('hands the open tab and range to the comparison, so Back returns to them', () => {
         render(<RecentActivities items={ITEMS} categories={['run']} />, {
-            wrapper: withNuqsTestingAdapter({ searchParams: '?view=run&range=12m' }),
+            wrapper: withNuqsTestingAdapter({ searchParams: '?view=run&range=3m' }),
         })
 
         const href = screen.getByTestId('recent-run-r2-compare').getAttribute('href') ?? ''
@@ -181,7 +181,7 @@ describe('RecentActivities', () => {
         const origin = new URL(from, 'http://localhost')
         expect(origin.pathname).toBe('/dashboard')
         expect(origin.searchParams.get('view')).toBe('run')
-        expect(origin.searchParams.get('range')).toBe('12m')
+        expect(origin.searchParams.get('range')).toBe('3m')
     })
 
     it('renders nothing without runs', () => {
