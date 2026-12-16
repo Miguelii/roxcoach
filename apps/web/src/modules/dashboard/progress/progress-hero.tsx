@@ -3,24 +3,27 @@
 import dynamic from 'next/dynamic'
 import { useState } from 'react'
 import { IconChevronLeft, IconChevronRight } from '@tabler/icons-react'
-import {
-    formatCompact,
-    formatDuration,
-    formatPaceSeconds,
-} from '@roxcoach/bff/core/utils/formatters.utils'
-import type { RunBucketDTO, RunProgressDTO } from '@roxcoach/bff/modules/training/types/progress'
+import { formatDuration, formatPaceSeconds } from '@roxcoach/bff/core/utils/formatters.utils'
+import type { RunProgressDTO } from '@roxcoach/bff/modules/training/types/progress'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ChangeBadge } from '@/modules/dashboard/progress/change-badge'
 import { ChartFrame, ChartFrameSkeleton } from '@/modules/dashboard/progress/chart-frame'
 import { bucketLabel, bucketRangeLabel } from '@/modules/dashboard/progress/progress-utils'
 import { RangeTabs } from '@/modules/dashboard/progress/range-tabs'
+import {
+    METRICS,
+    asMetric,
+    formatAxis,
+    formatValue,
+    metricLabel,
+    valueOf,
+    type Metric,
+} from '@/modules/dashboard/progress/volume-trend-utils'
 
 type Props = {
     data: RunProgressDTO
 }
-
-type Metric = 'distance' | 'time' | 'runs'
 
 type MetricTabsProps = {
     value: Metric
@@ -42,12 +45,6 @@ type StatProps = {
     value: string | null
 }
 
-const METRICS: { value: Metric; label: string }[] = [
-    { value: 'distance', label: 'Distance' },
-    { value: 'time', label: 'Time' },
-    { value: 'runs', label: 'Runs' },
-]
-
 const SelectableBarChart = dynamic(
     () =>
         import('@/modules/dashboard/progress/selectable-bar-chart').then(
@@ -61,25 +58,6 @@ const TOOLBAR = 'flex flex-col gap-3 sm:flex-row sm:items-center'
 const STATS = 'grid grid-cols-2 gap-x-4 gap-y-3 border-t border-hairline pt-4 sm:grid-cols-4'
 const STEP_BUTTON =
     'flex size-11 items-center justify-center rounded-full border border-ink/15 transition-colors enabled:hover:bg-muted disabled:opacity-40'
-
-const asMetric = (value: string) => METRICS.find((metric) => metric.value === value)?.value
-
-const valueOf = (bucket: RunBucketDTO, metric: Metric) => {
-    if (metric === 'distance') return bucket.distanceKm
-    if (metric === 'time') return bucket.movingTimeS
-    return bucket.runs
-}
-
-const formatValue = (metric: Metric, value: number) => {
-    if (metric === 'distance') return `${value.toFixed(1)} km`
-    if (metric === 'time') return formatDuration(value) ?? '0m'
-    return String(value)
-}
-
-const formatAxis = (metric: Metric, value: number) => {
-    if (metric === 'time') return `${Math.round(value / 3600)}h`
-    return formatCompact(value)
-}
 
 export function ProgressHero({ data }: Props) {
     const { buckets, granularity } = data
@@ -137,7 +115,7 @@ export function ProgressHero({ data }: Props) {
 
             <ChartFrame
                 testId="hero-figure"
-                label={`${METRICS.find((m) => m.value === metric)?.label ?? ''} per ${period}, ${eyebrow.toLowerCase()}: ${formatValue(metric, current)}.`}
+                label={`${metricLabel(metric)} per ${period}, ${eyebrow.toLowerCase()}: ${formatValue(metric, current)}.`}
             >
                 <SelectableBarChart
                     data={buckets.map((item) => ({

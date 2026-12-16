@@ -57,12 +57,14 @@ const MONTH_YEAR_LABEL = new Intl.DateTimeFormat('en-GB', {
 
 const dayMonth = (iso: string) => WEEK_LABEL.format(new Date(`${iso}T00:00:00Z`))
 
+export const dateRangeLabel = (from: string, to: string) => {
+    const sameMonth = from.slice(0, 7) === to.slice(0, 7)
+    return `${sameMonth ? String(Number(from.slice(8, 10))) : dayMonth(from)} to ${dayMonth(to)}`
+}
+
 export const bucketRangeLabel = (start: string, granularity: Granularity) => {
     if (granularity === 'month') return MONTH_YEAR_LABEL.format(new Date(`${start}T00:00:00Z`))
-    const end = addDays(start, 6)
-    const sameMonth = start.slice(0, 7) === end.slice(0, 7)
-    const from = sameMonth ? String(Number(start.slice(8, 10))) : dayMonth(start)
-    return `Week ${isoWeekNumber(start)} · ${from} to ${dayMonth(end)}`
+    return `Week ${isoWeekNumber(start)} · ${dateRangeLabel(start, addDays(start, 6))}`
 }
 
 const DAY_LABEL = new Intl.DateTimeFormat('en-GB', {
