@@ -2,7 +2,7 @@
 // oxlint-disable max-lines-per-function
 import Link from 'next/link'
 import type { ReactNode } from 'react'
-import { IconArrowLeft } from '@tabler/icons-react'
+import { IconArrowLeft, IconArrowsLeftRight } from '@tabler/icons-react'
 import { HYROX_STATION_LABELS } from '@roxcoach/bff/core/constants/hyrox.constants'
 import {
     formatClock,
@@ -41,6 +41,7 @@ import {
     formatStrengthNumber,
     recordsAreKnown,
 } from '@/modules/activity/strength-utils'
+import { compareRunsHref } from '@/modules/compare-runs/constants'
 import { PageTitle } from '@/components/ui/page-title'
 
 const NO_COMPARISONS: ExerciseComparisonDTO[] = []
@@ -233,20 +234,37 @@ export function ActivityView({
 
     return (
         <>
-            <Button
-                variant="outline"
-                nativeButton={false}
-                className="h-11! md:h-8! w-fit gap-2 px-4"
-                render={
-                    <Link
-                        href="/calendar"
-                        data-testid="activity-back-to-calendar"
-                        aria-label="Back to calendar"
-                    />
-                }
-            >
-                <IconArrowLeft aria-hidden="true" /> Back
-            </Button>
+            <div className="flex items-center justify-between gap-3">
+                <Button
+                    variant="outline"
+                    nativeButton={false}
+                    className="h-11! md:h-8! w-fit gap-2 px-4"
+                    render={
+                        <Link
+                            href="/calendar"
+                            data-testid="activity-back-to-calendar"
+                            aria-label="Back to calendar"
+                        />
+                    }
+                >
+                    <IconArrowLeft aria-hidden="true" /> Back
+                </Button>
+                {isRun && (
+                    <Button
+                        variant="outline"
+                        nativeButton={false}
+                        className="h-11! md:h-8! w-fit gap-2 px-4"
+                        render={
+                            <Link
+                                href={compareRunsHref(activity.id)}
+                                data-testid="activity-compare"
+                            />
+                        }
+                    >
+                        <IconArrowsLeftRight aria-hidden="true" /> Compare
+                    </Button>
+                )}
+            </div>
 
             <header data-tone={tone} className="space-y-2">
                 <p className="flex items-center gap-2 text-sm">

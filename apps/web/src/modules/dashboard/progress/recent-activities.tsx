@@ -1,9 +1,12 @@
-import { IconChevronRight } from '@tabler/icons-react'
+import Link from 'next/link'
+import { IconArrowsLeftRight, IconChevronRight } from '@tabler/icons-react'
 import { formatDuration, formatPace, formatSpeed } from '@roxcoach/bff/core/utils/formatters.utils'
 import type { CalendarItem } from '@roxcoach/bff/modules/training/types'
 import { ActivityLink } from '@/components/activity-link'
 import { Skeleton } from '@/components/ui/skeleton'
+import { cn } from '@/lib/utils'
 import { KINDS } from '@/modules/calendar/kinds'
+import { compareRunsHref } from '@/modules/compare-runs/constants'
 import { dayLabel } from '@/modules/dashboard/progress/progress-utils'
 
 type Props = {
@@ -29,6 +32,7 @@ type KindChipProps = {
 }
 
 const SHOWN = 5
+const TRAILING_SLOT = 'flex size-11 shrink-0 items-center justify-center text-muted-foreground'
 const SECTION = 'space-y-1 rounded-[var(--radius-surface)] shadow-soft bg-card p-4'
 
 const FEED_LABELS: Record<FeedCategory | 'mixed', FeedLabels> = {
@@ -64,12 +68,12 @@ export function RecentActivities({ items, categories }: Props) {
             <h2 className="display pb-2 text-lg">{title}</h2>
             <ul className="divide-y divide-hairline">
                 {runs.map((run) => (
-                    <li key={run.id}>
+                    <li key={run.id} className="flex items-center">
                         <ActivityLink
                             activityId={run.id}
                             prefetchOn="viewport"
                             data-testid={`${prefix}-${run.id}`}
-                            className="flex min-h-14 items-center gap-3 py-2.5 transition-colors hover:bg-muted/50"
+                            className="flex min-h-14 min-w-0 flex-1 items-center gap-3 py-2.5 transition-colors hover:bg-muted/50"
                         >
                             <div className="min-w-0 flex-1 space-y-0.5">
                                 {mixed ? (
@@ -97,11 +101,25 @@ export function RecentActivities({ items, categories }: Props) {
                                         : formatPace(run.avgSpeedMps)) ?? '-'}
                                 </p>
                             </div>
-                            <IconChevronRight
-                                className="size-4 shrink-0 text-muted-foreground"
-                                aria-hidden="true"
-                            />
+                            {run.category === 'ride' && (
+                                <span className={TRAILING_SLOT}>
+                                    <IconChevronRight className="size-4" aria-hidden="true" />
+                                </span>
+                            )}
                         </ActivityLink>
+                        {run.category === 'run' && (
+                            <Link
+                                href={compareRunsHref(run.id)}
+                                data-testid={`${prefix}-${run.id}-compare`}
+                                aria-label={`Compare ${run.name}, ${dayLabel(run.localDate)}`}
+                                className={cn(
+                                    TRAILING_SLOT,
+                                    'ml-3 rounded-full outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50'
+                                )}
+                            >
+                                <IconArrowsLeftRight className="size-4" aria-hidden="true" />
+                            </Link>
+                        )}
                     </li>
                 ))}
             </ul>
