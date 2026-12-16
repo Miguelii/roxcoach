@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
     invalidateRun: vi.fn(),
     invalidateStrength: vi.fn(),
     invalidatePersonalBests: vi.fn(),
+    invalidateRunOptions: vi.fn(),
     invalidateTriathlon: vi.fn(),
     invalidateProfile: vi.fn(),
     handlers: new Array<() => void>(),
@@ -30,6 +31,7 @@ vi.mock('@tanstack/react-query', async (importOriginal) => {
                         'training.getRunProgress': mocks.invalidateRun,
                         'training.getStrengthProgress': mocks.invalidateStrength,
                         'training.getPersonalBests': mocks.invalidatePersonalBests,
+                        'training.listRuns': mocks.invalidateRunOptions,
                         'training.getTriathlonProgress': mocks.invalidateTriathlon,
                     },
                     filter
@@ -55,6 +57,7 @@ describe('UploadActivity', () => {
         expect(mocks.invalidateRun).toHaveBeenCalledTimes(1)
         expect(mocks.invalidateStrength).toHaveBeenCalledTimes(1)
         expect(mocks.invalidatePersonalBests).toHaveBeenCalledTimes(1)
+        expect(mocks.invalidateRunOptions).toHaveBeenCalledTimes(1)
         expect(mocks.invalidateTriathlon).toHaveBeenCalledTimes(1)
         expect(mocks.invalidateProfile).toHaveBeenCalledTimes(1)
     })

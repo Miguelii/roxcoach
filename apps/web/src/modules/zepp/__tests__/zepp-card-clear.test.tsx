@@ -37,6 +37,7 @@ const mocks = vi.hoisted(() => {
         invalidateCalendar: vi.fn(),
         invalidateRunProgress: vi.fn(),
         invalidatePersonalBests: vi.fn(),
+        invalidateRunOptions: vi.fn(),
         invalidateTriathlonProgress: vi.fn(),
         success: vi.fn(),
     }
@@ -80,6 +81,7 @@ vi.mock('@tanstack/react-query', async (importOriginal) => {
                         'training.getCalendar': mocks.invalidateCalendar,
                         'training.getRunProgress': mocks.invalidateRunProgress,
                         'training.getPersonalBests': mocks.invalidatePersonalBests,
+                        'training.listRuns': mocks.invalidateRunOptions,
                         'training.getTriathlonProgress': mocks.invalidateTriathlonProgress,
                     },
                     filter
@@ -107,6 +109,7 @@ describe('ZeppCard clear activities', () => {
         mocks.invalidateCalendar.mockResolvedValue(null)
         mocks.invalidateRunProgress.mockResolvedValue(null)
         mocks.invalidatePersonalBests.mockResolvedValue(null)
+        mocks.invalidateRunOptions.mockResolvedValue(null)
         mocks.invalidateTriathlonProgress.mockResolvedValue(null)
     })
 
@@ -142,6 +145,7 @@ describe('ZeppCard clear activities', () => {
         expect(mocks.invalidateCalendar).toHaveBeenCalled()
         expect(mocks.invalidateRunProgress).toHaveBeenCalled()
         expect(mocks.invalidatePersonalBests).toHaveBeenCalled()
+        expect(mocks.invalidateRunOptions).toHaveBeenCalled()
         expect(mocks.invalidateTriathlonProgress).toHaveBeenCalled()
         expect(mocks.refreshActivityPages).toHaveBeenCalledTimes(1)
     })
