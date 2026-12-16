@@ -38,7 +38,7 @@ const mocks = vi.hoisted(() => {
         invalidateRunProgress: vi.fn(),
         invalidatePersonalBests: vi.fn(),
         invalidateRunOptions: vi.fn(),
-        invalidateTriathlonProgress: vi.fn(),
+        invalidateRideProgress: vi.fn(),
         success: vi.fn(),
     }
 })
@@ -82,7 +82,7 @@ vi.mock('@tanstack/react-query', async (importOriginal) => {
                         'training.getRunProgress': mocks.invalidateRunProgress,
                         'training.getPersonalBests': mocks.invalidatePersonalBests,
                         'training.listRuns': mocks.invalidateRunOptions,
-                        'training.getTriathlonProgress': mocks.invalidateTriathlonProgress,
+                        'training.getRideProgress': mocks.invalidateRideProgress,
                     },
                     filter
                 ),
@@ -110,7 +110,7 @@ describe('ZeppCard clear activities', () => {
         mocks.invalidateRunProgress.mockResolvedValue(null)
         mocks.invalidatePersonalBests.mockResolvedValue(null)
         mocks.invalidateRunOptions.mockResolvedValue(null)
-        mocks.invalidateTriathlonProgress.mockResolvedValue(null)
+        mocks.invalidateRideProgress.mockResolvedValue(null)
     })
 
     it('shows the connection state and how many runs were imported', () => {
@@ -146,7 +146,7 @@ describe('ZeppCard clear activities', () => {
         expect(mocks.invalidateRunProgress).toHaveBeenCalled()
         expect(mocks.invalidatePersonalBests).toHaveBeenCalled()
         expect(mocks.invalidateRunOptions).toHaveBeenCalled()
-        expect(mocks.invalidateTriathlonProgress).toHaveBeenCalled()
+        expect(mocks.invalidateRideProgress).toHaveBeenCalled()
         expect(mocks.refreshActivityPages).toHaveBeenCalledTimes(1)
     })
 

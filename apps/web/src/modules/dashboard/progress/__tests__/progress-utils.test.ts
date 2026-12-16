@@ -14,7 +14,6 @@ import {
     paceSummary,
     rangeLabel,
     speedSummary,
-    weeksAtGoal,
     zoneSeries,
     zonesWithData,
 } from '@/modules/dashboard/progress/progress-utils'
@@ -335,19 +334,5 @@ describe('strengthSummary', () => {
             avgRepsDelta: null,
             bestGain: null,
         })
-    })
-})
-
-describe('weeksAtGoal', () => {
-    it('leaves the current week out while it is below the goal', () => {
-        expect(weeksAtGoal([40, 20, 45, 10], 40, 3)).toEqual({ met: 2, total: 3 })
-    })
-
-    it('counts the current week once it reaches the goal', () => {
-        expect(weeksAtGoal([40, 20, 45, 41], 40, 3)).toEqual({ met: 3, total: 4 })
-    })
-
-    it('is null without a goal', () => {
-        expect(weeksAtGoal([40, 20], null, 1)).toBeNull()
     })
 })

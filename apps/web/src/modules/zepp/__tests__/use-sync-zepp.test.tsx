@@ -39,7 +39,7 @@ const mocks = vi.hoisted(() => {
         invalidateRunProgress: vi.fn(),
         invalidatePersonalBests: vi.fn(),
         invalidateRunOptions: vi.fn(),
-        invalidateTriathlonProgress: vi.fn(),
+        invalidateRideProgress: vi.fn(),
         invalidateProfile: vi.fn(),
         success: vi.fn(),
         info: vi.fn(),
@@ -80,7 +80,7 @@ vi.mock('@tanstack/react-query', async (importOriginal) => {
                         'training.getRunProgress': mocks.invalidateRunProgress,
                         'training.getPersonalBests': mocks.invalidatePersonalBests,
                         'training.listRuns': mocks.invalidateRunOptions,
-                        'training.getTriathlonProgress': mocks.invalidateTriathlonProgress,
+                        'training.getRideProgress': mocks.invalidateRideProgress,
                     },
                     filter
                 ),
@@ -128,7 +128,7 @@ describe('useSyncZepp', () => {
         mocks.invalidateRunProgress.mockResolvedValue(null)
         mocks.invalidatePersonalBests.mockResolvedValue(null)
         mocks.invalidateRunOptions.mockResolvedValue(null)
-        mocks.invalidateTriathlonProgress.mockResolvedValue(null)
+        mocks.invalidateRideProgress.mockResolvedValue(null)
         mocks.sync.mutateAsync.mockResolvedValue({ startedAt: 't1' })
     })
 
@@ -194,7 +194,7 @@ describe('useSyncZepp', () => {
         expect(mocks.invalidateRunProgress).toHaveBeenCalledTimes(1)
         expect(mocks.invalidatePersonalBests).toHaveBeenCalledTimes(1)
         expect(mocks.invalidateRunOptions).toHaveBeenCalledTimes(1)
-        expect(mocks.invalidateTriathlonProgress).toHaveBeenCalledTimes(1)
+        expect(mocks.invalidateRideProgress).toHaveBeenCalledTimes(1)
         expect(mocks.invalidateProfile).toHaveBeenCalledTimes(1)
         expect(mocks.refreshActivityPages).toHaveBeenCalledTimes(1)
         expect(mocks.success).toHaveBeenCalledTimes(1)

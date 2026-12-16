@@ -49,14 +49,7 @@ export type SportProgressDTO = {
     totals: VolumeTotalsDTO
 }
 
-export type RideBucketDTO = {
-    start: string
-    distanceM: number
-    movingTimeS: number
-    rides: number
-}
-
-export type TriathlonRaceDTO = {
+export type NextRaceDTO = {
     raceId: string
     name: string
     raceType: RaceType
@@ -65,11 +58,6 @@ export type TriathlonRaceDTO = {
     targetTimeS: number
     priority: string
     racePaceSPerKm: number | null
-}
-
-export type TriathlonProgressDTO = {
-    buckets: RideBucketDTO[]
-    nextRace: TriathlonRaceDTO | null
 }
 
 export type RunGoalDTO = {

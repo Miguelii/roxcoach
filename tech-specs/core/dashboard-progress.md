@@ -28,7 +28,8 @@ seconds, on a phone, from charts that are readable first and pretty second.
   opens on the last four complete weeks against the four before (distance, time or runs, with a bar per
   week to pick one and a four-week average line), the pace trend with the goal pace as a reference line, pace by heart rate zone
   (opening on the pace in the picked zone over the same four weeks against the four before), the
-  latest runs and average heart rate. Bike: weekly bike distance against the goal and the latest rides.
+  latest runs and average heart rate. Bike: the same cards for the rides, with the average speed in the place
+  of the pace and without the zones, see [the Bike tab design](../initiatives/2026-12-16-bike-tab/tech-spec.md).
 - Strength mode: first one card per exercise for the top 4 most used by default, two columns on
   wide screens and one column on a phone, each with its picture, the latest top
   set (kg and its reps) and a chart of its top set over time with the reps of each top set as
@@ -163,13 +164,14 @@ links to Settings; the pace trend does not depend on zones and still works.
 New tRPC procedures in the training module (protected controllers, services, repositories, pure
 helpers, per the layering in [architecture.md](architecture.md)):
 
-| Procedure                       | Input                                 | Output                                             |
-| ------------------------------- | ------------------------------------- | -------------------------------------------------- |
-| `training.getRunProgress`       | `{ range: '3m' \| '6m' \| '12m' }`    | pace and zone series, four-week volume, KPIs, goal |
-| `training.getTriathlonProgress` | `{ range: '3m' \| '6m' \| '12m' }`    | weekly ride buckets, next event                    |
-| `training.getPersonalBests`     | `{ range: '3m' \| '6m' \| '12m' }`    | best, goal and results per catalog distance        |
-| `training.getStrengthProgress`  | `{ range: '3m' \| '6m' \| '12m' }`    | top exercises with their top sets over time        |
-| `athlete.setDashboardMode`      | `{ mode: 'triathlon' \| 'strength' }` | `{ status: 200 }`                                  |
+| Procedure                      | Input                                                      | Output                                                   |
+| ------------------------------ | ---------------------------------------------------------- | -------------------------------------------------------- |
+| `training.getRunProgress`      | `{ range: '3m' \| '6m' \| '12m' }`                         | pace and zone series, four-week volume, KPIs, goal       |
+| `training.getRideProgress`     | `{ range: '3m' \| '6m' \| '12m' }`                         | weekly rides, four-week volume, totals                   |
+| `training.getNextRace`         | none                                                       | the next event, or null                                  |
+| `training.getPersonalBests`    | `{ range: '3m' \| '6m' \| '12m', sport: 'run' \| 'ride' }` | best, goal and results per catalog distance of the sport |
+| `training.getStrengthProgress` | `{ range: '3m' \| '6m' \| '12m' }`                         | top exercises with their top sets over time              |
+| `athlete.setDashboardMode`     | `{ mode: 'triathlon' \| 'strength' }`                      | `{ status: 200 }`                                        |
 
 `athlete.getProfile` (`ProfileDTO`) gains `dashboardMode`. `updateProfile` never writes it, and
 `setDashboardMode` never writes anything else. The dashboard reads the mode from the profile query
@@ -202,10 +204,9 @@ value, split by hairlines (two by two on a phone, one row from `lg`). Below a ha
 gain and each slipping lift are feed rows: the exercise picture (a barbell placeholder when the
 source has none), the label in bold, the lift and, for the gain, the extra weight in green.
 
-### Next event and weekly bike distance
+### Next event
 
-`getTriathlonProgress` returns one bucket per week (distance, moving time and count of the
-rides, `RideBucketDTO`, for the Bike tab) and `nextRace` (`pickNextEvent`, for the Overview): the upcoming race dated today (in
+`getNextRace` (`build-next-race.helper.ts`, for the Overview) returns the upcoming race (`pickNextEvent`) dated today (in
 the athlete's timezone) or later with the highest
 priority, then the earliest date, then the name, among Hyrox, running with a distance, triathlon,
 duathlon and Ironman. Running and Hyrox show their race pace when there is one (`racePaceSPerKm`,
@@ -213,7 +214,12 @@ duathlon and Ironman. Running and Hyrox show their race pace when there is one (
 
 ### Personal bests data
 
-Distances come from `RACE_DISTANCES` (`core/constants/race-distances.constants.ts`): 5K, 10K, half
+`BEST_EFFORTS` (`core/constants/best-efforts.constants.ts`) holds the distances and the limits of the search per
+sport. The rides have 20K, 40K, 60K and 90K (`RIDE_DISTANCES`, `core/constants/ride-distances.constants.ts`). Their
+results are only the best efforts of the rides: a race stores its total time and no bike split, so a ride
+distance has no race result and no goal, and the races are not read.
+
+The distances of the runs come from `RACE_DISTANCES` (`core/constants/race-distances.constants.ts`): 5K, 10K, half
 marathon and marathon. A result is either the best effort of a run (`activities.best_efforts`) or a
 `completed` `running` race, dated today or earlier, with a result time and a distance within 1% of a
 catalog distance. The source run of a race is the single run of that day within 5% of the distance;
@@ -231,10 +237,18 @@ The axis shows the short start date (`16 Nov`), and the tooltip title names the 
 `Week 47 · 16 to 22 Nov` (`30 Nov to 6 Dec` across a month) or `November 2026` (`bucketRangeLabel`). Buckets with
 no data are present in the response with `null` values so the x axis is continuous.
 
+### Shared sport payload
+
+`buildSportProgress` (`build-sport-progress.helper.ts`) builds what both sports have: the buckets (distance,
+moving time, `sessions`, average heart rate and the four-week average), the `volume`, the `totals` of the range and
+`hasSessions`. `getRideProgress` returns it as it is (`SportProgressDTO`). `getRunProgress` adds the pace, the
+zones, the goal and the KPIs below. The rules of volume, four-week average, heart rate and history are the same
+for a ride.
+
 ### Running payload
 
 - **Pace series**: per bucket, `paceSecPerKm = sum(moving_time_s) / (sum(distance_m) / 1000)` over
-  `run` activities with distance and moving time, plus `distanceKm` and `runs`.
+  `run` activities with distance and moving time, plus `distanceKm` and `sessions`.
 - **Zone series**: per bucket and zone, time and distance summed from the histograms, converted
   with the current profile bounds. `paceSecPerKm` per zone and `minutes`. A zone point is `null`
   when the bucket has less than `MIN_ZONE_SAMPLE_S` (300 s, 5 minutes) in that zone, so a few
@@ -251,13 +265,13 @@ no data are present in the response with `null` values so the x axis is continuo
   `null` when there is none (Hyrox races have no distance, so they never give a goal pace).
 - **Heart rate**: `avgHrBpm` per bucket is the average heart rate of the runs counted in the pace,
   weighted by moving time (from `activities.avg_hr`); null without any heart rate.
-- **Volume** (`volume`, built by `build-run-volume.helper.ts`): `recent` is the four complete weeks
+- **Volume** (`volume`, built by `build-sport-volume.helper.ts`): `recent` is the four complete weeks
   before the week under way and `previous` the four before those (`rollingPeriods`), each with its dates,
-  distance, moving time, runs, weeks with runs, average heart rate (weighted by moving time, over the
-  runs that have one, like the buckets) and `runsWithHeartRate`, how many of those runs have a heart rate
+  distance, moving time, `sessions`, `activeWeeks` (weeks with a run), average heart rate (weighted by moving time, over the
+  runs that have one, like the buckets) and, for runs only, `runsWithHeartRate`, how many of those runs have a heart rate
   histogram with at least one entry (one never computed and an empty one both count as without data). They
   never depend on the range.
-  `historyStartsOn` is the date of the first run (`selectFirstRunDate`, the oldest run that is not
+  `historyStartsOn` is the date of the first run (`selectFirstActivityDate`, the oldest run that is not
   deleted, in any range) when it leaves part of those eight weeks without history, and null otherwise; a
   first run in the middle of the first week counts as full history.
 - **Four-week average**: each bucket carries `fourWeekAverage`, the mean of its week and the three before
@@ -269,7 +283,7 @@ no data are present in the response with `null` values so the x axis is continuo
   Recent runs and Recent activities has a compare icon in place of the chevron, next to the row link
   and never inside it (`/activities/compare?first=<id>&from=<dashboard URL>`, so Back returns to the same tab and range); a ride keeps its chevron in a slot of the same
   width.
-- **History**: `hasRuns` tells whether the athlete has any run at all, so an empty range is not mistaken
+- **History**: `hasSessions` tells whether the athlete has any run at all, so an empty range is not mistaken
   for an athlete who never recorded one.
 - **KPIs**: average pace, total distance and number of runs in the range, and the difference of the
   recent pace (last bucket with data) against the goal pace.
@@ -322,11 +336,11 @@ tab is in the URL as `view` (`overview`, `run`, `bike`, default `overview`, `his
 not saved in the profile. Only the open tab is mounted, so each tab loads only its own queries. The
 components live in `apps/web/src/modules/dashboard/triathlon/`.
 
-| Tab      | Content, in reading order                                                                                   |
-| -------- | ----------------------------------------------------------------------------------------------------------- |
-| Overview | Next event, week strip, weekly goals, running summary, recent runs and rides                                |
-| Run      | Personal bests, training headline, pace by heart rate zone, pace trend, recent runs, average heart rate     |
-| Bike     | Weekly bike distance against the goal (with time, rides and average speed of the picked week), recent rides |
+| Tab      | Content, in reading order                                                                               |
+| -------- | ------------------------------------------------------------------------------------------------------- |
+| Overview | Next event, week strip, weekly goals, running summary, recent runs and rides                            |
+| Run      | Personal bests, training headline, pace by heart rate zone, pace trend, recent runs, average heart rate |
+| Bike     | Personal bests, training headline, average speed, recent rides, average heart rate                      |
 
 Run tab on a wide screen:
 
@@ -343,6 +357,9 @@ Run tab on a wide screen:
 | Average heart rate, when data exists (spans both columns)                   |
 +--------------------------------------+--------------------------------------+
 ```
+
+The Bike tab uses the same grid without the zone row, with the average speed in the place of the pace trend. It
+has no zone card: on a bike the speed at a heart rate follows the hills and the wind more than the fitness.
 
 Strength mode keeps the progress summary and Top exercises section full width. Exercise cards
 use two columns on wide screens, followed by training volume and workouts side by side. In the
@@ -403,8 +420,8 @@ strength sessions in strength mode), or a link to
   params there would suspend the static shell). Inside it, the cookie gives the mode and the loading
   layout of that mode is drawn (see below). Then the profile first (for the timezone and mode), then in parallel the week strip calendar
   window (`weekStripWindow(today)`, the last 35 days) and the progress query of the current mode, or
-  of the triathlon tab in the URL (Run: run progress and personal bests; Overview: triathlon progress
-  and run progress; Bike: triathlon progress), for the `range` in the URL (parsed with `loadProgressSearchParams`, a nuqs loader of
+  of the triathlon tab in the URL (Run: run progress and personal bests; Overview: next event
+  and run progress; Bike: ride progress and personal bests of the rides), for the `range` in the URL (parsed with `loadProgressSearchParams`, a nuqs loader of
   `range` and `view`). The results reach the client cache through a `HydrationBoundary`, so the page
   opens with data and no client round-trip. A failed server read is left out of the cache and the client
   query fetches it with its own loading and error states.
@@ -443,7 +460,8 @@ strength sessions in strength mode), or a link to
       If it fails, the running summary is not drawn and the rest of the tab stays. The same holds for the
       next event: each part of the Overview loads and fails on its own.
     - In the Run tab, while the running series loads, `RunProgressLoading` shows the headline card (metric tabs,
-      disabled arrows, stat labels) and the pace trend and zone cards with their titles.
+      disabled arrows, stat labels) and the pace trend and zone cards with their titles. In the Bike tab
+      `RideProgressLoading` does the same with the average speed and the recent rides.
     - While the strength series loads, `StrengthProgressLoading` shows the progress summary (tile
       labels), the Top exercises heading with two exercise card frames, and the volume and workouts
       cards with their titles.
@@ -457,11 +475,12 @@ client components loaded with `next/dynamic` (`ssr: false`) with a skeleton of t
 the week strip paints first and the chart library is not in the initial bundle. Each card owns its
 own loading and empty state. A failed load is toasted by the global query error handler with the
 copy in the query's `meta.errorMessage` ("Could not load your running progress.", "Could not load
-your strength progress.") and the card is not drawn.
+your cycling progress.", "Could not load your next event.", "Could not load your strength progress.") and the card is not drawn.
 
 Empty states: no run at all ("Upload a run to see your pace."); older runs but none in the range ("No recorded
 runs in the last 3 months. Pick a longer range or upload a run.", and for 1Y "Upload a run to see your pace."
-in place of the longer range, `emptyRangeText`); zones need heart rate
+in place of the longer range, `emptyRangeText`); the Bike tab says the same about rides and speed, and has no speed
+card when no ride has a distance; zones need heart rate
 settings ("Add your max and resting heart rate in Settings to compare your pace at the same effort.");
 no run with zone data ("No zone data yet. Upload a run with heart rate to compare your pace at the same effort."); no goal race with a distance (the pace trend has no goal line); no strength
 data ("Sync Lyfta to see your progress", linking to the Lyfta settings tab). A chart is always drawn when there is data, even with one or two points (a
@@ -489,6 +508,14 @@ metric tabs (distance, time, runs) change every figure, the bars and the line.
 - Under the chart: distance, time, runs, average pace and average heart rate of what is shown, four
   weeks or one. Without a heart rate it reads "-".
 - The legend names the average line (only when there is one) and the dashed bar.
+- The Bike tab shows the same card with `sport="ride"`: the third tab is "Rides", the sentences speak of rides
+  (`SPORT_COPY`, `sport-copy.ts`) and the average speed (distance over moving time) takes the place of the pace.
+
+### Average speed
+
+`SpeedCard` (`progress/speed-card.tsx`), in the Bike tab only: the distance over the moving time of each week in
+km/h, with a line. The takeaway is the average of the range, "easy and hard rides together" (`speedSummary`), with
+no verdict, like the pace trend. There is no goal line.
 
 ### Running summary
 
@@ -509,27 +536,28 @@ control.
 - Without a pace it says why, in this order: no runs in the eight weeks ("No recorded runs in these weeks."),
   no heart rates in the profile (the link to Settings), no run with heart rate data ("None of these runs has
   heart rate data."), or the minimum ("Not enough data to compare. Needs 20 min and 3 runs in each period.").
-- An athlete with no run at all (`hasRuns`) sees only "Upload a run to see your running progress.".
+- An athlete with no run at all (`hasSessions`) sees only "Upload a run to see your running progress.".
 - "See your running" switches to the Run tab in place, keeps the range, scrolls to the top and moves the focus
   to the content of the tab. It is a button and not a link: a navigation would wait for the server.
 
 ### Personal bests card
 
-The first card of the triathlon Run tab, also when the range has no run (the running empty state
-follows it). It reads `training.getPersonalBests({ range })` with the copy "Could not load your
+The first card of the triathlon Run and Bike tabs, also when the range has no activity of the sport (the empty
+state follows it). It reads `training.getPersonalBests({ range, sport })` with the copy "Could not load your
 personal bests." and lives in `apps/web/src/modules/dashboard/personal-bests/`: `personal-bests.tsx`
 (query), `personal-bests-card.tsx` (card and loading layout), `personal-bests-chart.tsx` (Recharts,
 loaded with `next/dynamic`, `ssr: false`), `personal-best-marker.tsx` (marker shapes shared by the
 chart and its legend) and `personal-bests-utils.ts` (`defaultDistance`, `gapText`,
-`averageSentence`, `monthTicks`, `periodBests`, `periodStartNear`). The server prefetches it with the run progress when the URL opens
-the Run tab.
+`averageSentence`, `monthTicks`, `periodBests`, `periodStartNear`). The server prefetches it with the progress of the sport when the URL opens
+the Run or the Bike tab.
 
 - Four record tiles (`personal-best-tile-<id>`, `grid-cols-2 lg:grid-cols-4`, buttons at least 44 px
   tall with `aria-pressed`) are the distance picker and are all time: label, time (`-` without a
   result), source ("Race, 18 Oct 2026" or "In a run, 22 Nov 2026", or "No full marathon yet") and
-  the goal gap ("48 s to go", "2:05 to go", "Goal met", "Goal 21:30" without a best, "No goal set").
+  the goal gap ("48 s to go", "2:05 to go", "Goal met", "Goal 21:30" without a best, "No goal set"). A ride tile shows the average speed of the record
+  ("30.0 km/h", nothing without a record) in the place of the goal gap, and so does the panel.
 - The card opens on the distance of the earliest goal, otherwise the first with a best, otherwise
-  5K. The pick is local state.
+  the shortest. The pick is local state.
 - The range (shared `RangeTabs`) changes the chart and the takeaway only. The takeaway is the mean of
   every result of the distance in the range, including those too slow for the chart: "Average 23:14
   for 5K in the last 12 months.", "No half marathon results in the last 3 months." or "No full 5K
@@ -652,9 +680,9 @@ Both progress queries and the dashboard's profile query use the dashboard stale 
 hydrated from the server is not refetched as soon as the page mounts. Uploading an activity and syncing Lyfta already
 invalidate the training queries; add `training.getRunProgress` and `training.getStrengthProgress`
 to those invalidations. Uploading an activity, a Zepp sync and clearing the Zepp activities also
-invalidate `training.getTriathlonProgress` and `training.getPersonalBests`, as the race changes do,
-and `training.listRuns` (the runs to compare), which the race changes do not touch.
-A Lyfta sync and clearing the Lyfta activities leave `training.getTriathlonProgress` alone: it holds no
+invalidate `training.getRideProgress`, `training.getPersonalBests` and `training.listRuns` (the runs to compare).
+The race changes invalidate `training.getRunProgress`, `training.getPersonalBests` and `training.getNextRace`.
+A Lyfta sync and clearing the Lyfta activities leave `training.getRideProgress` alone: it holds no
 strength data. An upload and a Zepp sync also invalidate `athlete.getProfile` (they can raise `max_hr`); a mounted
 profile form takes the new values into the fields the athlete has not edited.
 Changing `max_hr` or `resting_hr` in Settings invalidates

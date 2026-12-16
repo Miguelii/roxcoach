@@ -2,7 +2,6 @@
 
 import dynamic from 'next/dynamic'
 import { useRef, useState } from 'react'
-import { IconChevronLeft, IconChevronRight } from '@tabler/icons-react'
 import type { EnduranceSport } from '@roxcoach/bff/core/constants/progress.constants'
 import { formatPaceSeconds } from '@roxcoach/bff/core/utils/formatters.utils'
 import type {
@@ -17,6 +16,7 @@ import { FourWeeksSummary } from '@/modules/dashboard/progress/four-weeks-summar
 import { averageSpeed } from '@/modules/dashboard/progress/progress-utils'
 import { RangeTabs } from '@/modules/dashboard/progress/range-tabs'
 import { AVERAGE_COLOR } from '@/modules/dashboard/progress/series-styles'
+import { StepButtons } from '@/modules/dashboard/progress/step-buttons'
 import {
     METRICS,
     asMetric,
@@ -47,16 +47,6 @@ type MetricTabsProps = {
     onChange?: (metric: Metric) => void
 }
 
-type StepButtonsProps = {
-    period: string
-    backLabel?: string
-    forwardLabel?: string
-    canGoBack: boolean
-    canGoForward: boolean
-    onBack?: () => void
-    onForward?: () => void
-}
-
 type LegendProps = {
     hasAverage: boolean
 }
@@ -84,8 +74,6 @@ const SelectableBarChart = dynamic(
 const SECTION = 'space-y-5 rounded-[var(--radius-surface)] shadow-soft bg-card p-4 md:p-6'
 const TOOLBAR = 'flex flex-col gap-3 sm:flex-row sm:items-center'
 const STATS = 'grid grid-cols-2 gap-x-4 gap-y-3 border-t border-hairline pt-4 sm:grid-cols-5'
-const STEP_BUTTON =
-    'flex size-11 items-center justify-center rounded-full border border-ink/15 transition-colors enabled:hover:bg-muted disabled:opacity-40'
 
 const averagePace = ({ distanceKm, movingTimeS }: VolumeTotalsDTO) =>
     distanceKm > 0 ? formatPaceSeconds(movingTimeS / distanceKm) : null
@@ -256,41 +244,6 @@ function MetricTabs({ value, sport, onChange }: MetricTabsProps) {
                 ))}
             </TabsList>
         </Tabs>
-    )
-}
-
-export function StepButtons({
-    period,
-    backLabel = `Previous ${period}`,
-    forwardLabel = `Next ${period}`,
-    canGoBack,
-    canGoForward,
-    onBack,
-    onForward,
-}: StepButtonsProps) {
-    return (
-        <div className="flex shrink-0 gap-1">
-            <button
-                type="button"
-                data-testid="hero-previous"
-                aria-label={backLabel}
-                disabled={!canGoBack}
-                onClick={onBack}
-                className={STEP_BUTTON}
-            >
-                <IconChevronLeft className="size-5" aria-hidden="true" />
-            </button>
-            <button
-                type="button"
-                data-testid="hero-next"
-                aria-label={forwardLabel}
-                disabled={!canGoForward}
-                onClick={onForward}
-                className={STEP_BUTTON}
-            >
-                <IconChevronRight className="size-5" aria-hidden="true" />
-            </button>
-        </div>
     )
 }
 

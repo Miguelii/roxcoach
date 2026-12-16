@@ -11,10 +11,10 @@ import {
 } from '@roxcoach/bff/lib/errors'
 import { ErrorCode } from '@roxcoach/bff/lib/error-codes'
 
-const { triathlonMock, rideMock, runMock, strengthMock, bestsMock, getSessionMock } = vi.hoisted(
+const { nextRaceMock, rideMock, runMock, strengthMock, bestsMock, getSessionMock } = vi.hoisted(
     () => ({
         bestsMock: vi.fn(),
-        triathlonMock: vi.fn(),
+        nextRaceMock: vi.fn(),
         rideMock: vi.fn(),
         runMock: vi.fn(),
         strengthMock: vi.fn(),
@@ -22,8 +22,8 @@ const { triathlonMock, rideMock, runMock, strengthMock, bestsMock, getSessionMoc
     })
 )
 
-vi.mock('@roxcoach/bff/modules/training/services/get-triathlon-progress.service', () => ({
-    getTriathlonProgress: triathlonMock,
+vi.mock('@roxcoach/bff/modules/training/services/get-next-race.service', () => ({
+    getNextRace: nextRaceMock,
 }))
 vi.mock('@roxcoach/bff/modules/training/services/get-ride-progress.service', () => ({
     getRideProgress: rideMock,
@@ -56,16 +56,20 @@ const caught = async (promise: Promise<unknown>): Promise<TRPCError> => {
     throw new Error('expected a TRPCError')
 }
 
-const ERRORS = [
+const ACTIVITY_ERROR = new ActivityQueryError({
+    cause: 'x',
+    error_hash: ErrorCode.TRAINING_RUN_PROGRESS_SELECT_ERR,
+})
+const RACE_ERROR = new RaceQueryError({ cause: 'x', error_hash: ErrorCode.RACES_SELECT_ERR })
+const PROFILE_ERRORS = [
     new CreateSbClientError({ cause: 'x', error_hash: ErrorCode.TRAINING_SB_CLIENT }),
-    new ActivityQueryError({ cause: 'x', error_hash: ErrorCode.TRAINING_RUN_PROGRESS_SELECT_ERR }),
     new ProfileQueryError({ cause: 'x', error_hash: ErrorCode.ATHLETE_PROFILE_SELECT_ERR }),
-    new RaceQueryError({ cause: 'x', error_hash: ErrorCode.RACES_SELECT_ERR }),
 ]
+const ERRORS = [...PROFILE_ERRORS, ACTIVITY_ERROR, RACE_ERROR]
 
 describe('progress controllers', () => {
     beforeEach(() => {
-        triathlonMock.mockReset()
+        nextRaceMock.mockReset()
         rideMock.mockReset()
         runMock.mockReset()
         strengthMock.mockReset()
@@ -96,7 +100,7 @@ describe('progress controllers', () => {
         expect(rideMock).toHaveBeenCalledWith(USER, '6m')
     })
 
-    it.each(ERRORS.map((error) => [error._tag, error] as const).slice(0, 3))(
+    it.each([...PROFILE_ERRORS, ACTIVITY_ERROR].map((error) => [error._tag, error] as const))(
         'maps %s to INTERNAL_SERVER_ERROR on the ride query',
         async (_tag, error) => {
             rideMock.mockReturnValue(Effect.fail(error))
@@ -117,34 +121,24 @@ describe('progress controllers', () => {
         expect(strengthMock).toHaveBeenCalledWith(USER, '12m')
     })
 
-    it('passes the user and range to the triathlon service and returns its result', async () => {
-        triathlonMock.mockReturnValue(Effect.succeed({ buckets: [], nextRace: null }))
+    it('passes the user to the next race service and returns its result', async () => {
+        nextRaceMock.mockReturnValue(Effect.succeed(null))
 
-        await expect(caller.training.getTriathlonProgress({ range: '6m' })).resolves.toEqual({
-            buckets: [],
-            nextRace: null,
-        })
-        expect(triathlonMock).toHaveBeenCalledWith(USER, '6m')
+        await expect(caller.training.getNextRace()).resolves.toBeNull()
+        expect(nextRaceMock).toHaveBeenCalledWith(USER)
     })
 
-    it.each(ERRORS.map((error) => [error._tag, error] as const))(
-        'maps %s to INTERNAL_SERVER_ERROR on the triathlon query',
+    it.each([...PROFILE_ERRORS, RACE_ERROR].map((error) => [error._tag, error] as const))(
+        'maps %s to INTERNAL_SERVER_ERROR on the next race query',
         async (_tag, error) => {
-            triathlonMock.mockReturnValue(Effect.fail(error))
+            nextRaceMock.mockReturnValue(Effect.fail(error))
 
-            const failure = await caught(caller.training.getTriathlonProgress({ range: '3m' }))
+            const failure = await caught(caller.training.getNextRace())
 
             expect(failure.code).toBe('INTERNAL_SERVER_ERROR')
             expect(failure.message).toBe(error.error_hash)
         }
     )
-
-    it('rejects an invalid range before the triathlon service', async () => {
-        // SAFETY: deliberately invalid input to exercise the zod enum.
-        const input = { range: '1m' } as never
-        expect((await caught(caller.training.getTriathlonProgress(input))).code).toBe('BAD_REQUEST')
-        expect(triathlonMock).not.toHaveBeenCalled()
-    })
 
     it('requires a signed-in user', async () => {
         getSessionMock.mockReturnValue(Effect.succeed(null))

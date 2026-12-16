@@ -5,7 +5,7 @@ import { Effect } from 'effect'
 import type { User } from '@supabase/supabase-js'
 import { failureTag } from '@roxcoach/bff/lib/tests-utils'
 import { makeFakeDb, ok } from '@roxcoach/bff/lib/fake-bd'
-import { getTriathlonProgress } from '@roxcoach/bff/modules/training/services/get-triathlon-progress.service'
+import { getNextRace } from '@roxcoach/bff/modules/training/services/get-next-race.service'
 import { getPersonalBests } from '@roxcoach/bff/modules/training/services/get-personal-bests.service'
 import { getRideProgress } from '@roxcoach/bff/modules/training/services/get-ride-progress.service'
 import { getRunProgress } from '@roxcoach/bff/modules/training/services/get-run-progress.service'
@@ -245,34 +245,8 @@ describe('getStrengthProgress', () => {
     })
 })
 
-describe('getTriathlonProgress', () => {
-    it('ends the range on the local day of the athlete, Sunday night included', async () => {
-        const { chains, supabase } = makeFakeDb([
-            okRows([
-                {
-                    local_date: '2026-12-06',
-                    distance_m: 40000,
-                    moving_time_s: 5400,
-                    avg_hr: null,
-                },
-            ]),
-        ])
-        const dto = await Effect.runPromise(
-            getTriathlonProgress(USER, '3m', {
-                createClient: () => Effect.succeed(supabase),
-                getProfile: () => Effect.succeed({ ...PROFILE, timezone: 'Europe/Lisbon' }),
-                listRaces: () => Effect.succeed([]),
-                now: () => new Date('2026-12-06T23:30:00Z'),
-            })
-        )
-
-        expect(chains[0]?.lte).toHaveBeenCalledWith('local_date', '2026-12-06')
-        expect(chains[0]?.eq).toHaveBeenCalledWith('user_id', 'user-1')
-        expect(dto.buckets.at(-1)).toMatchObject({ start: '2026-11-30', distanceM: 40000 })
-    })
-
+describe('getNextRace', () => {
     it('reads the upcoming races and picks the next event, not an other race', async () => {
-        const { supabase } = makeFakeDb([okRows([])])
         const filters: RaceFilter[] = []
         const triathlon: RaceDTO = {
             ...RACE,
@@ -280,10 +254,9 @@ describe('getTriathlonProgress', () => {
             raceType: 'triathlon',
             raceDate: '2027-05-01',
         }
-        const dto = await Effect.runPromise(
-            getTriathlonProgress(USER, '3m', {
-                createClient: () => Effect.succeed(supabase),
-                getProfile: () => Effect.succeed({ ...PROFILE, timezone: 'Europe/Lisbon' }),
+        const race = await Effect.runPromise(
+            getNextRace(USER, {
+                getProfile: () => Effect.succeed(PROFILE),
                 listRaces: (_user: User, filter: RaceFilter) => {
                     filters.push(filter)
                     return Effect.succeed([{ ...RACE, raceType: 'other' }, triathlon])
@@ -293,7 +266,19 @@ describe('getTriathlonProgress', () => {
         )
 
         expect(filters).toEqual([{ status: ['upcoming'] }])
-        expect(dto.nextRace).toMatchObject({ raceId: 'tri', raceType: 'triathlon' })
+        expect(race).toMatchObject({ raceId: 'tri', raceType: 'triathlon' })
+    })
+
+    it('counts the days from the local day of the athlete', async () => {
+        const race = await Effect.runPromise(
+            getNextRace(USER, {
+                getProfile: () => Effect.succeed({ ...PROFILE, timezone: 'Pacific/Auckland' }),
+                listRaces: () => Effect.succeed([{ ...RACE, raceDate: '2026-12-10' }]),
+                now: () => new Date('2026-12-06T12:00:00Z'),
+            })
+        )
+
+        expect(race?.daysLeft).toBe(3)
     })
 })
 

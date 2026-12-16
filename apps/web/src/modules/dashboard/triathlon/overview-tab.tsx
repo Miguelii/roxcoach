@@ -11,7 +11,6 @@ import {
 import { RunSummary } from '@/modules/dashboard/progress/run-summary'
 import { RunSummaryCardLoading } from '@/modules/dashboard/progress/run-summary-card'
 import { NextRace } from '@/modules/dashboard/triathlon/next-race'
-import { useTriathlonProgress } from '@/modules/dashboard/triathlon/use-triathlon-progress'
 import { weekStripWindow } from '@/modules/dashboard/utils'
 import { WeekStrip } from '@/modules/dashboard/week-strip'
 import { WeekStripLoading } from '@/modules/dashboard/week-strip-view'
@@ -33,17 +32,21 @@ const CATEGORIES = ['run', 'ride'] as const
 
 export function OverviewTab({ range, today, onOpenRun }: Props) {
     const trpc = useTRPC()
-    const progress = useTriathlonProgress(range)
+    const nextRace = useQuery(
+        trpc.training.getNextRace.queryOptions(undefined, {
+            staleTime: DASHBOARD_QUERY_STALE_TIME,
+            meta: { errorMessage: 'Could not load your next event.' },
+        })
+    )
     const calendar = useQuery(
         trpc.training.getCalendar.queryOptions(weekStripWindow(today), {
             staleTime: DASHBOARD_QUERY_STALE_TIME,
         })
     )
-    const nextRace = progress.data?.nextRace ?? null
 
     return (
         <div data-testid="triathlon-overview" className={OVERVIEW}>
-            {nextRace === null ? null : <NextRace race={nextRace} />}
+            {nextRace.data ? <NextRace race={nextRace.data} /> : null}
             <WeekStrip today={today} mode="triathlon" />
             <Pair>
                 <WeeklyGoalsCard today={today} mode="triathlon" />

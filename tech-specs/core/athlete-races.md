@@ -184,7 +184,7 @@ Behaviour in the UI:
   whatever its type, and always for a completed race being edited (which also needs a date of today or earlier). An
   upcoming or cancelled race kept on its past date shows no result. The value is sent only while the field is shown,
   so moving the date back to the future drops it.
-- After any mutation, invalidate the tRPC races list, calendar feed, run progress, triathlon progress and personal bests queries so all update
+- After any mutation, invalidate the tRPC races list, calendar feed, run progress, next event and personal bests queries so all update
   without refreshing the page.
 
 Integration:

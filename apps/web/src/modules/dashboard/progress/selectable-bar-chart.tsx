@@ -7,18 +7,12 @@ import {
     ComposedChart,
     Line,
     Rectangle,
-    ReferenceLine,
     ResponsiveContainer,
     XAxis,
     YAxis,
 } from 'recharts'
 import { usePrefersReducedMotion } from '@/hooks/use-prefers-reduced-motion'
-import {
-    AVERAGE_COLOR,
-    AXIS_COLOR,
-    GOAL_COLOR,
-    GRID_COLOR,
-} from '@/modules/dashboard/progress/series-styles'
+import { AVERAGE_COLOR, AXIS_COLOR, GRID_COLOR } from '@/modules/dashboard/progress/series-styles'
 
 export type BarPoint = {
     label: string
@@ -32,7 +26,6 @@ type Props = {
     data: BarPoint[]
     onSelect: (index: number) => void
     formatAxis: (value: number) => string
-    goal?: number | null
 }
 
 const MARGIN = { top: 8, right: 4, bottom: 0, left: 0 }
@@ -46,15 +39,7 @@ const barFill = ({ isSelected, isPartial = false }: BarPoint) => {
 
 const TAP_COLUMN = { fill: 'transparent', cursor: 'pointer', 'data-testid': 'chart-column' }
 
-export const goalAxisTop = (dataMax: number, goal: number) => Math.max(dataMax, goal)
-
-// Without a goal the axis keeps its rounded automatic top; with one it stretches to show the line.
-export const valueAxisDomain = (
-    goal: number | null
-): [number, 'auto' | ((dataMax: number) => number)] =>
-    goal === null ? [0, 'auto'] : [0, (dataMax: number) => goalAxisTop(dataMax, goal)]
-
-export function SelectableBarChart({ data, onSelect, formatAxis, goal = null }: Props) {
+export function SelectableBarChart({ data, onSelect, formatAxis }: Props) {
     const reduceMotion = usePrefersReducedMotion()
     const averages = data.filter(({ average }) => average != null).length
 
@@ -71,7 +56,7 @@ export function SelectableBarChart({ data, onSelect, formatAxis, goal = null }: 
                 />
                 <YAxis
                     orientation="right"
-                    domain={valueAxisDomain(goal)}
+                    domain={[0, 'auto']}
                     width={34}
                     tickLine={false}
                     axisLine={false}
@@ -112,15 +97,6 @@ export function SelectableBarChart({ data, onSelect, formatAxis, goal = null }: 
                         connectNulls={false}
                         style={{ pointerEvents: 'none' }}
                         isAnimationActive={!reduceMotion}
-                    />
-                )}
-                {goal === null ? null : (
-                    <ReferenceLine
-                        y={goal}
-                        stroke={GOAL_COLOR}
-                        strokeDasharray="6 4"
-                        strokeWidth={2}
-                        ifOverflow="extendDomain"
                     />
                 )}
             </ComposedChart>

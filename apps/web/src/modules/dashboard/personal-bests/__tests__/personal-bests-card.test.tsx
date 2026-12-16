@@ -263,12 +263,12 @@ const RIDES: PersonalBestsDTO = {
     ],
 }
 
-describe('PersonalBestsCard of the rides', () => {
-    const renderRides = () =>
-        render(<PersonalBestsCard data={RIDES} range="12m" sport="ride" />, {
-            wrapper: withNuqsTestingAdapter(),
-        })
+const renderRides = () =>
+    render(<PersonalBestsCard data={RIDES} range="12m" sport="ride" />, {
+        wrapper: withNuqsTestingAdapter(),
+    })
 
+describe('PersonalBestsCard of the rides', () => {
     it('shows the four ride distances with the speed in place of the goal', () => {
         renderRides()
 

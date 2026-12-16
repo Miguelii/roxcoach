@@ -12,7 +12,7 @@ const mocks = vi.hoisted(() => ({
     getWeeklyGoalsQuery: vi.fn(),
     getRunProgressQuery: vi.fn(),
     getStrengthProgressQuery: vi.fn(),
-    getTriathlonProgressQuery: vi.fn(),
+    getNextRaceQuery: vi.fn(),
     getPersonalBestsQuery: vi.fn(),
     mutate: vi.fn(),
     useMutation: vi.fn(),
@@ -33,7 +33,7 @@ vi.mock('@tanstack/react-query', async (importOriginal) => {
                     'athlete.getWeeklyGoals': mocks.getWeeklyGoalsQuery,
                     'training.getRunProgress': mocks.getRunProgressQuery,
                     'training.getStrengthProgress': mocks.getStrengthProgressQuery,
-                    'training.getTriathlonProgress': mocks.getTriathlonProgressQuery,
+                    'training.getNextRace': mocks.getNextRaceQuery,
                     'training.getPersonalBests': mocks.getPersonalBestsQuery,
                 },
                 options
@@ -73,7 +73,7 @@ const setupQueries = () => {
         isPending: true,
         refetch: vi.fn(),
     })
-    mocks.getTriathlonProgressQuery.mockReturnValue({
+    mocks.getNextRaceQuery.mockReturnValue({
         data: undefined,
         isPending: true,
         refetch: vi.fn(),
@@ -251,10 +251,10 @@ describe('DashboardContent', () => {
         }
     )
 
-    it('shows the triathlon view in triathlon mode, with the training error copy', () => {
+    it('shows the triathlon view in triathlon mode, with the error copy of each query', () => {
         mocks.getProfileQuery.mockReturnValue(profile('triathlon'))
-        mocks.getTriathlonProgressQuery.mockReturnValue({
-            data: { buckets: [], nextRace: null },
+        mocks.getNextRaceQuery.mockReturnValue({
+            data: null,
             isPending: false,
             refetch: vi.fn(),
         })
@@ -264,8 +264,8 @@ describe('DashboardContent', () => {
         expect(screen.getByTestId('week-strip')).toBeInTheDocument()
         expect(screen.getByTestId('triathlon-overview')).toBeInTheDocument()
         expect(screen.queryByTestId('run-progress-loading')).toBeNull()
-        expect(mocks.queryMeta.get(JSON.stringify(['training', 'getTriathlonProgress']))).toEqual({
-            errorMessage: 'Could not load your training progress.',
+        expect(mocks.queryMeta.get(JSON.stringify(['training', 'getNextRace']))).toEqual({
+            errorMessage: 'Could not load your next event.',
         })
         expect(screen.getByTestId('run-summary-loading')).toBeInTheDocument()
         expect(mocks.queryMeta.get(JSON.stringify(['training', 'getRunProgress']))).toEqual({

@@ -1,6 +1,7 @@
 # Bike tab with the cards of the Run tab
 
-Status: approved on 2026-12-16, not implemented.
+Status: implemented (approved on 2026-12-16). The records of the rides stored before it need one run of
+`tools/backfill-best-efforts.ts`.
 Amends: [dashboard-progress.md](../../core/dashboard-progress.md), [manual-upload.md](../../core/manual-upload.md),
 [zepp.md](../../core/zepp.md) and [ux-design.md](../../core/ux-design.md).
 

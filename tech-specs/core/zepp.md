@@ -129,7 +129,7 @@ rate, speed and the route position carried forward (a sample before the first fi
 position). The training import builds the heart rate and pace histograms from
 them, builds the track (`activities.track`, see
 [2026-12-01-run-route-map-design.md](../initiatives/2026-12-01-run-route-map/tech-spec.md)) and stores the row with
-`source = 'zepp'` and `source_id = trackid`; there is no `activity_files` row. A run's best efforts
+`source = 'zepp'` and `source_id = trackid`; there is no `activity_files` row. The best efforts of a run or a ride
 (`activities.best_efforts`, see [manual-upload.md](manual-upload.md)) are written in the same insert as
 its track, and in the same update when a backfill refetches the track.
 Each imported run also gets `run_type` from `classifyRun` with the rules the import context loads
@@ -205,7 +205,7 @@ and stay disabled while it is, so a reload keeps the spinner. `useSyncCompletion
 `startedAt` the tab saw `running`; when that run turns `succeeded` or `failed`, the row shows the
 final toast once ("Zepp synced: Imported 2 activities." or "Updated 3 activities.", an info toast
 when `remaining` is above zero, or the mapped error) and the hook invalidates
-`training.getCalendar`, `training.listRuns`, `training.getRunProgress`, `training.getTriathlonProgress` and
+`training.getCalendar`, `training.listRuns`, `training.getRunProgress`, `training.getRideProgress` and
 `training.getPersonalBests` (clearing the Zepp activities invalidates the same ones). A finished sync
 also invalidates `athlete.getProfile`, since an import can raise `max_hr`. A page that loads after the run ended shows
 no toast. The "More activities to sync." copy only appears when the 1000 detail ceiling is hit.

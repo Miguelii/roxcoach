@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { render, screen } from '@testing-library/react'
-import type { TriathlonRaceDTO } from '@roxcoach/bff/modules/training/types/progress'
+import type { NextRaceDTO } from '@roxcoach/bff/modules/training/types/progress'
 import { NextRace } from '@/modules/dashboard/triathlon/next-race'
 
-const IRONMAN: TriathlonRaceDTO = {
+const IRONMAN: NextRaceDTO = {
     raceId: 'race-1',
     name: 'IRONMAN 70.3 Portugal',
     raceType: 'ironman',

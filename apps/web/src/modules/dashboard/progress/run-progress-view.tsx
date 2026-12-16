@@ -6,9 +6,9 @@ import type { RunProgressDTO } from '@roxcoach/bff/modules/training/types/progre
 import { Skeleton } from '@/components/ui/skeleton'
 import { ChartCard } from '@/modules/dashboard/progress/chart-card'
 import { ChartFrame, ChartFrameSkeleton } from '@/modules/dashboard/progress/chart-frame'
-import { emptyRangeText, paceSummary } from '@/modules/dashboard/progress/progress-utils'
+import { paceSummary } from '@/modules/dashboard/progress/progress-utils'
+import { EmptyRangeCard } from '@/modules/dashboard/progress/empty-range-card'
 import { HeartRateCard } from '@/modules/dashboard/progress/heart-rate-card'
-import { RangeTabs } from '@/modules/dashboard/progress/range-tabs'
 import { ProgressHero, ProgressHeroLoading } from '@/modules/dashboard/progress/progress-hero'
 import { RecentActivities } from '@/modules/dashboard/progress/recent-activities'
 import { ZONE_TITLE, ZoneCard } from '@/modules/dashboard/progress/zone-card'
@@ -48,19 +48,7 @@ function PaceCard({ data }: Props) {
 
 export function RunProgressView({ data, items }: ViewProps) {
     if (data.kpis.runs === 0)
-        return (
-            <div
-                data-testid="run-progress-empty-wrap"
-                className="grid grid-cols-1 gap-4 lg:grid-cols-2"
-            >
-                <div className="flex flex-col gap-3 rounded-[var(--radius-surface)] shadow-soft bg-card p-5 sm:flex-row sm:items-center sm:justify-between lg:col-span-2">
-                    <p data-testid="run-progress-empty" className="text-sm text-muted-foreground">
-                        {emptyRangeText(data.range, data.hasSessions, 'run')}
-                    </p>
-                    <RangeTabs testId="run-progress-empty-range" label="Running progress" />
-                </div>
-            </div>
-        )
+        return <EmptyRangeCard range={data.range} hasSessions={data.hasSessions} sport="run" />
 
     return (
         <div data-testid="run-progress" className="grid grid-cols-1 gap-4 lg:grid-cols-2">
