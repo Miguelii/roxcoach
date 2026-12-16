@@ -1,6 +1,6 @@
 # Pace at the same effort over rolling four weeks
 
-Status: awaiting approval, not implemented yet. Issue: [#32](https://github.com/Miguelii/roxcoach/issues/32).
+Status: approved on 2026-12-16, not implemented yet. Issue: [#32](https://github.com/Miguelii/roxcoach/issues/32).
 Amends when implemented: [dashboard-progress.md](../../core/dashboard-progress.md).
 
 Lines marked **(call)** were decided by the author of this document, not by the athlete.
@@ -51,7 +51,7 @@ ago, so a change in the mix of easy and hard runs does not look like a change in
 ```
 Pace by heart rate zone          [Z1][Z2][Z3][Z4][All]
 
-Z2 · 125 to 138 bpm
+Z2 · 135 to 148 bpm
 5:42 /km   0:08 faster
 16 Nov to 13 Dec: 9 runs, 212 min
 19 Oct to 15 Nov: 5:50 /km, 7 runs, 168 min
@@ -68,7 +68,7 @@ Zones use your current max (190) and resting (52) heart rate.
   "Z4 Not enough data to compare". The two periods are named once above them. **(call)**
 - The periods do not change with 3M, 6M or 1Y, which change only the chart and the zones offered.
 - The difference has an arrow and the word "faster" or "slower", never color alone.
-- Bounds read "up to 124 bpm" for Z1 and "from 177 bpm" for Z5.
+- Bounds read "up to 134 bpm" for Z1 and "from 176 bpm" for Z5.
 
 ## Rules
 
