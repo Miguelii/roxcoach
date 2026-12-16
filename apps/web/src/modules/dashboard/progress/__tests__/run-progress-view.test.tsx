@@ -447,6 +447,7 @@ describe('RunProgressView', () => {
         renderWithUrl(
             <RunProgressView
                 data={data({
+                    hasRuns: false,
                     kpis: { ...data().kpis, runs: 0 },
                     buckets: [bucket('2026-11-09', null)],
                 })}
@@ -459,6 +460,15 @@ describe('RunProgressView', () => {
         )
         expect(screen.getByTestId('run-progress-empty-range-6m')).toBeInTheDocument()
         expect(screen.queryByTestId('progress-hero')).toBeNull()
+    })
+
+    it('says the range is empty when there are older runs, and keeps the range to pick another', () => {
+        view({ kpis: { ...data().kpis, runs: 0 }, buckets: [bucket('2026-11-09', null)] })
+
+        expect(screen.getByTestId('run-progress-empty')).toHaveTextContent(
+            'No recorded runs in the last 3 months. Pick a longer range or upload a run.'
+        )
+        expect(screen.getByTestId('run-progress-empty-range-6m')).toBeInTheDocument()
     })
 
     it('puts a range control on the headline and on every chart', () => {
@@ -584,6 +594,15 @@ describe('RunProgressView', () => {
             'aria-label',
             'Z2 pace 5:42 /km from 12 Oct to 8 Nov, 0:08 faster than 14 Sept to 11 Oct. Z3: not enough data to compare.'
         )
+    })
+
+    it('says how many runs have heart rate data, for one zone and under All', () => {
+        view()
+        const coverage = 'Heart rate data in 9 of 9 runs, 7 of 8 before.'
+
+        expect(screen.getByTestId('zone-effort-coverage')).toHaveTextContent(coverage)
+        fireEvent.click(screen.getByTestId('zone-tab-all'))
+        expect(screen.getByTestId('zone-effort-coverage')).toHaveTextContent(coverage)
     })
 
     it('names what else changes the pace and the heart rates behind the zones', () => {

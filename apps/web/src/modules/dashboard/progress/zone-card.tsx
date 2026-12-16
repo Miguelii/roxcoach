@@ -55,7 +55,7 @@ const RUN_START_NOTE =
 const PACE_CONDITIONS = 'Terrain, heat and wind can also change your pace.'
 
 export function ZoneCard({ data }: Props) {
-    const { buckets, granularity, zoneBounds, hasZoneData, zoneComparison } = data
+    const { buckets, granularity, zoneBounds, hasZoneData, zoneComparison, volume } = data
     const [picked, setPicked] = useState<ZonePick | null>(null)
 
     const withData = zonesWithData(buckets)
@@ -136,6 +136,7 @@ export function ZoneCard({ data }: Props) {
             <>
                 <ZoneEffortSummary
                     comparison={zoneComparison}
+                    volume={volume}
                     zoneBounds={zoneBounds}
                     efforts={efforts}
                 />

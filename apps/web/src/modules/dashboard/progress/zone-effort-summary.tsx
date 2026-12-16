@@ -1,17 +1,16 @@
 import { IconArrowDownRight, IconArrowUpRight, IconMinus } from '@tabler/icons-react'
 import type { HrZoneBounds } from '@roxcoach/bff/core/constants/hr-zones.constants'
-import {
-    MIN_ZONE_COMPARISON_RUNS,
-    MIN_ZONE_COMPARISON_S,
-} from '@roxcoach/bff/core/constants/progress.constants'
 import { formatPaceSeconds } from '@roxcoach/bff/core/utils/formatters.utils'
 import type {
+    RunVolumeDTO,
     ZoneComparisonDTO,
     ZoneEffortDTO,
 } from '@roxcoach/bff/modules/training/types/progress'
 import { dateRangeLabel } from '@/modules/dashboard/progress/progress-utils'
 import {
+    coverageText,
     effortChange,
+    MINIMUM_TEXT,
     previousPeriodText,
     recentPeriodText,
     zoneBoundsText,
@@ -20,12 +19,13 @@ import {
 
 type Props = {
     comparison: ZoneComparisonDTO
+    volume: RunVolumeDTO
     zoneBounds: HrZoneBounds[]
     efforts: ZoneEffortDTO[]
 }
 
 type PickedZoneProps = {
-    comparison: ZoneComparisonDTO
+    volume: RunVolumeDTO
     bounds: HrZoneBounds | undefined
     effort: ZoneEffortDTO
 }
@@ -41,8 +41,6 @@ const DIRECTION_ICONS = {
     same: IconMinus,
 }
 
-const MINIMUM_TEXT = `Needs ${MIN_ZONE_COMPARISON_S / 60} min and ${MIN_ZONE_COMPARISON_RUNS} runs in each period.`
-
 function DirectionIcon({ direction }: Pick<EffortChange, 'direction'>) {
     if (direction === null) return null
     const Icon = DIRECTION_ICONS[direction]
@@ -55,7 +53,7 @@ function DirectionIcon({ direction }: Pick<EffortChange, 'direction'>) {
     )
 }
 
-function PickedZone({ comparison, bounds, effort }: PickedZoneProps) {
+function PickedZone({ volume, bounds, effort }: PickedZoneProps) {
     const { direction, text } = effortChange(effort)
 
     return (
@@ -79,10 +77,10 @@ function PickedZone({ comparison, bounds, effort }: PickedZoneProps) {
                 </span>
             </p>
             <p data-testid="zone-effort-recent" className="text-sm text-muted-foreground">
-                {recentPeriodText(comparison, effort)}
+                {recentPeriodText(volume, effort)}
             </p>
             <p data-testid="zone-effort-previous" className="text-sm text-muted-foreground">
-                {previousPeriodText(comparison, effort)}
+                {previousPeriodText(volume, effort)}
             </p>
             {direction === null ? (
                 <p data-testid="zone-effort-minimum" className="text-sm text-muted-foreground">
@@ -124,15 +122,27 @@ function AllZones({ comparison: { recent, previous }, efforts }: AllZonesProps) 
     )
 }
 
-export function ZoneEffortSummary({ comparison, zoneBounds, efforts }: Props) {
+export function ZoneEffortSummary({ comparison, volume, zoneBounds, efforts }: Props) {
     const [effort, ...others] = efforts
     if (effort === undefined) return null
-    if (others.length > 0) return <AllZones comparison={comparison} efforts={efforts} />
+    const coverage = coverageText(volume)
+
     return (
-        <PickedZone
-            comparison={comparison}
-            bounds={zoneBounds.find(({ zone }) => zone === effort.zone)}
-            effort={effort}
-        />
+        <div className="space-y-1">
+            {others.length > 0 ? (
+                <AllZones comparison={comparison} efforts={efforts} />
+            ) : (
+                <PickedZone
+                    volume={volume}
+                    bounds={zoneBounds.find(({ zone }) => zone === effort.zone)}
+                    effort={effort}
+                />
+            )}
+            {coverage === null ? null : (
+                <p data-testid="zone-effort-coverage" className="text-sm text-muted-foreground">
+                    {coverage}
+                </p>
+            )}
+        </div>
     )
 }

@@ -10,6 +10,7 @@ import { ChartFrame, ChartFrameSkeleton } from '@/modules/dashboard/progress/cha
 import {
     bucketLabel,
     bucketRangeLabel,
+    emptyRangeText,
     paceSummary,
 } from '@/modules/dashboard/progress/progress-utils'
 import { RangeTabs } from '@/modules/dashboard/progress/range-tabs'
@@ -91,7 +92,7 @@ export function RunProgressView({ data, items }: ViewProps) {
             >
                 <div className="flex flex-col gap-3 rounded-[var(--radius-surface)] shadow-soft bg-card p-5 sm:flex-row sm:items-center sm:justify-between lg:col-span-2">
                     <p data-testid="run-progress-empty" className="text-sm text-muted-foreground">
-                        Upload a run to see your pace.
+                        {emptyRangeText(data.range, data.hasRuns)}
                     </p>
                     <RangeTabs testId="run-progress-empty-range" label="Running progress" />
                 </div>

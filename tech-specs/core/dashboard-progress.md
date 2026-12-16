@@ -452,7 +452,9 @@ own loading and empty state. A failed load is toasted by the global query error 
 copy in the query's `meta.errorMessage` ("Could not load your running progress.", "Could not load
 your strength progress.") and the card is not drawn.
 
-Empty states: no runs in the range ("Upload a run to see your pace"); zones need heart rate
+Empty states: no run at all ("Upload a run to see your pace."); older runs but none in the range ("No recorded
+runs in the last 3 months. Pick a longer range or upload a run.", and for 1Y "Upload a run to see your pace."
+in place of the longer range, `emptyRangeText`); zones need heart rate
 settings ("Add your max and resting heart rate in Settings to compare your pace at the same effort.");
 no run with zone data ("No zone data yet. Upload a run with heart rate to compare your pace at the same effort."); no goal race with a distance (the pace trend has no goal line); no strength
 data ("Sync Lyfta to see your progress", linking to the Lyfta settings tab). A chart is always drawn when there is data, even with one or two points (a
@@ -583,7 +585,10 @@ Chart rules:
 - The zone card (`zone-card.tsx`) has no takeaway when it draws a chart. `ZoneEffortSummary`, between the
   picker and the chart, shows the zone and its bounds, the recent pace, the change ("0:08 faster",
   "About the same" up to 3 seconds) and the runs and minutes of each period. Below the minimum it says
-  "Not enough data to compare", with the minutes (rounded down) and runs there are and no pace. Under
+  "Not enough data to compare", with the minutes (rounded down) and runs there are and no pace. A period with
+  nothing in the zone says why: "no recorded runs", "no heart rate data in 12 runs" or "no runs in this zone".
+  The last line is the coverage, "Heart rate data in 11 of 14 runs, 8 of 12 before." (`coverageText`, shown also
+  when every run has data; a period without runs is left out). Low coverage never hides the comparison. Under
   "All" it names the two periods once and gives one line per zone. The change is worked out from the
   rounded paces on screen. Copy in `zone-effort-utils.ts`; `effortSentence` is the chart label (under
   "All", one sentence per zone). The footnote says that the start of a run counts while the heart rate is still rising (so a low zone

@@ -9,6 +9,7 @@ import {
     dayLabel,
     daysLeftLabel,
     defaultZone,
+    emptyRangeText,
     paceSummary,
     rangeLabel,
     weeksAtGoal,
@@ -86,6 +87,17 @@ describe('paceSummary', () => {
             'Average pace 5:24 /km over 12 months, easy and hard runs together.'
         )
         expect(paceSummary(null, '3m')).toBe('No pace data in this range.')
+    })
+})
+
+describe('emptyRangeText', () => {
+    it.each([
+        ['3m', true, 'No recorded runs in the last 3 months. Pick a longer range or upload a run.'],
+        ['6m', true, 'No recorded runs in the last 6 months. Pick a longer range or upload a run.'],
+        ['12m', true, 'No recorded runs in the last 12 months. Upload a run to see your pace.'],
+        ['3m', false, 'Upload a run to see your pace.'],
+    ] as const)('explains an empty range of %s, with older runs %s', (range, hasRuns, text) => {
+        expect(emptyRangeText(range, hasRuns)).toBe(text)
     })
 })
 
