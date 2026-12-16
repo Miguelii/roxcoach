@@ -11,16 +11,22 @@ import {
 } from '@roxcoach/bff/lib/errors'
 import { ErrorCode } from '@roxcoach/bff/lib/error-codes'
 
-const { triathlonMock, runMock, strengthMock, bestsMock, getSessionMock } = vi.hoisted(() => ({
-    bestsMock: vi.fn(),
-    triathlonMock: vi.fn(),
-    runMock: vi.fn(),
-    strengthMock: vi.fn(),
-    getSessionMock: vi.fn(),
-}))
+const { triathlonMock, rideMock, runMock, strengthMock, bestsMock, getSessionMock } = vi.hoisted(
+    () => ({
+        bestsMock: vi.fn(),
+        triathlonMock: vi.fn(),
+        rideMock: vi.fn(),
+        runMock: vi.fn(),
+        strengthMock: vi.fn(),
+        getSessionMock: vi.fn(),
+    })
+)
 
 vi.mock('@roxcoach/bff/modules/training/services/get-triathlon-progress.service', () => ({
     getTriathlonProgress: triathlonMock,
+}))
+vi.mock('@roxcoach/bff/modules/training/services/get-ride-progress.service', () => ({
+    getRideProgress: rideMock,
 }))
 vi.mock('@roxcoach/bff/modules/training/services/get-run-progress.service', () => ({
     getRunProgress: runMock,
@@ -60,6 +66,7 @@ const ERRORS = [
 describe('progress controllers', () => {
     beforeEach(() => {
         triathlonMock.mockReset()
+        rideMock.mockReset()
         runMock.mockReset()
         strengthMock.mockReset()
         bestsMock.mockReset()
@@ -79,6 +86,27 @@ describe('progress controllers', () => {
         })
         expect(runMock).toHaveBeenCalledWith(USER, '3m')
     })
+
+    it('passes the user and range to the ride service and returns its result', async () => {
+        rideMock.mockReturnValue(Effect.succeed({ range: '6m' }))
+
+        await expect(caller.training.getRideProgress({ range: '6m' })).resolves.toEqual({
+            range: '6m',
+        })
+        expect(rideMock).toHaveBeenCalledWith(USER, '6m')
+    })
+
+    it.each(ERRORS.map((error) => [error._tag, error] as const).slice(0, 3))(
+        'maps %s to INTERNAL_SERVER_ERROR on the ride query',
+        async (_tag, error) => {
+            rideMock.mockReturnValue(Effect.fail(error))
+
+            const failure = await caught(caller.training.getRideProgress({ range: '3m' }))
+
+            expect(failure.code).toBe('INTERNAL_SERVER_ERROR')
+            expect(failure.message).toBe(error.error_hash)
+        }
+    )
 
     it('passes the user and range to the strength service and returns its result', async () => {
         strengthMock.mockReturnValue(Effect.succeed({ range: '12m' }))
@@ -132,6 +160,8 @@ describe('progress controllers', () => {
         const input = { range } as never
         expect((await caught(caller.training.getRunProgress(input))).code).toBe('BAD_REQUEST')
         expect((await caught(caller.training.getStrengthProgress(input))).code).toBe('BAD_REQUEST')
+        expect((await caught(caller.training.getRideProgress(input))).code).toBe('BAD_REQUEST')
+        expect(rideMock).not.toHaveBeenCalled()
         expect(runMock).not.toHaveBeenCalled()
         expect(strengthMock).not.toHaveBeenCalled()
     })

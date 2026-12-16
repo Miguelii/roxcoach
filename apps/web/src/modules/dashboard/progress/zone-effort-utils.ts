@@ -6,7 +6,7 @@ import {
 import { formatClock, formatPaceSeconds } from '@roxcoach/bff/core/utils/formatters.utils'
 import type {
     RunVolumeDTO,
-    VolumePeriodDTO,
+    RunPeriodDTO,
     ZoneComparisonDTO,
     ZoneEffortDTO,
     ZoneEffortPeriodDTO,
@@ -39,12 +39,12 @@ export const effortChange = ({ isComparable, recent, previous }: ZoneEffortDTO):
 }
 
 const evidenceText = (
-    { runs, runsWithHeartRate }: VolumePeriodDTO,
+    { sessions, runsWithHeartRate }: RunPeriodDTO,
     effort: ZoneEffortPeriodDTO
 ) => {
     if (effort.runs > 0) return `${runCount(effort.runs)}, ${Math.floor(effort.minutes)} min`
-    if (runs === 0) return 'no recorded runs'
-    if (runsWithHeartRate === 0) return `no heart rate data in ${runCount(runs)}`
+    if (sessions === 0) return 'no recorded runs'
+    if (runsWithHeartRate === 0) return `no heart rate data in ${runCount(sessions)}`
     return 'no runs in this zone'
 }
 
@@ -59,14 +59,14 @@ export const previousPeriodText = (
     return `${dateRangeLabel(previous.from, previous.to)}: ${pace}${evidenceText(previous, effort)}`
 }
 
-const coverageOf = ({ runs, runsWithHeartRate }: VolumePeriodDTO) =>
-    `Heart rate data in ${runsWithHeartRate} of ${runCount(runs)}`
+const coverageOf = ({ sessions, runsWithHeartRate }: RunPeriodDTO) =>
+    `Heart rate data in ${runsWithHeartRate} of ${runCount(sessions)}`
 
 export const coverageText = ({ recent, previous }: RunVolumeDTO) => {
-    if (previous.runs === 0) return recent.runs === 0 ? null : `${coverageOf(recent)}.`
-    if (recent.runs === 0)
+    if (previous.sessions === 0) return recent.sessions === 0 ? null : `${coverageOf(recent)}.`
+    if (recent.sessions === 0)
         return `${coverageOf(previous)} from ${dateRangeLabel(previous.from, previous.to)}.`
-    return `${coverageOf(recent)}, ${previous.runsWithHeartRate} of ${previous.runs} before.`
+    return `${coverageOf(recent)}, ${previous.runsWithHeartRate} of ${previous.sessions} before.`
 }
 
 export const effortSentence = ({ recent, previous }: ZoneComparisonDTO, effort: ZoneEffortDTO) => {

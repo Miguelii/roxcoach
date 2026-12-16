@@ -567,13 +567,15 @@ const rideRowSchema = z.object({
     local_date: z.string(),
     distance_m: numeric,
     moving_time_s: numeric,
+    avg_hr: numeric,
 })
 
-const firstRunRowSchema = z.object({ local_date: z.string() }).nullable()
+const firstActivityRowSchema = z.object({ local_date: z.string() }).nullable()
 
-export const selectFirstRunDate = Effect.fn('selectFirstRunDate')(function* (
+export const selectFirstActivityDate = Effect.fn('selectFirstActivityDate')(function* (
     supabase: TrainingClient,
-    userId: string
+    userId: string,
+    sport: EnduranceSport
 ) {
     const { data, error } = yield* Effect.tryPromise({
         try: () =>
@@ -581,7 +583,7 @@ export const selectFirstRunDate = Effect.fn('selectFirstRunDate')(function* (
                 .from(DbTables.ACTIVITIES)
                 .select(selectColumns(DbTables.ACTIVITIES, ['local_date']))
                 .eq('user_id', userId)
-                .eq('category', 'run')
+                .eq('category', sport)
                 .is('deleted_at', null)
                 .order('local_date', { ascending: true })
                 .limit(1)
@@ -589,15 +591,18 @@ export const selectFirstRunDate = Effect.fn('selectFirstRunDate')(function* (
         catch: (cause) =>
             new ActivityQueryError({
                 cause: String(cause),
-                error_hash: ErrorCode.TRAINING_FIRST_RUN_SELECT,
+                error_hash: ErrorCode.TRAINING_FIRST_ACTIVITY_SELECT,
             }),
     })
 
-    if (error) return yield* queryError(error, ErrorCode.TRAINING_FIRST_RUN_SELECT_ERR)
+    if (error) return yield* queryError(error, ErrorCode.TRAINING_FIRST_ACTIVITY_SELECT_ERR)
 
-    const parsed = firstRunRowSchema.safeParse(data)
+    const parsed = firstActivityRowSchema.safeParse(data)
     if (!parsed.success)
-        return yield* parseError(parsed.error.issues, ErrorCode.TRAINING_FIRST_RUN_SELECT_PARSE)
+        return yield* parseError(
+            parsed.error.issues,
+            ErrorCode.TRAINING_FIRST_ACTIVITY_SELECT_PARSE
+        )
 
     return parsed.data?.local_date ?? null
 })
@@ -748,9 +753,6 @@ export const selectStrengthHistoryBefore = Effect.fn('selectStrengthHistoryBefor
     }
 })
 
-// Strength workouts bounded by `from` and `to` (plain YYYY-MM-DD), oldest first, each with its sets.
-// The sets are embedded: PostgREST's max rows counts only the workouts of the top level, so a long
-// range cannot be cut short the way a separate read of thousands of set rows would be.
 export const selectRidesInRange = Effect.fn('selectRidesInRange')(function* (
     supabase: TrainingClient,
     userId: string,
@@ -766,6 +768,7 @@ export const selectRidesInRange = Effect.fn('selectRidesInRange')(function* (
                         'local_date',
                         'distance_m',
                         'moving_time_s',
+                        'avg_hr',
                     ])
                 )
                 .eq('user_id', userId)
@@ -776,26 +779,27 @@ export const selectRidesInRange = Effect.fn('selectRidesInRange')(function* (
         catch: (cause) =>
             new ActivityQueryError({
                 cause: String(cause),
-                error_hash: ErrorCode.TRAINING_TRIATHLON_PROGRESS_SELECT,
+                error_hash: ErrorCode.TRAINING_RIDES_SELECT,
             }),
     })
 
-    if (error) return yield* queryError(error, ErrorCode.TRAINING_TRIATHLON_PROGRESS_SELECT_ERR)
+    if (error) return yield* queryError(error, ErrorCode.TRAINING_RIDES_SELECT_ERR)
 
     const parsed = z.array(rideRowSchema).safeParse(data)
     if (!parsed.success)
-        return yield* parseError(
-            parsed.error.issues,
-            ErrorCode.TRAINING_TRIATHLON_PROGRESS_SELECT_PARSE
-        )
+        return yield* parseError(parsed.error.issues, ErrorCode.TRAINING_RIDES_SELECT_PARSE)
 
     return parsed.data.map((row) => ({
         localDate: row.local_date,
         distanceM: row.distance_m,
         movingTimeS: row.moving_time_s,
+        avgHr: row.avg_hr,
     }))
 })
 
+// Strength workouts bounded by `from` and `to` (plain YYYY-MM-DD), oldest first, each with its sets.
+// The sets are embedded: PostgREST's max rows counts only the workouts of the top level, so a long
+// range cannot be cut short the way a separate read of thousands of set rows would be.
 export const selectStrengthWorkoutsInRange = Effect.fn('selectStrengthWorkoutsInRange')(function* (
     supabase: TrainingClient,
     userId: string,

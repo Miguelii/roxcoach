@@ -92,8 +92,8 @@ export const paceSummary = (avgPaceSecPerKm: number | null, range: ProgressRange
     return `Average pace ${pace} over ${rangeLabel(range)}, easy and hard runs together.`
 }
 
-export const emptyRangeText = (range: ProgressRange, hasRuns: boolean) => {
-    if (!hasRuns) return 'Upload a run to see your pace.'
+export const emptyRangeText = (range: ProgressRange, hasSessions: boolean) => {
+    if (!hasSessions) return 'Upload a run to see your pace.'
     const next =
         range === '12m' ? 'Upload a run to see your pace.' : 'Pick a longer range or upload a run.'
     return `No recorded runs in the last ${rangeLabel(range)}. ${next}`

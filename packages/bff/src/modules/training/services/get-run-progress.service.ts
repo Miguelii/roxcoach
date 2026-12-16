@@ -4,10 +4,9 @@ import type { User } from '@supabase/supabase-js'
 import { Effect } from 'effect'
 import { createDBServerClient } from '@roxcoach/bff/core/db/server'
 import { zoneBoundsBpm } from '@roxcoach/bff/core/constants/hr-zones.constants'
-import { ROLLING_WEEKS, type ProgressRange } from '@roxcoach/bff/core/constants/progress.constants'
+import type { ProgressRange } from '@roxcoach/bff/core/constants/progress.constants'
 import { todayIn } from '@roxcoach/bff/core/utils/date.utils'
-import { rangeBounds } from '@roxcoach/bff/core/utils/progress-range.utils'
-import { addDays } from '@roxcoach/bff/core/utils/week-dates.utils'
+import { firstAverageFrom } from '@roxcoach/bff/core/utils/progress-range.utils'
 import { ErrorCode } from '@roxcoach/bff/lib/error-codes'
 import {
     CreateSbClientError,
@@ -21,7 +20,7 @@ import type { RaceDTO, RaceFilter } from '@roxcoach/bff/modules/races/types'
 import { buildRunProgress } from '@roxcoach/bff/modules/training/helpers/build-run-progress.helper'
 import { pickGoalRace } from '@roxcoach/bff/modules/training/helpers/pick-goal-race.helper'
 import {
-    selectFirstRunDate,
+    selectFirstActivityDate,
     selectRunsInRange,
 } from '@roxcoach/bff/modules/training/repositories/activities.repository'
 import type { TrainingClient } from '@roxcoach/bff/modules/training/types'
@@ -56,13 +55,11 @@ export const getRunProgress = Effect.fn('getRunProgress')(function* (
     const supabase = yield* deps.createClient()
     const profile = yield* deps.getProfile(user)
     const today = todayIn(profile.timezone, deps.now())
-    const { from } = rangeBounds(today, range)
-    const firstAverageFrom = addDays(from, -7 * (ROLLING_WEEKS - 1))
 
     const [runs, firstRunDate, races] = yield* Effect.all(
         [
-            selectRunsInRange(supabase, user.id, firstAverageFrom, today),
-            selectFirstRunDate(supabase, user.id),
+            selectRunsInRange(supabase, user.id, firstAverageFrom(today, range), today),
+            selectFirstActivityDate(supabase, user.id, 'run'),
             deps.listRaces(user, { status: ['upcoming'] }),
         ],
         { concurrency: 3 }

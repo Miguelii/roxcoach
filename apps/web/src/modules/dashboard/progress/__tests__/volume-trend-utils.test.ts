@@ -15,7 +15,7 @@ type Overrides = {
     historyStartsOn?: string
 }
 
-const NO_RUNS = { distanceKm: 0, movingTimeS: 0, runs: 0, weeksWithRuns: 0 }
+const NO_RUNS = { distanceKm: 0, movingTimeS: 0, sessions: 0, activeWeeks: 0 }
 
 const volume = ({ recent, previous, historyStartsOn }: Overrides = {}): RunVolumeDTO => ({
     recent: {
@@ -23,8 +23,8 @@ const volume = ({ recent, previous, historyStartsOn }: Overrides = {}): RunVolum
         to: '2026-12-13',
         distanceKm: 148,
         movingTimeS: 48_000,
-        runs: 14,
-        weeksWithRuns: 4,
+        sessions: 14,
+        activeWeeks: 4,
         avgHrBpm: null,
         runsWithHeartRate: 14,
         ...recent,
@@ -34,8 +34,8 @@ const volume = ({ recent, previous, historyStartsOn }: Overrides = {}): RunVolum
         to: '2026-11-15',
         distanceKm: 124,
         movingTimeS: 40_920,
-        runs: 12,
-        weeksWithRuns: 4,
+        sessions: 12,
+        activeWeeks: 4,
         avgHrBpm: null,
         runsWithHeartRate: 12,
         ...previous,
@@ -67,7 +67,7 @@ describe('volumeChange', () => {
     it.each([
         ['distance', { distanceKm: 124.04 }],
         ['time', { movingTimeS: 40_950 }],
-        ['runs', { runs: 12 }],
+        ['runs', { sessions: 12 }],
     ] as const)('reads as the same when %s shows the same value', (metric, recent) => {
         expect(volumeChange(volume({ recent }), metric)).toEqual({
             delta: null,
@@ -93,7 +93,7 @@ describe('volumeChange', () => {
     )
 
     it('has no percentage over a value shown as zero', () => {
-        const previous = { distanceKm: 0.04, movingTimeS: 20, runs: 1, weeksWithRuns: 1 }
+        const previous = { distanceKm: 0.04, movingTimeS: 20, sessions: 1, activeWeeks: 1 }
 
         expect(volumeChange(volume({ previous }), 'distance')).toEqual({
             delta: 148,
@@ -142,7 +142,7 @@ describe('weeklyText', () => {
 })
 
 describe('currentWeekText', () => {
-    const week = { distanceKm: 12.3, movingTimeS: 4000, runs: 1 }
+    const week = { distanceKm: 12.3, movingTimeS: 4000, sessions: 1 }
 
     it.each([
         ['distance', 'This week so far: 12.3 km'],
@@ -153,7 +153,7 @@ describe('currentWeekText', () => {
     })
 
     it('says when the week has no runs', () => {
-        expect(currentWeekText({ distanceKm: 0, movingTimeS: 0, runs: 0 }, 'time')).toBe(
+        expect(currentWeekText({ distanceKm: 0, movingTimeS: 0, sessions: 0 }, 'time')).toBe(
             'This week so far: no recorded runs'
         )
     })
@@ -183,13 +183,13 @@ const week = (start: string, distanceKm: number, averageKm: number | null): RunB
     paceSecPerKm: null,
     distanceKm,
     movingTimeS: distanceKm * 300,
-    runs: 2,
+    sessions: 2,
     avgHrBpm: null,
     zones: [],
     fourWeekAverage:
         averageKm === null
             ? null
-            : { distanceKm: averageKm, movingTimeS: averageKm * 300, runs: 1.5 },
+            : { distanceKm: averageKm, movingTimeS: averageKm * 300, sessions: 1.5 },
 })
 
 describe('volumeBars', () => {

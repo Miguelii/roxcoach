@@ -22,7 +22,7 @@ const bucket = (start: string, paceSecPerKm: number | null): RunBucketDTO => ({
     paceSecPerKm,
     distanceKm: 0,
     movingTimeS: 0,
-    runs: 0,
+    sessions: 0,
     avgHrBpm: null,
     fourWeekAverage: null,
     zones: [],
@@ -96,8 +96,8 @@ describe('emptyRangeText', () => {
         ['6m', true, 'No recorded runs in the last 6 months. Pick a longer range or upload a run.'],
         ['12m', true, 'No recorded runs in the last 12 months. Upload a run to see your pace.'],
         ['3m', false, 'Upload a run to see your pace.'],
-    ] as const)('explains an empty range of %s, with older runs %s', (range, hasRuns, text) => {
-        expect(emptyRangeText(range, hasRuns)).toBe(text)
+    ] as const)('explains an empty range of %s, with older runs %s', (range, hasSessions, text) => {
+        expect(emptyRangeText(range, hasSessions)).toBe(text)
     })
 })
 

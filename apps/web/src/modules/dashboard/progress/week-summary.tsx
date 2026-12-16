@@ -16,7 +16,7 @@ type Props = {
 
 export function WeekSummary({ week, previous, metric, isCurrent }: Props) {
     const value = valueOf(week, metric)
-    const isEmpty = week.runs === 0
+    const isEmpty = week.sessions === 0
 
     return (
         <>

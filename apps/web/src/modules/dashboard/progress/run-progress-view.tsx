@@ -92,7 +92,7 @@ export function RunProgressView({ data, items }: ViewProps) {
             >
                 <div className="flex flex-col gap-3 rounded-[var(--radius-surface)] shadow-soft bg-card p-5 sm:flex-row sm:items-center sm:justify-between lg:col-span-2">
                     <p data-testid="run-progress-empty" className="text-sm text-muted-foreground">
-                        {emptyRangeText(data.range, data.hasRuns)}
+                        {emptyRangeText(data.range, data.hasSessions)}
                     </p>
                     <RangeTabs testId="run-progress-empty-range" label="Running progress" />
                 </div>

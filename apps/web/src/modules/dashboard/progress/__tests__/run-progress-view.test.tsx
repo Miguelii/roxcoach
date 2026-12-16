@@ -36,7 +36,7 @@ const bucket = (
     paceSecPerKm: pace,
     distanceKm: pace === null ? 0 : 20,
     movingTimeS: pace === null ? 0 : 6000,
-    runs: pace === null ? 0 : 3,
+    sessions: pace === null ? 0 : 3,
     avgHrBpm,
     zones: zones(z2, z2 === null ? null : z2 - 30),
     fourWeekAverage: null,
@@ -56,8 +56,8 @@ const VOLUME: RunVolumeDTO = {
         to: '2026-11-08',
         distanceKm: 60,
         movingTimeS: 18_000,
-        runs: 9,
-        weeksWithRuns: 3,
+        sessions: 9,
+        activeWeeks: 3,
         avgHrBpm: 152,
         runsWithHeartRate: 9,
     },
@@ -66,8 +66,8 @@ const VOLUME: RunVolumeDTO = {
         to: '2026-10-11',
         distanceKm: 48,
         movingTimeS: 14_400,
-        runs: 8,
-        weeksWithRuns: 4,
+        sessions: 8,
+        activeWeeks: 4,
         avgHrBpm: 155,
         runsWithHeartRate: 7,
     },
@@ -110,7 +110,7 @@ const COMPARISON: ZoneComparisonDTO = {
 const data = (overrides: Partial<RunProgressDTO> = {}): RunProgressDTO => ({
     range: '3m',
     granularity: 'week',
-    hasRuns: true,
+    hasSessions: true,
     buckets: WEEKS,
     zoneBounds: zoneBoundsBpm({ maxHr: 190, restingHr: 50 }),
     hasZoneData: true,
@@ -429,7 +429,7 @@ describe('ProgressHero', () => {
     })
 
     it('names the average line only when there is one', () => {
-        const average = { distanceKm: 15, movingTimeS: 4500, runs: 2.25 }
+        const average = { distanceKm: 15, movingTimeS: 4500, sessions: 2.25 }
         const withAverage = WEEKS.map((week) =>
             week.start === '2026-11-02' ? { ...week, fourWeekAverage: average } : week
         )
@@ -447,7 +447,7 @@ describe('RunProgressView', () => {
         renderWithUrl(
             <RunProgressView
                 data={data({
-                    hasRuns: false,
+                    hasSessions: false,
                     kpis: { ...data().kpis, runs: 0 },
                     buckets: [bucket('2026-11-09', null)],
                 })}

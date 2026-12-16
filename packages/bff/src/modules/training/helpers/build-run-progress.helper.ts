@@ -7,19 +7,14 @@ import {
     MIN_ZONE_SAMPLE_S,
     type ProgressRange,
 } from '@roxcoach/bff/core/constants/progress.constants'
-import {
-    bucketStartOf,
-    bucketStarts,
-    rangeBounds,
-} from '@roxcoach/bff/core/utils/progress-range.utils'
+import { bucketStartOf } from '@roxcoach/bff/core/utils/progress-range.utils'
 import { DAY_MS, parseIsoDate } from '@roxcoach/bff/core/utils/week-dates.utils'
 import type { RaceDTO } from '@roxcoach/bff/modules/races/types'
+import { buildSportProgress } from '@roxcoach/bff/modules/training/helpers/build-sport-progress.helper'
 import {
-    averageHeartRate,
-    buildFourWeekAverages,
-    buildRunVolume,
-    isMeasuredRun,
-} from '@roxcoach/bff/modules/training/helpers/build-run-volume.helper'
+    measuredIn,
+    type SportActivity,
+} from '@roxcoach/bff/modules/training/helpers/build-sport-volume.helper'
 import {
     buildZoneComparison,
     zoneTotalsOf,
@@ -28,17 +23,14 @@ import type {
     HrHistogram,
     RunBucketDTO,
     RunGoalDTO,
+    RunPeriodDTO,
     RunProgressDTO,
     RunZonePointDTO,
+    SportPeriodDTO,
+    VolumeTotalsDTO,
 } from '@roxcoach/bff/modules/training/types/progress'
 
-type RunRow = {
-    localDate: string
-    distanceM: number | null
-    movingTimeS: number | null
-    avgHr: number | null
-    hrHistogram: HrHistogram | null
-}
+type RunRow = SportActivity & { hrHistogram: HrHistogram | null }
 
 type Input = {
     runs: RunRow[]
@@ -52,18 +44,12 @@ type Input = {
 
 type ZoneTotals = { timeS: number; distanceM: number }
 
-type Accumulator = {
-    distanceM: number
-    movingTimeS: number
-    runs: number
-    heartRates: { avgHr: number | null; movingTimeS: number }[]
-    zones: Map<ZoneNumber, ZoneTotals>
-}
+type TotalsByZone = Map<ZoneNumber, ZoneTotals>
 
 const ZONES: ZoneNumber[] = [1, 2, 3, 4, 5]
 
-const paceOf = (movingTimeS: number, distanceM: number) =>
-    distanceM > 0 ? movingTimeS / (distanceM / 1000) : null
+const paceOf = ({ distanceKm, movingTimeS }: Pick<VolumeTotalsDTO, 'distanceKm' | 'movingTimeS'>) =>
+    distanceKm > 0 ? movingTimeS / distanceKm : null
 
 function buildGoal(goalRace: RaceDTO | null, today: string): RunGoalDTO | null {
     if (goalRace === null || goalRace.distanceM === null) return null
@@ -81,28 +67,40 @@ function buildGoal(goalRace: RaceDTO | null, today: string): RunGoalDTO | null {
     }
 }
 
-function addHistogram(acc: Accumulator, histogram: HrHistogram, bounds: HrZoneBounds[] | null) {
-    if (bounds === null) return
+const addHistogram = (
+    totalsByZone: TotalsByZone,
+    histogram: HrHistogram,
+    bounds: HrZoneBounds[]
+) => {
     for (const [zone, { timeS, distanceM }] of zoneTotalsOf(histogram, bounds)) {
-        const totals = acc.zones.get(zone) ?? { timeS: 0, distanceM: 0 }
+        const totals = totalsByZone.get(zone) ?? { timeS: 0, distanceM: 0 }
         totals.timeS += timeS
         totals.distanceM += distanceM
-        acc.zones.set(zone, totals)
+        totalsByZone.set(zone, totals)
     }
 }
 
-function zonePoints(acc: Accumulator): RunZonePointDTO[] {
-    return ZONES.map((zone) => {
-        const totals = acc.zones.get(zone)
+const zonePoints = (totalsByZone: TotalsByZone | undefined): RunZonePointDTO[] =>
+    ZONES.map((zone) => {
+        const totals = totalsByZone?.get(zone)
         if (totals === undefined) return { zone, paceSecPerKm: null, minutes: 0 }
         const enough = totals.timeS >= MIN_ZONE_SAMPLE_S
         return {
             zone,
-            paceSecPerKm: enough ? paceOf(totals.timeS, totals.distanceM) : null,
+            paceSecPerKm: enough
+                ? paceOf({ distanceKm: totals.distanceM / 1000, movingTimeS: totals.timeS })
+                : null,
             minutes: totals.timeS / 60,
         }
     })
-}
+
+const hasHeartRateData = ({ hrHistogram }: RunRow) =>
+    hrHistogram !== null && hrHistogram.bins.length > 0
+
+const withHeartRateCount = (period: SportPeriodDTO, runs: RunRow[]): RunPeriodDTO => ({
+    ...period,
+    runsWithHeartRate: measuredIn(runs, period).filter((run) => hasHeartRateData(run)).length,
+})
 
 export function buildRunProgress({
     runs,
@@ -113,70 +111,48 @@ export function buildRunProgress({
     goalRace,
     firstRunDate,
 }: Input): RunProgressDTO {
-    const { from, granularity } = rangeBounds(today, range)
-    const accumulators = new Map<string, Accumulator>()
-    for (const start of bucketStarts(from, today, granularity)) {
-        accumulators.set(start, {
-            distanceM: 0,
-            movingTimeS: 0,
-            runs: 0,
-            heartRates: [],
-            zones: new Map(),
-        })
-    }
-
-    for (const run of runs) {
-        const acc = accumulators.get(bucketStartOf(run.localDate, granularity))
-        if (acc === undefined) continue
-        if (isMeasuredRun(run)) {
-            const { distanceM, movingTimeS } = run
-            acc.distanceM += distanceM
-            acc.movingTimeS += movingTimeS
-            acc.runs += 1
-            acc.heartRates.push({ avgHr: run.avgHr, movingTimeS })
-        }
-        if (run.hrHistogram !== null) addHistogram(acc, run.hrHistogram, zoneBounds)
-    }
-
-    const averages = buildFourWeekAverages({
-        runs,
-        weekStarts: [...accumulators.keys()],
+    const { granularity, hasSessions, totals, volume, ...progress } = buildSportProgress({
+        activities: runs,
         today,
-        firstRunDate,
+        range,
+        firstActivityDate: firstRunDate,
     })
-    const buckets: RunBucketDTO[] = [...accumulators].map(([start, acc]) => ({
-        start,
-        paceSecPerKm: paceOf(acc.movingTimeS, acc.distanceM),
-        distanceKm: acc.distanceM / 1000,
-        movingTimeS: acc.movingTimeS,
-        runs: acc.runs,
-        avgHrBpm: averageHeartRate(acc.heartRates),
-        zones: zonePoints(acc),
-        fourWeekAverage: averages.get(start) ?? null,
-    }))
 
-    const totalDistanceM = [...accumulators.values()].reduce((sum, a) => sum + a.distanceM, 0)
-    const totalMovingS = [...accumulators.values()].reduce((sum, a) => sum + a.movingTimeS, 0)
-    const recentPace = buckets.findLast((b) => b.paceSecPerKm !== null)?.paceSecPerKm ?? null
-    const goal = buildGoal(goalRace, today)
+    const zonesByBucket = new Map<string, TotalsByZone>(
+        progress.buckets.map(({ start }) => [start, new Map()])
+    )
+    for (const { localDate, hrHistogram } of runs) {
+        const totalsByZone = zonesByBucket.get(bucketStartOf(localDate, granularity))
+        if (totalsByZone === undefined || hrHistogram === null || zoneBounds === null) continue
+        addHistogram(totalsByZone, hrHistogram, zoneBounds)
+    }
+
+    const buckets: RunBucketDTO[] = progress.buckets.map((bucket) => ({
+        ...bucket,
+        paceSecPerKm: paceOf(bucket),
+        zones: zonePoints(zonesByBucket.get(bucket.start)),
+    }))
 
     return {
         range,
         granularity,
-        hasRuns: firstRunDate !== null,
+        hasSessions,
         buckets,
         zoneBounds,
-        hasZoneData:
-            zoneBounds !== null &&
-            buckets.some((b) => b.zones.some((z) => z.paceSecPerKm !== null)),
+        hasZoneData: buckets.some((b) => b.zones.some((z) => z.paceSecPerKm !== null)),
         zoneComparison: buildZoneComparison({ runs, today, zoneBounds, heartRates }),
-        volume: buildRunVolume({ runs, today, firstRunDate }),
-        goal,
+        volume: {
+            recent: withHeartRateCount(volume.recent, runs),
+            previous: withHeartRateCount(volume.previous, runs),
+            historyStartsOn: volume.historyStartsOn,
+        },
+        goal: buildGoal(goalRace, today),
         kpis: {
-            avgPaceSecPerKm: paceOf(totalMovingS, totalDistanceM),
-            distanceKm: totalDistanceM / 1000,
-            runs: buckets.reduce((sum, b) => sum + b.runs, 0),
-            recentPaceSecPerKm: recentPace,
+            avgPaceSecPerKm: paceOf(totals),
+            distanceKm: totals.distanceKm,
+            runs: totals.sessions,
+            recentPaceSecPerKm:
+                buckets.findLast((b) => b.paceSecPerKm !== null)?.paceSecPerKm ?? null,
         },
     }
 }

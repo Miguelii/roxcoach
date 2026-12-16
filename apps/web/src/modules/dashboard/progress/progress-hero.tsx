@@ -169,7 +169,7 @@ export function ProgressHero({ data }: Props) {
                     value={formatValue('distance', totals.distanceKm)}
                 />
                 <Stat id="time" label="Time" value={formatValue('time', totals.movingTimeS)} />
-                <Stat id="runs" label="Runs" value={formatValue('runs', totals.runs)} />
+                <Stat id="runs" label="Runs" value={formatValue('runs', totals.sessions)} />
                 <Stat id="pace" label="Avg pace" value={averagePace(totals)} />
                 <Stat
                     id="heart-rate"

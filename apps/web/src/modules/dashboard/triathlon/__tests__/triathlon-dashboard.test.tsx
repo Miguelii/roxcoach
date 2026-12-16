@@ -88,14 +88,14 @@ const GOALS: WeeklyGoals = {
 const RUN_PROGRESS: RunProgressDTO = {
     range: '12m',
     granularity: 'week',
-    hasRuns: true,
+    hasSessions: true,
     buckets: [
         {
             start: '2026-11-23',
             paceSecPerKm: 330,
             distanceKm: 20,
             movingTimeS: 6600,
-            runs: 2,
+            sessions: 2,
             avgHrBpm: 150,
             zones: [
                 { zone: 1, paceSecPerKm: null, minutes: 0 },
@@ -111,7 +111,7 @@ const RUN_PROGRESS: RunProgressDTO = {
             paceSecPerKm: 320,
             distanceKm: 10,
             movingTimeS: 3200,
-            runs: 1,
+            sessions: 1,
             avgHrBpm: 148,
             zones: [
                 { zone: 1, paceSecPerKm: null, minutes: 0 },
@@ -132,8 +132,8 @@ const RUN_PROGRESS: RunProgressDTO = {
             to: '2026-11-29',
             distanceKm: 60,
             movingTimeS: 18_000,
-            runs: 9,
-            weeksWithRuns: 3,
+            sessions: 9,
+            activeWeeks: 3,
             avgHrBpm: null,
             runsWithHeartRate: 6,
         },
@@ -142,8 +142,8 @@ const RUN_PROGRESS: RunProgressDTO = {
             to: '2026-11-01',
             distanceKm: 48,
             movingTimeS: 14_400,
-            runs: 8,
-            weeksWithRuns: 4,
+            sessions: 8,
+            activeWeeks: 4,
             avgHrBpm: null,
             runsWithHeartRate: 8,
         },

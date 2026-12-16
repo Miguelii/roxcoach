@@ -32,7 +32,7 @@ export const metricLabel = (metric: Metric) =>
 export const valueOf = (totals: VolumeTotalsDTO, metric: Metric) => {
     if (metric === 'distance') return totals.distanceKm
     if (metric === 'time') return totals.movingTimeS
-    return totals.runs
+    return totals.sessions
 }
 
 export const formatValue = (metric: Metric, value: number) => {
@@ -78,7 +78,7 @@ export const volumeChange = (
         }
 
     const dates = dateRangeLabel(previous.from, previous.to)
-    if (previous.runs === 0) return { delta: null, text: `No recorded runs from ${dates}` }
+    if (previous.sessions === 0) return { delta: null, text: `No recorded runs from ${dates}` }
 
     const before = shownValueOf(previous, metric)
     const delta = shownValueOf(recent, metric) - before
@@ -91,19 +91,19 @@ export const volumeChange = (
 }
 
 export const weeklyText = ({ recent, previous, historyStartsOn }: RunVolumeDTO, metric: Metric) => {
-    const ran = `Ran in ${recent.weeksWithRuns} of ${ROLLING_WEEKS} weeks`
+    const ran = `Ran in ${recent.activeWeeks} of ${ROLLING_WEEKS} weeks`
     // A mean over weeks before the first run would read too low.
     if (historyStartsOn !== null && startOfWeek(historyStartsOn) > recent.from) return `${ran}.`
 
     const mean = valueOf(recent, metric) / ROLLING_WEEKS
     const meanText = metric === 'runs' ? `${mean.toFixed(1)} runs` : formatValue(metric, mean)
     const before =
-        historyStartsOn === null ? `, ${previous.weeksWithRuns} of ${ROLLING_WEEKS} before` : ''
+        historyStartsOn === null ? `, ${previous.activeWeeks} of ${ROLLING_WEEKS} before` : ''
     return `${meanText} a week. ${ran}${before}.`
 }
 
 export const currentWeekText = (week: VolumeTotalsDTO, metric: Metric) =>
-    `This week so far: ${week.runs === 0 ? 'no recorded runs' : formatWithUnit(metric, valueOf(week, metric))}`
+    `This week so far: ${week.sessions === 0 ? 'no recorded runs' : formatWithUnit(metric, valueOf(week, metric))}`
 
 export const fourWeeksSummary = (volume: RunVolumeDTO, metric: Metric) => {
     const { recent, previous } = volume

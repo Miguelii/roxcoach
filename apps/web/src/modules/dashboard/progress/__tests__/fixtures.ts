@@ -1,14 +1,14 @@
-import type { RunVolumeDTO, VolumePeriodDTO } from '@roxcoach/bff/modules/training/types/progress'
+import type { RunVolumeDTO, RunPeriodDTO } from '@roxcoach/bff/modules/training/types/progress'
 
 type RunCounts = readonly [runs: number, runsWithHeartRate: number]
 
-const period = (from: string, to: string, counts: RunCounts): VolumePeriodDTO => ({
+const period = (from: string, to: string, counts: RunCounts): RunPeriodDTO => ({
     from,
     to,
     distanceKm: 0,
     movingTimeS: 0,
-    runs: counts[0],
-    weeksWithRuns: 0,
+    sessions: counts[0],
+    activeWeeks: 0,
     avgHrBpm: null,
     runsWithHeartRate: counts[1],
 })

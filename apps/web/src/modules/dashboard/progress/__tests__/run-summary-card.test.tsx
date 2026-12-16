@@ -16,8 +16,8 @@ const BASE = makeVolume([14, 11], [12, 8])
 
 const VOLUME: RunVolumeDTO = {
     ...BASE,
-    recent: { ...BASE.recent, distanceKm: 148, weeksWithRuns: 4 },
-    previous: { ...BASE.previous, distanceKm: 124, weeksWithRuns: 4 },
+    recent: { ...BASE.recent, distanceKm: 148, activeWeeks: 4 },
+    previous: { ...BASE.previous, distanceKm: 124, activeWeeks: 4 },
 }
 
 const COMPARISON: ZoneComparisonDTO = {
@@ -43,7 +43,7 @@ const NOT_COMPARABLE: ZoneComparisonDTO = {
 const data = (overrides: Partial<RunProgressDTO> = {}): RunProgressDTO => ({
     range: '12m',
     granularity: 'week',
-    hasRuns: true,
+    hasSessions: true,
     buckets: [],
     zoneBounds: zoneBoundsBpm({ maxHr: 190, restingHr: 50 }),
     hasZoneData: true,
@@ -183,7 +183,7 @@ describe('RunSummaryCard', () => {
     })
 
     it('asks for a run when there is none at all', () => {
-        card({ hasRuns: false, volume: makeVolume([0, 0], [0, 0]) })
+        card({ hasSessions: false, volume: makeVolume([0, 0], [0, 0]) })
 
         expectTexts({ empty: 'Upload a run to see your running progress.' })
         expectMissing(['volume', 'consistency', 'pace-label', 'open'])
