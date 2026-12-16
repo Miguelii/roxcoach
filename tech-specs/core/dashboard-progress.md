@@ -243,7 +243,10 @@ no data are present in the response with `null` values so the x axis is continuo
 - **Heart rate**: `avgHrBpm` per bucket is the average heart rate of the runs counted in the pace,
   weighted by moving time (from `activities.avg_hr`); null without any heart rate.
 - **Buckets** also carry `movingTimeS` (the headline's Time). The recent runs
-  come from the same calendar window as the week strip (35 days), not from this query.
+  come from the same calendar window as the week strip (35 days), not from this query. Each run in
+  Recent runs and Recent activities has a compare icon in place of the chevron, next to the row link
+  and never inside it (`/activities/compare?first=<id>`); a ride keeps its chevron in a slot of the same
+  width.
 - **KPIs**: average pace, total distance and number of runs in the range, and the difference of the
   recent pace (last bucket with data) against the goal pace.
 
@@ -557,7 +560,8 @@ Both progress queries and the dashboard's profile query use the dashboard stale 
 hydrated from the server is not refetched as soon as the page mounts. Uploading an activity and syncing Lyfta already
 invalidate the training queries; add `training.getRunProgress` and `training.getStrengthProgress`
 to those invalidations. Uploading an activity, a Zepp sync and clearing the Zepp activities also
-invalidate `training.getTriathlonProgress` and `training.getPersonalBests`, as the race changes do.
+invalidate `training.getTriathlonProgress` and `training.getPersonalBests`, as the race changes do,
+and `training.listRuns` (the runs to compare), which the race changes do not touch.
 A Lyfta sync and clearing the Lyfta activities invalidate `training.getTriathlonProgress` too. An
 upload and a Zepp sync also invalidate `athlete.getProfile` (they can raise `max_hr`); a mounted
 profile form takes the new values into the fields the athlete has not edited.
