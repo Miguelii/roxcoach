@@ -52,6 +52,7 @@ describe('buildCoachSystemPrompt', () => {
         expect(prompt).toContain('Weekly planning:')
         expect(prompt).not.toContain('At most 2 hard running sessions')
         expect(prompt).toContain('Runs typed fast count as hard runs')
+        expect(prompt).toContain('Runs typed chill are classified by distance and pace only')
         expect(prompt).toContain('cap of hard runs is the fast runs goal')
         expect(prompt).toContain('When no fast runs goal is set, the cap is 2')
         expect(prompt).toContain('Never suggest hard runs on consecutive days')

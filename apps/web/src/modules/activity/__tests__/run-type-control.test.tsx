@@ -18,7 +18,7 @@ const renderControl = (props: Partial<Parameters<typeof RunTypeControl>[0]> = {}
 }
 
 describe('RunTypeControl', () => {
-    it('shows the current type (Long run, Fast run, Z2 run)', () => {
+    it('shows the current type (Long run, Fast run, Chill run)', () => {
         renderControl({ runType: 'long' })
         expect(screen.getByTestId('run-type-select')).toHaveTextContent('Long run')
         cleanup()
@@ -26,7 +26,7 @@ describe('RunTypeControl', () => {
         expect(screen.getByTestId('run-type-select')).toHaveTextContent('Fast run')
         cleanup()
         renderControl({ runType: 'chill' })
-        expect(screen.getByTestId('run-type-select')).toHaveTextContent('Z2 run')
+        expect(screen.getByTestId('run-type-select')).toHaveTextContent('Chill run')
     })
 
     it('shows None when the run has no type', () => {
@@ -34,11 +34,9 @@ describe('RunTypeControl', () => {
         expect(screen.getByTestId('run-type-select')).toHaveTextContent('None')
     })
 
-    it('says Set automatically from your rules when not manual', () => {
+    it('shows no hint when the rules set the type', () => {
         renderControl()
-        expect(screen.getByTestId('run-type-hint')).toHaveTextContent(
-            'Set automatically from your rules'
-        )
+        expect(screen.queryByTestId('run-type-hint')).toBeNull()
         expect(screen.queryByTestId('run-type-reset')).toBeNull()
     })
 
@@ -60,11 +58,11 @@ describe('RunTypeControl', () => {
         await waitFor(() => expect(onChange).toHaveBeenCalledWith('none'))
     })
 
-    it('calls onChange with chill when Z2 run is picked', async () => {
+    it('calls onChange with chill when Chill run is picked', async () => {
         const onChange = renderControl()
         fireEvent.click(screen.getByTestId('run-type-select'))
         const option = await screen.findByTestId('run-type-option-chill')
-        expect(option).toHaveTextContent('Z2 run')
+        expect(option).toHaveTextContent('Chill run')
         fireEvent.pointerDown(option, { pointerType: 'mouse' })
         fireEvent.mouseUp(option)
         fireEvent.click(option)

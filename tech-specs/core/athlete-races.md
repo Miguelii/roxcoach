@@ -84,8 +84,14 @@ and the runs keep the never-saved rules until the rules change again. It returns
 The rules classify a run with `classifyRun` (`packages/bff/src/modules/training/helpers/classify-run.helper.ts`,
 twin of the SQL `roxcoach.classify_run_default`): no type below `shortRunMaxM` or without a
 positive distance and time (moving time, else elapsed time); `long` above `longRunMinM`; otherwise
-`fast` when the pace is under `fastPaceSPerKm`, else `chill`. Chill runs (shown as "Z2 run" in the UI, enum value stays `chill`) count toward the chill runs goal
+`fast` when the pace is under `fastPaceSPerKm`, else `chill`. Chill runs count toward the chill runs goal
 only (the long runs goal counts only `long`) and toward the running distance.
+
+Run types come from distance and pace only, never from heart rate, so none of them is named after a
+heart rate zone: `chill` is "Chill run" everywhere (Goals, dashboard, activity page, coach). Z1 to Z5
+are reserved for metrics measured from heart rate samples and the profile heart rates (time in zones,
+pace by zone) and for the effort the coach prescribes. `describeRunTypeRules` explains the thresholds
+and their order, and that heart rate is not used, on the Goals page and in the coach context.
 
 ## Races
 

@@ -76,7 +76,8 @@ export const describeRunTypeRules = ({
     const longKm = formatKmNumber(longRunMinM, 2)
     return (
         `Runs over ${longKm} km are always long. ` +
-        `From ${shortKm} to ${longKm} km, a run faster than ${formatClock(fastPaceSPerKm)}/km is fast, otherwise Z2. ` +
-        `Runs under ${shortKm} km get no type.`
+        `From ${shortKm} to ${longKm} km, a run faster than ${formatClock(fastPaceSPerKm)}/km is fast, otherwise chill. ` +
+        `Runs under ${shortKm} km get no type. ` +
+        'Types use distance and pace only, not heart rate.'
     )
 }

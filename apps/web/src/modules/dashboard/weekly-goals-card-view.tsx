@@ -148,7 +148,7 @@ export function WeeklyGoalsCardView({ progress, mode }: Props) {
         if (chillRuns)
             rows.push({
                 id: 'chill',
-                label: 'Z2 runs',
+                label: 'Chill runs',
                 value: `${chillRuns.done} / ${chillRuns.goal}`,
                 remaining:
                     chillRuns.remaining === 0 ? 'Done' : stillNeed(chillRuns.remaining, 'chill'),

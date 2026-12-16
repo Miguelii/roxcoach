@@ -72,6 +72,14 @@ describe('GoalsForm', () => {
         expect(strength).toContainElement(screen.getByTestId('goals-strength-sessions'))
     })
 
+    it('names the chill runs goal without a heart rate zone', () => {
+        render(<GoalsForm defaults={DEFAULTS} onSubmit={vi.fn()} />)
+        expect(screen.getByTestId('goals-chill-runs-label')).toHaveTextContent(
+            'Chill runs per week'
+        )
+        expect(screen.getByTestId('goals-section-run')).not.toHaveTextContent('Z2')
+    })
+
     it('labels the bike distance field', () => {
         render(<GoalsForm defaults={DEFAULTS} onSubmit={vi.fn()} />)
         expect(screen.getByTestId('goals-ride-distance-label')).toHaveTextContent(

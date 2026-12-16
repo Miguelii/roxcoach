@@ -361,6 +361,8 @@ merged and ordered by date. Every switch on `type` is exhaustive (`Match.exhaust
   and no laps table. The same route map across the full width (16:9 from `md`, 4:3 on a phone, no
   split highlight), then one chart of speed (left axis in km/h, not inverted) and heart rate over the
   distance with the same cursor and replay. No track: no map and no chart. Time in zones below.
+- Runs show the **Run type** control (Long run, Fast run, Chill run, None). Only a type set by hand has a
+  line under it: "Set by you" and "Use my rules". The rules are explained on the Goals page only.
 - Runs also show Time in zones below the charts (the same section as free activities), from the
   run's heart rate histogram, so moving time only and Zepp runs included. No histogram (not
   backfilled) or no heart rate: the section is not shown. No max or resting heart rate: the
@@ -556,7 +558,7 @@ states are specified in [lyfta.md](lyfta.md) and [zepp.md](zepp.md).
   [2026-11-27-weekly-goals-design.md](../initiatives/2026-11-27-weekly-goals/tech-spec.md), "Settings: Goals tab" (now its own `/goals` page).
   One card per sport (`GoalsSection`: the dashboard tile surface, `bg-card` with `shadow-soft` and the inner
   surface radius, a `ToneIcon` chip with the sport's `KINDS` icon and tone, a title and a one-line description):
-  **Running** (weekly distance, long, fast and Z2 runs per week (the `chill` run type, labelled Z2 in the UI), then a **Run types** subgroup with short run
+  **Running** (weekly distance, long, fast and chill runs per week, then a **Run types** subgroup with short run
   under km, long run over km, fast pace `m:ss` and a live summary of the rule), **Bike** (weekly distance) and
   **Strength** (sessions per week). An empty field means no goal. From `lg` Running takes the left three fifths
   and Bike and Strength stack on the right; below `lg` the cards stack in that order. Save toasts "Goals saved" or "Goals saved. N runs reclassified.".

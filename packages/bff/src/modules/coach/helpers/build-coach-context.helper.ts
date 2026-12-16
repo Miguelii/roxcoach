@@ -45,7 +45,7 @@ const RECENT_SHOWN = 10
 const RUN_TYPE_LABELS: Record<NonNullable<ActivityDTO['runType']>, string> = {
     long: 'long run',
     fast: 'fast run',
-    chill: 'Z2 run',
+    chill: 'chill run',
 }
 const NO_ACTIVITIES = 'No activities in the last 35 days.'
 
@@ -196,7 +196,7 @@ const weeklyGoalsSection = ({ goals, activities, today }: CoachContextInput): Se
         ...distanceLine('Riding distance', progress.rideDistanceM),
         ...countLine('Long runs', progress.longRuns),
         ...countLine('Fast runs', progress.fastRuns),
-        ...countLine('Z2 runs', progress.chillRuns),
+        ...countLine('Chill runs', progress.chillRuns),
         ...countLine('Strength sessions', progress.strengthSessions),
     ]
 

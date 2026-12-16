@@ -24,7 +24,7 @@ type Props = {
 const OPTIONS: { value: RunTypeChoice; label: string }[] = [
     { value: 'long', label: 'Long run' },
     { value: 'fast', label: 'Fast run' },
-    { value: 'chill', label: 'Z2 run' },
+    { value: 'chill', label: 'Chill run' },
     { value: 'none', label: 'None' },
 ]
 
@@ -62,12 +62,12 @@ export function RunTypeControl({ activityId, runType, manual, onChange, pending 
                     ))}
                 </SelectContent>
             </Select>
-            <p
-                data-testid="run-type-hint"
-                className="flex items-center gap-2 text-sm text-muted-foreground"
-            >
-                {manual ? 'Set by you' : 'Set automatically from your rules'}
-                {manual && (
+            {manual && (
+                <p
+                    data-testid="run-type-hint"
+                    className="flex items-center gap-2 text-sm text-muted-foreground"
+                >
+                    Set by you
                     <Button
                         variant="link"
                         size="sm"
@@ -78,8 +78,8 @@ export function RunTypeControl({ activityId, runType, manual, onChange, pending 
                     >
                         Use my rules
                     </Button>
-                )}
-            </p>
+                </p>
+            )}
         </section>
     )
 }

@@ -56,7 +56,7 @@ const RUN_GOAL_FIELDS: FieldSpec[] = [
     },
     {
         name: 'chillRunsPerWeek',
-        label: 'Z2 runs per week',
+        label: 'Chill runs per week',
         testId: 'goals-chill-runs',
         inputMode: 'numeric',
     },
@@ -182,7 +182,7 @@ export function GoalsForm({ defaults, onSubmit }: Props) {
                             <div className="space-y-1">
                                 <h3 className="type-subheading">Run types</h3>
                                 <p className="text-sm text-muted-foreground">
-                                    How each run is classified as long, fast or Z2.
+                                    How each run is classified as long, fast or chill.
                                 </p>
                             </div>
                             <div
