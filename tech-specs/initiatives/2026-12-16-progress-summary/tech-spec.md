@@ -1,6 +1,6 @@
 # Running progress summary that shows its evidence
 
-Status: implemented on 2026-12-16. Issue: [#36](https://github.com/Miguelii/roxcoach/issues/36).
+Status: implemented on 2026-12-16, the check by hand in the app is pending. Issue: [#36](https://github.com/Miguelii/roxcoach/issues/36).
 Amends: [dashboard-progress.md](../../core/dashboard-progress.md) and [ux-design.md](../../core/ux-design.md).
 
 Lines marked **(call)** were decided by the author of this document, not by the athlete.
@@ -65,7 +65,7 @@ See your running
 ```
 
 - It sits after the weekly goals and before the weekly volume, at full width. **(call)**
-- On a phone each row stacks: label, value, change. Nothing is cut.
+- Below `lg` each row stacks: label, value, change (from 768 px the sidebar leaves no room for three columns). Nothing is cut.
 - The periods never change with 3M, 6M or 1Y, so the card has no range control.
 - **Volume** is the distance, with the same sentence as the training headline. **Consistency** is the
   number of weeks with a run.

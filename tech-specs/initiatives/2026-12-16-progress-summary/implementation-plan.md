@@ -295,7 +295,7 @@ Expected: FAIL, the modules do not exist.
 - [ ] **Step 4: Implement both files**
 
 - `summaryPace` checks in this order: runs in either period, the comparison, heart rate data in either period, a comparable zone.
-- The card is a `section` (`data-testid="run-summary"`) with the surface classes of `WeeklyGoalsCardView` and an `h2` eyebrow "Running, last 4 weeks · 16 Nov to 13 Dec". The rows are one `dl`: three columns from `sm` (label, value, change), stacked below it.
+- The card is a `section` (`data-testid="run-summary"`) with the surface classes of `WeeklyGoalsCardView` and an `h2` eyebrow "Running, last 4 weeks · 16 Nov to 13 Dec". The rows are one `dl`: three columns from `lg` (label, value, change), stacked below it.
 - The pace row is its own component and takes `pace: SummaryPace`.
 - The loading card uses the same shell and labels, with a `Skeleton` per value.
 

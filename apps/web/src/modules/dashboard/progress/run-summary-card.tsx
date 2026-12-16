@@ -68,13 +68,15 @@ export function RunSummaryCard({ data, onOpenRun }: Props) {
 
     return (
         <Shell testId="run-summary">
-            <h2 className="eyebrow text-muted-foreground">
-                {TITLE} ·{' '}
-                <span data-testid="run-summary-period">
-                    {dateRangeLabel(recent.from, recent.to)}
+            <h2 data-testid="run-summary-heading" className="eyebrow text-muted-foreground">
+                <span>
+                    {TITLE} ·{' '}
+                    <span data-testid="run-summary-period">
+                        {dateRangeLabel(recent.from, recent.to)}
+                    </span>
                 </span>
             </h2>
-            <dl className="space-y-4 sm:space-y-3">
+            <dl className="space-y-4 lg:space-y-3">
                 <Row label={VOLUME_LABEL}>
                     <dd data-testid="run-summary-volume" className={VALUE}>
                         {formatValue('distance', recent.distanceKm)}
@@ -125,7 +127,7 @@ export function RunSummaryCardLoading() {
     return (
         <Shell testId="run-summary-loading" busy>
             <h2 className="eyebrow text-muted-foreground">{TITLE}</h2>
-            <dl className="space-y-4 sm:space-y-3">
+            <dl className="space-y-4 lg:space-y-3">
                 {[VOLUME_LABEL, CONSISTENCY_LABEL, PACE_LABEL].map((label) => (
                     <Row key={label} label={label}>
                         <dd>
@@ -158,7 +160,7 @@ function Shell({ testId, busy = false, children }: ShellProps) {
 
 function Row({ label, labelTestId, children }: RowProps) {
     return (
-        <div className="grid grid-cols-1 gap-x-4 gap-y-1 sm:grid-cols-[11rem_9rem_minmax(0,1fr)] sm:items-baseline">
+        <div className="grid grid-cols-1 gap-x-4 gap-y-1 lg:grid-cols-[11rem_9rem_minmax(0,1fr)] lg:items-baseline">
             <dt data-testid={labelTestId} className="text-sm">
                 {label}
             </dt>
@@ -173,7 +175,7 @@ function PaceRow({ pace }: PaceRowProps) {
             <Row label={PACE_LABEL} labelTestId="run-summary-pace-label">
                 <dd
                     data-testid="run-summary-pace-missing"
-                    className="text-sm text-muted-foreground sm:col-span-2"
+                    className="text-sm text-muted-foreground lg:col-span-2"
                 >
                     {pace.kind === 'no-heart-rates' ? (
                         <>

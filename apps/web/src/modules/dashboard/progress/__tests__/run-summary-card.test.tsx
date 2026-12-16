@@ -89,6 +89,14 @@ describe('RunSummaryCard', () => {
         expectMissing(['pace-missing', 'empty'])
     })
 
+    it('keeps the title and its dates in one line of text', () => {
+        card()
+        const heading = screen.getByTestId('run-summary-heading')
+
+        expect(heading).toHaveTextContent('Running, last 4 weeks · 16 Nov to 13 Dec')
+        expect(heading.childNodes).toHaveLength(1)
+    })
+
     it('points to Settings without a max or resting heart rate', () => {
         card({ zoneComparison: null, zoneBounds: null, hasZoneData: false })
 
