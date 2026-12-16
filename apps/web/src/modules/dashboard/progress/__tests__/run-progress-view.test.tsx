@@ -8,6 +8,8 @@ import type {
     RunBucketDTO,
     RunProgressDTO,
     RunVolumeDTO,
+    ZoneComparisonDTO,
+    ZoneEffortDTO,
 } from '@roxcoach/bff/modules/training/types/progress'
 import { makeItem } from '@/modules/calendar/__tests__/fixtures'
 import { ProgressHero } from '@/modules/dashboard/progress/progress-hero'
@@ -70,12 +72,46 @@ const VOLUME: RunVolumeDTO = {
     historyStartsOn: null,
 }
 
+const NO_EFFORT = { paceSecPerKm: null, minutes: 0, runs: 0 }
+
+const emptyZone = (zone: ZoneEffortDTO['zone']): ZoneEffortDTO => ({
+    zone,
+    recent: NO_EFFORT,
+    previous: NO_EFFORT,
+    isComparable: false,
+})
+
+const COMPARISON: ZoneComparisonDTO = {
+    recent: { from: '2026-10-12', to: '2026-11-08' },
+    previous: { from: '2026-09-14', to: '2026-10-11' },
+    maxHr: 190,
+    restingHr: 50,
+    zones: [
+        emptyZone(1),
+        {
+            zone: 2,
+            recent: { paceSecPerKm: 342, minutes: 212, runs: 9 },
+            previous: { paceSecPerKm: 350, minutes: 168, runs: 7 },
+            isComparable: true,
+        },
+        {
+            zone: 3,
+            recent: { paceSecPerKm: 310, minutes: 6, runs: 1 },
+            previous: NO_EFFORT,
+            isComparable: false,
+        },
+        emptyZone(4),
+        emptyZone(5),
+    ],
+}
+
 const data = (overrides: Partial<RunProgressDTO> = {}): RunProgressDTO => ({
     range: '3m',
     granularity: 'week',
     buckets: WEEKS,
     zoneBounds: zoneBoundsBpm({ maxHr: 190, restingHr: 50 }),
     hasZoneData: true,
+    zoneComparison: COMPARISON,
     volume: VOLUME,
     goal: {
         raceId: 'r1',

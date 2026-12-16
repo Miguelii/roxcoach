@@ -68,11 +68,14 @@ export const getRunProgress = Effect.fn('getRunProgress')(function* (
         { concurrency: 3 }
     )
 
+    const heartRates = { maxHr: profile.maxHr, restingHr: profile.restingHr }
+
     return buildRunProgress({
         runs,
         today,
         range,
-        zoneBounds: zoneBoundsBpm({ maxHr: profile.maxHr, restingHr: profile.restingHr }),
+        zoneBounds: zoneBoundsBpm(heartRates),
+        heartRates,
         goalRace: pickGoalRace(races),
         firstRunDate,
     })

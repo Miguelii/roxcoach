@@ -1,7 +1,7 @@
-import {
-    zoneOfHeartRate,
-    type HrZoneBounds,
-    type ZoneNumber,
+import type {
+    HrZoneBounds,
+    ProfileHeartRates,
+    ZoneNumber,
 } from '@roxcoach/bff/core/constants/hr-zones.constants'
 import {
     MIN_ZONE_SAMPLE_S,
@@ -20,6 +20,10 @@ import {
     buildRunVolume,
     isMeasuredRun,
 } from '@roxcoach/bff/modules/training/helpers/build-run-volume.helper'
+import {
+    buildZoneComparison,
+    zoneTotalsOf,
+} from '@roxcoach/bff/modules/training/helpers/build-zone-comparison.helper'
 import type {
     HrHistogram,
     RunBucketDTO,
@@ -41,6 +45,7 @@ type Input = {
     today: string
     range: ProgressRange
     zoneBounds: HrZoneBounds[] | null
+    heartRates: ProfileHeartRates
     goalRace: RaceDTO | null
     firstRunDate: string | null
 }
@@ -78,8 +83,7 @@ function buildGoal(goalRace: RaceDTO | null, today: string): RunGoalDTO | null {
 
 function addHistogram(acc: Accumulator, histogram: HrHistogram, bounds: HrZoneBounds[] | null) {
     if (bounds === null) return
-    for (const [bpm, timeS, distanceM] of histogram.bins) {
-        const zone = zoneOfHeartRate(bpm, bounds)
+    for (const [zone, { timeS, distanceM }] of zoneTotalsOf(histogram, bounds)) {
         const totals = acc.zones.get(zone) ?? { timeS: 0, distanceM: 0 }
         totals.timeS += timeS
         totals.distanceM += distanceM
@@ -105,6 +109,7 @@ export function buildRunProgress({
     today,
     range,
     zoneBounds,
+    heartRates,
     goalRace,
     firstRunDate,
 }: Input): RunProgressDTO {
@@ -163,6 +168,7 @@ export function buildRunProgress({
         hasZoneData:
             zoneBounds !== null &&
             buckets.some((b) => b.zones.some((z) => z.paceSecPerKm !== null)),
+        zoneComparison: buildZoneComparison({ runs, today, zoneBounds, heartRates }),
         volume: buildRunVolume({ runs, today, firstRunDate }),
         goal,
         kpis: {

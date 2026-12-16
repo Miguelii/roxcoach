@@ -73,12 +73,30 @@ export type RunGoalDTO = {
     paceSecPerKm: number
 }
 
+export type ZoneEffortPeriodDTO = { paceSecPerKm: number | null; minutes: number; runs: number }
+
+export type ZoneEffortDTO = {
+    zone: ZoneNumber
+    recent: ZoneEffortPeriodDTO
+    previous: ZoneEffortPeriodDTO
+    isComparable: boolean
+}
+
+export type ZoneComparisonDTO = {
+    recent: { from: string; to: string }
+    previous: { from: string; to: string }
+    maxHr: number
+    restingHr: number
+    zones: ZoneEffortDTO[]
+}
+
 export type RunProgressDTO = {
     range: ProgressRange
     granularity: 'week' | 'month'
     buckets: RunBucketDTO[]
     zoneBounds: HrZoneBounds[] | null
     hasZoneData: boolean
+    zoneComparison: ZoneComparisonDTO | null
     volume: RunVolumeDTO
     goal: RunGoalDTO | null
     kpis: {

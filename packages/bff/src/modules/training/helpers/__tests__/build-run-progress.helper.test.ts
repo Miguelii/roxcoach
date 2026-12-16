@@ -31,6 +31,7 @@ const base = {
     today: TODAY,
     range: '3m' as const,
     zoneBounds: BOUNDS,
+    heartRates: { maxHr: 190, restingHr: 50 },
     goalRace: null,
     firstRunDate: '2025-01-01',
 }
@@ -171,6 +172,30 @@ describe('buildRunProgress zones', () => {
         })
         expect(dto.hasZoneData).toBe(false)
         expect(dto.buckets.at(-1)?.paceSecPerKm).toBe(300)
+    })
+})
+
+describe('buildRunProgress zone comparison', () => {
+    it('compares the same periods for every range', () => {
+        const runs = [run('2026-11-10', 5000, 1500, [[130, 1200, 4000]])]
+        const of = (range: '3m' | '6m' | '12m') =>
+            buildRunProgress({ ...base, range, runs }).zoneComparison
+
+        expect(of('3m')?.recent).toEqual({ from: '2026-10-19', to: '2026-11-15' })
+        expect(of('6m')).toEqual(of('3m'))
+        expect(of('12m')).toEqual(of('3m'))
+    })
+
+    it('keeps distance and pace without zones', () => {
+        const dto = buildRunProgress({
+            ...base,
+            zoneBounds: null,
+            heartRates: { maxHr: null, restingHr: null },
+            runs: [run('2026-11-16', 5000, 1500)],
+        })
+
+        expect(dto.zoneComparison).toBeNull()
+        expect(dto.kpis).toMatchObject({ avgPaceSecPerKm: 300, distanceKm: 5 })
     })
 })
 

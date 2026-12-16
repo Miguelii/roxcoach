@@ -137,6 +137,7 @@ const RUN_PROGRESS: RunProgressDTO = {
     ],
     zoneBounds: zoneBoundsBpm({ maxHr: 190, restingHr: 50 }),
     hasZoneData: true,
+    zoneComparison: null,
     volume: {
         recent: {
             from: '2026-11-02',
