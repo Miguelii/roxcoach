@@ -6,14 +6,10 @@ import { withNuqsTestingAdapter } from 'nuqs/adapters/testing'
 import { zoneBoundsBpm } from '@roxcoach/bff/core/constants/hr-zones.constants'
 import type { RunBucketDTO, RunProgressDTO } from '@roxcoach/bff/modules/training/types/progress'
 import { makeItem } from '@/modules/calendar/__tests__/fixtures'
-import { GoalPaceCard } from '@/modules/dashboard/progress/goal-pace-card'
 import { RecentActivities } from '@/modules/dashboard/progress/recent-activities'
 import { RunProgressView } from '@/modules/dashboard/progress/run-progress-view'
-import { WeekDots } from '@/modules/dashboard/progress/week-dots'
 
 const renderWithUrl = (ui: ReactElement) => render(ui, { wrapper: withNuqsTestingAdapter() })
-
-const TODAY = '2026-11-20'
 
 const zones = (z2: number | null, z3: number | null): RunBucketDTO['zones'] => [
     { zone: 1, paceSecPerKm: null, minutes: 0 },
@@ -61,13 +57,11 @@ const data = (overrides: Partial<RunProgressDTO> = {}): RunProgressDTO => ({
         targetTimeS: 2700,
         paceSecPerKm: 270,
     },
-    readiness: null,
     kpis: {
         avgPaceSecPerKm: 321,
         distanceKm: 80,
         runs: 12,
         recentPaceSecPerKm: 312,
-        goalDeltaSecPerKm: 42,
     },
     ...overrides,
 })
@@ -111,33 +105,7 @@ const ITEMS = [
 ]
 
 const view = (overrides: Partial<RunProgressDTO> = {}) =>
-    renderWithUrl(<RunProgressView data={data(overrides)} items={ITEMS} today={TODAY} />)
-
-describe('WeekDots', () => {
-    it('fills the days with a run, rings today and totals the kilometres of the week', () => {
-        renderWithUrl(<WeekDots items={ITEMS} today={TODAY} />)
-
-        expect(screen.getByTestId('week-dot-2026-11-16')).toHaveAttribute('data-ran', 'true')
-        expect(screen.getByTestId('week-dot-2026-11-18')).toHaveAttribute('data-ran', 'true')
-        expect(screen.getByTestId('week-dot-2026-11-17')).toHaveAttribute('data-ran', 'false')
-        expect(screen.getByTestId('week-dot-2026-11-17')).toHaveAttribute(
-            'aria-label',
-            'Tue 17 Nov, no run'
-        )
-        expect(screen.getByTestId('week-dot-2026-11-16')).toHaveAttribute(
-            'aria-label',
-            'Mon 16 Nov, 8.0 km'
-        )
-        expect(screen.getByTestId('week-dots-total')).toHaveTextContent('18.0 km')
-    })
-
-    it('shows an empty week as zero', () => {
-        renderWithUrl(<WeekDots items={[]} today={TODAY} />)
-
-        expect(screen.getByTestId('week-dots-total')).toHaveTextContent('0.0 km')
-        expect(screen.getByTestId('week-dot-2026-11-20')).toHaveAttribute('data-ran', 'false')
-    })
-})
+    renderWithUrl(<RunProgressView data={data(overrides)} items={ITEMS} />)
 
 describe('RecentActivities', () => {
     it('lists runs newest first, links to each, and leaves out other workouts', () => {
@@ -204,32 +172,6 @@ describe('RecentActivities', () => {
     })
 })
 
-describe('GoalPaceCard', () => {
-    it('shows the goal pace, the race and the delta in text', () => {
-        renderWithUrl(<GoalPaceCard goal={data().goal} deltaSecPerKm={42} />)
-
-        expect(screen.getByTestId('goal-pace-value')).toHaveTextContent('4:30 /km')
-        expect(screen.getByTestId('goal-pace')).toHaveTextContent('Lisbon 10K, in 23 days')
-        expect(screen.getByTestId('goal-pace-delta')).toHaveTextContent('+0:42 /km')
-        expect(screen.getByTestId('goal-pace-delta-text')).toHaveTextContent('slower than goal')
-    })
-
-    it('says faster than goal for a negative delta', () => {
-        renderWithUrl(<GoalPaceCard goal={data().goal} deltaSecPerKm={-10} />)
-
-        expect(screen.getByTestId('goal-pace-delta-text')).toHaveTextContent('faster than goal')
-    })
-
-    it('asks for a running race when there is no goal', () => {
-        renderWithUrl(<GoalPaceCard goal={null} deltaSecPerKm={null} />)
-
-        expect(screen.getByTestId('goal-pace-empty')).toHaveTextContent(
-            'Add a running event to see your goal pace'
-        )
-        expect(screen.getByTestId('goal-pace-empty')).toHaveAttribute('href', '/races')
-    })
-})
-
 describe('ProgressHero', () => {
     it('opens on this week with its distance, the change from last week and the stats', () => {
         view()
@@ -291,7 +233,6 @@ describe('RunProgressView', () => {
                     buckets: [bucket('2026-11-09', null)],
                 })}
                 items={[]}
-                today={TODAY}
             />
         )
 
@@ -312,14 +253,9 @@ describe('RunProgressView', () => {
     it('shows the cards in the order of a training app', () => {
         view()
 
-        const order = [
-            'week-dots',
-            'progress-hero',
-            'goal-pace',
-            'recent-runs',
-            'pace-chart',
-            'zone-chart',
-        ].map((id) => screen.getByTestId(id))
+        const order = ['progress-hero', 'pace-chart', 'zone-chart', 'recent-runs'].map((id) =>
+            screen.getByTestId(id)
+        )
         for (let index = 1; index < order.length; index += 1) {
             const before = order[index - 1]
             const after = order[index]
@@ -417,55 +353,5 @@ describe('RunProgressView', () => {
             'From 158 bpm to 154 bpm, weighted by time.'
         )
         expect(screen.getByTestId('heart-rate-chart-figure')).toBeInTheDocument()
-    })
-})
-
-const READINESS: NonNullable<RunProgressDTO['readiness']> = {
-    race: {
-        raceId: 'h1',
-        name: 'Hyrox Lisbon',
-        raceType: 'hyrox',
-        raceDate: '2027-01-10',
-        daysLeft: 50,
-        targetTimeS: 5400,
-        priority: 'A',
-        racePaceSPerKm: 355,
-    },
-    load: { state: 'on_track', weeklyKm: 38, previousWeeklyKm: 36, ratio: 1.06, easySharePct: 71 },
-    pace: {
-        state: 'attention',
-        fastSessions: 2,
-        hardLast7Days: 1,
-        backToBack: false,
-        fastTimeS: 500,
-    },
-}
-
-describe('RunProgressView race readiness', () => {
-    it('shows the banner and the readiness card first when there is a next race', () => {
-        view({ readiness: READINESS })
-
-        expect(screen.getByTestId('race-banner-name')).toHaveTextContent('Hyrox Lisbon')
-        expect(screen.getByTestId('race-banner-days')).toHaveTextContent('50 days to go')
-        expect(screen.getByTestId('race-banner-pace')).toHaveTextContent('5:55 /km')
-        expect(screen.getByTestId('readiness-load-state')).toHaveTextContent('On track')
-        expect(screen.getByTestId('readiness-pace-state')).toHaveTextContent('Needs attention')
-        expect(screen.getByTestId('readiness-pace-reason')).toHaveTextContent(
-            'aim for 1 to 2 a week'
-        )
-    })
-
-    it('shows neither without a next race', () => {
-        view()
-
-        expect(screen.queryByTestId('race-banner')).toBeNull()
-        expect(screen.queryByTestId('readiness-card')).toBeNull()
-    })
-
-    it('keeps the banner when there are no runs yet', () => {
-        view({ readiness: READINESS, kpis: { ...data().kpis, runs: 0 } })
-
-        expect(screen.getByTestId('race-banner')).toBeInTheDocument()
-        expect(screen.getByTestId('run-progress-empty')).toBeInTheDocument()
     })
 })

@@ -16,12 +16,12 @@ import { getProfile } from '@roxcoach/bff/modules/athlete/services/get-profile.s
 import type { ProfileDTO } from '@roxcoach/bff/modules/athlete/types'
 import { listRaces } from '@roxcoach/bff/modules/races/services/list-races.service'
 import type { RaceDTO, RaceFilter } from '@roxcoach/bff/modules/races/types'
-import { buildIronmanProgress } from '@roxcoach/bff/modules/training/helpers/build-ironman-progress.helper'
-import { pickNextMultisportRace } from '@roxcoach/bff/modules/training/helpers/pick-next-race.helper'
-import { selectIronmanActivitiesInRange } from '@roxcoach/bff/modules/training/repositories/activities.repository'
+import { buildTriathlonProgress } from '@roxcoach/bff/modules/training/helpers/build-triathlon-progress.helper'
+import { pickNextEvent } from '@roxcoach/bff/modules/training/helpers/pick-next-race.helper'
+import { selectTriathlonActivitiesInRange } from '@roxcoach/bff/modules/training/repositories/activities.repository'
 import type { TrainingClient } from '@roxcoach/bff/modules/training/types'
 
-type IronmanProgressDeps = {
+type TriathlonProgressDeps = {
     createClient: () => Effect.Effect<TrainingClient, CreateSbClientError>
     getProfile: (user: User) => Effect.Effect<ProfileDTO, ProfileQueryError | CreateSbClientError>
     listRaces: (
@@ -31,7 +31,7 @@ type IronmanProgressDeps = {
     now: () => Date
 }
 
-const defaultDeps: IronmanProgressDeps = {
+const defaultDeps: TriathlonProgressDeps = {
     createClient: () =>
         Effect.tryPromise({
             try: () => createDBServerClient(),
@@ -43,10 +43,10 @@ const defaultDeps: IronmanProgressDeps = {
     now: () => new Date(),
 }
 
-export const getIronmanProgress = Effect.fn('getIronmanProgress')(function* (
+export const getTriathlonProgress = Effect.fn('getTriathlonProgress')(function* (
     user: User,
     range: ProgressRange,
-    deps: IronmanProgressDeps = defaultDeps
+    deps: TriathlonProgressDeps = defaultDeps
 ) {
     const supabase = yield* deps.createClient()
     const profile = yield* deps.getProfile(user)
@@ -54,16 +54,16 @@ export const getIronmanProgress = Effect.fn('getIronmanProgress')(function* (
     const { from } = rangeBounds(today, range)
     const [activities, races] = yield* Effect.all(
         [
-            selectIronmanActivitiesInRange(supabase, user.id, from, today),
+            selectTriathlonActivitiesInRange(supabase, user.id, from, today),
             deps.listRaces(user, { status: ['upcoming'] }),
         ],
         { concurrency: 2 }
     )
 
-    return buildIronmanProgress({
+    return buildTriathlonProgress({
         activities,
         today,
         range,
-        nextRace: pickNextMultisportRace(races),
+        nextRace: pickNextEvent(races, today),
     })
 })

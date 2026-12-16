@@ -46,14 +46,6 @@ export const validateProfile = (input: ProfileInput): ValidationResult => {
         )
     if (input.maxHr !== null && input.restingHr !== null && input.restingHr >= input.maxHr)
         return fail('restingHr', 'Resting heart rate must be below max heart rate')
-    if (
-        input.weeklyHoursCap !== null &&
-        (input.weeklyHoursCap <= 0 || input.weeklyHoursCap > PROFILE_LIMITS.weeklyHoursCapMax)
-    )
-        return fail(
-            'weeklyHoursCap',
-            `Weekly hours cap must be above 0 and at most ${PROFILE_LIMITS.weeklyHoursCapMax}`
-        )
     if (input.notes !== null && input.notes.length > PROFILE_LIMITS.notesMaxLength)
         return fail('notes', `Notes must be at most ${PROFILE_LIMITS.notesMaxLength} characters`)
     if (

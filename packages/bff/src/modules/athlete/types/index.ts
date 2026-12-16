@@ -7,7 +7,6 @@ export type ProfileDTO = {
     maxHr: number | null
     restingHr: number | null
     hyroxDivision: HyroxDivision | null
-    weeklyHoursCap: number | null
     notes: string | null
     dashboardMode: DashboardMode
 }

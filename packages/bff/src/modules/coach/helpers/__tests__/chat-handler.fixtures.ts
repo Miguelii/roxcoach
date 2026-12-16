@@ -101,9 +101,8 @@ export const makeStore = (options: { timezone?: string; tools?: CoachTool[] } = 
                 maxHr: null,
                 restingHr: null,
                 hyroxDivision: null,
-                weeklyHoursCap: null,
                 notes: null,
-                dashboardMode: 'run' as const,
+                dashboardMode: 'triathlon' as const,
             }),
         findConversation: (user, id) =>
             Effect.succeed(

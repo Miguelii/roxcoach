@@ -51,8 +51,9 @@ parsing (FIT records, TCX trackpoints, GPX points with the heart rate extension)
 dashboard zone chart, see [dashboard-progress.md](dashboard-progress.md). The second one is the pace
 histogram in `activities.pace_histogram` (migration `0016`): time and distance per pace bin
 (`[pace_s_per_km, time_s, distance_m]`, 5 s/km bins, paces clamped to 150..600 s/km), built in the
-same pass with the same interval rules but without needing heart rate, only distance or speed. The
-race readiness card uses it to find work faster than race pace. The third one is the heart rate
+same pass with the same interval rules but without needing heart rate, only distance or speed (nothing
+reads it today). The
+third one is the heart rate
 series in `activities.hr_series` (migration `0027`): the mean heart rate of every 5 s bucket from
 the start (`{"v":1,"step_s":5,"points":[[offset_s,bpm]]}`), stationary time included, read by the
 heart rate chart of the free activity page (see
@@ -65,6 +66,13 @@ semicircles), the mean heart rate and the speed
 maps and charts (see [2026-12-01-run-route-map-design.md](../initiatives/2026-12-01-run-route-map/tech-spec.md) and
 [2026-12-01-ride-activity-design.md](../initiatives/2026-12-01-ride-activity/tech-spec.md)). Other categories store `null`.
 Anything else a later feature needs is re-parsed from the stored file.
+
+A run with a track also gets `activities.best_efforts` (migration `0035`), written in the same insert:
+for each distance of `RACE_DISTANCES`, the fastest continuous segment of the track, in elapsed time,
+with one end interpolated (`buildBestEfforts`). It needs at least two points and a GPS position, never
+extends past the last point, and does not cross falling distance, speed above 10 m/s or lost signal
+(over 60 s without points advancing over 50 m); a segment faster than 150 s/km is discarded. Other
+categories store `null`. See [dashboard-progress.md](dashboard-progress.md) for how it is read.
 
 An uploaded `run` gets `activities.run_type` (long, fast, chill or null) from `classifyRun` with the athlete's
 rules, loaded with the timezone; an upload labelled as Hyrox gets no type (see
@@ -88,7 +96,12 @@ run or a ride, the track), parses it again and writes only the missing ones. A f
 says `ride`, its category becomes `ride` and its track is written. It is safe to rerun (only rows still missing one are touched), a failing file does
 not stop it, and it prints `updated: N, skipped: S, failed: M` (skipped: reparsed with nothing to write) plus one `failed <activity id>: <error code>`
 line per failure (never a path or file content). `--conditions=react-server` lets the
-server-only modules load outside Next.
+server-only modules load outside Next. A backfill that writes a run's track writes its best efforts too.
+
+Runs that already have a track but no best efforts, or ones from an older catalog version, are filled by
+`pnpm dlx tsx --conditions=react-server tools/backfill-best-efforts.ts <user_id>` (run it after `0035`).
+It reads the stored track only (no file), works in pages of 20, can be run again, continues after a
+failure and prints the same counts.
 
 ### Table `activity_files` (migration `0008`)
 
@@ -191,8 +204,8 @@ readable. Client-side checks
        cascade) and
        the object are removed, without masking the original error.
 4. The response is `{ activityId }`. The drawer closes, shows the toast and invalidates the client
-   calendar query (`getCalendar`), which refreshes both the calendar and week strip. The client does
-   not navigate.
+   calendar query (`getCalendar`), which refreshes both the calendar and week strip. It also
+   invalidates `athlete.getProfile`, since an upload can raise `max_hr`. The client does not navigate.
 
 ### Route behavior
 

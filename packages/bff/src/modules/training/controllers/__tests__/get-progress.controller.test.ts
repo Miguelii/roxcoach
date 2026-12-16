@@ -11,21 +11,25 @@ import {
 } from '@roxcoach/bff/lib/errors'
 import { ErrorCode } from '@roxcoach/bff/lib/error-codes'
 
-const { ironmanMock, runMock, strengthMock, getSessionMock } = vi.hoisted(() => ({
-    ironmanMock: vi.fn(),
+const { triathlonMock, runMock, strengthMock, bestsMock, getSessionMock } = vi.hoisted(() => ({
+    bestsMock: vi.fn(),
+    triathlonMock: vi.fn(),
     runMock: vi.fn(),
     strengthMock: vi.fn(),
     getSessionMock: vi.fn(),
 }))
 
-vi.mock('@roxcoach/bff/modules/training/services/get-ironman-progress.service', () => ({
-    getIronmanProgress: ironmanMock,
+vi.mock('@roxcoach/bff/modules/training/services/get-triathlon-progress.service', () => ({
+    getTriathlonProgress: triathlonMock,
 }))
 vi.mock('@roxcoach/bff/modules/training/services/get-run-progress.service', () => ({
     getRunProgress: runMock,
 }))
 vi.mock('@roxcoach/bff/modules/training/services/get-strength-progress.service', () => ({
     getStrengthProgress: strengthMock,
+}))
+vi.mock('@roxcoach/bff/modules/training/services/get-personal-bests.service', () => ({
+    getPersonalBests: bestsMock,
 }))
 vi.mock('@roxcoach/bff/modules/auth/services/get-session.service', () => ({
     getSession: getSessionMock,
@@ -55,9 +59,10 @@ const ERRORS = [
 
 describe('progress controllers', () => {
     beforeEach(() => {
-        ironmanMock.mockReset()
+        triathlonMock.mockReset()
         runMock.mockReset()
         strengthMock.mockReset()
+        bestsMock.mockReset()
         getSessionMock.mockReset().mockReturnValue(Effect.succeed(USER))
         vi.spyOn(console, 'error').mockImplementation(() => {})
     })
@@ -84,33 +89,33 @@ describe('progress controllers', () => {
         expect(strengthMock).toHaveBeenCalledWith(USER, '12m')
     })
 
-    it('passes the user and range to the ironman service and returns its result', async () => {
-        ironmanMock.mockReturnValue(Effect.succeed({ buckets: [], nextRace: null }))
+    it('passes the user and range to the triathlon service and returns its result', async () => {
+        triathlonMock.mockReturnValue(Effect.succeed({ buckets: [], nextRace: null }))
 
-        await expect(caller.training.getIronmanProgress({ range: '6m' })).resolves.toEqual({
+        await expect(caller.training.getTriathlonProgress({ range: '6m' })).resolves.toEqual({
             buckets: [],
             nextRace: null,
         })
-        expect(ironmanMock).toHaveBeenCalledWith(USER, '6m')
+        expect(triathlonMock).toHaveBeenCalledWith(USER, '6m')
     })
 
     it.each(ERRORS.map((error) => [error._tag, error] as const))(
-        'maps %s to INTERNAL_SERVER_ERROR on the ironman query',
+        'maps %s to INTERNAL_SERVER_ERROR on the triathlon query',
         async (_tag, error) => {
-            ironmanMock.mockReturnValue(Effect.fail(error))
+            triathlonMock.mockReturnValue(Effect.fail(error))
 
-            const failure = await caught(caller.training.getIronmanProgress({ range: '3m' }))
+            const failure = await caught(caller.training.getTriathlonProgress({ range: '3m' }))
 
             expect(failure.code).toBe('INTERNAL_SERVER_ERROR')
             expect(failure.message).toBe(error.error_hash)
         }
     )
 
-    it('rejects an invalid range before the ironman service', async () => {
+    it('rejects an invalid range before the triathlon service', async () => {
         // SAFETY: deliberately invalid input to exercise the zod enum.
         const input = { range: '1m' } as never
-        expect((await caught(caller.training.getIronmanProgress(input))).code).toBe('BAD_REQUEST')
-        expect(ironmanMock).not.toHaveBeenCalled()
+        expect((await caught(caller.training.getTriathlonProgress(input))).code).toBe('BAD_REQUEST')
+        expect(triathlonMock).not.toHaveBeenCalled()
     })
 
     it('requires a signed-in user', async () => {
@@ -143,6 +148,34 @@ describe('progress controllers', () => {
             expect(run.code).toBe('INTERNAL_SERVER_ERROR')
             expect(run.message).toBe(error.error_hash)
             expect(strength.code).toBe('INTERNAL_SERVER_ERROR')
+        }
+    )
+
+    it('passes the user and range to the personal bests service', async () => {
+        bestsMock.mockReturnValue(Effect.succeed({ distances: [] }))
+
+        await expect(caller.training.getPersonalBests({ range: '6m' })).resolves.toEqual({
+            distances: [],
+        })
+        expect(bestsMock).toHaveBeenCalledWith(USER, '6m')
+    })
+
+    it('rejects an invalid range before the personal bests service', async () => {
+        // SAFETY: deliberately invalid input to exercise the zod enum.
+        const input = { range: '1m' } as never
+        expect((await caught(caller.training.getPersonalBests(input))).code).toBe('BAD_REQUEST')
+        expect(bestsMock).not.toHaveBeenCalled()
+    })
+
+    it.each(ERRORS.map((error) => [error._tag, error] as const))(
+        'maps %s to INTERNAL_SERVER_ERROR on the personal bests query',
+        async (_tag, error) => {
+            bestsMock.mockReturnValue(Effect.fail(error))
+
+            const failure = await caught(caller.training.getPersonalBests({ range: '3m' }))
+
+            expect(failure.code).toBe('INTERNAL_SERVER_ERROR')
+            expect(failure.message).toBe(error.error_hash)
         }
     )
 })

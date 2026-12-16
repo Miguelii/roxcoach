@@ -2,11 +2,12 @@ import { describe, expect, it } from 'vitest'
 import {
     createRaceSchema,
     emptyRaceFormValues,
+    needsResult,
     raceToFormValues,
     toRaceInput,
     type RaceFormValues,
 } from '@/modules/races/use-race-form'
-import { HYROX_RACE, RUN_RACE, TODAY } from '@/modules/races/__tests__/fixtures'
+import { DONE_RACE, HYROX_RACE, RUN_RACE, TODAY } from '@/modules/races/__tests__/fixtures'
 
 const schema = createRaceSchema(TODAY)
 
@@ -41,19 +42,53 @@ describe('race form schema', () => {
         expect(firstError({ name: 'a'.repeat(80) })).toBeNull()
     })
 
-    it('requires a date strictly after today', () => {
-        expect(firstError({ raceDate: TODAY })?.path).toEqual(['raceDate'])
+    it('requires a valid date', () => {
         expect(firstError({ raceDate: '' })?.path).toEqual(['raceDate'])
         expect(firstError({ raceDate: '2026-11-21' })).toBeNull()
     })
 
-    it('allows an unchanged past date only in edit mode', () => {
-        const edit = createRaceSchema(TODAY, '2026-11-01')
+    it('requires a result for a new race dated today or earlier', () => {
+        const path = ['resultTime']
+        expect(firstError({ raceDate: TODAY })?.path).toEqual(path)
+        expect(firstError({ raceDate: '2026-11-01', resultTime: 'fast' })?.path).toEqual(path)
+        expect(firstError({ raceDate: '2026-11-01', resultTime: '0:00' })?.path).toEqual(path)
+        expect(firstError({ raceDate: '2026-11-01', resultTime: '24:00:01' })?.path).toEqual(path)
+        expect(firstError({ raceDate: '2026-11-01', resultTime: '1:12:30' })).toBeNull()
+        expect(firstError({ raceDate: TODAY, resultTime: '39:59' })).toBeNull()
+    })
+
+    it('ignores a result typed for a future date', () => {
+        expect(firstError({ resultTime: 'fast' })).toBeNull()
+    })
+
+    it('allows an unchanged past date for an upcoming race only in edit mode, with no result', () => {
+        const edit = createRaceSchema(TODAY, { date: '2026-11-01', status: 'upcoming' })
         const past = { ...HYROX_VALUES, raceDate: '2026-11-01' }
         expect(edit.safeParse(past).success).toBe(true)
         const changed = edit.safeParse({ ...past, raceDate: '2026-11-02' })
         expect(changed.success).toBe(false)
-        expect(schema.safeParse(past).success).toBe(false)
+        const today = edit.safeParse({ ...past, raceDate: TODAY })
+        expect(today.success).toBe(false)
+    })
+
+    it('requires a result and a date of today or earlier when editing a completed race', () => {
+        const edit = createRaceSchema(TODAY, { date: '2026-05-01', status: 'completed' })
+        const done = { ...RUN_VALUES, raceDate: '2026-05-01', resultTime: '41:42' }
+        expect(edit.safeParse(done).success).toBe(true)
+        expect(edit.safeParse({ ...done, raceDate: TODAY }).success).toBe(true)
+        const empty = edit.safeParse({ ...done, resultTime: '' })
+        expect(empty.success ? null : empty.error.issues[0]?.path).toEqual(['resultTime'])
+        const future = edit.safeParse({ ...done, raceDate: '2026-11-21' })
+        expect(future.success ? null : future.error.issues[0]).toMatchObject({
+            path: ['raceDate'],
+            message: 'The date must be today or earlier',
+        })
+    })
+
+    it('words the result error', () => {
+        expect(firstError({ raceDate: TODAY })?.message).toBe(
+            'Enter your time such as 1:12:30 (up to 24 hours)'
+        )
     })
 
     it('requires a distance for running, bounded 0.4 to 200 km', () => {
@@ -99,9 +134,30 @@ describe('race form schema', () => {
     })
 })
 
+describe('needsResult', () => {
+    it('needs a result for a new race dated today or earlier only', () => {
+        expect(needsResult(TODAY, TODAY)).toBe(true)
+        expect(needsResult('2026-01-01', TODAY)).toBe(true)
+        expect(needsResult('2026-11-21', TODAY)).toBe(false)
+        expect(needsResult('', TODAY)).toBe(false)
+    })
+
+    it('always needs a result for a completed race and never for another saved one', () => {
+        expect(needsResult('2026-11-21', TODAY, { date: '2026-05-01', status: 'completed' })).toBe(
+            true
+        )
+        expect(needsResult('2026-01-01', TODAY, { date: '2026-01-01', status: 'upcoming' })).toBe(
+            false
+        )
+        expect(needsResult('2026-01-01', TODAY, { date: '2026-01-01', status: 'cancelled' })).toBe(
+            false
+        )
+    })
+})
+
 describe('toRaceInput', () => {
     it('converts hyrox values: no distance, division kept, blanks become null', () => {
-        expect(toRaceInput({ ...HYROX_VALUES, distanceKm: '5', location: ' ' })).toEqual({
+        expect(toRaceInput({ ...HYROX_VALUES, distanceKm: '5', location: ' ' }, TODAY)).toEqual({
             name: 'Hyrox Lisbon',
             raceType: 'hyrox',
             raceDate: '2026-11-21',
@@ -111,16 +167,20 @@ describe('toRaceInput', () => {
             targetTimeS: 4200,
             priority: 'A',
             notes: null,
+            resultTimeS: null,
         })
     })
 
     it('converts running values: km to meters, no division, goal 39:59', () => {
-        const input = toRaceInput({
-            ...RUN_VALUES,
-            hyroxDivision: 'open_men',
-            distanceKm: '10.5',
-            location: ' Lisbon ',
-        })
+        const input = toRaceInput(
+            {
+                ...RUN_VALUES,
+                hyroxDivision: 'open_men',
+                distanceKm: '10.5',
+                location: ' Lisbon ',
+            },
+            TODAY
+        )
         expect(input).toMatchObject({
             distanceM: 10500,
             hyroxDivision: null,
@@ -131,19 +191,42 @@ describe('toRaceInput', () => {
 
     it('keeps neither distance nor division for multisport races', () => {
         expect(
-            toRaceInput({
-                ...RUN_VALUES,
-                raceType: 'ironman',
-                distanceKm: '113',
-                hyroxDivision: 'open_men',
-            })
+            toRaceInput(
+                {
+                    ...RUN_VALUES,
+                    raceType: 'ironman',
+                    distanceKm: '113',
+                    hyroxDivision: 'open_men',
+                },
+                TODAY
+            )
         ).toMatchObject({ raceType: 'ironman', distanceM: null, hyroxDivision: null })
     })
 
     it('keeps neither distance nor division for other races', () => {
         expect(
-            toRaceInput({ ...RUN_VALUES, raceType: 'other', hyroxDivision: 'open_men' })
+            toRaceInput({ ...RUN_VALUES, raceType: 'other', hyroxDivision: 'open_men' }, TODAY)
         ).toMatchObject({ distanceM: null, hyroxDivision: null })
+    })
+})
+
+describe('toRaceInput result', () => {
+    const past = { ...RUN_VALUES, raceDate: '2026-05-01', resultTime: ' 41:42 ' }
+
+    it('sends the result of a race dated today or earlier', () => {
+        expect(toRaceInput(past, TODAY).resultTimeS).toBe(2502)
+        expect(toRaceInput({ ...past, raceDate: TODAY }, TODAY).resultTimeS).toBe(2502)
+    })
+
+    it('does not send a result left over after the date moves to the future', () => {
+        expect(toRaceInput({ ...past, raceDate: '2026-11-21' }, TODAY).resultTimeS).toBeNull()
+    })
+
+    it('always sends the result of a completed race and none for an upcoming one', () => {
+        const done = { date: '2026-05-01', status: 'completed' } as const
+        expect(toRaceInput(past, TODAY, done).resultTimeS).toBe(2502)
+        const upcoming = { date: '2026-05-01', status: 'upcoming' } as const
+        expect(toRaceInput(past, TODAY, upcoming).resultTimeS).toBeNull()
     })
 })
 
@@ -155,6 +238,7 @@ describe('form value mapping', () => {
             priority: 'A',
         })
         expect(emptyRaceFormValues(null).hyroxDivision).toBe('')
+        expect(emptyRaceFormValues(null).resultTime).toBe('')
     })
 
     it('turns a race into form strings', () => {
@@ -168,6 +252,8 @@ describe('form value mapping', () => {
             targetTime: '40:00',
             distanceKm: '10',
             location: '',
+            resultTime: '',
         })
+        expect(raceToFormValues(DONE_RACE).resultTime).toBe('41:42')
     })
 })

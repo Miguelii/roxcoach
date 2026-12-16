@@ -28,6 +28,7 @@ export function useClearLyftaActivities() {
                 queryClient.invalidateQueries(trpc.lyfta.getConnectionStatus.queryFilter()),
                 queryClient.invalidateQueries(trpc.training.getCalendar.queryFilter()),
                 queryClient.invalidateQueries(trpc.training.getStrengthProgress.queryFilter()),
+                queryClient.invalidateQueries(trpc.training.getTriathlonProgress.queryFilter()),
             ])
         } catch (cause) {
             toast.error(

@@ -1,4 +1,4 @@
-/* oxlint-disable import/max-dependencies -- the running dashboard composes all its cards in one view */
+/* oxlint-disable import/max-dependencies -- the Run tab composes all its cards in one view */
 'use client'
 
 import dynamic from 'next/dynamic'
@@ -22,13 +22,9 @@ import {
     zonesWithData,
     zoneSummary,
 } from '@/modules/dashboard/progress/progress-utils'
-import { GoalPaceCard } from '@/modules/dashboard/progress/goal-pace-card'
-import { RaceBanner } from '@/modules/dashboard/progress/race-banner'
-import { RaceReadinessCard } from '@/modules/dashboard/progress/race-readiness-card'
 import { RangeTabs } from '@/modules/dashboard/progress/range-tabs'
 import { ProgressHero, ProgressHeroLoading } from '@/modules/dashboard/progress/progress-hero'
 import { RecentActivities } from '@/modules/dashboard/progress/recent-activities'
-import { WeekDots, WeekDotsLoading } from '@/modules/dashboard/progress/week-dots'
 import { HEART_RATE_COLOR } from '@/modules/dashboard/progress/series-styles'
 import { ZoneMarker } from '@/modules/dashboard/progress/series-marker'
 
@@ -38,7 +34,6 @@ type Props = {
 
 type ViewProps = Props & {
     items: CalendarItem[]
-    today: string
 }
 
 type ZonePick = ZoneNumber | 'all'
@@ -221,21 +216,13 @@ function HeartRateCard({ data }: Props) {
     )
 }
 
-export function RunProgressView({ data, items, today }: ViewProps) {
+export function RunProgressView({ data, items }: ViewProps) {
     if (data.kpis.runs === 0)
         return (
             <div
                 data-testid="run-progress-empty-wrap"
                 className="grid grid-cols-1 gap-4 lg:grid-cols-2"
             >
-                {data.readiness === null ? null : (
-                    <>
-                        <div className="lg:col-span-2">
-                            <RaceBanner race={data.readiness.race} />
-                        </div>
-                        <RaceReadinessCard readiness={data.readiness} />
-                    </>
-                )}
                 <div className="flex flex-col gap-3 rounded-[var(--radius-surface)] shadow-soft bg-card p-5 sm:flex-row sm:items-center sm:justify-between lg:col-span-2">
                     <p data-testid="run-progress-empty" className="text-sm text-muted-foreground">
                         Upload a run to see your pace.
@@ -247,22 +234,12 @@ export function RunProgressView({ data, items, today }: ViewProps) {
 
     return (
         <div data-testid="run-progress" className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            {data.readiness === null ? null : (
-                <>
-                    <div className="lg:col-span-2">
-                        <RaceBanner race={data.readiness.race} />
-                    </div>
-                    <RaceReadinessCard readiness={data.readiness} />
-                </>
-            )}
-            <WeekDots items={items} today={today} />
             <div className="lg:col-span-2">
                 <ProgressHero data={data} />
             </div>
-            <GoalPaceCard goal={data.goal} deltaSecPerKm={data.kpis.goalDeltaSecPerKm} />
-            <RecentActivities items={items} categories={['run']} />
             <PaceCard data={data} />
             <ZoneCard data={data} />
+            <RecentActivities items={items} categories={['run']} />
             <div className="lg:col-span-2">
                 <HeartRateCard data={data} />
             </div>
@@ -270,10 +247,6 @@ export function RunProgressView({ data, items, today }: ViewProps) {
     )
 }
 
-/**
- * The running layout while the series loads: the week, the headline and the pace charts with their
- * titles. The race and goal cards wait for the data, since an athlete may have neither.
- */
 export function RunProgressLoading() {
     return (
         <div
@@ -281,7 +254,6 @@ export function RunProgressLoading() {
             aria-busy
             className="grid grid-cols-1 gap-4 lg:grid-cols-2"
         >
-            <WeekDotsLoading />
             <div className="lg:col-span-2">
                 <ProgressHeroLoading />
             </div>

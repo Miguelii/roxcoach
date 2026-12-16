@@ -42,7 +42,9 @@ export function ChartCard({ title, takeaway, testId, controls, footnote, childre
             {controls}
             {children}
             {footnote === undefined ? null : (
-                <p className="text-xs text-muted-foreground">{footnote}</p>
+                <p data-testid={`${testId}-footnote`} className="text-xs text-muted-foreground">
+                    {footnote}
+                </p>
             )}
         </section>
     )

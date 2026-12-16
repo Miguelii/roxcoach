@@ -61,8 +61,9 @@ const INPUT: RaceInput = {
     targetTimeS: 4200,
     priority: 'A',
     notes: null,
+    resultTimeS: null,
 }
-const RACE: RaceDTO = { ...INPUT, id: ID, status: 'upcoming', resultTimeS: null }
+const RACE: RaceDTO = { ...INPUT, id: ID, status: 'upcoming' }
 
 const code = ErrorCode.RACES_INVALID
 const failWith = {
@@ -149,7 +150,7 @@ describe('races controllers', () => {
         mocks.createRace.mockReturnValue(failWith.validation())
         mocks.updateRace.mockReturnValue(failWith.notFound())
         mocks.completeRace.mockReturnValue(failWith.state())
-        mocks.deleteRace.mockReturnValue(failWith.state())
+        mocks.deleteRace.mockReturnValue(failWith.notFound())
         mocks.cancelRace.mockReturnValue(failWith.notFound())
         mocks.listRaces.mockReturnValue(failWith.query())
 
@@ -166,7 +167,7 @@ describe('races controllers', () => {
             'BAD_REQUEST',
             'NOT_FOUND',
             'CONFLICT',
-            'CONFLICT',
+            'NOT_FOUND',
             'NOT_FOUND',
             'INTERNAL_SERVER_ERROR',
         ])

@@ -37,6 +37,9 @@ const mocks = vi.hoisted(() => {
         invalidateStatus: vi.fn(),
         invalidateCalendar: vi.fn(),
         invalidateRunProgress: vi.fn(),
+        invalidatePersonalBests: vi.fn(),
+        invalidateTriathlonProgress: vi.fn(),
+        invalidateProfile: vi.fn(),
         success: vi.fn(),
         info: vi.fn(),
         error: vi.fn(),
@@ -71,8 +74,11 @@ vi.mock('@tanstack/react-query', async (importOriginal) => {
                 routeTrpc(
                     {
                         'zepp.getConnectionStatus': mocks.invalidateStatus,
+                        'athlete.getProfile': mocks.invalidateProfile,
                         'training.getCalendar': mocks.invalidateCalendar,
                         'training.getRunProgress': mocks.invalidateRunProgress,
+                        'training.getPersonalBests': mocks.invalidatePersonalBests,
+                        'training.getTriathlonProgress': mocks.invalidateTriathlonProgress,
                     },
                     filter
                 ),
@@ -118,6 +124,8 @@ describe('useSyncZepp', () => {
         mocks.invalidateStatus.mockResolvedValue(null)
         mocks.invalidateCalendar.mockResolvedValue(null)
         mocks.invalidateRunProgress.mockResolvedValue(null)
+        mocks.invalidatePersonalBests.mockResolvedValue(null)
+        mocks.invalidateTriathlonProgress.mockResolvedValue(null)
         mocks.sync.mutateAsync.mockResolvedValue({ startedAt: 't1' })
     })
 
@@ -181,6 +189,9 @@ describe('useSyncZepp', () => {
             expect(mocks.invalidateCalendar).toHaveBeenCalledTimes(1)
         })
         expect(mocks.invalidateRunProgress).toHaveBeenCalledTimes(1)
+        expect(mocks.invalidatePersonalBests).toHaveBeenCalledTimes(1)
+        expect(mocks.invalidateTriathlonProgress).toHaveBeenCalledTimes(1)
+        expect(mocks.invalidateProfile).toHaveBeenCalledTimes(1)
         expect(mocks.refreshActivityPages).toHaveBeenCalledTimes(1)
         expect(mocks.success).toHaveBeenCalledTimes(1)
         expect(mocks.success).toHaveBeenCalledWith('Zepp synced: Imported 2 activities.')

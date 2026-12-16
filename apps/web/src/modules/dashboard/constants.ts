@@ -11,10 +11,18 @@ export const DASHBOARD_QUERY_STALE_TIME = 30_000
 export const PROGRESS_RANGE_PARSER =
     parseAsStringLiteral(PROGRESS_RANGES).withDefault(DEFAULT_PROGRESS_RANGE)
 
-export const loadProgressSearchParams = createLoader({ range: PROGRESS_RANGE_PARSER })
+export const TRIATHLON_VIEWS = ['overview', 'run', 'bike'] as const
+export type TriathlonView = (typeof TRIATHLON_VIEWS)[number]
+
+export const TRIATHLON_VIEW_PARSER = parseAsStringLiteral(TRIATHLON_VIEWS).withDefault('overview')
+
+export const loadProgressSearchParams = createLoader({
+    range: PROGRESS_RANGE_PARSER,
+    view: TRIATHLON_VIEW_PARSER,
+})
 
 // The layout drawn while the profile loads when no mode is remembered yet: the column default.
-export const LOADING_DASHBOARD_MODE: DashboardMode = 'run'
+export const LOADING_DASHBOARD_MODE: DashboardMode = 'triathlon'
 
 // The last known dashboard mode, so the server can draw the loading layout of the right mode
 // before the profile arrives. A cookie (not localStorage) so the server render reads it. It only

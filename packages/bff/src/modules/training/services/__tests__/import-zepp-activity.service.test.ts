@@ -16,6 +16,7 @@ import {
     SUMMARY,
     USER,
 } from '@roxcoach/bff/modules/training/services/__tests__/import-zepp-fixtures'
+import { buildBestEfforts } from '@roxcoach/bff/modules/training/helpers/build-best-efforts.helper'
 import { buildTrack } from '@roxcoach/bff/modules/training/helpers/build-track.helper'
 
 const insertedRow = (chain: ReturnType<typeof makeFakeDb>['chains'][number] | undefined) =>
@@ -30,6 +31,7 @@ const insertedRow = (chain: ReturnType<typeof makeFakeDb>['chains'][number] | un
             hr_histogram: z.object({ bins: z.array(z.array(z.number())) }),
             pace_histogram: z.object({ bins: z.array(z.array(z.number())) }),
             track: z.unknown(),
+            best_efforts: z.unknown(),
         })
         .parse(chain?.insert.mock.calls[0]?.[0])
 
@@ -76,6 +78,19 @@ describe('importZeppActivity', () => {
         ])
     })
 
+    it('stores the best efforts of the run track', async () => {
+        const { chains, supabase } = makeFakeDb([ok(null), ok({ id: 'activity-1' })])
+        const activity = ACTIVITY('2026-11-17T19:18:00.000Z')
+
+        await Effect.runPromise(
+            importZeppActivity(USER, SUMMARY, activity, context(supabase, 'Europe/Lisbon'))
+        )
+
+        expect(insertedRow(chains[1]).best_efforts).toEqual(
+            buildBestEfforts(buildTrack(activity.samples, activity.startedAt))
+        )
+    })
+
     it('stores a ride with its track and no run type', async () => {
         const { chains, supabase } = makeFakeDb([ok(null), ok({ id: 'activity-1' })])
         const activity = { ...ACTIVITY('2026-11-17T19:18:00.000Z'), category: 'ride' as const }
@@ -88,6 +103,7 @@ describe('importZeppActivity', () => {
         expect(row.category).toBe('ride')
         expect(row.run_type).toBeNull()
         expect(row.track).toEqual(buildTrack(activity.samples, activity.startedAt))
+        expect(row.best_efforts).toBeNull()
     })
 
     it('a Zepp run gets its type from context.runTypeRules', async () => {

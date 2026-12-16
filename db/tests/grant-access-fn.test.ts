@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { createTestDb, type TestDb } from '@db/tests/helpers/pglite'
 
 type UserRow = { raw_app_meta_data: { provider?: string; roxcoach?: boolean } }
-type ProfileRow = { user_id: string; display_name: string }
+type ProfileRow = { user_id: string; display_name: string; resting_hr: number | null }
 
 let testDb: TestDb
 const userId = crypto.randomUUID()
@@ -20,7 +20,7 @@ async function user(): Promise<UserRow[]> {
 async function profiles(): Promise<ProfileRow[]> {
     await testDb.asSuperuser()
     const result = await testDb.db.query<ProfileRow>(
-        'select user_id, display_name from roxcoach.athlete_profiles'
+        'select user_id, display_name, resting_hr from roxcoach.athlete_profiles'
     )
     return result.rows
 }
@@ -68,7 +68,9 @@ describe('roxcoach.grant_access', () => {
         await testDb.db.query('select roxcoach.grant_access($1, $2)', [userId, 'New Athlete'])
 
         expect(await user()).toEqual([{ raw_app_meta_data: { provider: 'email', roxcoach: true } }])
-        expect(await profiles()).toEqual([{ user_id: userId, display_name: 'New Athlete' }])
+        expect(await profiles()).toEqual([
+            { user_id: userId, display_name: 'New Athlete', resting_hr: 60 },
+        ])
     })
 
     it('is harmless when run again and keeps the first display name', async () => {
@@ -76,6 +78,8 @@ describe('roxcoach.grant_access', () => {
         await testDb.db.query('select roxcoach.grant_access($1, $2)', [userId, 'Other Name'])
 
         expect(await user()).toEqual([{ raw_app_meta_data: { provider: 'email', roxcoach: true } }])
-        expect(await profiles()).toEqual([{ user_id: userId, display_name: 'New Athlete' }])
+        expect(await profiles()).toEqual([
+            { user_id: userId, display_name: 'New Athlete', resting_hr: 60 },
+        ])
     })
 })

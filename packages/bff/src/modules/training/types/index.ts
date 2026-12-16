@@ -7,6 +7,7 @@ import type {
     HrHistogram,
     HrSeries,
     PaceHistogram,
+    BestEfforts,
     Track,
 } from '@roxcoach/bff/modules/training/types/progress'
 
@@ -150,6 +151,7 @@ export type NewActivityRow = {
     pace_histogram: PaceHistogram
     hr_series: HrSeries
     track: Track | null
+    best_efforts: BestEfforts | null
     run_type: RunType | null
 }
 

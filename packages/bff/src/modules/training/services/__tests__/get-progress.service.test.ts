@@ -4,7 +4,8 @@ import { describe, expect, it } from 'vitest'
 import { Effect } from 'effect'
 import type { User } from '@supabase/supabase-js'
 import { makeFakeDb, ok } from '@roxcoach/bff/lib/fake-bd'
-import { getIronmanProgress } from '@roxcoach/bff/modules/training/services/get-ironman-progress.service'
+import { getTriathlonProgress } from '@roxcoach/bff/modules/training/services/get-triathlon-progress.service'
+import { getPersonalBests } from '@roxcoach/bff/modules/training/services/get-personal-bests.service'
 import { getRunProgress } from '@roxcoach/bff/modules/training/services/get-run-progress.service'
 import { getStrengthProgress } from '@roxcoach/bff/modules/training/services/get-strength-progress.service'
 import type { RaceDTO, RaceFilter } from '@roxcoach/bff/modules/races/types'
@@ -22,9 +23,8 @@ const PROFILE: ProfileDTO = {
     maxHr: 190,
     restingHr: 50,
     hyroxDivision: null,
-    weeklyHoursCap: null,
     notes: null,
-    dashboardMode: 'run',
+    dashboardMode: 'triathlon',
 }
 
 // SAFETY: only the fields pickGoalRace and buildGoal read are set.
@@ -84,36 +84,11 @@ describe('getRunProgress', () => {
         expect(chains[0]?.lte).toHaveBeenCalledWith('local_date', '2026-11-22')
         expect(chains[0]?.gte).toHaveBeenCalledWith('local_date', expect.any(String))
         expect(chains[0]?.eq).toHaveBeenCalledWith('user_id', 'user-1')
-        // The pace histograms are read apart, for the 28 days of the readiness window only.
-        expect(chains[1]?.gte).toHaveBeenCalledWith('local_date', '2026-10-26')
         expect(filters).toEqual([{ status: ['upcoming'] }])
         expect(dto.range).toBe('3m')
         expect(dto.zoneBounds).not.toBeNull()
         expect(dto.goal?.raceId).toBe('race-1')
         expect(dto.kpis.runs).toBe(1)
-    })
-
-    it('builds the readiness for an upcoming Hyrox race and survives a corrupt pace histogram', async () => {
-        const { supabase } = makeFakeDb([
-            okRows([
-                {
-                    id: 'r1',
-                    local_date: '2026-11-10',
-                    distance_m: 10000,
-                    moving_time_s: 3000,
-                    avg_hr: 150,
-                    hr_histogram: null,
-                },
-            ]),
-            okRows([{ id: 'r1', pace_histogram: { v: 9, bins: 'nope' } }]),
-        ])
-        const hyrox = { ...RACE, id: 'hyrox-1', raceType: 'hyrox' as const, distanceM: null }
-        const { deps } = runDeps(supabase, { races: [hyrox] })
-        const dto = await Effect.runPromise(getRunProgress(USER, '3m', deps))
-
-        expect(dto.readiness?.race.raceId).toBe('hyrox-1')
-        expect(dto.readiness?.pace.state).toBe('no_data')
-        expect(dto.goal).toBeNull()
     })
 
     it('has no zone bounds when the heart rates are missing or inverted', async () => {
@@ -196,7 +171,7 @@ describe('getStrengthProgress', () => {
     })
 })
 
-describe('getIronmanProgress', () => {
+describe('getTriathlonProgress', () => {
     it('ends the range on the local day of the athlete, Sunday night included', async () => {
         const { chains, supabase } = makeFakeDb([
             okRows([
@@ -210,7 +185,7 @@ describe('getIronmanProgress', () => {
             ]),
         ])
         const dto = await Effect.runPromise(
-            getIronmanProgress(USER, '3m', {
+            getTriathlonProgress(USER, '3m', {
                 createClient: () => Effect.succeed(supabase),
                 getProfile: () => Effect.succeed({ ...PROFILE, timezone: 'Europe/Lisbon' }),
                 listRaces: () => Effect.succeed([]),
@@ -223,7 +198,7 @@ describe('getIronmanProgress', () => {
         expect(dto.buckets.at(-1)).toMatchObject({ start: '2026-11-30', runDistanceM: 10000 })
     })
 
-    it('reads the upcoming races and picks the next multisport one', async () => {
+    it('reads the upcoming races and picks the next event, not an other race', async () => {
         const { supabase } = makeFakeDb([okRows([])])
         const filters: RaceFilter[] = []
         const triathlon: RaceDTO = {
@@ -233,12 +208,12 @@ describe('getIronmanProgress', () => {
             raceDate: '2027-05-01',
         }
         const dto = await Effect.runPromise(
-            getIronmanProgress(USER, '3m', {
+            getTriathlonProgress(USER, '3m', {
                 createClient: () => Effect.succeed(supabase),
                 getProfile: () => Effect.succeed({ ...PROFILE, timezone: 'Europe/Lisbon' }),
                 listRaces: (_user: User, filter: RaceFilter) => {
                     filters.push(filter)
-                    return Effect.succeed([RACE, triathlon])
+                    return Effect.succeed([{ ...RACE, raceType: 'other' }, triathlon])
                 },
                 now: () => new Date('2026-12-06T12:00:00Z'),
             })
@@ -246,5 +221,43 @@ describe('getIronmanProgress', () => {
 
         expect(filters).toEqual([{ status: ['upcoming'] }])
         expect(dto.nextRace).toMatchObject({ raceId: 'tri', raceType: 'triathlon' })
+    })
+})
+
+describe('getPersonalBests', () => {
+    it('asks for upcoming and completed races and bounds by the athlete timezone', async () => {
+        const { chains, supabase } = makeFakeDb([
+            okRows([
+                {
+                    id: 'r1',
+                    local_date: '2026-11-10',
+                    distance_m: 5000,
+                    best_efforts: { v: 1, efforts: { '5k': { time_s: 1300, start_s: 0 } } },
+                },
+            ]),
+        ])
+        const { deps, filters } = runDeps(supabase, { timezone: 'Pacific/Auckland' })
+        const dto = await Effect.runPromise(getPersonalBests(USER, '3m', deps))
+
+        expect(filters).toEqual([{ status: ['upcoming', 'completed'] }])
+        expect(chains[0]?.eq).toHaveBeenCalledWith('user_id', 'user-1')
+        expect(dto.to).toBe('2026-11-22')
+        expect(dto.from <= '2026-08-24').toBe(true)
+        expect(dto.distances[0]?.best?.timeS).toBe(1300)
+    })
+
+    it('counts a completed race as a result', async () => {
+        const { supabase } = makeFakeDb([okRows([])])
+        const completed: RaceDTO = {
+            ...RACE,
+            status: 'completed',
+            raceDate: '2026-11-01',
+            distanceM: 10000,
+            resultTimeS: 2900,
+        }
+        const { deps } = runDeps(supabase, { races: [completed] })
+        const dto = await Effect.runPromise(getPersonalBests(USER, '3m', deps))
+
+        expect(dto.distances[1]?.best).toMatchObject({ timeS: 2900, kind: 'race' })
     })
 })

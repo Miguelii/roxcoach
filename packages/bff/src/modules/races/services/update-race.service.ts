@@ -18,8 +18,6 @@ import type { RaceInput } from '@roxcoach/bff/modules/races/types'
 const notFound = () =>
     new RaceNotFoundError({ cause: 'Race not found', error_hash: ErrorCode.RACES_NOT_FOUND })
 
-// A completed race keeps its date (it is in the past); an upcoming one must stay in the future
-// unless its date is unchanged.
 export const updateRace = Effect.fn('updateRace')(function* (
     user: User,
     id: string,
@@ -31,7 +29,9 @@ export const updateRace = Effect.fn('updateRace')(function* (
 
     const timezone = yield* getAthleteTimezone(user)
     const validation = validateRace(input, todayIn(timezone), {
-        allowPastDate: existing.status === 'completed' || existing.raceDate === input.raceDate,
+        kind: 'edit',
+        status: existing.status,
+        originalDate: existing.raceDate,
     })
     if (!validation.ok)
         return yield* new RaceValidationError({
@@ -40,9 +40,14 @@ export const updateRace = Effect.fn('updateRace')(function* (
             field: validation.field,
         })
 
-    const updated = yield* updateRaceRow(supabase, user.id, id, input)
-    if (updated === null) return yield* notFound()
-    return updated
+    const updated = yield* updateRaceRow(supabase, user.id, id, input, existing.status)
+    if (updated !== null) return updated
+    const current = yield* selectRaceById(supabase, user.id, id)
+    if (current === null) return yield* notFound()
+    return yield* new RaceStateError({
+        cause: 'The race changed while it was being edited',
+        error_hash: ErrorCode.RACES_STATE_CHANGED,
+    })
 })
 
 // "Cancel race": the row stays (status = cancelled). A completed race cannot be cancelled.

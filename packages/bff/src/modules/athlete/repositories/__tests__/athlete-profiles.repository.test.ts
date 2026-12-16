@@ -3,11 +3,13 @@ import { Effect } from 'effect'
 import { failureTag } from '@roxcoach/bff/lib/tests-utils'
 import {
     selectProfile,
+    selectAthleteUserIds,
     selectTimezone,
     updateDashboardMode,
     upsertProfile,
 } from '@roxcoach/bff/modules/athlete/repositories/athlete-profiles.repository'
 import type { ProfileInput } from '@roxcoach/bff/modules/athlete/types'
+import { makeFakeDb, ok as okRows } from '@roxcoach/bff/lib/fake-bd'
 import { makeFakeAdminDb, ok } from '@roxcoach/bff/lib/fake-admin-db'
 
 describe('selectTimezone', () => {
@@ -63,7 +65,6 @@ const ROW = {
     max_hr: 190,
     resting_hr: '50',
     hyrox_division: 'pro_women',
-    weekly_hours_cap: '7.5',
     notes: null,
     dashboard_mode: 'strength',
 }
@@ -80,7 +81,6 @@ describe('selectProfile', () => {
             maxHr: 190,
             restingHr: 50,
             hyroxDivision: 'pro_women',
-            weeklyHoursCap: 7.5,
             notes: null,
             dashboardMode: 'strength',
         })
@@ -118,7 +118,6 @@ const INPUT: ProfileInput = {
     maxHr: null,
     restingHr: 50,
     hyroxDivision: null,
-    weeklyHoursCap: 7.5,
     notes: null,
 }
 
@@ -137,7 +136,6 @@ describe('upsertProfile', () => {
             max_hr: null,
             resting_hr: 50,
             hyrox_division: null,
-            weekly_hours_cap: 7.5,
             notes: null,
         })
     })
@@ -179,7 +177,7 @@ describe('updateDashboardMode', () => {
 
         const exits = await Promise.all(
             [returned, thrown, noRow].map(({ supabase }) =>
-                Effect.runPromiseExit(updateDashboardMode(supabase, 'user-1', 'run'))
+                Effect.runPromiseExit(updateDashboardMode(supabase, 'user-1', 'triathlon'))
             )
         )
 
@@ -188,5 +186,25 @@ describe('updateDashboardMode', () => {
             'ProfileQueryError',
             'ProfileQueryError',
         ])
+    })
+})
+
+describe('selectAthleteUserIds', () => {
+    it('reads every page of athlete ids', async () => {
+        const page = Array.from({ length: 500 }, (_, index) => ({ user_id: `a${index}` }))
+        const { chains, supabase } = makeFakeDb([okRows(page), okRows([{ user_id: 'last' }])])
+
+        const ids = await Effect.runPromise(selectAthleteUserIds(supabase))
+
+        expect(ids).toHaveLength(501)
+        expect(chains[1]?.range).toHaveBeenCalledWith(500, 999)
+    })
+
+    it('fails on a returned error', async () => {
+        const { supabase } = makeFakeDb([{ error: { code: '42501', message: 'denied' } }])
+
+        const result = await Effect.runPromise(Effect.result(selectAthleteUserIds(supabase)))
+
+        expect(result._tag).toBe('Failure')
     })
 })

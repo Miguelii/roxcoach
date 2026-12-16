@@ -8,6 +8,7 @@ import { ZeppImportError } from '@roxcoach/bff/lib/errors'
 import { classifyRun } from '@roxcoach/bff/modules/training/helpers/classify-run.helper'
 import { buildHrHistogram } from '@roxcoach/bff/modules/training/helpers/build-hr-histogram.helper'
 import { buildPaceHistogram } from '@roxcoach/bff/modules/training/helpers/build-pace-histogram.helper'
+import { bestEffortsForCategory } from '@roxcoach/bff/modules/training/helpers/build-best-efforts.helper'
 import { buildTrack } from '@roxcoach/bff/modules/training/helpers/build-track.helper'
 import {
     deleteActivity,
@@ -99,6 +100,7 @@ export const importZeppActivity = Effect.fn('importZeppActivity')(function* (
     )
     if (nearby !== null) return { created: false }
 
+    const track = buildTrack(activity.samples, activity.startedAt)
     const inserted = yield* insertZeppActivity(supabase, userId, {
         source_id: summary.trackId,
         sport_type: activity.sportType,
@@ -117,7 +119,8 @@ export const importZeppActivity = Effect.fn('importZeppActivity')(function* (
         hr_histogram: buildHrHistogram(activity.samples),
         pace_histogram: buildPaceHistogram(activity.samples),
         run_type: activity.category === 'run' ? classifyRun(activity, runTypeRules) : null,
-        track: buildTrack(activity.samples, activity.startedAt),
+        track,
+        best_efforts: bestEffortsForCategory(activity.category, track),
     })
     if (!inserted.created || activity.laps.length === 0) return { created: inserted.created }
 
@@ -162,11 +165,11 @@ export const backfillZeppRun = Effect.fn('backfillZeppRun')(function* (
 ) {
     if (missing.laps)
         yield* replaceLaps(context.supabase, userId, activityId, toLapRows(activity.laps))
-    if (missing.track)
-        yield* updateTrack(
-            context.supabase,
-            userId,
-            activityId,
-            buildTrack(activity.samples, activity.startedAt)
-        )
+    if (missing.track) {
+        const track = buildTrack(activity.samples, activity.startedAt)
+        yield* updateTrack(context.supabase, userId, activityId, {
+            track,
+            bestEfforts: bestEffortsForCategory(activity.category, track),
+        })
+    }
 })

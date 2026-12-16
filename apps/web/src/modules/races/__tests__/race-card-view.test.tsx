@@ -109,12 +109,32 @@ describe('RaceCardView', () => {
         expect(screen.getByTestId('race-delta-r-done')).toHaveAttribute('data-tone', 'green')
     })
 
-    it('has no actions but no Delete when a result exists', () => {
-        setup(DONE_RACE)
-        expect(screen.queryByTestId('race-delete-r-done')).not.toBeInTheDocument()
-        expect(screen.queryByTestId('race-edit-r-done')).not.toBeInTheDocument()
+    it('offers Edit and Delete, and no Cancel or Complete, for a completed race', () => {
+        const handlers = setup(DONE_RACE)
+        expect(screen.getByTestId('race-delete-r-done')).toBeInTheDocument()
         expect(screen.queryByTestId('race-complete-r-done')).not.toBeInTheDocument()
         expect(screen.queryByTestId('race-cancel-r-done')).not.toBeInTheDocument()
+        fireEvent.click(screen.getByTestId('race-edit-r-done'))
+        expect(handlers.onEdit).toHaveBeenCalledWith(DONE_RACE)
+    })
+
+    it('warns that a deleted result stops counting for personal bests', async () => {
+        const handlers = setup(DONE_RACE)
+        fireEvent.click(screen.getByTestId('race-delete-r-done'))
+        expect(handlers.onDelete).not.toHaveBeenCalled()
+        expect(screen.getByTestId('race-confirm-dialog-r-done')).toHaveTextContent(
+            'This cannot be undone. Its result no longer counts for your personal bests.'
+        )
+        fireEvent.click(screen.getByTestId('race-confirm-yes-r-done'))
+        await waitFor(() => expect(handlers.onDelete).toHaveBeenCalledWith(DONE_RACE))
+    })
+
+    it('keeps the delete text without the result sentence for a race with no result', () => {
+        setup(HYROX_RACE)
+        fireEvent.click(screen.getByTestId('race-delete-r-hyrox'))
+        expect(screen.getByTestId('race-confirm-dialog-r-hyrox')).not.toHaveTextContent(
+            'personal bests'
+        )
     })
 
     it('calls Edit and Complete directly', () => {

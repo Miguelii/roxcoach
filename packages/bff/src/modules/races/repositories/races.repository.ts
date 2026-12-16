@@ -113,6 +113,7 @@ const toColumns = (input: RaceInput) => ({
     target_time_s: input.targetTimeS,
     priority: input.priority,
     notes: blankToNull(input.notes),
+    result_time_s: input.resultTimeS,
 })
 
 const run = <Schema extends z.ZodType>(
@@ -193,7 +194,11 @@ export const insertRace = Effect.fn('insertRace')(function* (
         () =>
             supabase
                 .from(DbTables.RACES)
-                .insert({ ...toColumns(input), user_id: userId })
+                .insert({
+                    ...toColumns(input),
+                    status: input.resultTimeS === null ? 'upcoming' : 'completed',
+                    user_id: userId,
+                })
                 .select(COLUMNS)
                 .single(),
         INSERT_CODES,
@@ -202,12 +207,14 @@ export const insertRace = Effect.fn('insertRace')(function* (
     return toDTO(row)
 })
 
-// Null when no race with this id belongs to the user. Status and result are never touched here.
+// The status is never written here, only matched: the input was validated against it, so a race
+// completed or cancelled in the meantime is left alone.
 export const updateRace = Effect.fn('updateRace')(function* (
     supabase: RacesClient,
     userId: string,
     id: string,
-    input: RaceInput
+    input: RaceInput,
+    expectedStatus: RaceStatus
 ) {
     const row = yield* run(
         () =>
@@ -216,6 +223,7 @@ export const updateRace = Effect.fn('updateRace')(function* (
                 .update(toColumns(input))
                 .eq('id', id)
                 .eq('user_id', userId)
+                .eq('status', expectedStatus)
                 .select(COLUMNS)
                 .maybeSingle(),
         UPDATE_CODES,
@@ -269,7 +277,6 @@ export const setRaceStatus = Effect.fn('setRaceStatus')(function* (
     return toMaybeDTO(row)
 })
 
-// Only a race without a result is removed. True when a row was deleted.
 export const deleteRace = Effect.fn('deleteRace')(function* (
     supabase: RacesClient,
     userId: string,
@@ -282,7 +289,6 @@ export const deleteRace = Effect.fn('deleteRace')(function* (
                 .delete()
                 .eq('id', id)
                 .eq('user_id', userId)
-                .is('result_time_s', null)
                 .select(selectColumns(DbTables.RACES, ['id'])),
         DELETE_CODES,
         idList

@@ -71,7 +71,6 @@ const athleteSection = ({ profile }: CoachContextInput): Section => {
     if (profile.maxHr != null) lines.push(`Max heart rate: ${profile.maxHr} bpm`)
     if (profile.restingHr != null) lines.push(`Resting heart rate: ${profile.restingHr} bpm`)
     if (profile.hyroxDivision) lines.push(`Hyrox division: ${divisionLabel(profile.hyroxDivision)}`)
-    if (profile.weeklyHoursCap != null) lines.push(`Weekly hours cap: ${profile.weeklyHoursCap} h`)
     if (profile.notes) lines.push(`Notes: ${profile.notes}`)
 
     return { title: 'Athlete', lines: lines.length > 0 ? lines : ['No details saved yet.'] }
@@ -149,15 +148,16 @@ const taperSections = ({ races, today }: CoachContextInput): Section[] => {
     ]
 }
 
-// Only for an athlete on the Ironman dashboard mode or with an upcoming Ironman race not yet passed.
-const ironmanWeekSections = ({ profile, races, today }: CoachContextInput): Section[] => {
+// Only for an upcoming Ironman race, not for the triathlon mode: otherwise every runner would be
+// coached for an Ironman.
+const ironmanWeekSections = ({ races, today }: CoachContextInput): Section[] => {
     const hasIronmanRace = races.some(
         (race) =>
             race.status === 'upcoming' &&
             race.raceType === 'ironman' &&
             daysBetween(today, race.raceDate) >= 0
     )
-    if (profile?.dashboardMode !== 'ironman' && !hasIronmanRace) return []
+    if (!hasIronmanRace) return []
 
     return [
         {

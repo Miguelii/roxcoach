@@ -15,7 +15,7 @@ import type { RaceInput } from '@roxcoach/bff/modules/races/types'
 // UTC already rolled over. Validates first and writes nothing on invalid input.
 export const createRace = Effect.fn('createRace')(function* (user: User, input: RaceInput) {
     const timezone = yield* getAthleteTimezone(user)
-    const validation = validateRace(input, todayIn(timezone))
+    const validation = validateRace(input, todayIn(timezone), { kind: 'create' })
     if (!validation.ok)
         return yield* new RaceValidationError({
             cause: validation.message,

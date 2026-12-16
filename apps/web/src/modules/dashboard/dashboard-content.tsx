@@ -5,8 +5,13 @@ import type { DashboardMode } from '@roxcoach/bff/core/constants/athlete.constan
 import type { ProfileDTO } from '@roxcoach/bff/modules/athlete/types'
 import { ActivityActions } from '@/components/activity-actions'
 import { Skeleton } from '@/components/ui/skeleton'
-import { LOADING_DASHBOARD_MODE } from '@/modules/dashboard/constants'
-import { ModeProgress, ModeProgressLoading } from '@/modules/dashboard/progress/mode-progress'
+import { LOADING_DASHBOARD_MODE, type TriathlonView } from '@/modules/dashboard/constants'
+import { StrengthProgress } from '@/modules/dashboard/progress/strength-progress'
+import { StrengthProgressLoading } from '@/modules/dashboard/progress/strength-progress-view'
+import {
+    TriathlonDashboard,
+    TriathlonDashboardLoading,
+} from '@/modules/dashboard/triathlon/triathlon-dashboard'
 import { useDashboardMode } from '@/modules/dashboard/use-dashboard-mode'
 import { useProgressRange } from '@/modules/dashboard/use-progress-range'
 import { greetingFor, hourIn } from '@/modules/dashboard/utils'
@@ -22,10 +27,16 @@ type Props = {
     initialProfile?: ProfileDTO | null
     // Null in the static shell, where the mode is unknown: only the header is drawn.
     loadingMode?: DashboardMode | null
+    loadingView?: TriathlonView
 }
 
 type BodyProps = {
     profile: ProfileDTO
+}
+
+type LoadingProps = {
+    mode: DashboardMode
+    view: TriathlonView
 }
 
 type HeaderProps = {
@@ -33,7 +44,11 @@ type HeaderProps = {
     loading: boolean
 }
 
-export function DashboardContent({ initialProfile, loadingMode = LOADING_DASHBOARD_MODE }: Props) {
+export function DashboardContent({
+    initialProfile,
+    loadingMode = LOADING_DASHBOARD_MODE,
+    loadingView = 'overview',
+}: Props) {
     const { profile } = useDashboardMode()
     const data = profile.data ?? initialProfile
     const failed = !data && !profile.isPending
@@ -44,13 +59,7 @@ export function DashboardContent({ initialProfile, loadingMode = LOADING_DASHBOA
             {data ? (
                 <DashboardBody profile={data} />
             ) : failed || loadingMode === null ? null : (
-                <>
-                    <div data-testid="dashboard-overview" className="space-y-4">
-                        <WeekStripLoading mode={loadingMode} />
-                        <WeeklyGoalsCardLoading />
-                    </div>
-                    <ModeProgressLoading mode={loadingMode} />
-                </>
+                <DashboardLoading mode={loadingMode} view={loadingView} />
             )}
         </div>
     )
@@ -88,13 +97,31 @@ function DashboardBody({ profile }: BodyProps) {
     const { range } = useProgressRange()
     const today = todayIn(profile.timezone)
 
+    if (profile.dashboardMode === 'triathlon')
+        return <TriathlonDashboard range={range} today={today} />
+
     return (
         <div className="space-y-4">
             <div data-testid="dashboard-overview" className="space-y-4">
-                <WeekStrip today={today} mode={profile.dashboardMode} />
-                <WeeklyGoalsCard today={today} mode={profile.dashboardMode} />
+                <WeekStrip today={today} mode="strength" />
+                <WeeklyGoalsCard today={today} mode="strength" />
             </div>
-            <ModeProgress mode={profile.dashboardMode} range={range} today={today} />
+            <StrengthProgress range={range} />
         </div>
+    )
+}
+
+// Strength has no tabs, so it ignores the view.
+function DashboardLoading({ mode, view }: LoadingProps) {
+    if (mode === 'triathlon') return <TriathlonDashboardLoading view={view} />
+
+    return (
+        <>
+            <div data-testid="dashboard-overview" className="space-y-4">
+                <WeekStripLoading mode="strength" />
+                <WeeklyGoalsCardLoading />
+            </div>
+            <StrengthProgressLoading />
+        </>
     )
 }

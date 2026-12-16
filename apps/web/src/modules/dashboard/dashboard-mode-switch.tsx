@@ -1,6 +1,5 @@
-import { IconBarbell, IconRun } from '@tabler/icons-react'
+import { IconBarbell, IconTimeline } from '@tabler/icons-react'
 import { DASHBOARD_MODES, type DashboardMode } from '@roxcoach/bff/core/constants/athlete.constants'
-import { IronmanMark } from '@/components/ironman-mark'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { cn } from '@/lib/utils'
 
@@ -12,11 +11,10 @@ type Props = {
 }
 
 const MODE_LABELS: Record<DashboardMode, string> = {
-    run: 'Running',
+    triathlon: 'Triathlon',
     strength: 'Strength',
-    ironman: 'Ironman',
 }
-const MODE_ICONS = { run: IconRun, strength: IconBarbell, ironman: IronmanMark }
+const MODE_ICONS = { triathlon: IconTimeline, strength: IconBarbell }
 
 const asMode = (value: string) => DASHBOARD_MODES.find((mode) => mode === value)
 
@@ -33,7 +31,7 @@ export function DashboardModeSwitch({ mode, onChange, testIdPrefix, compact = fa
             <TabsList
                 aria-label="Dashboard mode"
                 data-testid={`${testIdPrefix}-list`}
-                className="grid h-auto w-full grid-cols-3"
+                className="grid h-auto w-full grid-cols-2"
             >
                 {DASHBOARD_MODES.map((value) => {
                     const Icon = MODE_ICONS[value]

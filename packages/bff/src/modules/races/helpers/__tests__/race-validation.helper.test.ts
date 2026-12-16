@@ -3,6 +3,7 @@ import {
     validateRace,
     validateResultTime,
 } from '@roxcoach/bff/modules/races/helpers/race-validation.helper'
+import type { RaceContext } from '@roxcoach/bff/modules/races/helpers/race-validation.helper'
 import type { RaceInput } from '@roxcoach/bff/modules/races/types'
 
 const TODAY = '2026-11-20'
@@ -17,6 +18,7 @@ const RUNNING: RaceInput = {
     targetTimeS: 2399,
     priority: 'A',
     notes: null,
+    resultTimeS: null,
 }
 const HYROX: RaceInput = {
     ...RUNNING,
@@ -27,8 +29,10 @@ const HYROX: RaceInput = {
     targetTimeS: 4200,
 }
 
-const check = (input: Partial<RaceInput>, base = RUNNING, options = {}) =>
-    validateRace({ ...base, ...input }, TODAY, options)
+const CREATE = { kind: 'create' } as const
+
+const check = (input: Partial<RaceInput>, base = RUNNING, context: RaceContext = CREATE) =>
+    validateRace({ ...base, ...input }, TODAY, context)
 
 describe('validateRace', () => {
     it('accepts valid running, hyrox and other races', () => {
@@ -43,20 +47,78 @@ describe('validateRace', () => {
         expect(check({ name: ` ${'a'.repeat(80)} ` })).toEqual({ ok: true })
     })
 
-    it('requires a date strictly after today', () => {
-        expect(check({ raceDate: TODAY })).toMatchObject({ ok: false, field: 'raceDate' })
+    it('requires a result for a race dated today or earlier on create', () => {
+        expect(check({ raceDate: TODAY, resultTimeS: 1338 })).toEqual({ ok: true })
+        expect(check({ raceDate: '2026-01-01', resultTimeS: 1338 })).toEqual({ ok: true })
+        expect(check({ raceDate: TODAY })).toEqual({
+            ok: false,
+            field: 'resultTimeS',
+            message: 'Enter the result time of a race that already took place',
+        })
         expect(check({ raceDate: '2026-11-21' })).toEqual({ ok: true })
     })
 
-    it('allows a past date when allowPastDate is set, but never an invalid one', () => {
-        expect(check({ raceDate: '2026-01-01' }, RUNNING, { allowPastDate: true })).toEqual({
-            ok: true,
+    it('rejects a result on a future race', () => {
+        expect(check({ raceDate: '2026-11-21', resultTimeS: 1338 })).toEqual({
+            ok: false,
+            field: 'resultTimeS',
+            message: 'A future race has no result yet',
         })
-        expect(check({ raceDate: '2026-02-30' }, RUNNING, { allowPastDate: true })).toMatchObject({
+    })
+
+    it('bounds the result at 1 and 86400 whole seconds', () => {
+        expect(check({ raceDate: TODAY, resultTimeS: 0 })).toMatchObject({
+            ok: false,
+            field: 'resultTimeS',
+        })
+        expect(check({ raceDate: TODAY, resultTimeS: 86401 })).toMatchObject({ ok: false })
+    })
+
+    it('never accepts an invalid date', () => {
+        expect(check({ raceDate: '2026-02-30', resultTimeS: 1338 })).toMatchObject({
             ok: false,
             field: 'raceDate',
         })
         expect(check({ raceDate: 'tomorrow' })).toMatchObject({ ok: false, field: 'raceDate' })
+    })
+
+    it('keeps an upcoming race with an unchanged past date and no result valid on edit', () => {
+        const edit: RaceContext = { kind: 'edit', status: 'upcoming', originalDate: '2026-01-01' }
+        expect(check({ raceDate: '2026-01-01' }, RUNNING, edit)).toEqual({ ok: true })
+        expect(check({ raceDate: '2026-01-02' }, RUNNING, edit)).toMatchObject({
+            ok: false,
+            field: 'raceDate',
+        })
+        expect(check({ raceDate: '2026-01-01', resultTimeS: 1338 }, RUNNING, edit)).toMatchObject({
+            ok: false,
+            field: 'resultTimeS',
+        })
+    })
+
+    it('treats a cancelled race like an upcoming one on edit', () => {
+        const edit: RaceContext = { kind: 'edit', status: 'cancelled', originalDate: '2026-01-01' }
+        expect(check({ raceDate: '2026-01-01' }, RUNNING, edit)).toEqual({ ok: true })
+        expect(check({ raceDate: '2026-01-01', resultTimeS: 1338 }, RUNNING, edit)).toMatchObject({
+            ok: false,
+            field: 'resultTimeS',
+        })
+    })
+
+    it('needs a result and a date of today or earlier for a completed race on edit', () => {
+        const edit: RaceContext = { kind: 'edit', status: 'completed', originalDate: '2026-01-01' }
+        expect(check({ raceDate: '2026-01-05', resultTimeS: 1338 }, RUNNING, edit)).toEqual({
+            ok: true,
+        })
+        expect(check({ raceDate: TODAY, resultTimeS: 1338 }, RUNNING, edit)).toEqual({ ok: true })
+        expect(check({ raceDate: '2026-01-05' }, RUNNING, edit)).toMatchObject({
+            ok: false,
+            field: 'resultTimeS',
+        })
+        expect(check({ raceDate: '2026-11-21', resultTimeS: 1338 }, RUNNING, edit)).toEqual({
+            ok: false,
+            field: 'raceDate',
+            message: 'Date must be today or earlier',
+        })
     })
 
     it('bounds the running distance at 400 and 200000 m and requires it', () => {

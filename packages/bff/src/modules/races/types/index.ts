@@ -19,6 +19,6 @@ export type RaceDTO = {
     notes: string | null
 }
 
-export type RaceInput = Omit<RaceDTO, 'id' | 'status' | 'resultTimeS'>
+export type RaceInput = Omit<RaceDTO, 'id' | 'status'>
 
 export type RaceFilter = { status?: RaceStatus[]; from?: string; to?: string }

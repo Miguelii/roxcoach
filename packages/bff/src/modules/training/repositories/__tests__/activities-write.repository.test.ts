@@ -29,6 +29,7 @@ const ROW: NewActivityRow = {
     hr_series: { v: 1, step_s: 5, points: [[0, 150]] },
     run_type: 'long',
     track: null,
+    best_efforts: null,
 }
 const failed = { code: '42501', message: 'permission denied' }
 const LYFTA_ROW: LyftaActivityRow = {

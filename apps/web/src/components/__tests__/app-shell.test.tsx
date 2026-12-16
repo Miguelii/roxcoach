@@ -27,7 +27,7 @@ vi.mock('@tanstack/react-query', async (importOriginal) => {
         ...(await importOriginal<typeof import('@tanstack/react-query')>()),
         useQuery: (options: TrpcKeyed) =>
             routeTrpc(
-                { 'athlete.getProfile': () => ({ data: { dashboardMode: 'run' } }) },
+                { 'athlete.getProfile': () => ({ data: { dashboardMode: 'triathlon' } }) },
                 options
             ),
         useMutation: (options: TrpcKeyed) =>
@@ -233,7 +233,10 @@ describe('AppShell navigation', () => {
             </QueryClientProvider>
         )
 
-        expect(screen.getByTestId('nav-mode-run')).toHaveAttribute('aria-selected', 'true')
+        expect(screen.getByTestId('nav-mode-triathlon')).toHaveAttribute('aria-selected', 'true')
+        expect(screen.getByTestId('nav-mode-list')).toHaveClass('grid-cols-2')
+        expect(screen.queryByTestId('nav-mode-run')).toBeNull()
+        expect(screen.queryByTestId('nav-mode-ironman')).toBeNull()
         fireEvent.click(screen.getByTestId('nav-mode-strength'))
         expect(mocks.setDashboardMode).toHaveBeenCalledWith({ mode: 'strength' })
     })
@@ -246,9 +249,11 @@ describe('AppShell navigation', () => {
         )
 
         fireEvent.click(screen.getByTestId('header-dashboard-mode'))
-        fireEvent.click(await screen.findByTestId('drawer-mode-ironman'))
+        expect(await screen.findByTestId('drawer-mode-list')).toHaveClass('grid-cols-2')
+        expect(screen.queryByTestId('drawer-mode-ironman')).toBeNull()
+        fireEvent.click(screen.getByTestId('drawer-mode-strength'))
 
-        expect(mocks.setDashboardMode).toHaveBeenCalledWith({ mode: 'ironman' })
+        expect(mocks.setDashboardMode).toHaveBeenCalledWith({ mode: 'strength' })
         await waitFor(() =>
             expect(screen.getByTestId('dashboard-mode-drawer')).toHaveAttribute(
                 'data-state',

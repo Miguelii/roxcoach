@@ -41,7 +41,6 @@ const INPUT: ProfileInput = {
     maxHr: 190,
     restingHr: 50,
     hyroxDivision: 'open_women',
-    weeklyHoursCap: 8,
     notes: null,
 }
 
@@ -158,6 +157,25 @@ describe('profile controllers', () => {
         expect(setDashboardModeMock).not.toHaveBeenCalled()
     })
 
+    it.each(['run', 'ironman'])(
+        'setDashboardMode rejects the old %s mode with BAD_REQUEST',
+        async (mode) => {
+            // SAFETY: an old mode value, no longer in the enum, to prove the server rejects it.
+            const error = await caught(caller.athlete.setDashboardMode({ mode: mode as never }))
+
+            expect(error.code).toBe('BAD_REQUEST')
+            expect(setDashboardModeMock).not.toHaveBeenCalled()
+        }
+    )
+
+    it('setDashboardMode saves the triathlon mode', async () => {
+        setDashboardModeMock.mockReturnValue(Effect.succeed({ status: 200 }))
+
+        await caller.athlete.setDashboardMode({ mode: 'triathlon' })
+
+        expect(setDashboardModeMock).toHaveBeenCalledWith(USER, 'triathlon')
+    })
+
     it('setDashboardMode maps ProfileQueryError to INTERNAL_SERVER_ERROR', async () => {
         setDashboardModeMock.mockReturnValue(
             Effect.fail(
@@ -168,7 +186,7 @@ describe('profile controllers', () => {
             )
         )
 
-        const error = await caught(caller.athlete.setDashboardMode({ mode: 'run' }))
+        const error = await caught(caller.athlete.setDashboardMode({ mode: 'triathlon' }))
 
         expect(error.code).toBe('INTERNAL_SERVER_ERROR')
         expect(error.cause).toBeUndefined()

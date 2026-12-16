@@ -9,6 +9,7 @@ import {
 } from '@roxcoach/bff/modules/training/repositories/activities.repository'
 import { getActivityFile } from '@roxcoach/bff/modules/training/repositories/activity-files-storage.repository'
 import type {
+    BestEfforts,
     HrHistogram,
     HrSeries,
     PaceHistogram,
@@ -24,14 +25,22 @@ const HR: HrHistogram = { v: 1, bins: [[150, 10, 30]] }
 const PACE: PaceHistogram = { v: 1, bins: [[250, 10, 40]] }
 const SERIES: HrSeries = { v: 1, step_s: 5, points: [[0, 150]] }
 const TRACK: Track = { v: 1, step_s: 5, points: [[0, 0, 38.7, -9.1, 150, 2.5]] }
+const BEST_EFFORTS: BestEfforts = { v: 1, efforts: { '5k': { time_s: 1200, start_s: 30 } } }
 const HISTOGRAMS = {
     hrHistogram: HR,
     paceHistogram: PACE,
     hrSeries: SERIES,
     track: TRACK,
+    bestEfforts: BEST_EFFORTS,
     category: null,
 }
-const STORED = { hr_histogram: HR, pace_histogram: PACE, hr_series: SERIES, track: TRACK }
+const STORED = {
+    hr_histogram: HR,
+    pace_histogram: PACE,
+    hr_series: SERIES,
+    track: TRACK,
+    best_efforts: BEST_EFFORTS,
+}
 
 describe('selectBackfillTargets', () => {
     it('selects the user rows missing a histogram or the series that have a parsed file', async () => {
@@ -93,6 +102,7 @@ describe('selectBackfillTargets', () => {
         expect(targets).toEqual([
             {
                 activityId: 'a1',
+                category: 'run',
                 storagePath: 'user-1/f1.fit',
                 missing: {
                     hrHistogram: true,
@@ -104,6 +114,7 @@ describe('selectBackfillTargets', () => {
             },
             {
                 activityId: 'a2',
+                category: 'run',
                 storagePath: 'user-1/f2.tcx',
                 missing: {
                     hrHistogram: false,
@@ -115,6 +126,7 @@ describe('selectBackfillTargets', () => {
             },
             {
                 activityId: 'a3',
+                category: 'other',
                 storagePath: 'user-1/f3.fit',
                 missing: {
                     hrHistogram: false,
@@ -126,6 +138,7 @@ describe('selectBackfillTargets', () => {
             },
             {
                 activityId: 'a4',
+                category: 'ride',
                 storagePath: 'user-1/f4.fit',
                 missing: {
                     hrHistogram: false,
@@ -137,6 +150,7 @@ describe('selectBackfillTargets', () => {
             },
             {
                 activityId: 'a5',
+                category: 'other',
                 storagePath: 'user-1/f5.tcx',
                 missing: {
                     hrHistogram: false,
@@ -179,6 +193,7 @@ describe('updateHistograms', () => {
                 paceHistogram: null,
                 hrSeries: SERIES,
                 track: null,
+                bestEfforts: null,
                 category: null,
             })
         )
@@ -194,6 +209,7 @@ describe('updateHistograms', () => {
                 paceHistogram: null,
                 hrSeries: null,
                 track: TRACK,
+                bestEfforts: null,
                 category: 'ride',
             })
         )

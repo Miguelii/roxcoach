@@ -5,7 +5,7 @@ import { Effect } from 'effect'
 import { failureTag } from '@roxcoach/bff/lib/tests-utils'
 import { makeFakeDb, ok } from '@roxcoach/bff/lib/fake-bd'
 import {
-    selectIronmanActivitiesInRange,
+    selectTriathlonActivitiesInRange,
     selectRunsInRange,
     selectStrengthWorkoutsInRange,
 } from '@roxcoach/bff/modules/training/repositories/activities.repository'
@@ -16,7 +16,7 @@ const USER_ID = 'user-1'
 const okRows = (rows: unknown[]) => ok(rows as never)
 
 describe('selectRunsInRange', () => {
-    it('filters by user, category, deletion and bounds and reads the recent pace histograms apart', async () => {
+    it('filters by user, category, deletion and bounds', async () => {
         const { chains, from, supabase } = makeFakeDb([
             okRows([
                 {
@@ -36,10 +36,9 @@ describe('selectRunsInRange', () => {
                     hr_histogram: null,
                 },
             ]),
-            okRows([{ id: 'r1', pace_histogram: { v: 1, bins: [[250, 10, 40]] } }]),
         ])
         const rows = await Effect.runPromise(
-            selectRunsInRange(supabase, USER_ID, '2026-08-21', '2026-11-21', '2026-10-25')
+            selectRunsInRange(supabase, USER_ID, '2026-08-21', '2026-11-21')
         )
 
         expect(from).toHaveBeenCalledWith('activities')
@@ -49,8 +48,6 @@ describe('selectRunsInRange', () => {
         expect(chains[0]?.gte).toHaveBeenCalledWith('local_date', '2026-08-21')
         expect(chains[0]?.lte).toHaveBeenCalledWith('local_date', '2026-11-21')
         expect(chains[0]?.order).toHaveBeenCalledWith('started_at', { ascending: true })
-        expect(chains[1]?.eq).toHaveBeenCalledWith('user_id', USER_ID)
-        expect(chains[1]?.gte).toHaveBeenCalledWith('local_date', '2026-10-25')
         expect(rows).toEqual([
             {
                 localDate: '2026-11-10',
@@ -58,7 +55,6 @@ describe('selectRunsInRange', () => {
                 movingTimeS: 3000,
                 avgHr: 152.5,
                 hrHistogram: { v: 1, bins: [[150, 10, 30]] },
-                paceHistogram: { v: 1, bins: [[250, 10, 40]] },
             },
             {
                 localDate: '2026-09-01',
@@ -66,7 +62,6 @@ describe('selectRunsInRange', () => {
                 movingTimeS: 1500,
                 avgHr: null,
                 hrHistogram: null,
-                paceHistogram: null,
             },
         ])
     })
@@ -83,22 +78,15 @@ describe('selectRunsInRange', () => {
                 { ...base, id: 'a', hr_histogram: { v: 9, bins: 'nope' } },
                 { ...base, id: 'b', hr_histogram: null },
             ]),
-            okRows([
-                { id: 'a', pace_histogram: { v: 9 } },
-                { id: 'b', pace_histogram: null },
-            ]),
         ])
-        const rows = await Effect.runPromise(selectRunsInRange(supabase, USER_ID, 'a', 'b', 'a'))
+        const rows = await Effect.runPromise(selectRunsInRange(supabase, USER_ID, 'a', 'b'))
 
         expect(rows.map((row) => row.hrHistogram)).toEqual([null, null])
-        expect(rows.map((row) => row.paceHistogram)).toEqual([null, null])
     })
 
     it('tags thrown, returned and malformed results as ActivityQueryError', async () => {
         const run = (queue: Parameters<typeof makeFakeDb>[0]) =>
-            Effect.runPromiseExit(
-                selectRunsInRange(makeFakeDb(queue).supabase, USER_ID, 'a', 'b', 'a')
-            )
+            Effect.runPromiseExit(selectRunsInRange(makeFakeDb(queue).supabase, USER_ID, 'a', 'b'))
         expect(failureTag(await run([new Error('x')]))).toBe('ActivityQueryError')
         expect(
             failureTag(await run([{ data: null, error: { code: '42501', message: 'denied' } }]))
@@ -139,7 +127,7 @@ describe('selectStrengthWorkoutsInRange', () => {
     })
 })
 
-describe('selectIronmanActivitiesInRange', () => {
+describe('selectTriathlonActivitiesInRange', () => {
     it('filters by user, the three categories, deletion and bounds', async () => {
         const { chains, supabase } = makeFakeDb([
             okRows([
@@ -153,7 +141,7 @@ describe('selectIronmanActivitiesInRange', () => {
             ]),
         ])
         const rows = await Effect.runPromise(
-            selectIronmanActivitiesInRange(supabase, USER_ID, '2026-08-21', '2026-11-21')
+            selectTriathlonActivitiesInRange(supabase, USER_ID, '2026-08-21', '2026-11-21')
         )
 
         expect(chains[0]?.eq).toHaveBeenCalledWith('user_id', USER_ID)
@@ -169,7 +157,7 @@ describe('selectIronmanActivitiesInRange', () => {
     it('tags thrown, returned and malformed results as ActivityQueryError', async () => {
         const run = (queue: Parameters<typeof makeFakeDb>[0]) =>
             Effect.runPromiseExit(
-                selectIronmanActivitiesInRange(makeFakeDb(queue).supabase, USER_ID, 'a', 'b')
+                selectTriathlonActivitiesInRange(makeFakeDb(queue).supabase, USER_ID, 'a', 'b')
             )
         expect(failureTag(await run([new Error('x')]))).toBe('ActivityQueryError')
         expect(

@@ -11,22 +11,21 @@ Validation lives in `helpers/profile-validation.helper.ts`; the numeric limits a
 `PROFILE_LIMITS` (`packages/bff/src/core/constants/athlete.constants.ts`), shared by the helper, the
 controller input and the form.
 
-| Field              | Required | Rules                                                      |
-| ------------------ | -------- | ---------------------------------------------------------- |
-| Display name       | yes      | trimmed, 1 to 60 characters                                |
-| Timezone           | yes      | a valid IANA zone, default `Europe/Lisbon`                 |
-| Max heart rate     | no       | integer 120 to 230                                         |
-| Resting heart rate | no       | integer 30 to 120, must be below max heart rate when set   |
-| Hyrox division     | no       | a key from `HYROX_DIVISIONS`, default for new Hyrox races  |
-| Weekly hours cap   | no       | above 0 and at most 40                                     |
-| Notes              | no       | at most 1000 characters, an empty string is stored as NULL |
+| Field              | Required | Rules                                                                                |
+| ------------------ | -------- | ------------------------------------------------------------------------------------ |
+| Display name       | yes      | trimmed, 1 to 60 characters                                                          |
+| Timezone           | yes      | a valid IANA zone, default `Europe/Lisbon`                                           |
+| Max heart rate     | no       | integer 120 to 230; editable and raised by valid activity peaks                      |
+| Resting heart rate | no       | integer 30 to 120, must be below max heart rate when set; new profiles default to 60 |
+| Hyrox division     | no       | a key from `HYROX_DIVISIONS`, default for new Hyrox races                            |
+| Notes              | no       | at most 1000 characters, an empty string is stored as NULL                           |
 
 What reads it today: the timezone drives `todayIn(timezone)` (the dashboard, the races page, the
 calendar and race date validation) through `athlete.getTimezone`, and the division is the default
 of the race form. The heart rates also feed the dashboard heart rate zones (`max_hr` and `resting_hr`, both
-required, see [dashboard-progress.md](dashboard-progress.md)); the weekly cap and the notes are
-stored for the coach chat. The profile also carries `dashboardMode` (`run` or `strength`, default
-`run`), saved on its own by `athlete.setDashboardMode`; `updateProfile` never writes it.
+required, see [dashboard-progress.md](dashboard-progress.md)); the notes are stored for the coach
+chat. The profile also carries `dashboardMode` (`triathlon` or `strength`, default
+`triathlon`), saved on its own by `athlete.setDashboardMode`; `updateProfile` never writes it.
 
 The Profile tab also shows the sign-in email as a read-only field (hidden when the account has
 none). It is not a profile field: `athlete.getProfile` returns `ProfileViewDTO` (the profile plus
@@ -34,8 +33,17 @@ none). It is not a profile field: `athlete.getProfile` returns `ProfileViewDTO` 
 never receives it. `ProfileDTO`, which the coach context reads, has no email.
 
 Defaults: without a saved row, `getProfile` returns an empty display name, `Europe/Lisbon`, nulls
-and mode `run` (a missing row is not an error, but `setDashboardMode` needs the row to exist). `updateProfile` validates first, writes nothing on invalid
+and mode `triathlon` (a missing row is not an error, but `setDashboardMode` needs the row to exist). `updateProfile` validates first, writes nothing on invalid
 input and upserts the row for the signed-in user.
+New accounts receive a profile through `roxcoach.grant_access`, where `resting_hr` defaults to 60.
+This does not change existing profiles.
+
+The row-level `roxcoach.update_athlete_max_hr_from_activity()` trigger runs `AFTER INSERT OR UPDATE
+OF max_hr` on `activities`. It raises the athlete's profile `max_hr` when the activity peak rounds
+to 120..230 bpm, exceeds the saved value, and remains above the resting heart rate. This
+source-independent trigger covers manual uploads and every integration that writes activities.
+Lower, missing or out-of-range peaks never lower or clear the profile value. The profile field
+remains editable; a manually saved higher value is preserved.
 
 ## Weekly goals
 
@@ -89,21 +97,21 @@ ranges).
 | ----------- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | Name        | required, trimmed, 1 to 80 characters, for example `Hyrox Lisbon` or `S. Silvestre Guimaraes 10k`                                       |
 | Type        | `hyrox`, `running`, `triathlon`, `duathlon`, `ironman` (`0031`) or `other`. Labels: Hyrox, Running, Triathlon, Duathlon, Ironman, Other |
-| Date        | a real calendar date. Must be after the athlete's today, see the date rules below                                                       |
+| Date        | a real calendar date. see the date rules below                                                                                          |
 | Location    | optional, at most 80 characters, blank is stored as NULL                                                                                |
 | Distance    | required for `running` (integer meters, 400 to 200000), rejected for every other type                                                   |
 | Division    | required for `hyrox` (a valid key). Rejected for every other type: non-hyrox races carry no division                                    |
 | Target time | required integer seconds, 60 to 86400, entered as `h:mm:ss`. Examples: Hyrox `1:10:00`, 10k `0:39:59`                                   |
 | Priority    | `A`, `B` or `C`, default `A`                                                                                                            |
-| Status      | `upcoming`, `completed`, `cancelled`. A new race is `upcoming`                                                                          |
-| Result time | set when completing a race, integer seconds 1 to 86400                                                                                  |
+| Status      | `upcoming`, `completed`, `cancelled`. A new race is `upcoming`, or `completed` when it is created with a result                         |
+| Result time | integer seconds 1 to 86400. Set when completing a race, or sent with a race that already took place (see the date rules)                |
 | Notes       | optional, at most 500 characters, blank is stored as NULL                                                                               |
 
 Triathlon, duathlon and Ironman races behave like `other`: a goal time, no distance, no division
-and no required pace. The format (sprint, olympic, 70.3, full) goes in the name. They do not drive
-race readiness or the Running next race banner, which stay on running and Hyrox races. The Ironman
-dashboard shows the next one of them in its own race banner (see
-[the Ironman dashboard design](../initiatives/2026-12-01-ironman-dashboard/tech-spec.md)).
+and no required pace. The format (sprint, olympic, 70.3, full) goes in the name. The Triathlon
+dashboard can show one of them, like a Hyrox or running race, as its next event (see
+[dashboard-progress.md](dashboard-progress.md)). Completed `running` races with a result count for
+personal bests.
 
 Goal examples that must be expressible: "Hyrox in 1h10" (target `1:10:00`) and "S. Silvestre 10k
 sub 40 min" (target `0:39:59`). The app always shows the stored time, never rewrites it as "sub".
@@ -118,10 +126,16 @@ Priority meaning (the coach reads it from the race goals, see [coach-chat.md](co
 
 Date rules ("today" is the athlete's local date from the profile timezone, never UTC):
 
-- Creating a race requires a date strictly after today.
-- Editing an upcoming race requires a future date unless the date is unchanged, so an upcoming
-  race whose date has passed can still be edited if the date is kept.
-- Editing a completed race may keep a past date.
+- Creating a race dated after today has no result (`A future race has no result yet`) and is
+  inserted `upcoming`. Creating a race dated today or earlier requires a result (`Enter the result
+  time of a race that already took place`) and is inserted `completed`, in one insert.
+- Editing an upcoming or cancelled race requires a future date unless the date is unchanged, so a
+  race whose date has passed can still be edited if the date is kept. It never carries a result.
+- Editing a completed race requires a date of today or earlier (`Date must be today or earlier`)
+  and a result. Fields and result are saved in one update with no status change.
+- An edit only applies while the race still has the status it was validated against. If it changed
+  in the meantime (for example completed elsewhere), nothing is written and the answer is a state
+  error (`CONFLICT`).
 
 State rules (enforced in the services, answered with a state error):
 
@@ -130,8 +144,7 @@ State rules (enforced in the services, answered with a state error):
 - Cancel: the row stays with status `cancelled`. A completed race cannot be cancelled.
 - Restore: a `cancelled` race goes back to `upcoming` while its date has not passed (today counts,
   in the athlete's timezone). Any other status, or a past date, is a state error (`CONFLICT`).
-- Delete: a hard delete, only for a race without a result (status not `completed` and no
-  `result_time_s`). Cancel it instead to keep it as history. Deleting a race detaches planned
+- Delete: a hard delete of any race, completed ones included. Deleting a race detaches planned
   sessions that point at it (`race_id` set null) instead of deleting the sessions.
 - A race that is not found, or belongs to another user, is a not-found error (every query also
   filters by `user_id`).
@@ -145,22 +158,27 @@ Behaviour in the UI:
   shows the priority pill with a flag, the name as a display heading, the date and location with
   icons, the days to go in a tinted panel, then a data grid (race type, goal, required pace or
   result; the required pace of an upcoming race is the goal time over the distance for a running
-  race and, for a Hyrox, the run pace from the Hyrox pace table for that goal, as `racePaceSPerKm`
-  does for the readiness card), a goal-versus-result chip and the notes. Actions carry icons and are 44 px tall on a
+  race and, for a Hyrox, the run pace from the Hyrox pace table for that goal), a goal-versus-result chip and the notes. Actions carry icons and are 44 px tall on a
   phone.
-- The card offers Edit for upcoming races, and Complete only for upcoming races dated today or
-  earlier (the server is permissive and accepts a result for a future-dated race; the UI hides it). New and Edit open a drawer (right side
+- The card offers Edit for upcoming and completed races, and Complete only for upcoming races dated today or
+  earlier (the server is permissive and accepts a result for a future-dated race; the UI hides it). Cancel is only for
+  upcoming races. New and Edit open a drawer (right side
   on desktop, bottom sheet on mobile) with the shared form layout: a bold title and close control,
   scrollable fields, then Cancel and submit actions in the footer. Footer actions stack at full
   width on mobile and sit side by side at equal widths on desktop. Dropdown and date controls remain
   interactive inside the modal drawer. Complete opens a result dialog;
-  Cancel and Delete (Delete only without a result) open contextual confirmation dialogs. A cancelled race in the history whose date is today or later shows Restore, which acts at once, with no dialog. Delete
+  Cancel and Delete (offered for every status, completed included) open contextual confirmation dialogs; deleting a race
+  with a result adds that its result no longer counts for personal bests. A cancelled race in the history whose date is today or later shows Restore, which acts at once, with no dialog. Delete
   explains that it is irreversible and that linked planned sessions remain without the race
   association (copy kept from the dialog; planned sessions no longer exist). A card's actions are disabled while its mutation runs.
 - Completing a race shows goal versus result.
 - The race list, timezone and profile division are loaded through tRPC client queries with a
   30-second stale time. Cached data stays visible during background refetches and route navigation.
-- After any mutation, invalidate the tRPC races list and calendar feed queries so both update
+- The form shows a required `Result time (h:mm:ss)` field (`race-form-result`) for a new race dated today or earlier,
+  whatever its type, and always for a completed race being edited (which also needs a date of today or earlier). An
+  upcoming or cancelled race kept on its past date shows no result. The value is sent only while the field is shown,
+  so moving the date back to the future drops it.
+- After any mutation, invalidate the tRPC races list, calendar feed, run progress, triathlon progress and personal bests queries so all update
   without refreshing the page.
 
 Integration:

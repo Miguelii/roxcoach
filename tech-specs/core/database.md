@@ -100,16 +100,16 @@ make a second user work with no migration:
 
 One row per user (`user_id` is the primary key).
 
-| Column             | Type          | Notes                                                                                          |
-| ------------------ | ------------- | ---------------------------------------------------------------------------------------------- |
-| `display_name`     | text          |                                                                                                |
-| `timezone`         | text not null | default `Europe/Lisbon`                                                                        |
-| `max_hr`           | int null      |                                                                                                |
-| `resting_hr`       | int null      |                                                                                                |
-| `hyrox_division`   | text null     | for example `open_men`, `pro_women`; keys defined in `hyrox.constants.ts`                      |
-| `weekly_hours_cap` | numeric null  | upper bound the coach must respect                                                             |
-| `notes`            | text null     | injuries, constraints, preferences                                                             |
-| `dashboard_mode`   | text not null | `run` (default), `strength` or `ironman` (`0030`), check constraint (`0015`); dashboard charts |
+| Column             | Type          | Notes                                                                            |
+| ------------------ | ------------- | -------------------------------------------------------------------------------- |
+| `display_name`     | text          |                                                                                  |
+| `timezone`         | text not null | default `Europe/Lisbon`                                                          |
+| `max_hr`           | int null      |                                                                                  |
+| `resting_hr`       | int null      | defaults to 60 for new profile rows (`0037`)                                     |
+| `hyrox_division`   | text null     | for example `open_men`, `pro_women`; keys defined in `hyrox.constants.ts`        |
+| `weekly_hours_cap` | numeric null  | legacy field; no longer read or written, retained to preserve existing values    |
+| `notes`            | text null     | injuries, constraints, preferences                                               |
+| `dashboard_mode`   | text not null | `triathlon` (default) or `strength` (`0035`), check constraint; dashboard charts |
 
 ### `races`
 
@@ -132,41 +132,43 @@ Index on `(user_id, race_date)`.
 Rules enforced by the app on top of the checks above: a `running` race has a distance (400 to
 200000 m), `hyrox` has a division and no distance, `other` has neither, and `running` carries no
 division. Blank `location` and `notes` are stored as NULL. `result_time_s` is set only by completing
-a race; a completed race cannot be cancelled and a race with a result cannot be deleted.
+a race, or sent when a race that already took place is created or edited; a completed race cannot be
+cancelled, and any race can be deleted.
 
 ### `activities`
 
 Every workout, uploaded or entered by hand, or imported from Lyfta. Strava sync was removed
 (`0007`).
 
-| Column                       | Type                | Notes                                                                                                                                                      |
-| ---------------------------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `source`                     | `activity_source`   | `manual` or `lyfta` today; the enum still holds `strava` (unused)                                                                                          |
-| `source_id`                  | text null           | Provider workout ID; set for Lyfta imports                                                                                                                 |
-| `category`                   | `activity_category` | chosen or derived when the file is parsed                                                                                                                  |
-| `sport_type`                 | text null           | raw sport type of the source, for example `Run`                                                                                                            |
-| `name`                       | text                |                                                                                                                                                            |
-| `started_at`                 | timestamptz         |                                                                                                                                                            |
-| `local_date`                 | date                | the day in the athlete's timezone, used by the calendar                                                                                                    |
-| `distance_m`                 | numeric null        |                                                                                                                                                            |
-| `moving_time_s`              | int null            |                                                                                                                                                            |
-| `elapsed_time_s`             | int null            |                                                                                                                                                            |
-| `elevation_gain_m`           | numeric null        |                                                                                                                                                            |
-| `avg_hr`                     | numeric null        |                                                                                                                                                            |
-| `max_hr`                     | numeric null        |                                                                                                                                                            |
-| `avg_speed_mps`              | numeric null        |                                                                                                                                                            |
-| `calories`                   | numeric null        |                                                                                                                                                            |
-| `body_weight_kg`             | numeric null        | Lyfta body weight, normalized to kilograms                                                                                                                 |
-| `lyfta_total_volume_kg_reps` | numeric null        | Lyfta volume normalized to kilograms times repetitions                                                                                                     |
-| `perceived_effort`           | smallint null       | RPE 1..10, entered by hand, applies to both sources                                                                                                        |
-| `notes`                      | text null           |                                                                                                                                                            |
-| `deleted_at`                 | timestamptz null    | soft delete                                                                                                                                                |
-| `hr_histogram`               | jsonb null          | `{"v":1,"bins":[[bpm,time_s,distance_m]]}` (`0015`); null = not computed, empty bins = no heart rate                                                       |
-| `pace_histogram`             | jsonb null          | `{"v":1,"bins":[[pace_s_per_km,time_s,distance_m]]}` (`0016`); null = not computed, empty bins = no usable distance or speed                               |
-| `hr_series`                  | jsonb null          | `{"v":1,"step_s":5,"points":[[offset_s,bpm]]}` (`0027`); null = not computed, empty points = no heart rate                                                 |
-| `track`                      | jsonb null          | `{"v":1,"step_s":5,"points":[[offset_s,distance_m,lat,lon,hr,speed_mps]]}` (`0028`), runs and rides; null = not computed, empty points = no usable samples |
-| `run_type`                   | `run_type` null     | `long`, `fast` or `chill`; null = no type                                                                                                                  |
-| `run_type_manual`            | boolean             | default false; true once the athlete picked a type, including none                                                                                         |
+| Column                       | Type                | Notes                                                                                                                                                            |
+| ---------------------------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `source`                     | `activity_source`   | `manual` or `lyfta` today; the enum still holds `strava` (unused)                                                                                                |
+| `source_id`                  | text null           | Provider workout ID; set for Lyfta imports                                                                                                                       |
+| `category`                   | `activity_category` | chosen or derived when the file is parsed                                                                                                                        |
+| `sport_type`                 | text null           | raw sport type of the source, for example `Run`                                                                                                                  |
+| `name`                       | text                |                                                                                                                                                                  |
+| `started_at`                 | timestamptz         |                                                                                                                                                                  |
+| `local_date`                 | date                | the day in the athlete's timezone, used by the calendar                                                                                                          |
+| `distance_m`                 | numeric null        |                                                                                                                                                                  |
+| `moving_time_s`              | int null            |                                                                                                                                                                  |
+| `elapsed_time_s`             | int null            |                                                                                                                                                                  |
+| `elevation_gain_m`           | numeric null        |                                                                                                                                                                  |
+| `avg_hr`                     | numeric null        |                                                                                                                                                                  |
+| `max_hr`                     | numeric null        |                                                                                                                                                                  |
+| `avg_speed_mps`              | numeric null        |                                                                                                                                                                  |
+| `calories`                   | numeric null        |                                                                                                                                                                  |
+| `body_weight_kg`             | numeric null        | Lyfta body weight, normalized to kilograms                                                                                                                       |
+| `lyfta_total_volume_kg_reps` | numeric null        | Lyfta volume normalized to kilograms times repetitions                                                                                                           |
+| `perceived_effort`           | smallint null       | RPE 1..10, entered by hand, applies to both sources                                                                                                              |
+| `notes`                      | text null           |                                                                                                                                                                  |
+| `deleted_at`                 | timestamptz null    | soft delete                                                                                                                                                      |
+| `hr_histogram`               | jsonb null          | `{"v":1,"bins":[[bpm,time_s,distance_m]]}` (`0015`); null = not computed, empty bins = no heart rate                                                             |
+| `pace_histogram`             | jsonb null          | `{"v":1,"bins":[[pace_s_per_km,time_s,distance_m]]}` (`0016`); null = not computed, empty bins = no usable distance or speed                                     |
+| `hr_series`                  | jsonb null          | `{"v":1,"step_s":5,"points":[[offset_s,bpm]]}` (`0027`); null = not computed, empty points = no heart rate                                                       |
+| `track`                      | jsonb null          | `{"v":1,"step_s":5,"points":[[offset_s,distance_m,lat,lon,hr,speed_mps]]}` (`0028`), runs and rides; null = not computed, empty points = no usable samples       |
+| `best_efforts`               | jsonb null          | `{"v":1,"efforts":{"5k":{"time_s","start_s"}}}` (`0035`), runs with a track; `v` is the distance catalog version; null = not computed, empty = nothing qualifies |
+| `run_type`                   | `run_type` null     | `long`, `fast` or `chill`; null = no type                                                                                                                        |
+| `run_type_manual`            | boolean             | default false; true once the athlete picked a type, including none                                                                                               |
 
 Index on `(user_id, local_date)`.
 Unique index on `(user_id, source, source_id)` makes provider imports idempotent. PostgreSQL's
@@ -453,6 +455,24 @@ gets a `DbTables` member.
 | `0032_chill_run_type.sql`               | Adds `chill` to `run_type`                                                                                                                                                                                  |
 | `0033_classify_chill_runs.sql`          | Default rules 1000 m and 7000 m; `classify_run_default()` returns `chill` for a slow run in the middle range; every rule-typed run is classified again                                                      |
 | `0034_chill_runs_goal.sql`              | `weekly_goals.chill_runs_per_week` (1..7, null = no goal)                                                                                                                                                   |
+| `0035_triathlon_dashboard.sql`          | `triathlon` dashboard mode and `activities.best_efforts`                                                                                                                                                    |
+| `0036_activity_max_hr.sql`              | Creates `roxcoach.update_athlete_max_hr_from_activity()`, an `AFTER INSERT OR UPDATE OF max_hr` trigger on `activities`                                                                                     |
+| `0037_default_resting_hr.sql`           | Defaults `athlete_profiles.resting_hr` to 60 for new profiles                                                                                                                                               |
+
+### Releasing the triathlon dashboard (`0035` to `0037`)
+
+1. Apply `0035_triathlon_dashboard.sql`, then `0036_activity_max_hr.sql` and
+   `0037_default_resting_hr.sql`, in order.
+2. Deploy the web, the sync engine (the Zepp import runs there) and the Trigger.dev fallback
+   (`pnpm trigger:deploy`). Between steps 1 and 2 the old code does not know the `triathlon` mode, so
+   the dashboard can fail for a moment.
+3. Run once: `pnpm dlx tsx --conditions=react-server tools/backfill-best-efforts.ts --all` (every athlete
+   with a profile), or pass one `<user_id>` instead of `--all`.
+   Until this step the personal bests card has no results from old runs. It only reads stored tracks: a
+   run without one gets it from `tools/backfill-histograms.ts` or the next Zepp sync.
+
+`0036` does not look at activities already stored: the profile max heart rate only rises from
+activities written or updated after it.
 
 Before applying `0024`, build the shared-table index by hand, alone and outside a transaction: `create index concurrently if not exists logs_user_id_idx on public.logs (user_id) where user_id is not null;`.
 

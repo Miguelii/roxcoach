@@ -37,6 +37,7 @@ const mocks = vi.hoisted(() => {
         invalidateStatus: vi.fn(),
         invalidateCalendar: vi.fn(),
         invalidateStrength: vi.fn(),
+        invalidateTriathlon: vi.fn(),
         success: vi.fn(),
         info: vi.fn(),
         error: vi.fn(),
@@ -73,6 +74,7 @@ vi.mock('@tanstack/react-query', async (importOriginal) => {
                         'lyfta.getConnectionStatus': mocks.invalidateStatus,
                         'training.getCalendar': mocks.invalidateCalendar,
                         'training.getStrengthProgress': mocks.invalidateStrength,
+                        'training.getTriathlonProgress': mocks.invalidateTriathlon,
                     },
                     filter
                 ),
@@ -181,6 +183,7 @@ describe('useSyncLyfta', () => {
             expect(mocks.invalidateCalendar).toHaveBeenCalledTimes(1)
         })
         expect(mocks.invalidateStrength).toHaveBeenCalledTimes(1)
+        expect(mocks.invalidateTriathlon).toHaveBeenCalledTimes(1)
         expect(mocks.refreshActivityPages).toHaveBeenCalledTimes(1)
         expect(mocks.success).toHaveBeenCalledTimes(1)
         expect(mocks.success).toHaveBeenCalledWith(

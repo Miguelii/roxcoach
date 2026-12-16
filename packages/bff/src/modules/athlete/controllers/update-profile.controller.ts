@@ -18,7 +18,6 @@ const PROFILE_INPUT = z.object({
         .max(PROFILE_LIMITS.maxRestingHr)
         .nullable(),
     hyroxDivision: z.enum(HYROX_DIVISION_KEYS).nullable(),
-    weeklyHoursCap: z.number().gt(0).max(PROFILE_LIMITS.weeklyHoursCapMax).nullable(),
     notes: z.string().max(PROFILE_LIMITS.notesMaxLength).nullable(),
 })
 

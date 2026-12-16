@@ -55,6 +55,7 @@ const INPUT: RaceInput = {
     targetTimeS: 4200,
     priority: 'A',
     notes: null,
+    resultTimeS: null,
 }
 
 const DENIED = { data: null, error: { code: '42501', message: 'denied' } }
@@ -173,7 +174,18 @@ describe('insertRace', () => {
             target_time_s: 4200,
             priority: 'A',
             notes: null,
+            result_time_s: null,
+            status: 'upcoming',
         })
+    })
+
+    it('inserts a race with a result as completed in one insert', async () => {
+        const { calls, supabase } = makeFakeAdminDb(() => ok(ROW))
+
+        await Effect.runPromise(insertRace(supabase, 'user-1', { ...INPUT, resultTimeS: 1338 }))
+
+        expect(calls).toHaveLength(1)
+        expect(calls[0]?.payload).toMatchObject({ result_time_s: 1338, status: 'completed' })
     })
 
     it('stores blank location and notes as null and trims text', async () => {
@@ -204,24 +216,38 @@ describe('insertRace', () => {
 })
 
 describe('updateRace', () => {
-    it('updates by id and user_id without touching status or result', async () => {
+    it('updates by id and user_id guarded by the status read, without touching status', async () => {
         const { calls, supabase } = twoUsersDb()
 
-        const race = await Effect.runPromise(updateRace(supabase, 'user-1', ID, INPUT))
+        const race = await Effect.runPromise(updateRace(supabase, 'user-1', ID, INPUT, 'upcoming'))
 
         expect(race).toEqual(RACE)
         expect(calls[0]?.filters).toEqual([
             ['id', ID],
             ['user_id', 'user-1'],
+            ['status', 'upcoming'],
         ])
         expect(calls[0]?.payload).not.toHaveProperty('status')
-        expect(calls[0]?.payload).not.toHaveProperty('result_time_s')
+    })
+
+    it('saves the fields and the result of a completed race in one update', async () => {
+        const { calls, supabase } = twoUsersDb()
+
+        await Effect.runPromise(
+            updateRace(supabase, 'user-1', ID, { ...INPUT, resultTimeS: 1338 }, 'completed')
+        )
+
+        expect(calls).toHaveLength(1)
+        expect(calls[0]?.payload).toMatchObject({ name: 'Hyrox Lisbon', result_time_s: 1338 })
+        expect(calls[0]?.payload).not.toHaveProperty('status')
     })
 
     it("returns null for another user's id", async () => {
         const { supabase } = twoUsersDb()
 
-        expect(await Effect.runPromise(updateRace(supabase, 'user-1', OTHER_ID, INPUT))).toBeNull()
+        expect(
+            await Effect.runPromise(updateRace(supabase, 'user-1', OTHER_ID, INPUT, 'upcoming'))
+        ).toBeNull()
     })
 })
 
@@ -268,7 +294,7 @@ describe('setRaceStatus', () => {
 })
 
 describe('deleteRace', () => {
-    it('deletes only an own race without a result', async () => {
+    it('deletes an own race, completed or not', async () => {
         const { calls, supabase } = twoUsersDb()
 
         expect(await Effect.runPromise(deleteRace(supabase, 'user-1', ID))).toBe(true)
@@ -276,7 +302,6 @@ describe('deleteRace', () => {
         expect(calls[0]?.filters).toEqual([
             ['id', ID],
             ['user_id', 'user-1'],
-            ['result_time_s', null],
         ])
     })
 

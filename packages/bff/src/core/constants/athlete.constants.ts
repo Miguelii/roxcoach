@@ -1,14 +1,13 @@
 export type DashboardMode = (typeof DASHBOARD_MODES)[number]
 
-export const DASHBOARD_MODES = ['run', 'strength', 'ironman'] as const
+export const DASHBOARD_MODES = ['triathlon', 'strength'] as const
 
 export const DASHBOARD_MODE_CATEGORIES: Record<
     DashboardMode,
     readonly ('run' | 'ride' | 'strength')[]
 > = {
-    run: ['run'],
+    triathlon: ['run', 'ride', 'strength'],
     strength: ['strength'],
-    ironman: ['run', 'ride', 'strength'],
 }
 
 export const PROFILE_LIMITS = {
@@ -17,6 +16,5 @@ export const PROFILE_LIMITS = {
     maxMaxHr: 230,
     minRestingHr: 30,
     maxRestingHr: 120,
-    weeklyHoursCapMax: 40,
     notesMaxLength: 1000,
 } as const

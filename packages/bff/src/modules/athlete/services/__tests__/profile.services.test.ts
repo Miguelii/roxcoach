@@ -22,7 +22,6 @@ const INPUT: ProfileInput = {
     maxHr: 190,
     restingHr: 50,
     hyroxDivision: 'open_women',
-    weeklyHoursCap: 8,
     notes: null,
 }
 
@@ -43,9 +42,8 @@ describe('getProfile', () => {
             maxHr: null,
             restingHr: null,
             hyroxDivision: null,
-            weeklyHoursCap: null,
             notes: null,
-            dashboardMode: 'run',
+            dashboardMode: 'triathlon',
         })
     })
 
@@ -129,7 +127,7 @@ describe('setDashboardMode', () => {
         const { supabase } = makeFakeAdminDb(() => ok([]))
         createDBServerClientMock.mockResolvedValue(supabase)
 
-        expect(failureTag(await Effect.runPromiseExit(setDashboardMode(USER, 'run')))).toBe(
+        expect(failureTag(await Effect.runPromiseExit(setDashboardMode(USER, 'triathlon')))).toBe(
             'ProfileQueryError'
         )
     })
@@ -137,7 +135,7 @@ describe('setDashboardMode', () => {
     it('fails with CreateSbClientError when the client cannot be created', async () => {
         createDBServerClientMock.mockRejectedValue(new Error('cookies unavailable'))
 
-        expect(failureTag(await Effect.runPromiseExit(setDashboardMode(USER, 'run')))).toBe(
+        expect(failureTag(await Effect.runPromiseExit(setDashboardMode(USER, 'triathlon')))).toBe(
             'CreateSbClientError'
         )
     })

@@ -22,9 +22,8 @@ const PROFILE: ProfileDTO = {
     maxHr: 188,
     restingHr: 48,
     hyroxDivision: 'open_men',
-    weeklyHoursCap: 8,
     notes: 'Left knee sensitive',
-    dashboardMode: 'run',
+    dashboardMode: 'triathlon',
 }
 
 const race = (overrides: Partial<RaceDTO>): RaceDTO => ({
@@ -231,7 +230,6 @@ Athlete
 Max heart rate: 188 bpm
 Resting heart rate: 48 bpm
 Hyrox division: Open Men
-Weekly hours cap: 8 h
 Notes: Left knee sensitive
 
 ${GOALS_SECTION}
@@ -561,19 +559,24 @@ Recent
             expect(text).toContain('- Sunday: Long run + upper body')
         })
 
-        it('is present on the Ironman dashboard mode without an Ironman race', () => {
+        it('is present for an Ironman race dated today', () => {
+            expect(withRaces([ironman('2026-11-20')])).toContain('Ironman week')
+        })
+
+        it('is left out on the triathlon mode without an Ironman race', () => {
             const text = contextText({
                 ...FULL,
-                profile: { ...PROFILE, dashboardMode: 'ironman' },
+                profile: { ...PROFILE, dashboardMode: 'triathlon' },
                 races: [],
             })
 
-            expect(text).toContain('Ironman week')
+            expect(text).not.toContain('Ironman week')
         })
 
-        it('is left out without an upcoming Ironman race or the Ironman mode', () => {
+        it('is left out without an upcoming Ironman race', () => {
             expect(withRaces([])).not.toContain('Ironman week')
             expect(withRaces([ironman('2026-11-10')])).not.toContain('Ironman week')
+            expect(withRaces([ironman('2026-11-19')])).not.toContain('Ironman week')
             expect(withRaces([ironman('2027-10-16', { status: 'completed' })])).not.toContain(
                 'Ironman week'
             )

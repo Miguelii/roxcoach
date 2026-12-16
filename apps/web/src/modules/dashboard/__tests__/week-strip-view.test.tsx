@@ -5,7 +5,7 @@ import { makeItem } from '@/modules/calendar/__tests__/fixtures'
 
 describe('WeekStripView', () => {
     it('keeps the tile labels with placeholders instead of zeros while loading', () => {
-        render(<WeekStripLoading mode="run" />)
+        render(<WeekStripLoading mode="triathlon" />)
 
         expect(screen.getByTestId('week-strip')).toHaveAttribute('aria-busy', 'true')
         expect(screen.getByTestId('week-tile-time')).toHaveTextContent('Time this week')
@@ -15,7 +15,7 @@ describe('WeekStripView', () => {
     })
 
     it('shows zeros for an athlete without activities', () => {
-        render(<WeekStripView items={[]} today="2026-11-19" mode="run" />)
+        render(<WeekStripView items={[]} today="2026-11-19" mode="triathlon" />)
 
         expect(screen.getByTestId('week-tile-time-value')).toHaveTextContent('0m')
         expect(screen.getByTestId('week-tile-sessions-value')).toHaveTextContent('0')
@@ -30,66 +30,11 @@ describe('WeekStripView', () => {
             makeItem({ id: 'c', localDate: '2026-11-01', movingTimeS: 14_400, distanceM: 20_000 }),
         ]
 
-        render(<WeekStripView items={items} today="2026-11-19" mode="run" />)
+        render(<WeekStripView items={items} today="2026-11-19" mode="triathlon" />)
 
         expect(screen.getByTestId('week-tile-time-value')).toHaveTextContent('3h 00m')
         expect(screen.getByTestId('week-tile-sessions-value')).toHaveTextContent('2')
         expect(screen.getByTestId('week-tile-run-value')).toHaveTextContent('15.0 km')
-    })
-
-    describe('in run mode', () => {
-        const items = [
-            makeItem({
-                id: 'r1',
-                category: 'run',
-                localDate: '2026-11-18',
-                movingTimeS: 720,
-                distanceM: 2000,
-            }),
-            makeItem({
-                id: 'r2',
-                category: 'run',
-                localDate: '2026-11-16',
-                movingTimeS: 720,
-                distanceM: 2000,
-            }),
-            makeItem({
-                id: 's1',
-                category: 'strength',
-                localDate: '2026-11-17',
-                movingTimeS: 3600,
-            }),
-            makeItem({
-                id: 's2',
-                category: 'strength',
-                localDate: '2026-11-19',
-                movingTimeS: 3600,
-            }),
-            makeItem({
-                id: 'h1',
-                category: 'hyrox',
-                localDate: '2026-11-19',
-                movingTimeS: 3600,
-            }),
-        ]
-
-        it('counts only runs for time and sessions, not strength or other workouts', () => {
-            render(<WeekStripView items={items} today="2026-11-19" mode="run" />)
-
-            expect(screen.getByTestId('week-tile-time-value')).toHaveTextContent('24m')
-            expect(screen.getByTestId('week-tile-sessions-value')).toHaveTextContent('2')
-            expect(screen.getByTestId('week-tile-run-value')).toHaveTextContent('4.0 km')
-        })
-
-        it('shows three tiles and no load tile', () => {
-            render(<WeekStripView items={items} today="2026-11-19" mode="run" />)
-
-            expect(screen.queryByTestId('week-tile-load')).toBeNull()
-            expect(screen.getByTestId('week-strip-grid')).toHaveClass(
-                'grid-cols-1',
-                'sm:grid-cols-3'
-            )
-        })
     })
 
     describe('in strength mode', () => {
@@ -148,7 +93,7 @@ describe('WeekStripView', () => {
         })
     })
 
-    describe('in ironman mode', () => {
+    describe('in triathlon mode', () => {
         const items = [
             makeItem({
                 id: 'r',
@@ -181,7 +126,7 @@ describe('WeekStripView', () => {
         ]
 
         it('counts runs, rides and strength, with run and bike distance tiles', () => {
-            render(<WeekStripView items={items} today="2026-11-19" mode="ironman" />)
+            render(<WeekStripView items={items} today="2026-11-19" mode="triathlon" />)
 
             expect(screen.getByTestId('week-tile-time-value')).toHaveTextContent('3h 00m')
             expect(screen.getByTestId('week-tile-sessions-value')).toHaveTextContent('3')
@@ -196,15 +141,15 @@ describe('WeekStripView', () => {
         })
 
         it('keeps the four tiles while loading', () => {
-            render(<WeekStripLoading mode="ironman" />)
+            render(<WeekStripLoading mode="triathlon" />)
 
             expect(screen.getByTestId('week-tile-ride-loading')).toBeInTheDocument()
             expect(screen.queryByTestId('week-tile-load')).toBeNull()
         })
     })
 
-    it('has no bike distance tile in run mode', () => {
-        render(<WeekStripView items={[]} today="2026-11-19" mode="run" />)
+    it('has no bike distance tile in strength mode', () => {
+        render(<WeekStripView items={[]} today="2026-11-19" mode="strength" />)
 
         expect(screen.queryByTestId('week-tile-ride')).toBeNull()
     })

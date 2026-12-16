@@ -99,11 +99,13 @@ list, create, update, complete, cancel and delete controllers, the matching serv
 `listRacesInRange` service used by the `training` calendar feed, one repository and a validation
 helper. Rules and file lists are in [athlete-races.md](athlete-races.md). `coach` reads the other
 modules only through their services (`getProfile`, `getWeeklyGoals`, `getAthleteTimezone`,
-`listRaces`, `getCalendar`, `getActivity`); the dashboard progress queries `training.getRunProgress`
-and `training.getStrengthProgress` (pure aggregation helpers under `training/helpers`, zones in
+`listRaces`, `getCalendar`, `getActivity`); the dashboard progress queries `training.getRunProgress`,
+`training.getTriathlonProgress`, `training.getPersonalBests` and `training.getStrengthProgress` (pure aggregation helpers under `training/helpers`, zones in
 `core/constants/hr-zones.constants.ts`, see [dashboard-progress.md](dashboard-progress.md)); the week totals it shares with the
 dashboard summary and calendar page live in `packages/bff/src/core/utils/week-stats.utils.ts` and
-`week-dates.utils.ts`.
+`week-dates.utils.ts`. The race distance catalog of the personal bests is
+`core/constants/race-distances.constants.ts`, and `tools/backfill-best-efforts.ts` fills the best efforts
+of old runs.
 
 ## Layer rules
 

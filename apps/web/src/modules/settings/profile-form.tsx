@@ -45,6 +45,7 @@ export function ProfileForm({ defaults, email, onSubmit }: Props) {
         if (!parsed.success) return
         try {
             await onSubmit(parsed.values)
+            form.reset(raw, { keepValues: true, keepDirtyValues: false })
         } catch {
             // The caller reports the outcome (toast), so a rejected save is swallowed here.
         }
@@ -195,23 +196,6 @@ export function ProfileForm({ defaults, email, onSubmit }: Props) {
                                 </SelectContent>
                             </Select>
                             <FormMessage data-testid="profile-division-error" />
-                        </FormItem>
-                    )}
-                />
-                <FormField
-                    control={form.control}
-                    name="weeklyHoursCap"
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Weekly hours cap</FormLabel>
-                            <FormControl>
-                                <Input
-                                    data-testid="profile-hours-cap"
-                                    inputMode="decimal"
-                                    {...field}
-                                />
-                            </FormControl>
-                            <FormMessage data-testid="profile-hours-cap-error" />
                         </FormItem>
                     )}
                 />

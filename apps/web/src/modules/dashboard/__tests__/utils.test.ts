@@ -10,7 +10,9 @@ import {
 describe('modeFromCookie', () => {
     it.each([
         ['strength', 'strength'],
-        ['run', 'run'],
+        ['triathlon', 'triathlon'],
+        ['run', null],
+        ['ironman', null],
         [undefined, null],
         ['cycling', null],
     ] as const)('reads %s as %s', (value, mode) => {

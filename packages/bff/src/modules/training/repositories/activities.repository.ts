@@ -20,17 +20,20 @@ import type {
     NewZeppActivityRow,
     TrainingClient,
 } from '@roxcoach/bff/modules/training/types'
+import { parseBestEfforts } from '@roxcoach/bff/modules/training/helpers/build-best-efforts.helper'
 import { parseHrHistogram } from '@roxcoach/bff/modules/training/helpers/build-hr-histogram.helper'
 import { parseHrSeries } from '@roxcoach/bff/modules/training/helpers/build-hr-series.helper'
-import { parsePaceHistogram } from '@roxcoach/bff/modules/training/helpers/build-pace-histogram.helper'
 import { parseTrack } from '@roxcoach/bff/modules/training/helpers/build-track.helper'
 import type {
+    BestEffortRun,
+    BestEfforts,
     HrHistogram,
     HrSeries,
     PaceHistogram,
     Track,
 } from '@roxcoach/bff/modules/training/types/progress'
 import { RUN_TYPES, type RunType } from '@roxcoach/bff/core/constants/weekly-goals.constants'
+import { RACE_DISTANCE_CATALOG_VERSION } from '@roxcoach/bff/core/constants/race-distances.constants'
 import { selectColumns } from '@roxcoach/bff/core/db/columns'
 import { DbTables } from '@roxcoach/bff/core/db/tables'
 
@@ -41,6 +44,7 @@ type DerivedColumnsUpdate = {
     pace_histogram?: PaceHistogram
     hr_series?: HrSeries
     track?: Track
+    best_efforts?: BestEfforts | null
     category?: 'ride'
 }
 
@@ -53,6 +57,8 @@ const isStoredRide = (category: string, sportType: string | null, hasTrack: bool
     RIDE_SPORT_NAMES.some((name) => name === sportType?.toLowerCase())
 
 const TRACK_ID_CHUNK_SIZE = 200
+
+const BEST_EFFORT_RUNS_PAGE_SIZE = 500
 
 const COLUMNS = selectColumns(DbTables.ACTIVITIES, [
     'id',
@@ -371,7 +377,9 @@ export const selectBackfillTargets = Effect.fn('selectBackfillTargets')(function
             track: (storesTrack(row.category) && row.track === null) || category,
             category,
         }
-        return [{ activityId: row.id, storagePath: file.storage_path, missing }]
+        return [
+            { activityId: row.id, category: row.category, storagePath: file.storage_path, missing },
+        ]
     })
 })
 
@@ -384,6 +392,7 @@ export const updateHistograms = Effect.fn('updateHistograms')(function* (
         paceHistogram: PaceHistogram | null
         hrSeries: HrSeries | null
         track: Track | null
+        bestEfforts: BestEfforts | null
         category: 'ride' | null
     }
 ) {
@@ -393,6 +402,7 @@ export const updateHistograms = Effect.fn('updateHistograms')(function* (
     if (values.paceHistogram !== null) update.pace_histogram = values.paceHistogram
     if (values.hrSeries !== null) update.hr_series = values.hrSeries
     if (values.track !== null) update.track = values.track
+    if (values.bestEfforts !== null) update.best_efforts = values.bestEfforts
 
     const { error } = yield* Effect.tryPromise({
         try: () =>
@@ -551,106 +561,58 @@ const runRowSchema = z.object({
     hr_histogram: z.unknown(),
 })
 
-const ironmanRowSchema = z.object({
+const triathlonRowSchema = z.object({
     local_date: z.string(),
     category: z.enum(['run', 'ride', 'strength']),
     distance_m: numeric,
     moving_time_s: numeric,
 })
 
-const paceRowSchema = z.object({
-    id: z.string(),
-    // Validated by parsePaceHistogram: a corrupt value must not fail the whole request.
-    pace_histogram: z.unknown(),
-})
-
-const selectPaceHistograms = Effect.fn('selectPaceHistograms')(function* (
-    supabase: TrainingClient,
-    userId: string,
-    paceFrom: string,
-    to: string
-) {
-    const { data, error } = yield* Effect.tryPromise({
-        try: () =>
-            supabase
-                .from(DbTables.ACTIVITIES)
-                .select(selectColumns(DbTables.ACTIVITIES, ['id', 'pace_histogram']))
-                .eq('user_id', userId)
-                .eq('category', 'run')
-                .is('deleted_at', null)
-                .gte('local_date', paceFrom)
-                .lte('local_date', to),
-        catch: (cause) =>
-            new ActivityQueryError({
-                cause: String(cause),
-                error_hash: ErrorCode.TRAINING_RUN_PROGRESS_SELECT,
-            }),
-    })
-
-    if (error) return yield* queryError(error, ErrorCode.TRAINING_RUN_PROGRESS_SELECT_ERR)
-
-    const parsed = z.array(paceRowSchema).safeParse(data)
-    if (!parsed.success)
-        return yield* parseError(parsed.error.issues, ErrorCode.TRAINING_RUN_PROGRESS_SELECT_PARSE)
-
-    return new Map(parsed.data.map((row) => [row.id, parsePaceHistogram(row.pace_histogram)]))
-})
-
-// Runs bounded by `from` and `to` (plain YYYY-MM-DD), oldest first. The pace histogram is large and
-// only the last weeks use it, so it is read apart, for the runs from `paceFrom` on; older runs
-// carry a null pace histogram.
+// Runs bounded by `from` and `to` (plain YYYY-MM-DD), oldest first.
 export const selectRunsInRange = Effect.fn('selectRunsInRange')(function* (
     supabase: TrainingClient,
     userId: string,
     from: string,
-    to: string,
-    paceFrom: string
+    to: string
 ) {
-    const [runs, paceById] = yield* Effect.all(
-        [
-            Effect.gen(function* () {
-                const { data, error } = yield* Effect.tryPromise({
-                    try: () =>
-                        supabase
-                            .from(DbTables.ACTIVITIES)
-                            .select(
-                                selectColumns(DbTables.ACTIVITIES, [
-                                    'id',
-                                    'local_date',
-                                    'distance_m',
-                                    'moving_time_s',
-                                    'avg_hr',
-                                    'hr_histogram',
-                                ])
-                            )
-                            .eq('user_id', userId)
-                            .eq('category', 'run')
-                            .is('deleted_at', null)
-                            .gte('local_date', from)
-                            .lte('local_date', to)
-                            .order('started_at', { ascending: true }),
-                    catch: (cause) =>
-                        new ActivityQueryError({
-                            cause: String(cause),
-                            error_hash: ErrorCode.TRAINING_RUN_PROGRESS_SELECT,
-                        }),
-                })
-
-                if (error)
-                    return yield* queryError(error, ErrorCode.TRAINING_RUN_PROGRESS_SELECT_ERR)
-
-                const parsed = z.array(runRowSchema).safeParse(data)
-                if (!parsed.success)
-                    return yield* parseError(
-                        parsed.error.issues,
-                        ErrorCode.TRAINING_RUN_PROGRESS_SELECT_PARSE
+    const runs = yield* Effect.gen(function* () {
+        const { data, error } = yield* Effect.tryPromise({
+            try: () =>
+                supabase
+                    .from(DbTables.ACTIVITIES)
+                    .select(
+                        selectColumns(DbTables.ACTIVITIES, [
+                            'id',
+                            'local_date',
+                            'distance_m',
+                            'moving_time_s',
+                            'avg_hr',
+                            'hr_histogram',
+                        ])
                     )
-                return parsed.data
-            }),
-            selectPaceHistograms(supabase, userId, paceFrom, to),
-        ],
-        { concurrency: 2 }
-    )
+                    .eq('user_id', userId)
+                    .eq('category', 'run')
+                    .is('deleted_at', null)
+                    .gte('local_date', from)
+                    .lte('local_date', to)
+                    .order('started_at', { ascending: true }),
+            catch: (cause) =>
+                new ActivityQueryError({
+                    cause: String(cause),
+                    error_hash: ErrorCode.TRAINING_RUN_PROGRESS_SELECT,
+                }),
+        })
+
+        if (error) return yield* queryError(error, ErrorCode.TRAINING_RUN_PROGRESS_SELECT_ERR)
+
+        const parsed = z.array(runRowSchema).safeParse(data)
+        if (!parsed.success)
+            return yield* parseError(
+                parsed.error.issues,
+                ErrorCode.TRAINING_RUN_PROGRESS_SELECT_PARSE
+            )
+        return parsed.data
+    })
 
     return runs.map((row) => ({
         localDate: row.local_date,
@@ -658,7 +620,6 @@ export const selectRunsInRange = Effect.fn('selectRunsInRange')(function* (
         movingTimeS: row.moving_time_s,
         avgHr: row.avg_hr,
         hrHistogram: parseHrHistogram(row.hr_histogram),
-        paceHistogram: paceById.get(row.id) ?? null,
     }))
 })
 
@@ -756,7 +717,7 @@ export const selectStrengthHistoryBefore = Effect.fn('selectStrengthHistoryBefor
 // Strength workouts bounded by `from` and `to` (plain YYYY-MM-DD), oldest first, each with its sets.
 // The sets are embedded: PostgREST's max rows counts only the workouts of the top level, so a long
 // range cannot be cut short the way a separate read of thousands of set rows would be.
-export const selectIronmanActivitiesInRange = Effect.fn('selectIronmanActivitiesInRange')(
+export const selectTriathlonActivitiesInRange = Effect.fn('selectTriathlonActivitiesInRange')(
     function* (supabase: TrainingClient, userId: string, from: string, to: string) {
         const { data, error } = yield* Effect.tryPromise({
             try: () =>
@@ -778,17 +739,17 @@ export const selectIronmanActivitiesInRange = Effect.fn('selectIronmanActivities
             catch: (cause) =>
                 new ActivityQueryError({
                     cause: String(cause),
-                    error_hash: ErrorCode.TRAINING_IRONMAN_PROGRESS_SELECT,
+                    error_hash: ErrorCode.TRAINING_TRIATHLON_PROGRESS_SELECT,
                 }),
         })
 
-        if (error) return yield* queryError(error, ErrorCode.TRAINING_IRONMAN_PROGRESS_SELECT_ERR)
+        if (error) return yield* queryError(error, ErrorCode.TRAINING_TRIATHLON_PROGRESS_SELECT_ERR)
 
-        const parsed = z.array(ironmanRowSchema).safeParse(data)
+        const parsed = z.array(triathlonRowSchema).safeParse(data)
         if (!parsed.success)
             return yield* parseError(
                 parsed.error.issues,
-                ErrorCode.TRAINING_IRONMAN_PROGRESS_SELECT_PARSE
+                ErrorCode.TRAINING_TRIATHLON_PROGRESS_SELECT_PARSE
             )
 
         return parsed.data.map((row) => ({
@@ -949,9 +910,9 @@ export const updateTrack = Effect.fn('updateTrack')(function* (
     supabase: TrainingClient,
     userId: string,
     activityId: string,
-    track: Track
+    { track, bestEfforts }: { track: Track; bestEfforts: BestEfforts | null }
 ) {
-    const update: DerivedColumnsUpdate = { track }
+    const update: DerivedColumnsUpdate = { track, best_efforts: bestEfforts }
     const { error } = yield* Effect.tryPromise({
         try: () =>
             supabase
@@ -967,6 +928,65 @@ export const updateTrack = Effect.fn('updateTrack')(function* (
     })
 
     if (error) return yield* writeError(error, ErrorCode.TRAINING_TRACK_UPDATE_ERR)
+})
+
+export const selectBestEffortTargets = Effect.fn('selectBestEffortTargets')(function* (
+    supabase: TrainingClient,
+    userId: string,
+    afterId: string | null,
+    limit: number
+) {
+    const { data, error } = yield* Effect.tryPromise({
+        try: () => {
+            const query = supabase
+                .from(DbTables.ACTIVITIES)
+                .select(selectColumns(DbTables.ACTIVITIES, ['id', 'track']))
+                .eq('user_id', userId)
+                .eq('category', 'run')
+                .is('deleted_at', null)
+                .not('track', 'is', null)
+                .or(`best_efforts.is.null,best_efforts->>v.neq.${RACE_DISTANCE_CATALOG_VERSION}`)
+                .order('id', { ascending: true })
+                .limit(limit)
+            return afterId === null ? query : query.gt('id', afterId)
+        },
+        catch: (cause) =>
+            new ActivityQueryError({
+                cause: String(cause),
+                error_hash: ErrorCode.TRAINING_BEST_EFFORTS_SELECT,
+            }),
+    })
+
+    if (error) return yield* queryError(error, ErrorCode.TRAINING_BEST_EFFORTS_SELECT_ERR)
+
+    const parsed = z.array(z.object({ id: z.string(), track: z.unknown() })).safeParse(data)
+    if (!parsed.success)
+        return yield* parseError(parsed.error.issues, ErrorCode.TRAINING_BEST_EFFORTS_SELECT_PARSE)
+    return parsed.data.map((row) => ({ activityId: row.id, track: parseTrack(row.track) }))
+})
+
+export const updateBestEfforts = Effect.fn('updateBestEfforts')(function* (
+    supabase: TrainingClient,
+    userId: string,
+    activityId: string,
+    bestEfforts: BestEfforts
+) {
+    const update: DerivedColumnsUpdate = { best_efforts: bestEfforts }
+    const { error } = yield* Effect.tryPromise({
+        try: () =>
+            supabase
+                .from(DbTables.ACTIVITIES)
+                .update(update)
+                .eq('id', activityId)
+                .eq('user_id', userId),
+        catch: (cause) =>
+            new ActivityWriteError({
+                cause: String(cause),
+                error_hash: ErrorCode.TRAINING_BEST_EFFORTS_UPDATE,
+            }),
+    })
+
+    if (error) return yield* writeError(error, ErrorCode.TRAINING_BEST_EFFORTS_UPDATE_ERR)
 })
 
 export const selectSourceIds = Effect.fn('selectSourceIds')(function* (
@@ -1184,4 +1204,66 @@ export const setActivityRunType = Effect.fn('setActivityRunType')(function* (
 
     if (error) return yield* writeError(error, ErrorCode.TRAINING_RUN_TYPE_SET_ERR)
     return (data?.length ?? 0) > 0
+})
+
+const bestEffortRunRowSchema = z.object({
+    id: z.string(),
+    local_date: z.string(),
+    distance_m: numeric,
+    best_efforts: z.unknown(),
+})
+
+export const selectBestEffortRuns = Effect.fn('selectBestEffortRuns')(function* (
+    supabase: TrainingClient,
+    userId: string
+) {
+    const runs: BestEffortRun[] = []
+    for (let offset = 0; ; offset += BEST_EFFORT_RUNS_PAGE_SIZE) {
+        const { data, error } = yield* Effect.tryPromise({
+            try: () =>
+                supabase
+                    .from(DbTables.ACTIVITIES)
+                    .select(
+                        selectColumns(DbTables.ACTIVITIES, [
+                            'id',
+                            'local_date',
+                            'distance_m',
+                            'best_efforts',
+                        ])
+                    )
+                    .eq('user_id', userId)
+                    .eq('category', 'run')
+                    .is('deleted_at', null)
+                    .not('best_efforts', 'is', null)
+                    .order('started_at', { ascending: true })
+                    .order('id', { ascending: true })
+                    .range(offset, offset + BEST_EFFORT_RUNS_PAGE_SIZE - 1),
+            catch: (cause) =>
+                new ActivityQueryError({
+                    cause: String(cause),
+                    error_hash: ErrorCode.TRAINING_BEST_EFFORT_RUNS_SELECT,
+                }),
+        })
+
+        if (error) return yield* queryError(error, ErrorCode.TRAINING_BEST_EFFORT_RUNS_SELECT_ERR)
+
+        const parsed = z.array(bestEffortRunRowSchema).safeParse(data)
+        if (!parsed.success)
+            return yield* parseError(
+                parsed.error.issues,
+                ErrorCode.TRAINING_BEST_EFFORT_RUNS_SELECT_PARSE
+            )
+
+        for (const row of parsed.data) {
+            const bestEfforts = parseBestEfforts(row.best_efforts)
+            if (!bestEfforts) continue
+            runs.push({
+                activityId: row.id,
+                localDate: row.local_date,
+                distanceM: row.distance_m,
+                bestEfforts,
+            })
+        }
+        if (parsed.data.length < BEST_EFFORT_RUNS_PAGE_SIZE) return runs
+    }
 })

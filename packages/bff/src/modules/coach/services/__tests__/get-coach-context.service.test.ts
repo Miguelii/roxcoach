@@ -53,9 +53,8 @@ const PROFILE: ProfileDTO = {
     maxHr: null,
     restingHr: null,
     hyroxDivision: null,
-    weeklyHoursCap: null,
     notes: null,
-    dashboardMode: 'run',
+    dashboardMode: 'triathlon',
 }
 
 const BASE = { profile: PROFILE, timezone: 'Pacific/Auckland', today: '2026-11-21' }
