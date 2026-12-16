@@ -12,6 +12,7 @@ export type VolumePeriodDTO = VolumeTotalsDTO & {
     to: string
     weeksWithRuns: number
     avgHrBpm: number | null
+    runsWithHeartRate: number
 }
 
 export type RunVolumeDTO = {
@@ -93,6 +94,7 @@ export type ZoneComparisonDTO = {
 export type RunProgressDTO = {
     range: ProgressRange
     granularity: 'week' | 'month'
+    hasRuns: boolean
     buckets: RunBucketDTO[]
     zoneBounds: HrZoneBounds[] | null
     hasZoneData: boolean

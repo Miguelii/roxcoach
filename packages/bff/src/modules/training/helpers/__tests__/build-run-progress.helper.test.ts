@@ -137,6 +137,13 @@ describe('buildRunProgress volume', () => {
     })
 })
 
+describe('buildRunProgress history', () => {
+    it('tells an athlete with older runs from one with none', () => {
+        expect(buildRunProgress({ ...base, runs: [] }).hasRuns).toBe(true)
+        expect(buildRunProgress({ ...base, runs: [], firstRunDate: null }).hasRuns).toBe(false)
+    })
+})
+
 describe('buildRunProgress zones', () => {
     it('reports a pace only for zones with at least 300 s, minutes always', () => {
         const dto = buildRunProgress({

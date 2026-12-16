@@ -88,6 +88,7 @@ describe('getRunProgress', () => {
         expect(chains[1]?.eq).toHaveBeenCalledWith('user_id', 'user-1')
         expect(chains[1]?.limit).toHaveBeenCalledWith(1)
         expect(dto.volume.historyStartsOn).toBe('2026-11-10')
+        expect(dto.hasRuns).toBe(true)
         expect(filters).toEqual([{ status: ['upcoming'] }])
         expect(dto.range).toBe('3m')
         expect(dto.zoneBounds).not.toBeNull()
@@ -126,6 +127,7 @@ describe('getRunProgress', () => {
         const dto = await Effect.runPromise(getRunProgress(USER, '6m', runDeps(supabase).deps))
 
         expect(dto.kpis.runs).toBe(0)
+        expect(dto.hasRuns).toBe(false)
         expect(dto.goal).toBeNull()
         expect(dto.buckets.every((bucket) => bucket.runs === 0)).toBe(true)
     })

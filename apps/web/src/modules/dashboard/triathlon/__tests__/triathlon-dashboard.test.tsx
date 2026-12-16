@@ -101,6 +101,7 @@ const GOALS: WeeklyGoals = {
 const RUN_PROGRESS: RunProgressDTO = {
     range: '12m',
     granularity: 'week',
+    hasRuns: true,
     buckets: [
         {
             start: '2026-11-23',
@@ -147,6 +148,7 @@ const RUN_PROGRESS: RunProgressDTO = {
             runs: 9,
             weeksWithRuns: 3,
             avgHrBpm: null,
+            runsWithHeartRate: 6,
         },
         previous: {
             from: '2026-10-05',
@@ -156,6 +158,7 @@ const RUN_PROGRESS: RunProgressDTO = {
             runs: 8,
             weeksWithRuns: 4,
             avgHrBpm: null,
+            runsWithHeartRate: 8,
         },
         historyStartsOn: null,
     },

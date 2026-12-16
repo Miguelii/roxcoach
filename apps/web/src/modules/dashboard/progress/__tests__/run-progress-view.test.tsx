@@ -59,6 +59,7 @@ const VOLUME: RunVolumeDTO = {
         runs: 9,
         weeksWithRuns: 3,
         avgHrBpm: 152,
+        runsWithHeartRate: 9,
     },
     previous: {
         from: '2026-09-14',
@@ -68,6 +69,7 @@ const VOLUME: RunVolumeDTO = {
         runs: 8,
         weeksWithRuns: 4,
         avgHrBpm: 155,
+        runsWithHeartRate: 7,
     },
     historyStartsOn: null,
 }
@@ -108,6 +110,7 @@ const COMPARISON: ZoneComparisonDTO = {
 const data = (overrides: Partial<RunProgressDTO> = {}): RunProgressDTO => ({
     range: '3m',
     granularity: 'week',
+    hasRuns: true,
     buckets: WEEKS,
     zoneBounds: zoneBoundsBpm({ maxHr: 190, restingHr: 50 }),
     hasZoneData: true,

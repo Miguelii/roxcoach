@@ -2,6 +2,7 @@ import { ROLLING_WEEKS } from '@roxcoach/bff/core/constants/progress.constants'
 import { rollingPeriods } from '@roxcoach/bff/core/utils/progress-range.utils'
 import { addDays, startOfWeek } from '@roxcoach/bff/core/utils/week-dates.utils'
 import type {
+    HrHistogram,
     RunVolumeDTO,
     VolumePeriodDTO,
     VolumeTotalsDTO,
@@ -12,6 +13,7 @@ type VolumeRun = {
     distanceM: number | null
     movingTimeS: number | null
     avgHr: number | null
+    hrHistogram: HrHistogram | null
 }
 
 type Measured = { distanceM: number; movingTimeS: number }
@@ -39,6 +41,9 @@ export const averageHeartRate = (runs: { avgHr: number | null; movingTimeS: numb
     return timeS > 0 ? Math.round(weightedBpm / timeS) : null
 }
 
+const hasHeartRateData = ({ hrHistogram }: Pick<VolumeRun, 'hrHistogram'>) =>
+    hrHistogram !== null && hrHistogram.bins.length > 0
+
 const sumPeriod = (runs: VolumeRun[], { from, to }: Period): VolumePeriodDTO => {
     const counted = runs
         .filter((run) => isMeasuredRun(run))
@@ -51,6 +56,7 @@ const sumPeriod = (runs: VolumeRun[], { from, to }: Period): VolumePeriodDTO => 
         runs: counted.length,
         weeksWithRuns: new Set(counted.map(({ localDate }) => startOfWeek(localDate))).size,
         avgHrBpm: averageHeartRate(counted),
+        runsWithHeartRate: counted.filter((run) => hasHeartRateData(run)).length,
     }
 }
 

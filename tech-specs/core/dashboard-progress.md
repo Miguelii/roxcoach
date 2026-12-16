@@ -252,8 +252,10 @@ no data are present in the response with `null` values so the x axis is continuo
   weighted by moving time (from `activities.avg_hr`); null without any heart rate.
 - **Volume** (`volume`, built by `build-run-volume.helper.ts`): `recent` is the four complete weeks
   before the week under way and `previous` the four before those (`rollingPeriods`), each with its dates,
-  distance, moving time, runs, weeks with runs and average heart rate (weighted by moving time, over the
-  runs that have one, like the buckets). They never depend on the range.
+  distance, moving time, runs, weeks with runs, average heart rate (weighted by moving time, over the
+  runs that have one, like the buckets) and `runsWithHeartRate`, how many of those runs have a heart rate
+  histogram with at least one entry (one never computed and an empty one both count as without data). They
+  never depend on the range.
   `historyStartsOn` is the date of the first run (`selectFirstRunDate`, the oldest run that is not
   deleted, in any range) when it leaves part of those eight weeks without history, and null otherwise; a
   first run in the middle of the first week counts as full history.
@@ -266,6 +268,8 @@ no data are present in the response with `null` values so the x axis is continuo
   Recent runs and Recent activities has a compare icon in place of the chevron, next to the row link
   and never inside it (`/activities/compare?first=<id>&from=<dashboard URL>`, so Back returns to the same tab and range); a ride keeps its chevron in a slot of the same
   width.
+- **History**: `hasRuns` tells whether the athlete has any run at all, so an empty range is not mistaken
+  for an athlete who never recorded one.
 - **KPIs**: average pace, total distance and number of runs in the range, and the difference of the
   recent pace (last bucket with data) against the goal pace.
 
