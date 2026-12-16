@@ -232,7 +232,6 @@ export type Database = {
                     max_hr: number | null
                     resting_hr: number | null
                     hyrox_division: string | null
-                    weekly_hours_cap: number | null
                     notes: string | null
                     created_at: string
                     updated_at: string
@@ -245,7 +244,6 @@ export type Database = {
                     max_hr?: number | null
                     resting_hr?: number | null
                     hyrox_division?: string | null
-                    weekly_hours_cap?: number | null
                     notes?: string | null
                     created_at?: string
                     updated_at?: string
@@ -258,7 +256,6 @@ export type Database = {
                     max_hr?: number | null
                     resting_hr?: number | null
                     hyrox_division?: string | null
-                    weekly_hours_cap?: number | null
                     notes?: string | null
                     created_at?: string
                     updated_at?: string

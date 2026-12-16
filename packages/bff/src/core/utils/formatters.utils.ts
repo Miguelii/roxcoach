@@ -41,6 +41,11 @@ export const formatPaceSeconds = (secondsPerKm: number | null | undefined) => {
     return `${formatClock(secondsPerKm)} /km`
 }
 
+export const formatBpm = (beatsPerMinute: number | null | undefined) => {
+    if (!beatsPerMinute || beatsPerMinute <= 0) return null
+    return `${Math.round(beatsPerMinute)} bpm`
+}
+
 export const formatKg = (kg: number | null | undefined) => {
     if (kg == null) return null
     return `${Number(kg.toFixed(1))} kg`

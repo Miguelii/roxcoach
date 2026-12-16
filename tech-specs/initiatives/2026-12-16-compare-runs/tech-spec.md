@@ -108,7 +108,10 @@ they are never cut.
 
 ### List of runs
 
-- All the athlete's runs, at any age. Each row: name, date with year, duration, distance, pace.
+- All the athlete's runs, at any age. Each row: name, date with year, distance, pace, time and average
+  heart rate, in columns with one line of headings. The time is the moving time that the pace uses, or the
+  elapsed time without one. A missing value is a dash. In a narrow drawer the four values sit below the
+  name. (Changed by the athlete on 2026-12-16: heart rate was not in the list.)
 - Order: closest distance to the run in the other slot, then most recent. A run without a distance
   goes last. When the other slot is empty or has no distance: most recent first.
 - A line says the order: "Closest distance to 8.2 km first." or "Most recent first."
@@ -197,7 +200,7 @@ always adds up on screen. Equal displayed values read "Same".
   (`list-runs.service.ts`) and a new function in `activities.repository.ts`: live runs of the user,
   newest first, read in pages of 500 like `selectBestEffortRuns`. Columns through `selectColumns`,
   filtered by `user_id`. It returns `id`, `name`, `localDate`, `distanceM`, `movingTimeS`,
-  `elapsedTimeS` and `avgSpeedMps`. `getCalendar` cannot serve the list: it accepts at most 100 days.
+  `elapsedTimeS`, `avgSpeedMps` and `avgHr`. `getCalendar` cannot serve the list: it accepts at most 100 days.
 - `meta.errorMessage` of the list: "Could not load your runs.".
 - `training.listRuns` is invalidated where runs are added or removed: the upload, the end of a Zepp
   sync and clearing the Zepp activities. Lyfta only imports strength.

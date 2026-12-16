@@ -100,16 +100,15 @@ make a second user work with no migration:
 
 One row per user (`user_id` is the primary key).
 
-| Column             | Type          | Notes                                                                            |
-| ------------------ | ------------- | -------------------------------------------------------------------------------- |
-| `display_name`     | text          |                                                                                  |
-| `timezone`         | text not null | default `Europe/Lisbon`                                                          |
-| `max_hr`           | int null      |                                                                                  |
-| `resting_hr`       | int null      | defaults to 60 for new profile rows (`0037`)                                     |
-| `hyrox_division`   | text null     | for example `open_men`, `pro_women`; keys defined in `hyrox.constants.ts`        |
-| `weekly_hours_cap` | numeric null  | legacy field; no longer read or written, retained to preserve existing values    |
-| `notes`            | text null     | injuries, constraints, preferences                                               |
-| `dashboard_mode`   | text not null | `triathlon` (default) or `strength` (`0035`), check constraint; dashboard charts |
+| Column           | Type          | Notes                                                                            |
+| ---------------- | ------------- | -------------------------------------------------------------------------------- |
+| `display_name`   | text          |                                                                                  |
+| `timezone`       | text not null | default `Europe/Lisbon`                                                          |
+| `max_hr`         | int null      |                                                                                  |
+| `resting_hr`     | int null      | defaults to 60 for new profile rows (`0037`)                                     |
+| `hyrox_division` | text null     | for example `open_men`, `pro_women`; keys defined in `hyrox.constants.ts`        |
+| `notes`          | text null     | injuries, constraints, preferences                                               |
+| `dashboard_mode` | text not null | `triathlon` (default) or `strength` (`0035`), check constraint; dashboard charts |
 
 ### `races`
 
@@ -479,6 +478,7 @@ gets a `DbTables` member.
 | `0036_activity_max_hr.sql`              | Creates `roxcoach.update_athlete_max_hr_from_activity()`, an `AFTER INSERT OR UPDATE OF max_hr` trigger on `activities`                                                                                     |
 | `0037_default_resting_hr.sql`           | Defaults `athlete_profiles.resting_hr` to 60 for new profiles                                                                                                                                               |
 | `0038_coros.sql`                        | Adds `coros` to `activity_source`, creates the three COROS tables and `reserve_coros_fit_download()`                                                                                                        |
+| `0039_remove_weekly_hours_cap.sql`      | Drops `athlete_profiles.weekly_hours_cap` (weekly goals replace it)                                                                                                                                         |
 
 ### Releasing the triathlon dashboard (`0035` to `0037`)
 

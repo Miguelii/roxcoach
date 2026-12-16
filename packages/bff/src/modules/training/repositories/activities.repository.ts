@@ -1345,6 +1345,7 @@ const runOptionRowSchema = activityRowSchema.pick({
     moving_time_s: true,
     elapsed_time_s: true,
     avg_speed_mps: true,
+    avg_hr: true,
 })
 
 export const selectRunOptions = Effect.fn('selectRunOptions')(function* (
@@ -1366,6 +1367,7 @@ export const selectRunOptions = Effect.fn('selectRunOptions')(function* (
                             'moving_time_s',
                             'elapsed_time_s',
                             'avg_speed_mps',
+                            'avg_hr',
                         ])
                     )
                     .eq('user_id', userId)
@@ -1399,6 +1401,7 @@ export const selectRunOptions = Effect.fn('selectRunOptions')(function* (
                 movingTimeS: row.moving_time_s,
                 elapsedTimeS: row.elapsed_time_s,
                 avgSpeedMps: row.avg_speed_mps,
+                avgHr: row.avg_hr,
             })
         }
         if (parsed.data.length < RUNS_PAGE_SIZE) return runs

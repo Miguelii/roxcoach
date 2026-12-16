@@ -135,6 +135,7 @@ describe('schema layout', () => {
             '0036_activity_max_hr.sql',
             '0037_default_resting_hr.sql',
             '0038_coros.sql',
+            '0039_remove_weekly_hours_cap.sql',
         ])
     })
 

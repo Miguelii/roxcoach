@@ -1,5 +1,10 @@
 import type { ActivityDTO } from '@roxcoach/bff/modules/training/types'
-import { formatClock, formatKm, formatPaceSeconds } from '@roxcoach/bff/core/utils/formatters.utils'
+import {
+    formatBpm,
+    formatClock,
+    formatKm,
+    formatPaceSeconds,
+} from '@roxcoach/bff/core/utils/formatters.utils'
 import { METRIC_LABELS, type MetricId } from '@/modules/compare-runs/constants'
 import { elevationGainOf, paceSPerKmOf, positiveOrNull } from '@/modules/compare-runs/run-values'
 
@@ -61,7 +66,7 @@ const METRIC_RULES: MetricRule[] = [
     {
         id: 'hr',
         displayedValueOf: (activity) => roundedOrNull(positiveOrNull(activity.avgHr)),
-        format: (bpm) => `${bpm} bpm`,
+        format: formatBpm,
         describe: describeWith('higher', 'lower', (gap) => `${gap} bpm`),
     },
     {

@@ -43,7 +43,7 @@ describe('RaceCardView', () => {
         expect(screen.getByTestId('race-days-r-hyrox')).toHaveTextContent('42 days to go')
         expect(screen.getByTestId('race-goal-r-hyrox')).toHaveTextContent('Goal 1:10:00')
         expect(screen.getByTestId('race-type-r-hyrox')).toHaveTextContent('Hyrox (Open Men)')
-        expect(screen.getByTestId('race-priority-r-hyrox')).toHaveTextContent('Target event')
+        expect(screen.getByTestId('race-priority-r-hyrox')).toHaveTextContent('Main event')
         expect(screen.getByTestId('race-location-r-hyrox')).toHaveTextContent('Lisbon')
         expect(screen.getByTestId('race-notes-r-hyrox')).toHaveTextContent('Bring grips')
     })
@@ -74,10 +74,10 @@ describe('RaceCardView', () => {
         expect(screen.queryByTestId('race-pace-r-hyrox')).not.toBeInTheDocument()
     })
 
-    it('shows the required pace and the tune-up chip for a running race', () => {
+    it('shows the required pace and the warm-up chip for a running race', () => {
         setup(RUN_RACE)
         expect(screen.getByTestId('race-pace-r-run')).toHaveTextContent('Required pace 4:00 /km')
-        expect(screen.getByTestId('race-priority-r-run')).toHaveTextContent('Tune-up')
+        expect(screen.getByTestId('race-priority-r-run')).toHaveTextContent('Warm-up event')
     })
 
     it('renders nothing for a null location or notes, and never N/A', () => {

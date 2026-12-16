@@ -11,6 +11,7 @@ const option = (id: string, overrides: Partial<RunOptionDTO> = {}): RunOptionDTO
     movingTimeS: 2700,
     elapsedTimeS: 2800,
     avgSpeedMps: 3,
+    avgHr: 151.6,
     ...overrides,
 })
 
@@ -73,22 +74,50 @@ describe('RunList', () => {
         const { onSelect } = renderList()
         const row = screen.getByTestId('run-option-r1')
 
-        for (const text of ['Sunset run', 'Sat 24 Oct 2026, 45m', '8.1 km', '5:33 /km'])
-            expect(row).toHaveTextContent(text)
+        expect(row).toHaveTextContent('Sunset run')
+        expect(row).toHaveTextContent('Sat 24 Oct 2026')
+        expect(screen.getByTestId('run-distance-r1')).toHaveTextContent('8.1 km')
+        expect(screen.getByTestId('run-pace-r1')).toHaveTextContent('5:33 /km')
+        expect(screen.getByTestId('run-time-r1')).toHaveTextContent('45:00')
+        expect(screen.getByTestId('run-hr-r1')).toHaveTextContent('152 bpm')
+
         fireEvent.click(row)
         expect(onSelect).toHaveBeenCalledWith('r1')
     })
 
-    it('shows a dash for a missing distance and pace', () => {
-        renderList({ runs: [option('r1', { distanceM: null, avgSpeedMps: null })] })
+    it('names every value once for the whole list', () => {
+        renderList()
 
-        expect(screen.getByTestId('run-option-r1')).toHaveTextContent('Sat 24 Oct 2026, 45m--')
+        expect(screen.getByTestId('run-list-headings')).toHaveTextContent('DistancePaceTimeAvg HR')
+    })
+
+    it('shows a dash for every missing value', () => {
+        renderList({
+            runs: [
+                option('r1', {
+                    distanceM: null,
+                    avgSpeedMps: null,
+                    movingTimeS: null,
+                    elapsedTimeS: null,
+                    avgHr: null,
+                }),
+            ],
+        })
+
+        for (const value of ['distance', 'pace', 'time', 'hr'])
+            expect(screen.getByTestId(`run-${value}-r1`)).toHaveTextContent(/^-$/u)
+    })
+
+    it('treats a heart rate stored as zero as missing', () => {
+        renderList({ runs: [option('r1', { avgHr: 0 })] })
+
+        expect(screen.getByTestId('run-hr-r1')).toHaveTextContent(/^-$/u)
     })
 
     it('shows the elapsed time when the stored moving time is zero', () => {
         renderList({ runs: [option('r1', { movingTimeS: 0 })] })
 
-        expect(screen.getByTestId('run-option-r1')).toHaveTextContent('Sat 24 Oct 2026, 46m')
+        expect(screen.getByTestId('run-time-r1')).toHaveTextContent('46:40')
     })
 
     it('says what to do when there is no other run', () => {

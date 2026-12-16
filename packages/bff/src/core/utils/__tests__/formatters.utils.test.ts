@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+    formatBpm,
     formatClock,
     formatDuration,
     formatKm,
@@ -29,6 +30,16 @@ describe('formatClock', () => {
     it('formats with and without hours', () => {
         expect(formatClock(4200)).toBe('1:10:00')
         expect(formatClock(2399)).toBe('39:59')
+    })
+})
+
+describe('formatBpm', () => {
+    it('rounds to whole beats', () => {
+        expect(formatBpm(151.6)).toBe('152 bpm')
+    })
+
+    it.each([null, undefined, 0])('returns null for %s', (value) => {
+        expect(formatBpm(value)).toBeNull()
     })
 })
 

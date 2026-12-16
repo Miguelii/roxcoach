@@ -14,6 +14,7 @@ const row = (id: string) => ({
     moving_time_s: 2657,
     elapsed_time_s: 2762,
     avg_speed_mps: 3.0862,
+    avg_hr: 152,
 })
 
 describe('selectRunOptions', () => {
@@ -30,6 +31,7 @@ describe('selectRunOptions', () => {
                 movingTimeS: 2657,
                 elapsedTimeS: 2762,
                 avgSpeedMps: 3.0862,
+                avgHr: 152,
             },
         ])
         const chain = chains[0]

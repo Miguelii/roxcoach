@@ -45,6 +45,7 @@ const optionOf = ({
     movingTimeS,
     elapsedTimeS,
     avgSpeedMps,
+    avgHr,
 }: ActivityDTO): RunOptionDTO => ({
     id,
     name,
@@ -53,6 +54,7 @@ const optionOf = ({
     movingTimeS,
     elapsedTimeS,
     avgSpeedMps,
+    avgHr,
 })
 
 type PageOptions = { deletedIds?: string[]; notLoadedIds?: string[]; rideIds?: string[] }

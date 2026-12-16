@@ -22,6 +22,7 @@ describe('listRuns', () => {
                     moving_time_s: null,
                     elapsed_time_s: 2762,
                     avg_speed_mps: null,
+                    avg_hr: 152,
                 },
             ]),
         ])
@@ -39,6 +40,7 @@ describe('listRuns', () => {
                 movingTimeS: null,
                 elapsedTimeS: 2762,
                 avgSpeedMps: null,
+                avgHr: 152,
             },
         ])
         expect(chains[0]?.eq).toHaveBeenCalledWith('user_id', 'user-1')

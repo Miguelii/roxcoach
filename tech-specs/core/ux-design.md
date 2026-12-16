@@ -485,6 +485,7 @@ rule and its limits). The code is in `apps/web/src/modules/compare-runs/`.
   to the first run's activity page, or to the calendar.
 - **Choosing a run**: an empty slot shows a "Choose a run" button and a filled one "Change". Both open
   the list of runs in a `DetailDrawer`. Closest distance to the other run first, 20 rows at a time.
+  Each row has the name, date, distance, pace, time and average heart rate, with one line of headings.
   Below the cards there is nothing until both runs are chosen.
 - **Differences**: six tiles, always of the first run against the second and always from the values on
   screen ("12 s/km faster"), with both values under them. A missing value reads "Unavailable" and its
@@ -560,8 +561,8 @@ again." and renders nothing. Mutations in `RacesManager` invalidate `races.list`
   division), goal time `h:mm:ss`, priority and notes. The form sends no distance unless the race is
   running and no division unless it is Hyrox. Blank location and notes are stored as NULL.
 - Upcoming races sorted by date as cards (`RaceCardView`): name, date, days to go (from the
-  athlete's today), type (with the division), location, goal time, priority chip (A: Target event,
-  B: Tune-up, C: Training event) and, for running races, the required pace (`requiredPaceMps` through
+  athlete's today), type (with the division), location, goal time, priority chip (A: Main event,
+  B: Warm-up event, C: Just for training) and, for running races, the required pace (`requiredPaceMps` through
   `formatPace`). Actions: Edit, Complete (`CompleteRaceDialog`: result time with the goal and the
   delta shown while typing), Cancel and Delete. Complete shows a result dialog; Cancel and Delete
   show accessible confirmation dialogs with the race name and consequence. Delete is hidden once a

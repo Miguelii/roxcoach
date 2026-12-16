@@ -10,6 +10,7 @@ const run = (id: string, distanceM: number | null): RunOptionDTO => ({
     movingTimeS: null,
     elapsedTimeS: null,
     avgSpeedMps: null,
+    avgHr: null,
 })
 
 const RUNS = [

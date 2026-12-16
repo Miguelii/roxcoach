@@ -217,7 +217,14 @@ export type ActivityDTO = {
 
 export type RunOptionDTO = Pick<
     ActivityDTO,
-    'id' | 'name' | 'localDate' | 'distanceM' | 'movingTimeS' | 'elapsedTimeS' | 'avgSpeedMps'
+    | 'id'
+    | 'name'
+    | 'localDate'
+    | 'distanceM'
+    | 'movingTimeS'
+    | 'elapsedTimeS'
+    | 'avgSpeedMps'
+    | 'avgHr'
 >
 
 export type LapDTO = {
