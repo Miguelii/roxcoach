@@ -84,7 +84,7 @@ export const daysLeftLabel = (days: number) => {
     return `in ${days} days`
 }
 
-const PACE_STEADY_SECONDS = 3
+export const PACE_STEADY_SECONDS = 3
 
 export const paceSummary = (buckets: RunBucketDTO[], range: ProgressRange) => {
     const paces = buckets.flatMap((bucket) => bucket.paceSecPerKm ?? [])
