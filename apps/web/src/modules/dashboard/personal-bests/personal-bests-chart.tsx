@@ -54,6 +54,13 @@ type PeriodPoint = { x: number; y: number; start: string; readout: string; marke
 
 type MarkerProps = { cx?: number; cy?: number; index?: number; payload?: PeriodPoint }
 
+type OtherResultProps = {
+    cx?: number
+    cy?: number
+    index?: number
+    payload?: { marker: PointMarker }
+}
+
 type Selection = Pick<Props, 'pinnedStart' | 'previewStart' | 'onPin' | 'onPreview'>
 
 type ScrubberProps = { periods: PeriodBest[]; from: string; to: string }
@@ -96,11 +103,15 @@ const standingRecordLine = (item: PersonalBestDTO, from: string, to: string) =>
         ? []
         : [from, to].map((date) => ({ x: toMs(date), y: item.best?.timeS ?? 0 }))
 
-function OtherResultMarker({ cx, cy, index }: MarkerProps) {
-    if (cx === undefined || cy === undefined) return <g />
+function OtherResultMarker({ cx, cy, index, payload }: OtherResultProps) {
+    if (cx === undefined || cy === undefined || payload === undefined) return <g />
     return (
-        <g data-testid={`personal-bests-other-${index}`} aria-hidden="true">
-            <PersonalBestMarker marker="otherResult" x={cx} y={cy} />
+        <g
+            data-testid={`personal-bests-other-${index}`}
+            data-marker={payload.marker}
+            aria-hidden="true"
+        >
+            <PersonalBestMarker marker={payload.marker} x={cx} y={cy} />
         </g>
     )
 }
@@ -200,13 +211,18 @@ const Plot = memo(function Plot({ item, from, to, size }: PlotProps) {
     const goalS = item.goal?.targetTimeS ?? null
     const [low, high] = timeDomain([
         ...line.map((point) => point.y),
+        ...item.points.flatMap((point) => (point.kind === 'race' ? [point.timeS] : [])),
         ...(goalS === null ? [] : [goalS]),
     ])
     const bests = new Set(periods.map((period) => period.best))
-    // The axis follows the bests: one slow long run would otherwise flatten the whole line.
+    // The axis follows the bests and the races: one slow long run would otherwise flatten the whole line.
     const otherResults = item.points
         .filter((point) => !bests.has(point) && point.timeS <= high)
-        .map((point) => ({ x: toMs(point.date), y: point.timeS }))
+        .map((point) => ({
+            x: toMs(point.date),
+            y: point.timeS,
+            marker: point.kind === 'race' ? ('race' as const) : ('otherResult' as const),
+        }))
 
     return (
         <ResponsiveContainer width={size?.width ?? '100%'} height={size?.height ?? '100%'}>

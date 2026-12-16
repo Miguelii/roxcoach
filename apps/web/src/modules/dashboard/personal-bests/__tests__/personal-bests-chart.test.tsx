@@ -90,6 +90,29 @@ describe('PersonalBestsChart', () => {
         expect(screen.getAllByTestId(/^personal-bests-other-/u)).toHaveLength(1)
     })
 
+    it('keeps a race that is not the best of its month as a race, however slow', () => {
+        renderChart({
+            item: {
+                ...ITEM,
+                points: [
+                    ...ITEM.points,
+                    {
+                        timeS: 2400,
+                        date: '2026-10-25',
+                        kind: 'race',
+                        activityId: null,
+                        isNewBest: false,
+                    },
+                ],
+            },
+        })
+
+        const markers = screen
+            .getAllByTestId(/^personal-bests-other-/u)
+            .map((marker) => marker.getAttribute('data-marker'))
+        expect(markers).toContain('race')
+    })
+
     it('has nothing to pick when no result is in the range', () => {
         renderChart({ item: { ...ITEM, points: [] } })
 

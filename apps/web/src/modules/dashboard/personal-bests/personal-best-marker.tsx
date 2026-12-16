@@ -13,7 +13,7 @@ export const POINT_MARKERS: PointMarker[] = ['newRecord', 'periodBest', 'race', 
 export const POINT_MARKER_LABELS: Record<PointMarker, string> = {
     newRecord: 'New record',
     periodBest: 'Best of the period',
-    race: 'Best in a race',
+    race: 'Race result',
     otherResult: 'Other results',
 }
 

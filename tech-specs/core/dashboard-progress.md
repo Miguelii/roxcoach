@@ -457,10 +457,11 @@ the Run tab.
   month starts (`monthTicks`), with a reversed time axis (faster is higher). A `--blue` line joins the
   best result of each period (`periodBests`), drawn at that result's own date: one per month, or one
   per week when the range is at most 100 days (`granularityOf`, so the 3 month range). An empty period
-  has no marker. Best markers: filled `--blue` circle (new record), hollow `--blue` circle (best of the
-  period), `--signal-deep` diamond (best in a race). Every other result is a small faint dot that
-  cannot be picked. The goal is a dashed `--signal` reference line. A legend names the four markers.
-- The y domain covers the bests and the goal only, so one slow long run never flattens the line.
+  has no marker. Best markers: filled `--blue`
+  circle (new record), hollow `--blue` circle (best of the period), `--signal-deep` diamond (race).
+  Every other result is a small faint dot, except a race, which is always a diamond. Neither can be
+  picked. The goal is a dashed `--signal` reference line. A legend names the four markers.
+- The y domain covers the bests, the races and the goal only, so one slow long run never flattens the line.
   Other results slower than the axis are not drawn, but they count in the panel.
 - There is no Recharts tooltip. A panel above the chart (`personal-bests-readout`) shows a time, its
   kind and date, and a link to the run or to the races. With nothing picked it shows the current

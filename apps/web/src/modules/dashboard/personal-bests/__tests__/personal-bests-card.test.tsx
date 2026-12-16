@@ -225,7 +225,7 @@ describe('PersonalBestsCard', () => {
         const legend = screen.getByTestId('personal-bests-legend')
         expect(legend).toHaveTextContent('New record')
         expect(legend).toHaveTextContent('Best of the period')
-        expect(legend).toHaveTextContent('Best in a race')
+        expect(legend).toHaveTextContent('Race result')
         expect(legend).toHaveTextContent('Other results')
     })
 
