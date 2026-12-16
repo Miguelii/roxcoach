@@ -101,6 +101,10 @@ describe('compareMetrics', () => {
         expect(metric('pace', { avgSpeedMps: 0 }).first).toBe('5:24 /km')
     })
 
+    it('falls back to the elapsed time when the stored moving time is zero', () => {
+        expect(metric('pace', { avgSpeedMps: null, movingTimeS: 0 }).first).toBe('5:37 /km')
+    })
+
     it.each([
         ['hr', { avgHr: 0 }],
         ['distance', { distanceM: 0 }],

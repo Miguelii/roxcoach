@@ -167,7 +167,7 @@ queryClient })`, which calls the router in process (no HTTP). It reads with
 `queryClient.query(trpc.x.queryOptions(input))` (TanStack Query 5.108 deprecates `fetchQuery` and
 `prefetchQuery`; a prefetch adds `.catch(() => null)`), so the cache keys
 match the client hooks, and passes `dehydrate(queryClient)` to a `HydrationBoundary` (used by the
-dashboard page).
+dashboard and Compare runs pages).
 
 The activity page is the one page whose server data is kept in the browser's router cache:
 `loadActivity` is a `'use cache: private'` function with `cacheLife({ stale: 300 })`, so a

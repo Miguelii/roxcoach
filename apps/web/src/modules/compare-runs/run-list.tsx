@@ -3,7 +3,6 @@
 import Link from 'next/link'
 import { useState } from 'react'
 import type { RunOptionDTO } from '@roxcoach/bff/modules/training/types'
-import { activityDurationS } from '@roxcoach/bff/core/utils/activity-time.utils'
 import {
     formatDuration,
     formatKm,
@@ -15,7 +14,7 @@ import { DASH } from '@/modules/activity/track-chart-config'
 import { RUN_LIST_STEP } from '@/modules/compare-runs/constants'
 import { dayWithYearLabel } from '@/modules/compare-runs/run-labels'
 import { sortRunOptions } from '@/modules/compare-runs/run-options'
-import { paceSPerKmOf, positiveOrNull } from '@/modules/compare-runs/run-values'
+import { durationSOf, paceSPerKmOf, positiveOrNull } from '@/modules/compare-runs/run-values'
 
 type Props = {
     runs: RunOptionDTO[] | null
@@ -27,7 +26,7 @@ type Props = {
 const LOADING_ROWS = ['first', 'second', 'third', 'fourth', 'fifth']
 
 const dateAndDurationOf = (run: RunOptionDTO) =>
-    [dayWithYearLabel(run.localDate), formatDuration(activityDurationS(run))]
+    [dayWithYearLabel(run.localDate), formatDuration(durationSOf(run))]
         .filter((part) => part !== null)
         .join(', ')
 

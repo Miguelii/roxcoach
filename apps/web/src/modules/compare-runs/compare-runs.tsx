@@ -121,6 +121,7 @@ function Comparison({ runs: { first, second } }: ComparisonProps) {
                 <CompareTiles metrics={compareMetrics(first.activity, second.activity)} />
             </div>
             <CompareCharts
+                key={`${first.activity.id}-${second.activity.id}`}
                 first={chartedRunOf(first)}
                 second={chartedRunOf(second)}
                 dates={dates}

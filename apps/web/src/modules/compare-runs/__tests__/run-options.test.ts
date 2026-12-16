@@ -28,6 +28,12 @@ describe('sortRunOptions', () => {
         expect(idsOf(sortRunOptions(RUNS, 8000, null))).toEqual(['e', 'f', 'c', 'b', 'a', 'd'])
     })
 
+    it('puts a stored distance of zero last, like a missing one', () => {
+        const runs = [run('zero', 0), run('long', 10_500), run('near', 5200)]
+
+        expect(idsOf(sortRunOptions(runs, 5000, null))).toEqual(['near', 'long', 'zero'])
+    })
+
     it('keeps the most recent first without a distance to compare with', () => {
         expect(idsOf(sortRunOptions(RUNS, null, null))).toEqual(['a', 'b', 'c', 'd', 'e', 'f'])
     })

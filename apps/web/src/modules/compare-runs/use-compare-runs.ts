@@ -19,11 +19,11 @@ const useComparedRun = (id: string | null) => {
             meta: { errorMessage: 'Could not load the run.' },
         })
     )
-    const run = id === null ? null : (data ?? null)
+    const run = id !== null && data?.activity.category === 'run' ? data : null
 
     const slotOf = (): RunSlot => {
         if (run !== null) return { status: 'ready', activity: run.activity }
-        if (id === null || data === null) return { status: 'empty' }
+        if (id === null || data !== undefined) return { status: 'empty' }
         return { status: isError ? 'failed' : 'loading' }
     }
     return { run, slot: slotOf() }

@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react'
 import type { TrackDTO } from '@roxcoach/bff/modules/training/types/progress'
 import { formatPaceSeconds } from '@roxcoach/bff/core/utils/formatters.utils'
 import { SERIES_CONFIG } from '@/modules/activity/track-chart-config'
-import { hasSeries, toTrackSeries } from '@/modules/activity/track-utils'
+import { hasSeries, toTrackSeries, type TrackSeriesPoint } from '@/modules/activity/track-utils'
 import { CompareChart } from '@/modules/compare-runs/compare-chart'
 import type { RunLabels } from '@/modules/compare-runs/run-labels'
 
@@ -23,6 +23,9 @@ type Props = {
 
 const UNAVAILABLE = 'unavailable'
 
+const isChartable = (series: TrackSeriesPoint[], key: 'paceSPerKm' | 'hr') =>
+    hasSeries(series, key) && series.some((point) => point.km > 0)
+
 const bpmLabel = (bpm: number | null) => (bpm === null ? null : `${Math.round(bpm)} bpm`)
 
 export function CompareCharts({ first, second, dates, names }: Props) {
@@ -39,11 +42,13 @@ export function CompareCharts({ first, second, dates, names }: Props) {
     const charts = [
         {
             id: 'pace' as const,
+            key: 'paceSPerKm' as const,
             firstAverage: formatPaceSeconds(first.avgPaceSPerKm),
             secondAverage: formatPaceSeconds(second.avgPaceSPerKm),
         },
         {
             id: 'hr' as const,
+            key: 'hr' as const,
             firstAverage: bpmLabel(first.avgHr),
             secondAverage: bpmLabel(second.avgHr),
         },
@@ -51,10 +56,10 @@ export function CompareCharts({ first, second, dates, names }: Props) {
 
     return (
         <div className="grid gap-8 lg:grid-cols-2 lg:gap-6">
-            {charts.map(({ id, firstAverage, secondAverage }) => {
-                const { key, label } = SERIES_CONFIG[id]
-                const firstMissing = !hasSeries(firstSeries, key)
-                const secondMissing = !hasSeries(secondSeries, key)
+            {charts.map(({ id, key, firstAverage, secondAverage }) => {
+                const { label } = SERIES_CONFIG[id]
+                const firstMissing = !isChartable(firstSeries, key)
+                const secondMissing = !isChartable(secondSeries, key)
                 const missingIn =
                     firstMissing && secondMissing
                         ? 'both runs'

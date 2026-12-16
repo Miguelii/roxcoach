@@ -152,6 +152,17 @@ describe('CompareCharts', () => {
         expect(screen.queryByTestId('compare-chart-pace-plot')).toBeNull()
     })
 
+    it('draws no chart for a run that recorded no distance', () => {
+        const still = trackOf(7)
+        // SAFETY: only the distance of each point changed, to zero.
+        const points = still.points.map((point) => point.with(1, 0)) as TrackDTO['points']
+        renderCharts(FIRST, { ...SECOND, track: { ...still, points } })
+
+        expect(screen.getByTestId('compare-chart-hr-unavailable')).toHaveTextContent(
+            'Heart rate over the distance is unavailable for Evening run.'
+        )
+    })
+
     it('says when neither run has a track', () => {
         renderCharts({ ...FIRST, track: null }, { ...SECOND, track: null })
 

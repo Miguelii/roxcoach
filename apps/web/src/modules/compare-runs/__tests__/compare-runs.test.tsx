@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { withNuqsTestingAdapter, type UrlUpdateEvent } from 'nuqs/adapters/testing'
 import type { ActivityDTO, RunOptionDTO } from '@roxcoach/bff/modules/training/types'
@@ -55,11 +55,11 @@ const optionOf = ({
     avgSpeedMps,
 })
 
-type PageOptions = { deletedIds?: string[]; notLoadedIds?: string[] }
+type PageOptions = { deletedIds?: string[]; notLoadedIds?: string[]; rideIds?: string[] }
 
 const renderPage = (
     searchParams: Record<string, string>,
-    { deletedIds = [], notLoadedIds = [] }: PageOptions = {}
+    { deletedIds = [], notLoadedIds = [], rideIds = [] }: PageOptions = {}
 ) => {
     const queryClient = new QueryClient({
         defaultOptions: { queries: { staleTime: Infinity, retry: false } },
@@ -68,7 +68,9 @@ const renderPage = (
         if (notLoadedIds.includes(run.id)) continue
         queryClient.setQueryData(
             fakeTrpc.training.getActivity.queryKey({ id: run.id }),
-            deletedIds.includes(run.id) ? null : detailOf(run)
+            deletedIds.includes(run.id)
+                ? null
+                : detailOf(rideIds.includes(run.id) ? { ...run, category: 'ride' } : run)
         )
     }
     queryClient.setQueryData(
@@ -85,7 +87,7 @@ const renderPage = (
             </QueryClientProvider>
         </NuqsAdapter>
     )
-    return { onUrlUpdate }
+    return { onUrlUpdate, queryClient }
 }
 
 const listedIds = () =>
@@ -185,7 +187,44 @@ describe('CompareRuns', () => {
         expect(screen.getByTestId('compare-choose-drawer')).toHaveAttribute('data-state', 'closed')
     })
 
-    it('empties the slot of a run that was deleted meanwhile', () => {
+    it('drops the chart cursor when a run changes', async () => {
+        renderPage({ first: FIRST_RUN.id, second: SECOND_RUN.id })
+        fireEvent.keyDown(screen.getByTestId('compare-chart-pace-plot'), { key: 'ArrowLeft' })
+        expect(screen.getByTestId('compare-chart-pace-tooltip')).toBeInTheDocument()
+
+        fireEvent.click(screen.getByTestId('compare-first-choose'))
+        fireEvent.click(screen.getByTestId(`run-option-${THIRD_RUN.id}`))
+
+        await waitFor(() =>
+            expect(screen.getByTestId('compare-first-link')).toHaveTextContent('Sunset run')
+        )
+        expect(screen.queryByTestId('compare-chart-pace-tooltip')).toBeNull()
+    })
+
+    it('never compares an activity that is not a run', () => {
+        renderPage({ first: FIRST_RUN.id, second: SECOND_RUN.id }, { rideIds: [SECOND_RUN.id] })
+
+        expect(screen.getByTestId('compare-second')).toHaveTextContent('Choose a run')
+        expect(screen.queryByTestId('compare-tile-pace')).toBeNull()
+    })
+
+    it('empties the slot of a run deleted while the comparison is open', async () => {
+        const { queryClient } = renderPage({ first: FIRST_RUN.id, second: SECOND_RUN.id })
+        expect(screen.getByTestId('compare-tile-pace-difference')).toBeInTheDocument()
+
+        act(() => {
+            queryClient.setQueryData(
+                fakeTrpc.training.getActivity.queryKey({ id: SECOND_RUN.id }),
+                null
+            )
+        })
+
+        await waitFor(() => expect(screen.queryByTestId('compare-tile-pace')).toBeNull())
+        fireEvent.click(screen.getByTestId('compare-second-choose'))
+        expect(screen.getByTestId('run-list')).toBeInTheDocument()
+    })
+
+    it('empties the slot of a run that was deleted before', () => {
         renderPage({ first: FIRST_RUN.id, second: SECOND_RUN.id }, { deletedIds: [SECOND_RUN.id] })
 
         expect(screen.getByTestId('compare-second')).toHaveTextContent('Choose a run')

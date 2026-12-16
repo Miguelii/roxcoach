@@ -85,6 +85,12 @@ describe('RunList', () => {
         expect(screen.getByTestId('run-option-r1')).toHaveTextContent('Sat 24 Oct 2026, 45m--')
     })
 
+    it('shows the elapsed time when the stored moving time is zero', () => {
+        renderList({ runs: [option('r1', { movingTimeS: 0 })] })
+
+        expect(screen.getByTestId('run-option-r1')).toHaveTextContent('Sat 24 Oct 2026, 46m')
+    })
+
     it('says what to do when there is no other run', () => {
         renderList({ runs: [option('r1')], excludedId: 'r1' })
 
