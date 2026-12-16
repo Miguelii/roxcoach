@@ -15,12 +15,13 @@ export type RunSlot =
 type Props = {
     run: 'first' | 'second'
     slot: RunSlot
-    onChange: () => void
+    onChoose: () => void
 }
 
-export function RunSlotCard({ run, slot, onChange }: Props) {
+export function RunSlotCard({ run, slot, onChoose }: Props) {
     const testId = `compare-${run}`
     const place = RUN_PLACES[run]
+    const isEmpty = slot.status === 'empty'
 
     return (
         <section
@@ -32,7 +33,6 @@ export function RunSlotCard({ run, slot, onChange }: Props) {
                 <RunMarker run={run} />
                 {place}
             </p>
-            {slot.status === 'empty' && <p className="font-medium">Choose a run</p>}
             {slot.status === 'loading' && (
                 <div data-testid={`${testId}-loading`} aria-busy className="space-y-2">
                     <Skeleton className="h-5 w-4/5" />
@@ -59,18 +59,16 @@ export function RunSlotCard({ run, slot, onChange }: Props) {
                     )}
                 </div>
             )}
-            {slot.status !== 'empty' && (
-                <Button
-                    type="button"
-                    variant="secondary"
-                    data-testid={`${testId}-change`}
-                    aria-label={`Change the ${place.toLowerCase()}`}
-                    className="mt-auto h-11 self-start md:h-11"
-                    onClick={onChange}
-                >
-                    Change
-                </Button>
-            )}
+            <Button
+                type="button"
+                variant={isEmpty ? 'default' : 'secondary'}
+                data-testid={`${testId}-choose`}
+                aria-label={isEmpty ? undefined : `Change the ${place.toLowerCase()}`}
+                className="mt-auto h-11 self-start md:h-11"
+                onClick={onChoose}
+            >
+                {isEmpty ? 'Choose a run' : 'Change'}
+            </Button>
         </section>
     )
 }

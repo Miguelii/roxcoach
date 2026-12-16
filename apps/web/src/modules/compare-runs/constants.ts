@@ -6,8 +6,6 @@ export type MetricId = 'pace' | 'hr' | 'distance' | 'moving-time' | 'elapsed-tim
 
 export type ComparedIds = { first: string | null; second: string | null }
 
-export const MAX_DISTANCE_DIFFERENCE_PERCENT = 10
-export const MAX_CLIMB_DIFFERENCE_M_PER_KM = 10
 export const MIN_KM_LAP_M = 950
 export const MAX_KM_LAP_M = 1050
 export const RUN_LIST_STEP = 20

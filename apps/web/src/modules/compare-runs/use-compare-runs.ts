@@ -8,7 +8,7 @@ import {
 } from '@/modules/compare-runs/constants'
 import type { RunSlot } from '@/modules/compare-runs/run-slot-card'
 
-type Options = { changing: boolean }
+type Options = { choosing: boolean }
 
 const NO_IDS: ComparedIds = { first: null, second: null }
 
@@ -29,14 +29,12 @@ const useComparedRun = (id: string | null) => {
     return { run, slot: slotOf() }
 }
 
-export const useCompareRuns = ({ changing }: Options) => {
+export const useCompareRuns = ({ choosing }: Options) => {
     const trpc = useTRPC()
     const [params, setParams] = useQueryStates(COMPARE_SEARCH_PARAMS, { history: 'replace' })
     const ids = comparedIds(params) ?? NO_IDS
     const first = useComparedRun(ids.first)
     const second = useComparedRun(ids.second)
-    const slots = { first: first.slot, second: second.slot }
-    const choosing = changing || slots.first.status === 'empty' || slots.second.status === 'empty'
 
     const list = useQuery(
         trpc.training.listRuns.queryOptions(undefined, {
@@ -47,7 +45,7 @@ export const useCompareRuns = ({ changing }: Options) => {
 
     return {
         ids,
-        slots,
+        slots: { first: first.slot, second: second.slot },
         runs:
             first.run === null || second.run === null
                 ? null

@@ -203,7 +203,7 @@ session (the proxy sends crawlers to `/login`) and `/signup` stays `noindex` (ac
 | `/dashboard`          | protected | training progress overview                                                            |
 | `/calendar`           | protected | activity and race calendar, activity upload                                           |
 | `/activities/[id]`    | protected | one workout: numbers, laps, station results                                           |
-| `/activities/compare` | protected | two runs compared: differences, warnings, charts, splits                              |
+| `/activities/compare` | protected | two runs compared: differences, charts, splits                                        |
 | `/races`              | protected | list, create, edit races and goals                                                    |
 | `/goals`              | protected | weekly goals and run types                                                            |
 | `/integrations`       | protected | one tab per integration (Lyfta, Zepp; `?tab=zepp` opens Zepp)                         |
@@ -478,14 +478,12 @@ rule and its limits). The code is in `apps/web/src/modules/compare-runs/`.
 - **URL**: both ids are read and written with nuqs and replace the history entry. The same id twice
   is an empty second slot. An id that is not a UUID, is unknown, deleted, of another athlete or not a
   run gives the not-found page, checked on the server for both slots.
-- **Choosing a run**: while a slot is empty, the list of runs is in the page. "Change" on a run card
-  opens the same list in a `DetailDrawer`. Closest distance to the other run first, 20 rows at a time.
+- **Choosing a run**: an empty slot shows a "Choose a run" button and a filled one "Change". Both open
+  the list of runs in a `DetailDrawer`. Closest distance to the other run first, 20 rows at a time.
+  Below the cards there is nothing until both runs are chosen.
 - **Differences**: six tiles, always of the first run against the second and always from the values on
   screen ("12 s/km faster"), with both values under them. A missing value reads "Unavailable" and its
   difference "Cannot compare", never zero. No green or red: a difference is not good or bad by itself.
-- **Warnings**: distance over 10%, climb over 10 m per km, different run types, and a pace that may
-  include pauses in only one run. Amber only with a warning; a check that could not be made is listed
-  in the neutral tone. "How runs are compared" opens the limits in a `DetailDrawer`.
 - **Charts**: pace and heart rate over the distance with one shared cursor (pointer, touch, arrow
   keys). First run solid `blue`, second run dashed `slate`, and the same line markers on the cards,
   tiles, legends and splits. The axis and line helpers are shared with the run page
@@ -641,14 +639,14 @@ wider than the drawer. The shared `Drawer` turns off vaul's `repositionInputs` b
 shrinks the drawer to the visual viewport when the iOS keyboard opens and leaves a blank band in
 the installed PWA, while iOS already scrolls the focused input into view.
 
-| Component       | Purpose                                                                 |
-| --------------- | ----------------------------------------------------------------------- |
-| `calendar/`     | month grid, week agenda, day panel, chips                               |
-| `activity/`     | metrics row, laps table, details dialog                                 |
-| `compare-runs/` | run cards and list, warnings, difference tiles, overlaid charts, splits |
-| `coach/`        | chat panel, history menu, message, chips                                |
-| `races/`        | race card, race form                                                    |
-| `settings/`     | profile form, goals form, Lyfta connection and sync                     |
+| Component       | Purpose                                                       |
+| --------------- | ------------------------------------------------------------- |
+| `calendar/`     | month grid, week agenda, day panel, chips                     |
+| `activity/`     | metrics row, laps table, details dialog                       |
+| `compare-runs/` | run cards and list, difference tiles, overlaid charts, splits |
+| `coach/`        | chat panel, history menu, message, chips                      |
+| `races/`        | race card, race form                                          |
+| `settings/`     | profile form, goals form, Lyfta connection and sync           |
 
 ## States every screen must handle
 

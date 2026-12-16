@@ -8,9 +8,7 @@ import { DetailDrawer } from '@/components/ui/detail-drawer'
 import { PageTitle } from '@/components/ui/page-title'
 import { Skeleton } from '@/components/ui/skeleton'
 import { CompareCharts } from '@/modules/compare-runs/compare-charts'
-import { checkRuns } from '@/modules/compare-runs/compare-checks'
 import { compareMetrics } from '@/modules/compare-runs/compare-metrics'
-import { CompareNotice } from '@/modules/compare-runs/compare-notice'
 import { compareSplits } from '@/modules/compare-runs/compare-splits'
 import { CompareSplitsTable } from '@/modules/compare-runs/compare-splits-table'
 import { CompareTiles } from '@/modules/compare-runs/compare-tiles'
@@ -29,8 +27,6 @@ type ComparisonProps = { runs: ComparedRuns }
 
 const PLACES: Place[] = ['first', 'second']
 
-const otherPlace = (place: Place): Place => (place === 'first' ? 'second' : 'first')
-
 const distanceOf = (slot: RunSlot) =>
     slot.status === 'ready' ? positiveOrNull(slot.activity.distanceM) : null
 
@@ -42,25 +38,14 @@ const chartedRunOf = ({ activity, track }: ComparedRuns[Place]) => ({
 
 export function CompareRuns() {
     const [drawerOpen, setDrawerOpen] = useState(false)
-    const [changedPlace, setChangedPlace] = useState<Place>('first')
-    const { ids, slots, runs, options, choose } = useCompareRuns({ changing: drawerOpen })
+    const [chosenPlace, setChosenPlace] = useState<Place>('first')
+    const { ids, slots, runs, options, choose } = useCompareRuns({ choosing: drawerOpen })
 
-    const emptyPlace = PLACES.find((place) => slots[place].status === 'empty') ?? null
-    const someRunFailed = PLACES.some((place) => slots[place].status === 'failed')
-
-    const listFor = (place: Place, onSelect: (id: string) => void) => {
-        if (options.failed) return null
-        const other = slots[otherPlace(place)]
-        return (
-            <RunList
-                key={place}
-                runs={other.status === 'loading' ? null : options.runs}
-                referenceDistanceM={distanceOf(other)}
-                excludedId={ids[otherPlace(place)]}
-                onSelect={onSelect}
-            />
-        )
-    }
+    const otherPlace = chosenPlace === 'first' ? 'second' : 'first'
+    const otherSlot = slots[otherPlace]
+    const bothRunsAreComing = PLACES.every((place) =>
+        ['ready', 'loading'].includes(slots[place].status)
+    )
 
     return (
         <>
@@ -88,34 +73,36 @@ export function CompareRuns() {
                         key={place}
                         run={place}
                         slot={slots[place]}
-                        onChange={() => {
-                            setChangedPlace(place)
+                        onChoose={() => {
+                            setChosenPlace(place)
                             setDrawerOpen(true)
                         }}
                     />
                 ))}
             </div>
 
-            {emptyPlace !== null && (
-                <section aria-label="Choose a run" className="space-y-3">
-                    <h2 className="display text-3xl">Choose a run</h2>
-                    {listFor(emptyPlace, (id) => choose(emptyPlace, id))}
-                </section>
-            )}
-            {emptyPlace === null && runs !== null && <Comparison runs={runs} />}
-            {emptyPlace === null && runs === null && !someRunFailed && <ComparisonLoading />}
+            {runs !== null && <Comparison runs={runs} />}
+            {runs === null && bothRunsAreComing && <ComparisonLoading />}
 
             <DetailDrawer
                 open={drawerOpen}
                 onOpenChange={setDrawerOpen}
-                title={`Change the ${RUN_PLACES[changedPlace].toLowerCase()}`}
+                title={`Choose the ${RUN_PLACES[chosenPlace].toLowerCase()}`}
                 description="Choose the run to compare."
-                testId="compare-change"
+                testId="compare-choose-drawer"
             >
-                {listFor(changedPlace, (id) => {
-                    choose(changedPlace, id)
-                    setDrawerOpen(false)
-                })}
+                {options.failed ? null : (
+                    <RunList
+                        key={chosenPlace}
+                        runs={otherSlot.status === 'loading' ? null : options.runs}
+                        referenceDistanceM={distanceOf(otherSlot)}
+                        excludedId={ids[otherPlace]}
+                        onSelect={(id) => {
+                            choose(chosenPlace, id)
+                            setDrawerOpen(false)
+                        }}
+                    />
+                )}
             </DetailDrawer>
         </>
     )
@@ -127,7 +114,6 @@ function Comparison({ runs: { first, second } }: ComparisonProps) {
 
     return (
         <>
-            <CompareNotice checks={checkRuns(first.activity, second.activity)} />
             <div className="space-y-3">
                 <p data-testid="compare-caption" className="text-sm text-muted-foreground">
                     {compareCaption(first.activity, second.activity)}
@@ -151,7 +137,6 @@ function Comparison({ runs: { first, second } }: ComparisonProps) {
 function ComparisonLoading() {
     return (
         <>
-            <CompareNotice checks={null} />
             <CompareTiles metrics={null} />
             <div className="grid gap-8 lg:grid-cols-2 lg:gap-6">
                 <Skeleton className="h-72 rounded-[var(--radius-surface-inner)]" />
@@ -171,7 +156,6 @@ export function CompareRunsLoading() {
                 <Skeleton className="h-36 rounded-[var(--radius-surface-inner)]" />
                 <Skeleton className="h-36 rounded-[var(--radius-surface-inner)]" />
             </div>
-            <Skeleton className="h-64 rounded-[var(--radius-surface-inner)]" />
         </>
     )
 }

@@ -106,42 +106,50 @@ describe('CompareRuns', () => {
         expect(screen.getByTestId('compare-caption')).toHaveTextContent(
             'Differences describe the 13 Dec run against the 12 Nov run, 31 days earlier.'
         )
-        expect(screen.getByTestId('compare-notice-title')).toHaveTextContent(
-            'Read this comparison with care'
-        )
         expect(screen.getByTestId('compare-tile-pace-difference')).toHaveTextContent(
             '12 s/km faster'
         )
         expect(screen.getByTestId('compare-chart-pace-plot')).toBeInTheDocument()
         expect(screen.getByTestId('compare-chart-hr-plot')).toBeInTheDocument()
         expect(screen.getByTestId('compare-split-2')).toHaveTextContent('Same')
-        expect(screen.queryByTestId('run-list')).toBeNull()
+        expect(screen.queryByTestId('compare-choose-drawer')).toBeNull()
     })
 
-    it('offers the other runs in the page when only the first is chosen', async () => {
+    it('chooses the second run from the drawer', async () => {
         const { onUrlUpdate } = renderPage({ first: FIRST_RUN.id })
+        expect(screen.queryByTestId('run-list')).toBeNull()
+        expect(screen.queryByTestId('compare-tile-pace')).toBeNull()
 
-        expect(screen.getByTestId('compare-second')).toHaveTextContent('Choose a run')
+        const choose = screen.getByTestId('compare-second-choose')
+        expect(choose).toHaveTextContent('Choose a run')
+        fireEvent.click(choose)
+
+        expect(screen.getByTestId('compare-choose-drawer-title')).toHaveTextContent(
+            'Choose the second run'
+        )
         expect(screen.getByTestId('run-list-order')).toHaveTextContent(
             'Closest distance to 8.2 km first.'
         )
         expect(listedIds()).toEqual([THIRD_RUN.id, SECOND_RUN.id])
-        expect(screen.queryByTestId('compare-tile-pace')).toBeNull()
 
         fireEvent.click(screen.getByTestId(`run-option-${SECOND_RUN.id}`))
 
         await waitFor(() =>
             expect(screen.getByTestId('compare-tile-pace-difference')).toBeInTheDocument()
         )
+        expect(screen.getByTestId('compare-second-choose')).toBe(choose)
+        expect(choose).toHaveTextContent('Change')
+        expect(screen.getByTestId('compare-choose-drawer')).toHaveAttribute('data-state', 'closed')
         const update = onUrlUpdate.mock.lastCall?.[0]
         expect(update?.searchParams.get('first')).toBe(FIRST_RUN.id)
         expect(update?.searchParams.get('second')).toBe(SECOND_RUN.id)
         expect(update?.options.history).toBe('replace')
     })
 
-    it('fills the first slot when no run is chosen', async () => {
+    it('chooses the first run when the page has none', async () => {
         const { onUrlUpdate } = renderPage({})
 
+        fireEvent.click(screen.getByTestId('compare-first-choose'))
         expect(screen.getByTestId('run-list-order')).toHaveTextContent('Most recent first.')
         fireEvent.click(screen.getByTestId(`run-option-${THIRD_RUN.id}`))
 
@@ -159,10 +167,10 @@ describe('CompareRuns', () => {
 
     it('changes one run from the drawer and keeps the other', async () => {
         const { onUrlUpdate } = renderPage({ first: FIRST_RUN.id, second: SECOND_RUN.id })
-        expect(screen.queryByTestId('compare-change')).toBeNull()
+        expect(screen.queryByTestId('compare-choose')).toBeNull()
 
-        fireEvent.click(screen.getByTestId('compare-first-change'))
-        expect(screen.getByTestId('compare-change')).toBeInTheDocument()
+        fireEvent.click(screen.getByTestId('compare-first-choose'))
+        expect(screen.getByTestId('compare-choose-drawer')).toBeInTheDocument()
         expect(screen.getByTestId('run-list-order')).toHaveTextContent(
             'Closest distance to 7.0 km first.'
         )
@@ -174,14 +182,13 @@ describe('CompareRuns', () => {
             expect(screen.getByTestId('compare-first-link')).toHaveTextContent('Sunset run')
         )
         expect(onUrlUpdate.mock.lastCall?.[0].searchParams.get('second')).toBe(SECOND_RUN.id)
-        expect(screen.getByTestId('compare-change')).toHaveAttribute('data-state', 'closed')
+        expect(screen.getByTestId('compare-choose-drawer')).toHaveAttribute('data-state', 'closed')
     })
 
     it('empties the slot of a run that was deleted meanwhile', () => {
         renderPage({ first: FIRST_RUN.id, second: SECOND_RUN.id }, { deletedIds: [SECOND_RUN.id] })
 
         expect(screen.getByTestId('compare-second')).toHaveTextContent('Choose a run')
-        expect(screen.getByTestId('run-list')).toBeInTheDocument()
         expect(screen.queryByTestId('compare-tile-pace')).toBeNull()
     })
 
@@ -198,7 +205,7 @@ describe('CompareRuns', () => {
 
         await waitFor(() => expect(screen.queryByTestId('compare-tile-pace')).toBeNull())
         expect(screen.getByTestId('compare-first-link')).toBeInTheDocument()
-        expect(screen.getByTestId('compare-second-change')).toBeInTheDocument()
+        expect(screen.getByTestId('compare-second-choose')).toBeInTheDocument()
         expect(screen.queryByTestId('compare-second-loading')).toBeNull()
     })
 

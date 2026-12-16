@@ -10,6 +10,8 @@
 
 **Spec:** `tech-specs/initiatives/2026-12-16-compare-runs/tech-spec.md`
 
+> **Changed after Task 7 (2026-12-16):** the athlete removed the warnings (`compare-checks.ts`, `compare-notice.tsx` and their drawer) and the list inside the page. An empty slot now opens the list in the drawer. The tech spec holds the current behavior.
+
 ## Global Constraints
 
 - Work on branch `feat/compare-runs`. Never push. No migration. Do not start a dev server unless the owner asks.

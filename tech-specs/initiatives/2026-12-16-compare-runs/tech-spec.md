@@ -9,8 +9,7 @@ Lines marked **(call)** were decided by the author of this document, not by the 
 ## Intent
 
 The athlete picks two of their runs and sees what changed between them, beyond a single average
-pace: how much faster or slower, at what heart rate, and where along the run. The page also says when
-the two runs are too different for the numbers to be read as progress.
+pace: how much faster or slower, at what heart rate, and where along the run.
 
 ## Goals
 
@@ -18,13 +17,16 @@ the two runs are too different for the numbers to be read as progress.
 - A way in from the run's activity page and from each run in Recent runs and Recent activities.
 - The differences come first, in words and units ("12 s/km faster"), with both values under them.
 - Pace and heart rate of the two runs drawn over the distance, and a kilometre by kilometre table.
-- Clear warnings when distance, climb, run type or the way pace is measured differ.
 - A missing value reads "Unavailable", never zero.
 
 ## Non-goals
 
 - Matching routes, or suggesting a run because it follows the same route.
 - Comparing more than two runs, or anything that is not a run (rides, Hyrox, strength).
+- Warnings about how fair the comparison is (distance, climb, run type, pauses in the pace) and the
+  drawer that explained their limits. They were designed and built, and the athlete removed them on
+  2026-12-16 after seeing the page. Issue #35 asks for them in its acceptance criteria, so that
+  criterion is dropped on purpose.
 - A verdict ("you improved"), a score, or the coach commenting on the comparison.
 - A Compare button on calendar chips or in the calendar day panel: from the calendar the athlete
   opens the run first. **(call)**
@@ -69,7 +71,6 @@ Route `/activities/compare?first=<id>&second=<id>`, title "Compare runs". It is 
 [ Back ]
 Compare runs
 [ first run: name, date, type, Change ] [ second run: name, date, type, Change ]
-[ warnings, "How runs are compared" ]
 Differences describe the 13 Dec run against the 12 Nov run, 31 days earlier.
 [ Avg pace: 12 s/km faster                      ]
 [ Avg heart rate: 8 bpm lower ] [ Distance: 1.2 km longer ]
@@ -90,10 +91,10 @@ they are never cut.
   leaves the page instead of walking through earlier choices. **(call)**
 - The Back button goes to the activity page of the first run, or to `/calendar` when there is none.
   **(call)**
-- A slot without an id shows "Choose a run". While a slot is empty, the list of runs is drawn in the
-  page itself, for the first empty slot, instead of the comparison. Arriving
-  from a Compare button therefore needs one tap: the other run. **(call)**
-- "Change" on a run card opens the same list in the shared `DetailDrawer`. Choosing a run closes it.
+- A slot without a run shows a "Choose a run" button, and a slot with one shows "Change". Both open the
+  list of runs in the shared `DetailDrawer`, and choosing a run closes it. Below the cards there is
+  nothing until both runs are chosen. (Changed by the athlete on 2026-12-16: the list was first drawn
+  in the page while a slot was empty.)
 - The run in the other slot is left out of the list. A URL with the same id twice is treated as an
   empty second slot. **(call)**
 - An id that is not a UUID, does not exist, was deleted, belongs to someone else or is not a run gives
@@ -122,8 +123,7 @@ they are never cut.
 
 ## Comparison rules
 
-Pure functions and constants in the web module. One constant per threshold, used by the rules, the
-warnings and the explanation drawer, so the text can never disagree with the check.
+Pure functions and constants in the web module.
 
 ### Differences
 
@@ -151,38 +151,6 @@ always adds up on screen. Equal displayed values read "Same".
 - A run is named by its short date ("13 Dec") in the caption, the legends and the splits, with the year
   when the two years differ. Two runs on the same date read "First run" and "Second run". **(call)**
 - The caption gives the days between the runs ("31 days earlier", "1 day later", "on the same day").
-
-### Warnings
-
-| Check        | Warns when                                                      | Copy                                             |
-| ------------ | --------------------------------------------------------------- | ------------------------------------------------ |
-| Distance     | The longer run is over 10% longer than the shorter one          | "Distance differs by 17%."                       |
-| Climb        | Elevation gain per km differs by over 10 m/km                   | "Climb differs: 18 m per km against 4 m per km." |
-| Run type     | Both runs have a type and the types differ                      | "Run types differ: Chill run against Fast run."  |
-| Pace measure | Exactly one run has a moving time shorter than its elapsed time | "The pace of Evening run may include pauses."    |
-
-- Pace measure: a TCX file stores no moving time and a GPX file stores the elapsed time as moving
-  time, so their pace includes pauses; Zepp and FIT exclude them. A run with no separate moving time is
-  the one that "may" include pauses: a FIT run without a single pause looks the same, so the copy never
-  says it does.
-  The check only runs when both runs have a pace.
-- Checks use the stored values, not the rounded ones. The percentage is shown as a whole number, and
-  the copy of climb and run type gives the first run first.
-- The climb check needs the elevation gain and the distance of both runs.
-- A check that lacks a value is never silent: "Elevation gain is unavailable for Easy run Monsanto, so
-  the climb was not checked.", and the same for distance and run type. When both runs lack it: "for both
-  runs".
-- At least one warning: an amber block titled "Read this comparison with care", with the warnings and
-  then the checks that could not be made.
-- No warning but some check not made: the same block in the neutral tone, titled "Some checks were not
-  possible". Two Zepp runs always land here, and an amber block on all of them would teach the
-  athlete to ignore it. **(call)**
-- Neither: "No large differences in distance, climb, run type or pace measure." in the neutral tone.
-- The block always ends with "How runs are compared", which opens a `DetailDrawer` with the four
-  checks, their limits, and "Route and effort are not compared: two runs of the same distance can be
-  very different."
-- When the two runs share a name, copy that names a run uses its date label (see Differences)
-  instead. **(call)**
 
 ## Charts
 
@@ -235,15 +203,14 @@ always adds up on screen. Equal displayed values read "Same".
 - Loading: the real header and cards with placeholders where the values go. Changing one run keeps the
   other one on screen and puts placeholders only in what depends on the new run.
 - Error: the global query toast. The part whose data failed renders nothing.
-- Keyboard: every control is reachable with a visible focus; the drawer returns focus to "Change".
+- Keyboard: every control is reachable with a visible focus; the drawer returns focus to the button that opened it.
 
 ## Testing
 
 Located by `data-testid`, with fake dependencies instead of mocked modules.
 
 - Rules: each metric in both directions, equal values, differences that match the rounded values,
-  missing values in one and in both runs, each threshold just under, at and over its limit, the pace
-  measure for TCX, GPX, FIT and Zepp shapes.
+  missing values in one and in both runs.
 - Splits: different lengths, partial last kilometre, laps that are not kilometres.
 - Page: no ids, one id, the same id twice, an invalid id, an unknown or foreign id, an activity that is
   not a run, changing a run, missing tracks.

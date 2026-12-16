@@ -1,10 +1,7 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { FIRST_RUN, SECOND_RUN } from '@/modules/compare-runs/__tests__/fixtures'
-import { stubMatchMedia } from '@/modules/compare-runs/__tests__/stub-match-media'
-import type { CompareCheck } from '@/modules/compare-runs/compare-checks'
 import { compareMetrics } from '@/modules/compare-runs/compare-metrics'
-import { CompareNotice } from '@/modules/compare-runs/compare-notice'
 import { CompareSplitsTable } from '@/modules/compare-runs/compare-splits-table'
 import { CompareTiles } from '@/modules/compare-runs/compare-tiles'
 import { RunSlotCard, type RunSlot } from '@/modules/compare-runs/run-slot-card'
@@ -12,14 +9,14 @@ import { RunSlotCard, type RunSlot } from '@/modules/compare-runs/run-slot-card'
 const DATES = { first: '13 Dec', second: '12 Nov' }
 
 const renderSlot = (slot: RunSlot) => {
-    const onChange = vi.fn()
-    render(<RunSlotCard run="first" slot={slot} onChange={onChange} />)
-    return { onChange }
+    const onChoose = vi.fn()
+    render(<RunSlotCard run="first" slot={slot} onChoose={onChoose} />)
+    return { onChoose }
 }
 
 describe('RunSlotCard', () => {
     it('shows the run with a link to its page and a way to change it', () => {
-        const { onChange } = renderSlot({ status: 'ready', activity: FIRST_RUN })
+        const { onChoose } = renderSlot({ status: 'ready', activity: FIRST_RUN })
 
         const link = screen.getByTestId('compare-first-link')
         expect(link).toHaveTextContent('Easy run Monsanto')
@@ -27,23 +24,25 @@ describe('RunSlotCard', () => {
         expect(screen.getByTestId('compare-first')).toHaveTextContent('Sun 13 Dec 2026')
         expect(screen.getByTestId('compare-first')).toHaveTextContent('Chill run')
 
-        const change = screen.getByTestId('compare-first-change')
+        const change = screen.getByTestId('compare-first-choose')
         expect(change).toHaveAttribute('aria-label', 'Change the first run')
         fireEvent.click(change)
-        expect(onChange).toHaveBeenCalledTimes(1)
+        expect(onChoose).toHaveBeenCalledTimes(1)
     })
 
-    it('asks for a run when the slot is empty', () => {
-        renderSlot({ status: 'empty' })
+    it('offers a button to choose a run when the slot is empty', () => {
+        const { onChoose } = renderSlot({ status: 'empty' })
 
-        expect(screen.getByTestId('compare-first')).toHaveTextContent('Choose a run')
-        expect(screen.queryByTestId('compare-first-change')).toBeNull()
+        const choose = screen.getByTestId('compare-first-choose')
+        expect(choose).toHaveTextContent('Choose a run')
+        fireEvent.click(choose)
+        expect(onChoose).toHaveBeenCalledTimes(1)
     })
 
     it('keeps only the button when the run failed to load', () => {
         renderSlot({ status: 'failed' })
 
-        expect(screen.getByTestId('compare-first-change')).toBeInTheDocument()
+        expect(screen.getByTestId('compare-first-choose')).toBeInTheDocument()
         expect(screen.queryByTestId('compare-first-link')).toBeNull()
         expect(screen.queryByTestId('compare-first-loading')).toBeNull()
     })
@@ -52,85 +51,8 @@ describe('RunSlotCard', () => {
         renderSlot({ status: 'loading' })
 
         expect(screen.getByTestId('compare-first-loading')).toBeInTheDocument()
-        expect(screen.getByTestId('compare-first-change')).toBeInTheDocument()
+        expect(screen.getByTestId('compare-first-choose')).toBeInTheDocument()
     })
-})
-
-const OK_CHECKS: CompareCheck[] = [
-    { id: 'distance', outcome: 'ok', message: null },
-    { id: 'climb', outcome: 'ok', message: null },
-    { id: 'run-type', outcome: 'ok', message: null },
-    { id: 'pace-measure', outcome: 'ok', message: null },
-]
-const UNCHECKED_CLIMB: CompareCheck = {
-    id: 'climb',
-    outcome: 'unchecked',
-    message: 'Elevation gain is unavailable for both runs, so the climb was not checked.',
-}
-const DIFFERENT_TYPE: CompareCheck = {
-    id: 'run-type',
-    outcome: 'differs',
-    message: 'Run types differ: Chill run against Fast run.',
-}
-
-describe('CompareNotice', () => {
-    beforeEach(stubMatchMedia)
-
-    afterEach(() => {
-        vi.unstubAllGlobals()
-    })
-
-    it('warns first and then lists what was not checked', () => {
-        render(<CompareNotice checks={[UNCHECKED_CLIMB, DIFFERENT_TYPE]} />)
-
-        const notice = screen.getByTestId('compare-notice')
-        expect(notice).toHaveAttribute('data-tone', 'amber')
-        expect(screen.getByTestId('compare-notice-title')).toHaveTextContent(
-            'Read this comparison with care'
-        )
-        expect(
-            screen.getAllByTestId('compare-notice-message').map((item) => item.textContent)
-        ).toEqual([DIFFERENT_TYPE.message, UNCHECKED_CLIMB.message])
-    })
-
-    it('stays neutral when a check was only not possible', () => {
-        render(<CompareNotice checks={[...OK_CHECKS.slice(0, 1), UNCHECKED_CLIMB]} />)
-
-        expect(screen.getByTestId('compare-notice')).toHaveAttribute('data-tone', 'slate')
-        expect(screen.getByTestId('compare-notice-title')).toHaveTextContent(
-            'Some checks were not possible'
-        )
-    })
-
-    it('says when nothing stands out', () => {
-        render(<CompareNotice checks={OK_CHECKS} />)
-
-        expect(screen.getByTestId('compare-notice')).toHaveAttribute('data-tone', 'slate')
-        expect(screen.getByTestId('compare-notice-title')).toHaveTextContent(
-            'No large differences in distance, climb, run type or pace measure.'
-        )
-        expect(screen.queryByTestId('compare-notice-message')).toBeNull()
-    })
-
-    it.each([[[DIFFERENT_TYPE]], [[UNCHECKED_CLIMB]], [OK_CHECKS]])(
-        'always explains how the runs are compared',
-        (checks) => {
-            render(<CompareNotice checks={checks} />)
-            expect(screen.queryByTestId('compare-rules')).toBeNull()
-
-            fireEvent.click(screen.getByTestId('compare-rules-open'))
-
-            const rules = screen.getByTestId('compare-rules')
-            for (const text of [
-                '10%',
-                '10 m per km',
-                'Run type',
-                'pauses',
-                'Route and effort are not compared: two runs of the same distance can be very different.',
-            ])
-                expect(rules).toHaveTextContent(text)
-        }
-    )
 })
 
 describe('CompareTiles', () => {
