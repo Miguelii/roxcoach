@@ -20,12 +20,32 @@ const renderView = (items = [makeItem()], onSelectDay = vi.fn(), isLoading = fal
 
 describe('MonthView', () => {
     it('renders an activity chip on its day, linking to the activity', () => {
-        renderView([makeItem({ id: 'abc', name: 'Easy run', localDate: '2026-11-18' })])
+        renderView([
+            makeItem({
+                id: 'abc',
+                category: 'ride',
+                name: 'Morning ride',
+                localDate: '2026-11-18',
+            }),
+        ])
 
         const chip = screen.getByTestId('calendar-chip-abc')
-        expect(chip).toHaveTextContent('Easy run')
+        expect(chip).toHaveTextContent('Morning ride')
+        expect(chip).toHaveTextContent('45m · 8km')
         expect(chip).toHaveAttribute('href', '/activities/abc')
         expect(screen.getByTestId('month-day-2026-11-18')).toContainElement(chip)
+    })
+
+    it('omits the activity name for runs', () => {
+        renderView([makeItem({ id: 'abc', name: 'Run', localDate: '2026-11-18' })])
+
+        expect(screen.getByTestId('calendar-chip-abc')).not.toHaveTextContent('Run')
+    })
+
+    it('compacts hour and minute duration metadata', () => {
+        renderView([makeItem({ id: 'abc', movingTimeS: 4440, distanceM: 8400 })])
+
+        expect(screen.getByTestId('calendar-chip-abc')).toHaveTextContent('1h14m · 8.4km')
     })
 
     it('prefetches an activity in full only once its chip is pointed at', () => {

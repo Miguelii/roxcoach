@@ -311,6 +311,7 @@ merged and ordered by date. Every switch on `type` is exhaustive (`Match.exhaust
   date (`date`) and selected view (`view`) with nuqs, so refresh restores the same calendar view.
 - Each day shows up to three activity or race chips. A "+N" overflow opens the day panel. Races
   link to `/races` and do not count as training activity or load.
+- Activity chips show compact duration and distance when present. Run chips omit the activity name.
 - The month grid's week totals column shows the time, the session count and the distance (runs
   plus rides). The dashboard and the coach keep run km on its own.
 - Selecting a day opens a side panel, or a bottom sheet on mobile, with links to its activities.

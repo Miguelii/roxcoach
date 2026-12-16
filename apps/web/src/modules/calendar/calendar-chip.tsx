@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { Match } from 'effect'
-import { IconCheck, IconFlag } from '@tabler/icons-react'
-import { formatDuration } from '@roxcoach/bff/core/utils/formatters.utils'
+import { IconFlag } from '@tabler/icons-react'
+import { formatDuration, formatKmNumber } from '@roxcoach/bff/core/utils/formatters.utils'
 import type { CalendarItem } from '@roxcoach/bff/modules/training/types'
 import { activityDurationS } from '@roxcoach/bff/core/utils/activity-time.utils'
 import { KINDS } from '@/modules/calendar/kinds'
@@ -58,6 +58,8 @@ function RaceChip({ race, touch }: RaceProps) {
 
 function ActivityChip({ activity, prefetchOn, touch }: ActivityProps) {
     const { Icon, tone } = KINDS[activity.category]
+    const duration = formatDuration(activityDurationS(activity))?.replace('h ', 'h')
+    const distanceKm = formatKmNumber(activity.distanceM)
 
     return (
         <ActivityLink
@@ -73,10 +75,15 @@ function ActivityChip({ activity, prefetchOn, touch }: ActivityProps) {
             )}
         >
             <Icon className={cn('size-3 shrink-0', touch && 'max-md:size-4')} />
-            <span className="truncate">{activity.name}</span>
-            <span className="ml-auto flex shrink-0 items-center gap-0.5 whitespace-nowrap font-mono">
-                {formatDuration(activityDurationS(activity))}
-                <IconCheck className={cn('size-3', touch && 'max-md:size-4')} aria-label="Done" />
+            {activity.category !== 'run' && <span className="truncate">{activity.name}</span>}
+            <span className="ml-auto flex shrink-0 items-center gap-0.5 whitespace-nowrap font-mono text-[10px] max-md:text-[11px]">
+                {duration}
+                {distanceKm && (
+                    <>
+                        {' · '}
+                        {distanceKm}km
+                    </>
+                )}
             </span>
         </ActivityLink>
     )
