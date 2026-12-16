@@ -18,6 +18,7 @@ import type {
     LyftaActivityRow,
     NewActivityRow,
     NewZeppActivityRow,
+    RunOptionDTO,
     TrainingClient,
 } from '@roxcoach/bff/modules/training/types'
 import { parseBestEfforts } from '@roxcoach/bff/modules/training/helpers/build-best-efforts.helper'
@@ -58,7 +59,7 @@ const isStoredRide = (category: string, sportType: string | null, hasTrack: bool
 
 const TRACK_ID_CHUNK_SIZE = 200
 
-const BEST_EFFORT_RUNS_PAGE_SIZE = 500
+const RUNS_PAGE_SIZE = 500
 
 const COLUMNS = selectColumns(DbTables.ACTIVITIES, [
     'id',
@@ -1218,7 +1219,7 @@ export const selectBestEffortRuns = Effect.fn('selectBestEffortRuns')(function* 
     userId: string
 ) {
     const runs: BestEffortRun[] = []
-    for (let offset = 0; ; offset += BEST_EFFORT_RUNS_PAGE_SIZE) {
+    for (let offset = 0; ; offset += RUNS_PAGE_SIZE) {
         const { data, error } = yield* Effect.tryPromise({
             try: () =>
                 supabase
@@ -1237,7 +1238,7 @@ export const selectBestEffortRuns = Effect.fn('selectBestEffortRuns')(function* 
                     .not('best_efforts', 'is', null)
                     .order('started_at', { ascending: true })
                     .order('id', { ascending: true })
-                    .range(offset, offset + BEST_EFFORT_RUNS_PAGE_SIZE - 1),
+                    .range(offset, offset + RUNS_PAGE_SIZE - 1),
             catch: (cause) =>
                 new ActivityQueryError({
                     cause: String(cause),
@@ -1264,6 +1265,74 @@ export const selectBestEffortRuns = Effect.fn('selectBestEffortRuns')(function* 
                 bestEfforts,
             })
         }
-        if (parsed.data.length < BEST_EFFORT_RUNS_PAGE_SIZE) return runs
+        if (parsed.data.length < RUNS_PAGE_SIZE) return runs
+    }
+})
+
+const runOptionRowSchema = activityRowSchema.pick({
+    id: true,
+    name: true,
+    local_date: true,
+    distance_m: true,
+    moving_time_s: true,
+    elapsed_time_s: true,
+    avg_speed_mps: true,
+})
+
+export const selectRunOptions = Effect.fn('selectRunOptions')(function* (
+    supabase: TrainingClient,
+    userId: string
+) {
+    const runs: RunOptionDTO[] = []
+    for (let offset = 0; ; offset += RUNS_PAGE_SIZE) {
+        const { data, error } = yield* Effect.tryPromise({
+            try: () =>
+                supabase
+                    .from(DbTables.ACTIVITIES)
+                    .select(
+                        selectColumns(DbTables.ACTIVITIES, [
+                            'id',
+                            'name',
+                            'local_date',
+                            'distance_m',
+                            'moving_time_s',
+                            'elapsed_time_s',
+                            'avg_speed_mps',
+                        ])
+                    )
+                    .eq('user_id', userId)
+                    .eq('category', 'run')
+                    .is('deleted_at', null)
+                    .order('started_at', { ascending: false })
+                    .order('id', { ascending: false })
+                    .range(offset, offset + RUNS_PAGE_SIZE - 1),
+            catch: (cause) =>
+                new ActivityQueryError({
+                    cause: String(cause),
+                    error_hash: ErrorCode.TRAINING_RUN_OPTIONS_SELECT,
+                }),
+        })
+
+        if (error) return yield* queryError(error, ErrorCode.TRAINING_RUN_OPTIONS_SELECT_ERR)
+
+        const parsed = z.array(runOptionRowSchema).safeParse(data)
+        if (!parsed.success)
+            return yield* parseError(
+                parsed.error.issues,
+                ErrorCode.TRAINING_RUN_OPTIONS_SELECT_PARSE
+            )
+
+        for (const row of parsed.data) {
+            runs.push({
+                id: row.id,
+                name: row.name,
+                localDate: row.local_date,
+                distanceM: row.distance_m,
+                movingTimeS: row.moving_time_s,
+                elapsedTimeS: row.elapsed_time_s,
+                avgSpeedMps: row.avg_speed_mps,
+            })
+        }
+        if (parsed.data.length < RUNS_PAGE_SIZE) return runs
     }
 })

@@ -99,7 +99,9 @@ list, create, update, complete, cancel and delete controllers, the matching serv
 `listRacesInRange` service used by the `training` calendar feed, one repository and a validation
 helper. Rules and file lists are in [athlete-races.md](athlete-races.md). `coach` reads the other
 modules only through their services (`getProfile`, `getWeeklyGoals`, `getAthleteTimezone`,
-`listRaces`, `getCalendar`, `getActivity`); the dashboard progress queries `training.getRunProgress`,
+`listRaces`, `getCalendar`, `getActivity`); `training.listRuns` gives every live run of the athlete, newest
+first, to the Compare runs page (the comparison rules are pure functions of the web, in
+`apps/web/src/modules/compare-runs/`); the dashboard progress queries `training.getRunProgress`,
 `training.getTriathlonProgress`, `training.getPersonalBests` and `training.getStrengthProgress` (pure aggregation helpers under `training/helpers`, zones in
 `core/constants/hr-zones.constants.ts`, see [dashboard-progress.md](dashboard-progress.md)); the week totals it shares with the
 dashboard summary and calendar page live in `packages/bff/src/core/utils/week-stats.utils.ts` and
@@ -165,7 +167,7 @@ queryClient })`, which calls the router in process (no HTTP). It reads with
 `queryClient.query(trpc.x.queryOptions(input))` (TanStack Query 5.108 deprecates `fetchQuery` and
 `prefetchQuery`; a prefetch adds `.catch(() => null)`), so the cache keys
 match the client hooks, and passes `dehydrate(queryClient)` to a `HydrationBoundary` (used by the
-dashboard page).
+dashboard and Compare runs pages).
 
 The activity page is the one page whose server data is kept in the browser's router cache:
 `loadActivity` is a `'use cache: private'` function with `cacheLife({ stale: 300 })`, so a

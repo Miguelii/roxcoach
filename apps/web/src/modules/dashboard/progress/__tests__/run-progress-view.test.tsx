@@ -111,7 +111,7 @@ describe('RecentActivities', () => {
     it('lists runs newest first, links to each, and leaves out other workouts', () => {
         renderWithUrl(<RecentActivities items={ITEMS} categories={['run']} />)
 
-        const links = screen.getAllByRole('link')
+        const links = screen.getAllByTestId(/^recent-run-r\d$/u)
         expect(links.map((link) => link.getAttribute('href'))).toEqual([
             '/activities/r2',
             '/activities/r1',
@@ -139,7 +139,7 @@ describe('RecentActivities', () => {
         expect(screen.queryByTestId('recent-run-b1')).toBeNull()
     })
 
-    it('lists rides with their speed in the activities feed', () => {
+    it('lists rides with their speed in the activities feed, with a comparison only for runs', () => {
         renderWithUrl(
             <RecentActivities
                 items={[
@@ -163,6 +163,25 @@ describe('RecentActivities', () => {
         expect(screen.getByTestId('recent-activity-b1')).toHaveTextContent('62.4')
         expect(screen.getByTestId('recent-activity-b1')).toHaveTextContent('28.8 km/h')
         expect(screen.getByTestId('recent-activity-r2')).toHaveTextContent('/km')
+
+        const compare = screen.getByTestId('recent-activity-r2-compare')
+        expect(compare).toHaveAttribute('href', '/activities/compare?first=r2&from=/dashboard')
+        expect(compare).toHaveAttribute('aria-label', 'Compare Long run, Wed 18 Nov')
+        expect(screen.getByTestId('recent-activity-r2')).not.toContainElement(compare)
+        expect(screen.queryByTestId('recent-activity-b1-compare')).toBeNull()
+    })
+
+    it('hands the open tab and range to the comparison, so Back returns to them', () => {
+        render(<RecentActivities items={ITEMS} categories={['run']} />, {
+            wrapper: withNuqsTestingAdapter({ searchParams: '?view=run&range=3m' }),
+        })
+
+        const href = screen.getByTestId('recent-run-r2-compare').getAttribute('href') ?? ''
+        const from = new URL(href, 'http://localhost').searchParams.get('from') ?? ''
+        const origin = new URL(from, 'http://localhost')
+        expect(origin.pathname).toBe('/dashboard')
+        expect(origin.searchParams.get('view')).toBe('run')
+        expect(origin.searchParams.get('range')).toBe('3m')
     })
 
     it('renders nothing without runs', () => {

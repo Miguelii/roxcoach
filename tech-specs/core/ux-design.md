@@ -196,17 +196,18 @@ session (the proxy sends crawlers to `/login`) and `/signup` stays `noindex` (ac
 
 ## Screens
 
-| Route              | Access    | Job                                                                                   |
-| ------------------ | --------- | ------------------------------------------------------------------------------------- |
-| `/login`           | public    | sign in                                                                               |
-| `/signup`          | public    | create an account with an access code (404 while closed)                              |
-| `/dashboard`       | protected | training progress overview                                                            |
-| `/calendar`        | protected | activity and race calendar, activity upload                                           |
-| `/activities/[id]` | protected | one workout: numbers, laps, station results                                           |
-| `/races`           | protected | list, create, edit races and goals                                                    |
-| `/goals`           | protected | weekly goals and run types                                                            |
-| `/integrations`    | protected | one tab per integration (Lyfta, Zepp; `?tab=zepp` opens Zepp)                         |
-| `/settings`        | protected | profile, dashboard (`?tab=goals` and `?tab=integrations` redirect to the pages above) |
+| Route                 | Access    | Job                                                                                   |
+| --------------------- | --------- | ------------------------------------------------------------------------------------- |
+| `/login`              | public    | sign in                                                                               |
+| `/signup`             | public    | create an account with an access code (404 while closed)                              |
+| `/dashboard`          | protected | training progress overview                                                            |
+| `/calendar`           | protected | activity and race calendar, activity upload                                           |
+| `/activities/[id]`    | protected | one workout: numbers, laps, station results                                           |
+| `/activities/compare` | protected | two runs compared: differences, charts, splits                                        |
+| `/races`              | protected | list, create, edit races and goals                                                    |
+| `/goals`              | protected | weekly goals and run types                                                            |
+| `/integrations`       | protected | one tab per integration (Lyfta, Zepp; `?tab=zepp` opens Zepp)                         |
+| `/settings`           | protected | profile, dashboard (`?tab=goals` and `?tab=integrations` redirect to the pages above) |
 
 `/` redirects to `/dashboard` when signed in, to `/login` otherwise.
 
@@ -338,6 +339,8 @@ merged and ordered by date. Every switch on `type` is exhaustive (`Match.exhaust
 
 - Header: name, date, category chip. The document title uses the activity name, followed by the
   root title template (`| Roxcoach`).
+- A run has a Compare button in the same row as Back, at the right. It opens the comparison with this
+  run as the first one (see Compare runs).
 - Key numbers: distance, time, average pace, average and max heart rate, calories when stored (Zepp, FIT and TCX give them, GPX does not), effort.
 - Laps table with pace per lap and station tags (Hyrox).
 - Runs (`category = run`) replace the laps table with Strava-style sections
@@ -463,6 +466,35 @@ merged and ordered by date. Every switch on `type` is exhaustive (`Match.exhaust
       of it stale, and the visible links prefetch again. One refresh costs 5 to 11 requests and 24
       to 79 KB over the wire (measured on 2026-12-03, most on the calendar, whose visible activity
       links prefetch again), which is why the triggers above stay narrow.
+
+### Compare runs
+
+`/activities/compare?first=<id>&second=<id>` compares two of the athlete's runs (see
+[2026-12-16-compare-runs](../initiatives/2026-12-16-compare-runs/tech-spec.md), which holds every
+rule and its limits). The code is in `apps/web/src/modules/compare-runs/`.
+
+- **Ways in**: the Compare button of a run's activity page, and a round 44 px icon next to each run in
+  Recent runs and Recent activities. Both fill the first slot only.
+- **URL**: both ids are read and written with nuqs and replace the history entry. The same id twice
+  is an empty second slot. An id that is not a UUID, is unknown, deleted, of another athlete or not a
+  run gives the not-found page, checked on the server for both slots.
+- **Back** is a link to the page in `from`, which every link to the comparison sets: the dashboard with
+  its open tab and range, or the run's activity page. No other page is accepted. Without it, Back goes
+  to the first run's activity page, or to the calendar.
+- **Choosing a run**: an empty slot shows a "Choose a run" button and a filled one "Change". Both open
+  the list of runs in a `DetailDrawer`. Closest distance to the other run first, 20 rows at a time.
+  Below the cards there is nothing until both runs are chosen.
+- **Differences**: six tiles, always of the first run against the second and always from the values on
+  screen ("12 s/km faster"), with both values under them. A missing value reads "Unavailable" and its
+  difference "Cannot compare", never zero. No green or red: a difference is not good or bad by itself.
+- **Charts**: pace and heart rate over the distance with one shared cursor (pointer, touch, arrow
+  keys). First run solid `blue`, second run dashed `slate`, and the same line markers on the cards,
+  tiles, legends and splits. The axis and line helpers are shared with the run page
+  (`modules/activity/track-chart-geometry.ts`).
+- **Splits**: one row per full kilometre, only when the laps of both runs are kilometres.
+- **Data**: `training.getActivity` once per run and `training.listRuns` for the list. The server reads
+  the runs of the URL and hands them over with a `HydrationBoundary`; changing a run reads only that
+  run. A run that failed to load leaves its card with the Change button and hides the comparison.
 
 ### Coach chat
 
@@ -610,13 +642,14 @@ wider than the drawer. The shared `Drawer` turns off vaul's `repositionInputs` b
 shrinks the drawer to the visual viewport when the iOS keyboard opens and leaves a blank band in
 the installed PWA, while iOS already scrolls the focused input into view.
 
-| Component   | Purpose                                             |
-| ----------- | --------------------------------------------------- |
-| `calendar/` | month grid, week agenda, day panel, chips           |
-| `activity/` | metrics row, laps table, details dialog             |
-| `coach/`    | chat panel, history menu, message, chips            |
-| `races/`    | race card, race form                                |
-| `settings/` | profile form, goals form, Lyfta connection and sync |
+| Component       | Purpose                                                       |
+| --------------- | ------------------------------------------------------------- |
+| `calendar/`     | month grid, week agenda, day panel, chips                     |
+| `activity/`     | metrics row, laps table, details dialog                       |
+| `compare-runs/` | run cards and list, difference tiles, overlaid charts, splits |
+| `coach/`        | chat panel, history menu, message, chips                      |
+| `races/`        | race card, race form                                          |
+| `settings/`     | profile form, goals form, Lyfta connection and sync           |
 
 ## States every screen must handle
 

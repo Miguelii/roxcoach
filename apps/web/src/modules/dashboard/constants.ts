@@ -1,4 +1,4 @@
-import { createLoader, parseAsStringLiteral } from 'nuqs/server'
+import { createLoader, createSerializer, parseAsStringLiteral } from 'nuqs/server'
 import type { DashboardMode } from '@roxcoach/bff/core/constants/athlete.constants'
 import {
     DEFAULT_PROGRESS_RANGE,
@@ -16,10 +16,14 @@ export type TriathlonView = (typeof TRIATHLON_VIEWS)[number]
 
 export const TRIATHLON_VIEW_PARSER = parseAsStringLiteral(TRIATHLON_VIEWS).withDefault('overview')
 
-export const loadProgressSearchParams = createLoader({
+export const DASHBOARD_SEARCH_PARAMS = {
     range: PROGRESS_RANGE_PARSER,
     view: TRIATHLON_VIEW_PARSER,
-})
+}
+
+export const loadProgressSearchParams = createLoader(DASHBOARD_SEARCH_PARAMS)
+
+export const serializeDashboardSearchParams = createSerializer(DASHBOARD_SEARCH_PARAMS)
 
 // The layout drawn while the profile loads when no mode is remembered yet: the column default.
 export const LOADING_DASHBOARD_MODE: DashboardMode = 'triathlon'

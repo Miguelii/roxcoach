@@ -213,6 +213,11 @@ export type ActivityDTO = {
     runTypeManual: boolean
 }
 
+export type RunOptionDTO = Pick<
+    ActivityDTO,
+    'id' | 'name' | 'localDate' | 'distanceM' | 'movingTimeS' | 'elapsedTimeS' | 'avgSpeedMps'
+>
+
 export type LapDTO = {
     lapIndex: number
     name: string | null

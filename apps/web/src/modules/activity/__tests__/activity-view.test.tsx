@@ -29,6 +29,27 @@ describe('ActivityView', () => {
         expect(screen.getByTestId('activity-metrics')).not.toHaveTextContent('N/A')
     })
 
+    it('opens the comparison from a run', () => {
+        render(<ActivityView activity={makeActivity()} laps={[]} strengthSets={[]} />)
+
+        expect(screen.getByTestId('activity-compare')).toHaveAttribute(
+            'href',
+            '/activities/compare?first=act-1&from=/activities/act-1'
+        )
+        expect(screen.getByTestId('activity-compare')).toHaveTextContent('Compare')
+    })
+
+    it.each(['ride', 'strength', 'hyrox', 'other'] as const)(
+        'offers no comparison for a %s activity',
+        (category) => {
+            render(
+                <ActivityView activity={makeActivity({ category })} laps={[]} strengthSets={[]} />
+            )
+
+            expect(screen.queryByTestId('activity-compare')).toBeNull()
+        }
+    )
+
     it('renders the laps table with station tags and dashes for missing values', () => {
         render(
             <ActivityView

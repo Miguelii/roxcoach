@@ -8,15 +8,15 @@ import {
     formatSpeed,
 } from '@roxcoach/bff/core/utils/formatters.utils'
 import { Switch } from '@/components/ui/switch'
-import { kmTicks, niceTicks, smoothPath } from '@/modules/activity/run-chart-utils'
+import { kmTicks } from '@/modules/activity/run-chart-utils'
 import {
     DASH,
     formatHr,
     SERIES_CONFIG as CONFIG,
     type Measure,
-    type SeriesConfig,
     type SeriesId,
 } from '@/modules/activity/track-chart-config'
+import { buildAxis, segmentPaths, type Axis } from '@/modules/activity/track-chart-geometry'
 import { hasSeries, nearestIndexAtKm, type TrackSeriesPoint } from '@/modules/activity/track-utils'
 
 type Props = {
@@ -29,11 +29,10 @@ type Props = {
     onCursorChange: (index: number | null) => void
 }
 
-type Axis = { ticks: number[]; sy: (value: number) => number }
-
 const WIDTH = 640
 const HEIGHT = 250
 const PAD = { top: 12, right: 52, bottom: 30, left: 52 }
+const PLOT = { width: WIDTH, height: HEIGHT, pad: PAD }
 const PLOT_W = WIDTH - PAD.left - PAD.right
 const PLOT_H = HEIGHT - PAD.top - PAD.bottom
 const BASELINE = PAD.top + PLOT_H
@@ -45,43 +44,6 @@ const KM_FORMATTER = new Intl.NumberFormat('en-US', {
     minimumFractionDigits: 1,
     maximumFractionDigits: 1,
 })
-
-function buildAxis(values: number[], config: SeriesConfig): Axis {
-    const ticks = niceTicks(
-        Math.min(...values) - config.step * 0.5,
-        Math.max(...values) + config.step * 0.5,
-        config.step
-    )
-    const min = ticks[0]!
-    const max = ticks.at(-1)!
-    const sy = (value: number) => {
-        const unit = (value - min) / (max - min || 1)
-        return PAD.top + (config.invert ? unit : 1 - unit) * PLOT_H
-    }
-    return { ticks, sy }
-}
-
-// One path per run of points with a value, so a gap (no speed, no heart rate) breaks the line.
-function segmentPaths(
-    series: TrackSeriesPoint[],
-    key: SeriesConfig['key'],
-    sx: (km: number) => number,
-    sy: (value: number) => number
-): string[] {
-    const paths: string[] = []
-    let current: { x: number; y: number }[] = []
-    for (const point of series) {
-        const value = point[key]
-        if (value === null) {
-            if (current.length > 1) paths.push(smoothPath(current))
-            current = []
-            continue
-        }
-        current.push({ x: sx(point.km), y: sy(value) })
-    }
-    if (current.length > 1) paths.push(smoothPath(current))
-    return paths
-}
 
 export function RunTrackChart({
     series,
@@ -112,7 +74,7 @@ export function RunTrackChart({
     const axes: Partial<Record<SeriesId, Axis>> = {}
     for (const id of shown) {
         const values = series.flatMap((point) => point[CONFIG[id].key] ?? [])
-        axes[id] = buildAxis(values, CONFIG[id])
+        axes[id] = buildAxis(values, CONFIG[id], PLOT)
     }
     const gridAxis = axes[measure] ?? axes.hr
     const cursor = cursorIndex === null ? null : (series[cursorIndex] ?? null)
