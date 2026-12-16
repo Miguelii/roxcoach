@@ -10,7 +10,15 @@ type StatusQuery = {
     refetch: () => void
 }
 
-type StatusQueries = { lyfta: StatusQuery | null; zepp: StatusQuery | null }
+type CorosStatusQuery = Omit<StatusQuery, 'data'> & {
+    data: StatusQuery['data'] & { available: boolean; needsReconnect: boolean }
+}
+
+type StatusQueries = {
+    lyfta: StatusQuery | null
+    zepp: StatusQuery | null
+    coros: CorosStatusQuery | null
+}
 
 const pendingQuery = { data: undefined, isPending: true, isError: false, refetch: vi.fn() }
 const idleMutation = { mutateAsync: vi.fn(), reset: vi.fn(), isPending: false }
@@ -21,7 +29,12 @@ const statusQuery = (connected: boolean): StatusQuery => ({
     refetch: vi.fn(),
 })
 
-const status = vi.hoisted((): StatusQueries => ({ lyfta: null, zepp: null }))
+const corosQuery = (available: boolean, connected = false): CorosStatusQuery => {
+    const query = statusQuery(connected)
+    return { ...query, data: { ...query.data, available, needsReconnect: false } }
+}
+
+const status = vi.hoisted((): StatusQueries => ({ lyfta: null, zepp: null, coros: null }))
 
 vi.mock('@/lib/trpc', () => import('@/lib/__mocks__/trpc'))
 vi.mock('@/hooks/use-refresh-activity-pages', () => ({
@@ -36,6 +49,8 @@ vi.mock('@tanstack/react-query', async (importOriginal) => {
                 {
                     'lyfta.getConnectionStatus': () => status.lyfta ?? pendingQuery,
                     'zepp.getConnectionStatus': () => status.zepp ?? pendingQuery,
+                    'coros.getConnectionStatus': () => status.coros ?? pendingQuery,
+                    'coros.getActivityCount': () => pendingQuery,
                     'lyfta.getActivityCount': () => pendingQuery,
                     'zepp.getActivityCount': () => pendingQuery,
                 },
@@ -52,6 +67,9 @@ vi.mock('@tanstack/react-query', async (importOriginal) => {
                     'zepp.disconnect': () => idleMutation,
                     'lyfta.clearActivities': () => idleMutation,
                     'zepp.clearActivities': () => idleMutation,
+                    'coros.syncActivities': () => idleMutation,
+                    'coros.disconnect': () => idleMutation,
+                    'coros.clearActivities': () => idleMutation,
                 },
                 options
             ),
@@ -63,6 +81,7 @@ describe('IntegrationsTab', () => {
     beforeEach(() => {
         status.lyfta = null
         status.zepp = null
+        status.coros = null
         vi.stubGlobal('matchMedia', (query: string) => ({
             matches: false,
             media: query,
@@ -126,5 +145,30 @@ describe('IntegrationsTab', () => {
 
         expect(screen.queryByTestId('integrations-tab-lyfta-status')).toBeNull()
         expect(screen.queryByTestId('integrations-tab-zepp-status')).toBeNull()
+    })
+
+    it('never mentions COROS while its status loads or the integration is off', () => {
+        const { rerender } = render(<IntegrationsTab />)
+        expect(screen.queryByTestId('integrations-tab-coros')).toBeNull()
+
+        status.coros = corosQuery(false)
+        rerender(<IntegrationsTab />)
+        expect(screen.queryByTestId('integrations-tab-coros')).toBeNull()
+    })
+
+    it('falls back to Lyfta when the COROS tab is asked for and the integration is off', () => {
+        status.coros = corosQuery(false)
+        render(<IntegrationsTab initialTab="coros" />)
+
+        expect(screen.getByTestId('lyfta-loading')).toBeVisible()
+        expect(screen.queryByTestId('coros-card')).toBeNull()
+    })
+
+    it('shows the COROS tab, its state and its card when the integration is on', () => {
+        status.coros = corosQuery(true, true)
+        render(<IntegrationsTab initialTab="coros" />)
+
+        expect(screen.getByTestId('integrations-tab-coros-status')).toHaveTextContent('Connected')
+        expect(screen.getByTestId('coros-card')).toBeVisible()
     })
 })

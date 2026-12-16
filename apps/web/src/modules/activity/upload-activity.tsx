@@ -2,6 +2,7 @@
 
 import { toast } from 'sonner'
 import { useQueryClient } from '@tanstack/react-query'
+import { invalidateEnduranceQueries } from '@/lib/invalidate-endurance-queries'
 import { useTRPC } from '@/lib/trpc'
 import { UploadActivityDrawer } from '@/modules/dashboard/upload-activity-drawer'
 
@@ -13,12 +14,8 @@ export function UploadActivity() {
             onUploaded={() => {
                 toast.success('Activity uploaded')
                 void queryClient.invalidateQueries(trpc.athlete.getProfile.queryFilter())
-                void queryClient.invalidateQueries(trpc.training.getCalendar.queryFilter())
-                void queryClient.invalidateQueries(trpc.training.listRuns.queryFilter())
-                void queryClient.invalidateQueries(trpc.training.getRunProgress.queryFilter())
                 void queryClient.invalidateQueries(trpc.training.getStrengthProgress.queryFilter())
-                void queryClient.invalidateQueries(trpc.training.getRideProgress.queryFilter())
-                void queryClient.invalidateQueries(trpc.training.getPersonalBests.queryFilter())
+                void invalidateEnduranceQueries(queryClient, trpc)
             }}
         />
     )

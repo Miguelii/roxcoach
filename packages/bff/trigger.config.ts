@@ -15,6 +15,6 @@ export default defineConfig({
             randomize: true,
         },
     },
-    dirs: ['./src/modules/lyfta/tasks', './src/modules/zepp/tasks'],
+    dirs: ['./src/modules/lyfta/tasks', './src/modules/zepp/tasks', './src/modules/coros/tasks'],
     build: { conditions: ['react-server'] },
 })

@@ -85,7 +85,7 @@ export function useLyftaConnection() {
     })
 
     const syncWorkouts = async () => {
-        await lyftaSync.syncWorkouts()
+        await lyftaSync.sync()
     }
 
     const disconnect = async () => {

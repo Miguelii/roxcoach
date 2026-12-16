@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import { z } from 'zod'
+import { CorosConnectToast } from '@/modules/coros/coros-connect-toast'
 import { IntegrationsTab } from '@/modules/settings/integrations-tab'
 import { PageTitle } from '@/components/ui/page-title'
 
@@ -8,7 +9,7 @@ type Props = PageProps<'/integrations'>
 
 type IntegrationsWithTabProps = Pick<Props, 'searchParams'>
 
-const tabParam = z.string()
+const textParam = z.string()
 
 export const metadata: Metadata = { title: 'Integrations' }
 
@@ -28,7 +29,13 @@ export default function IntegrationsPage({ searchParams }: Props) {
 }
 
 async function IntegrationsWithTab({ searchParams }: IntegrationsWithTabProps) {
-    const { tab } = await searchParams
-    const initialTab = tabParam.safeParse(tab).data
-    return <IntegrationsTab key={initialTab} initialTab={initialTab} />
+    const { tab, coros } = await searchParams
+    const initialTab = textParam.safeParse(tab).data
+    const corosResult = textParam.safeParse(coros).data
+    return (
+        <>
+            {corosResult === undefined ? null : <CorosConnectToast result={corosResult} />}
+            <IntegrationsTab key={initialTab} initialTab={initialTab} />
+        </>
+    )
 }

@@ -52,7 +52,9 @@ const SCALARS = new Map<string, string>([
 function tsType(row: ColumnRow, enums: Map<string, string>): string {
     if (row.data_type === 'ARRAY') {
         const element = row.udt_name.slice(1)
-        return `(${SCALARS.get(element) ?? enums.get(`${row.table_schema}.${element}`) ?? 'unknown'})[]`
+        const type =
+            SCALARS.get(element) ?? enums.get(`${row.table_schema}.${element}`) ?? 'unknown'
+        return type.includes('|') ? `(${type})[]` : `${type}[]`
     }
     return (
         SCALARS.get(row.udt_name) ?? enums.get(`${row.table_schema}.${row.udt_name}`) ?? 'unknown'

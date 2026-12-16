@@ -9,7 +9,7 @@ export type Database = {
                 Row: {
                     id: string
                     user_id: string
-                    source: 'strava' | 'manual' | 'lyfta' | 'zepp'
+                    source: 'strava' | 'manual' | 'lyfta' | 'zepp' | 'coros'
                     category: 'run' | 'hyrox' | 'strength' | 'cross' | 'other' | 'ride'
                     sport_type: string | null
                     name: string
@@ -42,7 +42,7 @@ export type Database = {
                 Insert: {
                     id?: string
                     user_id?: string
-                    source: 'strava' | 'manual' | 'lyfta' | 'zepp'
+                    source: 'strava' | 'manual' | 'lyfta' | 'zepp' | 'coros'
                     category: 'run' | 'hyrox' | 'strength' | 'cross' | 'other' | 'ride'
                     sport_type?: string | null
                     name: string
@@ -75,7 +75,7 @@ export type Database = {
                 Update: {
                     id?: string
                     user_id?: string
-                    source?: 'strava' | 'manual' | 'lyfta' | 'zepp'
+                    source?: 'strava' | 'manual' | 'lyfta' | 'zepp' | 'coros'
                     category?: 'run' | 'hyrox' | 'strength' | 'cross' | 'other' | 'ride'
                     sport_type?: string | null
                     name?: string
@@ -338,6 +338,117 @@ export type Database = {
                     user_id?: string
                     day?: string
                     message_count?: number
+                }
+            }
+            coros_connections: {
+                Row: {
+                    user_id: string
+                    issuer: string
+                    client_id: string
+                    encrypted_access_token: string
+                    encrypted_refresh_token: string
+                    access_token_expires_at: string
+                    needs_reconnect: boolean
+                    synced_through: string | null
+                    last_synced_at: string | null
+                    sync_status: 'idle' | 'running' | 'succeeded' | 'failed'
+                    sync_started_at: string | null
+                    sync_finished_at: string | null
+                    sync_run_id: string | null
+                    sync_result: Json | null
+                    sync_error: string | null
+                    created_at: string
+                    updated_at: string
+                }
+                Insert: {
+                    user_id?: string
+                    issuer: string
+                    client_id: string
+                    encrypted_access_token: string
+                    encrypted_refresh_token: string
+                    access_token_expires_at: string
+                    needs_reconnect?: boolean
+                    synced_through?: string | null
+                    last_synced_at?: string | null
+                    sync_status?: 'idle' | 'running' | 'succeeded' | 'failed'
+                    sync_started_at?: string | null
+                    sync_finished_at?: string | null
+                    sync_run_id?: string | null
+                    sync_result?: Json | null
+                    sync_error?: string | null
+                    created_at?: string
+                    updated_at?: string
+                }
+                Update: {
+                    user_id?: string
+                    issuer?: string
+                    client_id?: string
+                    encrypted_access_token?: string
+                    encrypted_refresh_token?: string
+                    access_token_expires_at?: string
+                    needs_reconnect?: boolean
+                    synced_through?: string | null
+                    last_synced_at?: string | null
+                    sync_status?: 'idle' | 'running' | 'succeeded' | 'failed'
+                    sync_started_at?: string | null
+                    sync_finished_at?: string | null
+                    sync_run_id?: string | null
+                    sync_result?: Json | null
+                    sync_error?: string | null
+                    created_at?: string
+                    updated_at?: string
+                }
+            }
+            coros_fit_quotas: {
+                Row: {
+                    user_id: string
+                    reserved_at: string[]
+                    created_at: string
+                    updated_at: string
+                }
+                Insert: {
+                    user_id?: string
+                    reserved_at?: string[]
+                    created_at?: string
+                    updated_at?: string
+                }
+                Update: {
+                    user_id?: string
+                    reserved_at?: string[]
+                    created_at?: string
+                    updated_at?: string
+                }
+            }
+            coros_oauth_states: {
+                Row: {
+                    user_id: string
+                    state_hash: string
+                    issuer: string
+                    client_id: string
+                    encrypted_verifier: string
+                    expires_at: string
+                    created_at: string
+                    updated_at: string
+                }
+                Insert: {
+                    user_id?: string
+                    state_hash: string
+                    issuer: string
+                    client_id: string
+                    encrypted_verifier: string
+                    expires_at: string
+                    created_at?: string
+                    updated_at?: string
+                }
+                Update: {
+                    user_id?: string
+                    state_hash?: string
+                    issuer?: string
+                    client_id?: string
+                    encrypted_verifier?: string
+                    expires_at?: string
+                    created_at?: string
+                    updated_at?: string
                 }
             }
             lyfta_connections: {
@@ -637,7 +748,7 @@ export type Database = {
         }
         Enums: {
             activity_category: 'run' | 'hyrox' | 'strength' | 'cross' | 'other' | 'ride'
-            activity_source: 'strava' | 'manual' | 'lyfta' | 'zepp'
+            activity_source: 'strava' | 'manual' | 'lyfta' | 'zepp' | 'coros'
             hyrox_station:
                 | 'ski_erg'
                 | 'sled_push'

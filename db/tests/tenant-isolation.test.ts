@@ -14,7 +14,14 @@ type NameRow = { name: string }
 type StaleRow = { stale: boolean }
 
 // RLS on, no policies, no privileges for authenticated: only the service role touches them.
-const SERVICE_ONLY_TABLES = new Set(['lyfta_connections', 'schema_migrations', 'zepp_connections'])
+const SERVICE_ONLY_TABLES = new Set([
+    'coros_connections',
+    'coros_fit_quotas',
+    'coros_oauth_states',
+    'lyfta_connections',
+    'schema_migrations',
+    'zepp_connections',
+])
 
 const INSUFFICIENT_PRIVILEGE = '42501'
 const FOREIGN_KEY_VIOLATION = '23503'

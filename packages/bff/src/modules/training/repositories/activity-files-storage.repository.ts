@@ -33,12 +33,12 @@ export const putActivityFile = Effect.fn('putActivityFile')(function* (
         })
 })
 
-export const removeActivityFile = Effect.fn('removeActivityFile')(function* (
+export const removeActivityFiles = Effect.fn('removeActivityFiles')(function* (
     supabase: StorageClient,
-    path: string
+    paths: string[]
 ) {
     const { error } = yield* Effect.tryPromise({
-        try: () => supabase.storage.from(BUCKET).remove([path]),
+        try: () => supabase.storage.from(BUCKET).remove(paths),
         catch: (cause) =>
             new ActivityFileStorageError({
                 cause: String(cause),
@@ -52,6 +52,9 @@ export const removeActivityFile = Effect.fn('removeActivityFile')(function* (
             error_hash: ErrorCode.TRAINING_FILE_STORAGE_REMOVE_ERR,
         })
 })
+
+export const removeActivityFile = (supabase: StorageClient, path: string) =>
+    removeActivityFiles(supabase, [path])
 
 // Reads an original file back for reprocessing. A missing body without an error is a failure too.
 export const getActivityFile = Effect.fn('getActivityFile')(function* (

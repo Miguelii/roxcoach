@@ -206,7 +206,7 @@ session (the proxy sends crawlers to `/login`) and `/signup` stays `noindex` (ac
 | `/activities/compare` | protected | two runs compared: differences, charts, splits                                        |
 | `/races`              | protected | list, create, edit races and goals                                                    |
 | `/goals`              | protected | weekly goals and run types                                                            |
-| `/integrations`       | protected | one tab per integration (Lyfta, Zepp; `?tab=zepp` opens Zepp)                         |
+| `/integrations`       | protected | one tab per integration (Lyfta, Zepp, COROS when available; `?tab=zepp` opens Zepp)   |
 | `/settings`           | protected | profile, dashboard (`?tab=goals` and `?tab=integrations` redirect to the pages above) |
 
 `/` redirects to `/dashboard` when signed in, to `/login` otherwise.
@@ -289,7 +289,8 @@ The `/calendar` page owns the activity calendar. Dashboard and Calendar share an
 error and success states. "Sync" is one button for every integration (Lyfta and Zepp today,
 see [lyfta.md](lyfta.md) and [zepp.md](zepp.md)). It never syncs by itself: it opens a list with one
 row per connected integration (name, last sync, a sync icon) and the athlete picks one. An
-integration the athlete has not connected is not listed; with none connected the list says so and
+integration the athlete has not connected is not listed (COROS is also left out while its status loads or
+fails, because it may be switched off); with none connected the list says so and
 links to Settings. The list is a popover under the button on a wide screen and a drawer from the bottom on
 a phone (the shared `PopoverDrawer`). Each integration reports through toasts and exposes a
 `use-sync-<name>` hook that returns a `SyncSource` (`apps/web/src/types/sync-source.ts`); a new integration is
@@ -458,8 +459,8 @@ merged and ordered by date. Every switch on `type` is exhaustive (`Match.exhaust
         - saving goals when runs were reclassified (the page reads no goals, only the run type);
         - saving the profile when the maximum or resting heart rate changed (`changesHeartRates`:
           the zones are the only part of the profile the page uses);
-        - a finished Zepp or Lyfta sync that imported, created or updated something, or that
-          failed (`zeppSyncChangedActivities`, `lyftaSyncChangedActivities`: a run stores
+        - a finished Zepp, Lyfta or COROS sync that imported, created or updated something, or that
+          failed (`zeppSyncChangedActivities`, `lyftaSyncChangedActivities`, `corosSyncChangedActivities`: a run stores
           activities as it goes, so a failed one may have stored part of its work);
         - clearing an integration's activities.
     - Next 16.4 cannot drop a single page from the router cache: every invalidation
@@ -621,6 +622,14 @@ and a destructive button of at least 44 px, apart from Sync so they are not pres
 another action runs. It opens the shared `ConfirmDialog` ("Clear 142 Lyfta workouts?", the 360 day
 caveat, `Clear Lyfta activities` / `Keep activities`); a failure keeps the dialog open with an error toast
 and a success closes it with a toast. The backend behaviour is in [lyfta.md](lyfta.md) and [zepp.md](zepp.md).
+
+COROS has a tab and a card only when its status says `available`; otherwise `?tab=coros` falls back to
+Lyfta. It has no form: `Connect COROS` is a plain link to the server route that starts OAuth (a Next `Link`
+would prefetch it and start a flow), and COROS returns to `/integrations?tab=coros&coros=<result>`.
+`CorosConnectToast` turns the result (`connected`, `denied`, `expired`, `failed`) into a toast and removes it
+from the address. When COROS ended the access the card shows `Reconnect COROS` and keeps the danger zone. A
+partial sync says how many activities are left and whether the daily limit of 50 downloads stopped it. See
+the [COROS MCP integration](../initiatives/2026-12-15-coros-mcp/tech-spec.md).
 
 ## Components
 

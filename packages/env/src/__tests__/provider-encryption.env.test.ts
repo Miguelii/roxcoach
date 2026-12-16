@@ -27,6 +27,17 @@ describe('createProviderEncryptionEnv', () => {
         ).toThrow()
     })
 
+    it('reads the COROS key from the Lyfta variable, never from its own', () => {
+        expect(
+            createProviderEncryptionEnv({ NEXT_LYFTA_ENCRYPTION_KEY: VALID_KEY })
+                .NEXT_COROS_ENCRYPTION_KEY
+        ).toBe(VALID_KEY)
+        expect(
+            createProviderEncryptionEnv({ NEXT_COROS_ENCRYPTION_KEY: VALID_KEY })
+                .NEXT_COROS_ENCRYPTION_KEY
+        ).toBeUndefined()
+    })
+
     it('never reads the Zepp variable', () => {
         const env = createProviderEncryptionEnv({ NEXT_ZEPP_ENCRYPTION_KEY: VALID_KEY })
 

@@ -287,6 +287,13 @@ password) are held as `Redacted<string>`.
   adapter uses project OIDC credentials, supplied
   automatically in deployments and pulled into the repository-root `.env.local` for local evaluation. The Vercel
   Toolbar plugin and development toolbar expose the flag to Flags Explorer.
+- **COROS.** Runs only on Trigger.dev: `packages/bff/src/modules/coros/tasks/sync-coros-activities.task.ts`, three
+  attempts. Its start service calls `triggerTask` directly, ignores `SYNC_BACKEND`, and `coros` is not in
+  `SYNC_PROVIDERS`, so the sync engine has no COROS queue. The boolean Vercel flag `NEXT_COROS_ENABLED`
+  (`packages/bff/src/lib/coros-enabled.flag.ts`, off by default and when it cannot be evaluated) shows the
+  integration and allows connecting and syncing. Only web requests read it, never the task. The OAuth redirects are the two web routes
+  `apps/web/src/app/api/coros/oauth/{start,callback}/route.ts`, thin bindings over the `coros` module. See the
+  [COROS MCP integration](../initiatives/2026-12-15-coros-mcp/tech-spec.md).
 - **Failed handler.** The worker's `failed` event calls `handleFailedSyncJob`: when the job will not
   run again (unrecoverable, or `attemptsMade >= attempts`) it calls `recordFailedSyncJob`, which
   writes `failed` with `LYFTA_SYNC_FAILED` / `ZEPP_SYNC_FAILED` only over a `running` lease, so it
@@ -388,6 +395,7 @@ its module is first imported. The Preset column names the file.
 | `NEXT_SIGNUP_ACCESS_CODE`        | server | `web`                 | `/signup` switch, optional (unset closes sign-up); the code itself is not checked for now               |
 | `NEXT_LYFTA_ENCRYPTION_KEY`      | server | `provider-encryption` | Lyfta API key encryption                                                                                |
 | `NEXT_ZEPP_ENCRYPTION_KEY`       | server | `provider-encryption` | Zepp app token encryption                                                                               |
+| `NEXT_COROS_ENCRYPTION_KEY`      | server | `provider-encryption` | COROS OAuth token and PKCE verifier encryption                                                          |
 | `NEXT_BUILD_ID`                  | server | `web`                 | install prompt build check, optional (falls back to `VERCEL_GIT_COMMIT_SHA`)                            |
 | `SYNC_API_URL`                   | server | `sync-api-client`     | base URL of the sync engine API, required by the BullMQ backend                                         |
 | `SYNC_API_TOKEN`                 | server | `sync-api-client`     | bearer token of the sync engine API, required by the BullMQ backend, at least 32 characters             |
@@ -405,7 +413,8 @@ Only the three Supabase variables are required. The Gemini
 variables are optional at startup (the chat route answers 503 when the key is missing), and an empty value reads as unset (`emptyStringAsUndefined`).
 `NEXT_LYFTA_ENCRYPTION_KEY` and `NEXT_ZEPP_ENCRYPTION_KEY` are also optional at startup, but must
 be a valid base64-encoded 32-byte key when set. Lyfta and Zepp connection and sync operations fail
-explicitly when their key is absent.
+explicitly when their key is absent. COROS reads the Lyfta key too, so the web and
+the Trigger.dev project need `NEXT_LYFTA_ENCRYPTION_KEY`.
 `NEXT_BUILD_ID` identifies the deployed build and defaults to Vercel's `VERCEL_GIT_COMMIT_SHA`; when
 both are unset the install prompt only uses its 72 hour expiry.
 The `SYNC_BACKEND` Vercel Flag defaults to `sync-engine`. That value uses `SYNC_API_URL` and `SYNC_API_TOKEN` to
@@ -416,13 +425,13 @@ automatic retry to the other backend, because a timeout could happen after a job
 execution. Updating the flag's served value in Vercel does not require a web redeployment.
 `NEXT_PUBLIC_WEBSITE_URL` is validated as an absolute URL in `apps/web/src/env/client.ts` and defaults to
 `http://localhost:3000` when unset or empty. The root `.env.example` lists every variable of the table above
-with an empty value (`NEXT_ZEPP_ENCRYPTION_KEY` is read from `NEXT_LYFTA_ENCRYPTION_KEY`). Every app
+with an empty value (`NEXT_ZEPP_ENCRYPTION_KEY` and `NEXT_COROS_ENCRYPTION_KEY` are read from `NEXT_LYFTA_ENCRYPTION_KEY`). Every app
 reads the same local files at the repository root, `.env` then `.env.local` (which overrides it): Next.js through
 `process.loadEnvFile` in `apps/web/next.config.ts` (it only reads its own folder otherwise, and its cached
 `loadEnvConfig` ignores a second folder), the sync engine through the
 `--env-file-if-exists` flags of its `dev:*` scripts, and the `tools/` scripts through `loadEnvConfig`. Production reads
 no file: each service gets its own variables. The presets are built on `@t3-oss/env-core`: each
-factory passes its `source` as `runtimeEnv` (the provider encryption preset adds the Zepp key read from the Lyfta
+factory passes its `source` as `runtimeEnv` (the provider encryption preset adds the Zepp and COROS keys read from the Lyfta
 variable) and the module-level instance is built from `process.env`, so they do not depend on Next.js.
 
 Each sync engine process validates only the presets its code reaches, listed in the root `.env.example`

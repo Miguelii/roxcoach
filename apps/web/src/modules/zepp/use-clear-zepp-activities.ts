@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useRefreshActivityPages } from '@/hooks/use-refresh-activity-pages'
+import { invalidateEnduranceQueries } from '@/lib/invalidate-endurance-queries'
 import { useTRPC } from '@/lib/trpc'
 import { messageForZeppError } from '@/modules/zepp/zepp-ui.utils'
 
@@ -26,11 +27,7 @@ export function useClearZeppActivities() {
             await Promise.all([
                 queryClient.invalidateQueries(trpc.zepp.getActivityCount.queryFilter()),
                 queryClient.invalidateQueries(trpc.zepp.getConnectionStatus.queryFilter()),
-                queryClient.invalidateQueries(trpc.training.getCalendar.queryFilter()),
-                queryClient.invalidateQueries(trpc.training.listRuns.queryFilter()),
-                queryClient.invalidateQueries(trpc.training.getRunProgress.queryFilter()),
-                queryClient.invalidateQueries(trpc.training.getRideProgress.queryFilter()),
-                queryClient.invalidateQueries(trpc.training.getPersonalBests.queryFilter()),
+                invalidateEnduranceQueries(queryClient, trpc),
             ])
         } catch (cause) {
             toast.error(

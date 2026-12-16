@@ -3,6 +3,7 @@
 import { SyncIntegrations } from '@/components/sync-integrations'
 import { cn } from '@/lib/utils'
 import { UploadActivity } from '@/modules/activity/upload-activity'
+import { useSyncCoros } from '@/modules/coros/use-sync-coros'
 import { useSyncLyfta } from '@/modules/lyfta/use-sync-lyfta'
 import { useSyncZepp } from '@/modules/zepp/use-sync-zepp'
 
@@ -13,7 +14,7 @@ type Props = {
 }
 
 export function ActivityActions({ inline = false }: Props) {
-    const sources = [useSyncLyfta(), useSyncZepp()]
+    const sources = [useSyncLyfta(), useSyncZepp(), useSyncCoros()]
 
     return (
         <div

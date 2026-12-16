@@ -86,7 +86,7 @@ make a second user work with no migration:
 
 | Enum                | Values                                                                                                              |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `activity_source`   | `strava`, `manual`, `lyfta`                                                                                         |
+| `activity_source`   | `strava`, `manual`, `lyfta`, `zepp`, `coros` (`0038`)                                                               |
 | `activity_category` | `run`, `hyrox`, `strength`, `cross`, `other`, `ride` (`0029`)                                                       |
 | `race_type`         | `hyrox`, `running`, `other`, `triathlon`, `duathlon`, `ironman` (`0031`)                                            |
 | `race_priority`     | `A`, `B`, `C`                                                                                                       |
@@ -142,8 +142,8 @@ Every workout, uploaded or entered by hand, or imported from Lyfta. Strava sync 
 
 | Column                       | Type                | Notes                                                                                                                                                                                   |
 | ---------------------------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `source`                     | `activity_source`   | `manual` or `lyfta` today; the enum still holds `strava` (unused)                                                                                                                       |
-| `source_id`                  | text null           | Provider workout ID; set for Lyfta imports                                                                                                                                              |
+| `source`                     | `activity_source`   | `manual`, `lyfta`, `zepp` or `coros`; the enum still holds `strava` (unused)                                                                                                            |
+| `source_id`                  | text null           | Provider workout ID; set for Lyfta, Zepp and COROS imports                                                                                                                              |
 | `category`                   | `activity_category` | chosen or derived when the file is parsed                                                                                                                                               |
 | `sport_type`                 | text null           | raw sport type of the source, for example `Run`                                                                                                                                         |
 | `name`                       | text                |                                                                                                                                                                                         |
@@ -310,6 +310,26 @@ RLS on, no policies, no privileges for `authenticated` or `anon` (service role o
 activities are `activities` rows with `source = 'zepp'` and the Zepp track id in `source_id`
 (unique with the user and source); they have no `activity_files` row.
 
+### `coros_connections`, `coros_oauth_states` and `coros_fit_quotas` (`0038`)
+
+One row per user in each. RLS on, no policies, no privileges for `authenticated` or `anon` (service role
+only). See the [COROS MCP integration](../initiatives/2026-12-15-coros-mcp/tech-spec.md).
+
+- `coros_connections`: the regional `issuer` and its `client_id`, `encrypted_access_token` and
+  `encrypted_refresh_token` (versioned AES-256-GCM), `access_token_expires_at`, `needs_reconnect` (COROS
+  ended the access), `synced_through` (date, the checkpoint: everything before it is handled),
+  `last_synced_at`, and the same `sync_*` columns as `zepp_connections`.
+- `coros_oauth_states`: the pending authorization, `state_hash`, `issuer`, `client_id`,
+  `encrypted_verifier` and `expires_at`. Starting again replaces it, and the callback consumes it with one
+  delete that returns the row.
+- `coros_fit_quotas`: `reserved_at timestamptz[]`, the FIT downloads of the last 24 hours. It is apart from
+  the connection so that disconnecting does not reset it. `reserve_coros_fit_download(p_user_id)` (execute
+  for `service_role` only) drops the expired ones and records a new one, or returns false at 50. The row
+  lock serializes parallel calls.
+
+COROS activities are `activities` rows with `source = 'coros'` and the COROS activity id in `source_id`.
+They have an `activity_files` row and an object in the bucket, which clearing them also deletes.
+
 ### `coach_conversations`
 
 One row per chat with the coach (see [coach-chat.md](coach-chat.md)).
@@ -364,8 +384,8 @@ types `report_status` and `planned_session_status`.
   and no privileges for `authenticated` or `anon` (a client query fails with a permission error).
   Only the service-role client touches them, from server code and jobs. Tokens are never exposed
   to a client session, even if a policy were added by mistake.
-- `lyfta_connections` and `zepp_connections`: RLS on, **no policies**, and no privileges for
-  `authenticated` or `anon`.
+- `lyfta_connections`, `zepp_connections`, `coros_connections`, `coros_oauth_states` and
+  `coros_fit_quotas`: RLS on, **no policies**, and no privileges for `authenticated` or `anon`.
   The service-role repository is the only access path, and every query explicitly filters or
   inserts using the authenticated `userId`. This prevents clients from retrieving even encrypted
   credential material.
@@ -458,6 +478,7 @@ gets a `DbTables` member.
 | `0035_triathlon_dashboard.sql`          | `triathlon` dashboard mode and `activities.best_efforts`                                                                                                                                                    |
 | `0036_activity_max_hr.sql`              | Creates `roxcoach.update_athlete_max_hr_from_activity()`, an `AFTER INSERT OR UPDATE OF max_hr` trigger on `activities`                                                                                     |
 | `0037_default_resting_hr.sql`           | Defaults `athlete_profiles.resting_hr` to 60 for new profiles                                                                                                                                               |
+| `0038_coros.sql`                        | Adds `coros` to `activity_source`, creates the three COROS tables and `reserve_coros_fit_download()`                                                                                                        |
 
 ### Releasing the triathlon dashboard (`0035` to `0037`)
 

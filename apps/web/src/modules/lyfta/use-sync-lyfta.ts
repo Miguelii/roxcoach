@@ -39,6 +39,6 @@ export function useSyncLyfta(): SyncSource {
         status,
         lastSyncedAt: connection.data?.lastSyncedAt || null,
         isSyncing: lyfta.isSyncing,
-        sync: lyfta.syncWorkouts,
+        sync: lyfta.sync,
     }
 }

@@ -18,6 +18,7 @@ import type {
     ClearableSource,
     LyftaActivityRow,
     NewActivityRow,
+    NewCorosActivityRow,
     NewZeppActivityRow,
     RunOptionDTO,
     TrainingClient,
@@ -98,7 +99,7 @@ const numeric = z
 
 const activityRowSchema = z.object({
     id: z.string(),
-    source: z.enum(['strava', 'manual', 'lyfta', 'zepp']),
+    source: z.enum(['strava', 'manual', 'lyfta', 'zepp', 'coros']),
     category: z.enum(['run', 'ride', 'hyrox', 'strength', 'cross', 'other']),
     name: z.string(),
     started_at: z.string(),
@@ -852,36 +853,63 @@ export const selectStrengthWorkoutsInRange = Effect.fn('selectStrengthWorkoutsIn
 
 const UNIQUE_VIOLATION = '23505'
 
-// Inserts a run imported from Zepp. The unique (user, source, source_id) index makes a repeated
-// import (two presses of Sync) a no-op: that case reports `created: false`.
-export const insertZeppActivity = Effect.fn('insertZeppActivity')(function* (
+// Inserts an activity imported from a provider. The unique (user, source, source_id) index makes a
+// repeated import (two presses of Sync) a no-op: that case reports `created: false`.
+const insertProviderActivity = Effect.fn('insertProviderActivity')(function* (
     supabase: TrainingClient,
     userId: string,
-    row: NewZeppActivityRow
+    row: (NewZeppActivityRow & { source: 'zepp' }) | (NewCorosActivityRow & { source: 'coros' }),
+    codes: { call: ErrorCode; returned: ErrorCode }
 ) {
     const { data, error } = yield* Effect.tryPromise({
         try: () =>
             supabase
                 .from(DbTables.ACTIVITIES)
-                .insert({ ...row, source: 'zepp', user_id: userId })
+                .insert({ ...row, user_id: userId })
                 .select(selectColumns(DbTables.ACTIVITIES, ['id']))
                 .single(),
-        catch: (cause) =>
-            new ActivityWriteError({
-                cause: String(cause),
-                error_hash: ErrorCode.TRAINING_ZEPP_ACTIVITY_INSERT,
-            }),
+        catch: (cause) => new ActivityWriteError({ cause: String(cause), error_hash: codes.call }),
     })
 
     if (error?.code === UNIQUE_VIOLATION) return { created: false as const }
-    if (error) return yield* writeError(error, ErrorCode.TRAINING_ZEPP_ACTIVITY_INSERT_ERR)
+    if (error) return yield* writeError(error, codes.returned)
     if (data === null)
         return yield* new ActivityWriteError({
             cause: 'insert returned no row',
-            error_hash: ErrorCode.TRAINING_ZEPP_ACTIVITY_INSERT_ERR,
+            error_hash: codes.returned,
         })
     return { created: true as const, id: data.id }
 })
+
+export const insertZeppActivity = (
+    supabase: TrainingClient,
+    userId: string,
+    row: NewZeppActivityRow
+) =>
+    insertProviderActivity(
+        supabase,
+        userId,
+        { ...row, source: 'zepp' },
+        {
+            call: ErrorCode.TRAINING_ZEPP_ACTIVITY_INSERT,
+            returned: ErrorCode.TRAINING_ZEPP_ACTIVITY_INSERT_ERR,
+        }
+    )
+
+export const insertCorosActivity = (
+    supabase: TrainingClient,
+    userId: string,
+    row: NewCorosActivityRow
+) =>
+    insertProviderActivity(
+        supabase,
+        userId,
+        { ...row, source: 'coros' },
+        {
+            call: ErrorCode.TRAINING_COROS_ACTIVITY_INSERT,
+            returned: ErrorCode.TRAINING_COROS_ACTIVITY_INSERT_ERR,
+        }
+    )
 
 export const selectZeppActivityIds = Effect.fn('selectZeppActivityIds')(function* (
     supabase: TrainingClient,
