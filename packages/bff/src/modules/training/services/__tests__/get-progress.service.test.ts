@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest'
 import { Effect } from 'effect'
 import type { User } from '@supabase/supabase-js'
+import { failureTag } from '@roxcoach/bff/lib/tests-utils'
 import { makeFakeDb, ok } from '@roxcoach/bff/lib/fake-bd'
 import { getTriathlonProgress } from '@roxcoach/bff/modules/training/services/get-triathlon-progress.service'
 import { getPersonalBests } from '@roxcoach/bff/modules/training/services/get-personal-bests.service'
@@ -75,15 +76,18 @@ describe('getRunProgress', () => {
                     hr_histogram: { v: 1, bins: [[150, 600, 2000]] },
                 },
             ]),
-            okRows([{ id: 'r1', pace_histogram: { v: 1, bins: [[300, 600, 2000]] } }]),
+            ok({ local_date: '2026-11-10' }),
         ])
         const { deps, filters } = runDeps(supabase, { races: [RACE], timezone: 'Pacific/Auckland' })
         const dto = await Effect.runPromise(getRunProgress(USER, '3m', deps))
 
         // 2026-11-21T12:00Z is already 2026-11-22 in Auckland.
         expect(chains[0]?.lte).toHaveBeenCalledWith('local_date', '2026-11-22')
-        expect(chains[0]?.gte).toHaveBeenCalledWith('local_date', expect.any(String))
+        expect(chains[0]?.gte).toHaveBeenCalledWith('local_date', '2026-08-03')
         expect(chains[0]?.eq).toHaveBeenCalledWith('user_id', 'user-1')
+        expect(chains[1]?.eq).toHaveBeenCalledWith('user_id', 'user-1')
+        expect(chains[1]?.limit).toHaveBeenCalledWith(1)
+        expect(dto.volume.historyStartsOn).toBe('2026-11-10')
         expect(filters).toEqual([{ status: ['upcoming'] }])
         expect(dto.range).toBe('3m')
         expect(dto.zoneBounds).not.toBeNull()
@@ -92,7 +96,7 @@ describe('getRunProgress', () => {
     })
 
     it('has no zone bounds when the heart rates are missing or inverted', async () => {
-        const missing = makeFakeDb([okRows([])])
+        const missing = makeFakeDb([okRows([]), ok(null)])
         const a = await Effect.runPromise(
             getRunProgress(
                 USER,
@@ -100,7 +104,7 @@ describe('getRunProgress', () => {
                 runDeps(missing.supabase, { profile: { ...PROFILE, maxHr: null } }).deps
             )
         )
-        const inverted = makeFakeDb([okRows([])])
+        const inverted = makeFakeDb([okRows([]), ok(null)])
         const b = await Effect.runPromise(
             getRunProgress(
                 USER,
@@ -115,12 +119,22 @@ describe('getRunProgress', () => {
     })
 
     it('returns empty series, not an error, for an empty history', async () => {
-        const { supabase } = makeFakeDb([okRows([])])
+        const { supabase } = makeFakeDb([okRows([]), ok(null)])
         const dto = await Effect.runPromise(getRunProgress(USER, '6m', runDeps(supabase).deps))
 
         expect(dto.kpis.runs).toBe(0)
         expect(dto.goal).toBeNull()
         expect(dto.buckets.every((bucket) => bucket.runs === 0)).toBe(true)
+    })
+
+    it('fails when the first run cannot be read', async () => {
+        const { supabase } = makeFakeDb([
+            okRows([]),
+            { data: null, error: { code: '42501', message: 'denied' } },
+        ])
+        const exit = await Effect.runPromiseExit(getRunProgress(USER, '3m', runDeps(supabase).deps))
+
+        expect(failureTag(exit)).toBe('ActivityQueryError')
     })
 })
 

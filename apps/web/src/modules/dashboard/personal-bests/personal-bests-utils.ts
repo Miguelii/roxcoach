@@ -128,6 +128,16 @@ export const periodStartNear = (periods: PeriodBest[], date: string): string | n
     ).start
 }
 
+export const isCurrentRecord = (
+    currentBest: PersonalBestResultDTO | null,
+    result: PersonalBestResultDTO
+) =>
+    currentBest !== null &&
+    currentBest.timeS === result.timeS &&
+    currentBest.date === result.date &&
+    currentBest.kind === result.kind &&
+    currentBest.activityId === result.activityId
+
 export const markerOf = (result: Result): PointMarker => {
     if (result.kind === 'race') return 'race'
     return result.isNewBest ? 'newRecord' : 'periodBest'

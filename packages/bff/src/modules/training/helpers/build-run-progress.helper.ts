@@ -14,6 +14,12 @@ import {
 } from '@roxcoach/bff/core/utils/progress-range.utils'
 import { DAY_MS, parseIsoDate } from '@roxcoach/bff/core/utils/week-dates.utils'
 import type { RaceDTO } from '@roxcoach/bff/modules/races/types'
+import {
+    averageHeartRate,
+    buildFourWeekAverages,
+    buildRunVolume,
+    isMeasuredRun,
+} from '@roxcoach/bff/modules/training/helpers/build-run-volume.helper'
 import type {
     HrHistogram,
     RunBucketDTO,
@@ -36,6 +42,7 @@ type Input = {
     range: ProgressRange
     zoneBounds: HrZoneBounds[] | null
     goalRace: RaceDTO | null
+    firstRunDate: string | null
 }
 
 type ZoneTotals = { timeS: number; distanceM: number }
@@ -44,9 +51,7 @@ type Accumulator = {
     distanceM: number
     movingTimeS: number
     runs: number
-    // Heart rate times moving time, and the moving time that has a heart rate.
-    hrTimeProduct: number
-    hrTimeS: number
+    heartRates: { avgHr: number | null; movingTimeS: number }[]
     zones: Map<ZoneNumber, ZoneTotals>
 }
 
@@ -101,6 +106,7 @@ export function buildRunProgress({
     range,
     zoneBounds,
     goalRace,
+    firstRunDate,
 }: Input): RunProgressDTO {
     const { from, granularity } = rangeBounds(today, range)
     const accumulators = new Map<string, Accumulator>()
@@ -109,8 +115,7 @@ export function buildRunProgress({
             distanceM: 0,
             movingTimeS: 0,
             runs: 0,
-            hrTimeProduct: 0,
-            hrTimeS: 0,
+            heartRates: [],
             zones: new Map(),
         })
     }
@@ -118,27 +123,31 @@ export function buildRunProgress({
     for (const run of runs) {
         const acc = accumulators.get(bucketStartOf(run.localDate, granularity))
         if (acc === undefined) continue
-        const { distanceM, movingTimeS } = run
-        if (distanceM !== null && movingTimeS !== null && distanceM > 0 && movingTimeS > 0) {
+        if (isMeasuredRun(run)) {
+            const { distanceM, movingTimeS } = run
             acc.distanceM += distanceM
             acc.movingTimeS += movingTimeS
             acc.runs += 1
-            if (run.avgHr !== null && run.avgHr > 0) {
-                acc.hrTimeProduct += run.avgHr * movingTimeS
-                acc.hrTimeS += movingTimeS
-            }
+            acc.heartRates.push({ avgHr: run.avgHr, movingTimeS })
         }
         if (run.hrHistogram !== null) addHistogram(acc, run.hrHistogram, zoneBounds)
     }
 
+    const averages = buildFourWeekAverages({
+        runs,
+        weekStarts: [...accumulators.keys()],
+        today,
+        firstRunDate,
+    })
     const buckets: RunBucketDTO[] = [...accumulators].map(([start, acc]) => ({
         start,
         paceSecPerKm: paceOf(acc.movingTimeS, acc.distanceM),
         distanceKm: acc.distanceM / 1000,
         movingTimeS: acc.movingTimeS,
         runs: acc.runs,
-        avgHrBpm: acc.hrTimeS > 0 ? Math.round(acc.hrTimeProduct / acc.hrTimeS) : null,
+        avgHrBpm: averageHeartRate(acc.heartRates),
         zones: zonePoints(acc),
+        fourWeekAverage: averages.get(start) ?? null,
     }))
 
     const totalDistanceM = [...accumulators.values()].reduce((sum, a) => sum + a.distanceM, 0)
@@ -154,6 +163,7 @@ export function buildRunProgress({
         hasZoneData:
             zoneBounds !== null &&
             buckets.some((b) => b.zones.some((z) => z.paceSecPerKm !== null)),
+        volume: buildRunVolume({ runs, today, firstRunDate }),
         goal,
         kpis: {
             avgPaceSecPerKm: paceOf(totalMovingS, totalDistanceM),

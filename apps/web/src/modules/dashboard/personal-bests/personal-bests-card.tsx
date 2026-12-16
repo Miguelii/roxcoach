@@ -29,6 +29,7 @@ import {
     gapText,
     goalGapOf,
     granularityOf,
+    isCurrentRecord,
     markerOf,
     type PeriodBest,
     periodBests,
@@ -143,6 +144,7 @@ function ResultPanel({ item, period }: ResultPanelProps) {
     const result = period?.best ?? item.best
     if (result === null) return null
     const gap = period === undefined ? null : goalGapOf(item.goal, period.best.timeS)
+    const currentRecord = period !== undefined && isCurrentRecord(item.best, period.best)
 
     return (
         <div
@@ -163,7 +165,10 @@ function ResultPanel({ item, period }: ResultPanelProps) {
                 >
                     {period === undefined ? null : (
                         <svg width="14" height="14" viewBox="-7 -7 14 14" aria-hidden="true">
-                            <PersonalBestMarker marker={markerOf(period.best)} />
+                            <PersonalBestMarker
+                                marker={markerOf(period.best)}
+                                currentRecord={currentRecord}
+                            />
                         </svg>
                     )}
                     <span>

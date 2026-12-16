@@ -1,26 +1,35 @@
 'use client'
 
 import dynamic from 'next/dynamic'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { IconChevronLeft, IconChevronRight } from '@tabler/icons-react'
-import {
-    formatCompact,
-    formatDuration,
-    formatPaceSeconds,
-} from '@roxcoach/bff/core/utils/formatters.utils'
-import type { RunBucketDTO, RunProgressDTO } from '@roxcoach/bff/modules/training/types/progress'
+import { formatPaceSeconds } from '@roxcoach/bff/core/utils/formatters.utils'
+import type { RunProgressDTO, VolumeTotalsDTO } from '@roxcoach/bff/modules/training/types/progress'
+import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { ChangeBadge } from '@/modules/dashboard/progress/change-badge'
 import { ChartFrame, ChartFrameSkeleton } from '@/modules/dashboard/progress/chart-frame'
-import { bucketLabel, bucketRangeLabel } from '@/modules/dashboard/progress/progress-utils'
+import { FourWeeksSummary } from '@/modules/dashboard/progress/four-weeks-summary'
 import { RangeTabs } from '@/modules/dashboard/progress/range-tabs'
+import { AVERAGE_COLOR } from '@/modules/dashboard/progress/series-styles'
+import {
+    METRICS,
+    asMetric,
+    currentWeekText,
+    formatAxis,
+    formatValue,
+    fourWeeksSummary,
+    metricLabel,
+    valueOf,
+    volumeBars,
+    weekTitle,
+    type Metric,
+} from '@/modules/dashboard/progress/volume-trend-utils'
+import { WeekSummary } from '@/modules/dashboard/progress/week-summary'
 
 type Props = {
     data: RunProgressDTO
 }
-
-type Metric = 'distance' | 'time' | 'runs'
 
 type MetricTabsProps = {
     value: Metric
@@ -29,10 +38,16 @@ type MetricTabsProps = {
 
 type StepButtonsProps = {
     period: string
+    backLabel?: string
+    forwardLabel?: string
     canGoBack: boolean
     canGoForward: boolean
     onBack?: () => void
     onForward?: () => void
+}
+
+type LegendProps = {
+    hasAverage: boolean
 }
 
 type StatProps = {
@@ -41,12 +56,6 @@ type StatProps = {
     // Null while the data loads.
     value: string | null
 }
-
-const METRICS: { value: Metric; label: string }[] = [
-    { value: 'distance', label: 'Distance' },
-    { value: 'time', label: 'Time' },
-    { value: 'runs', label: 'Runs' },
-]
 
 const SelectableBarChart = dynamic(
     () =>
@@ -58,109 +67,149 @@ const SelectableBarChart = dynamic(
 
 const SECTION = 'space-y-5 rounded-[var(--radius-surface)] shadow-soft bg-card p-4 md:p-6'
 const TOOLBAR = 'flex flex-col gap-3 sm:flex-row sm:items-center'
-const STATS = 'grid grid-cols-2 gap-x-4 gap-y-3 border-t border-hairline pt-4 sm:grid-cols-4'
+const STATS = 'grid grid-cols-2 gap-x-4 gap-y-3 border-t border-hairline pt-4 sm:grid-cols-5'
 const STEP_BUTTON =
     'flex size-11 items-center justify-center rounded-full border border-ink/15 transition-colors enabled:hover:bg-muted disabled:opacity-40'
 
-const asMetric = (value: string) => METRICS.find((metric) => metric.value === value)?.value
-
-const valueOf = (bucket: RunBucketDTO, metric: Metric) => {
-    if (metric === 'distance') return bucket.distanceKm
-    if (metric === 'time') return bucket.movingTimeS
-    return bucket.runs
-}
-
-const formatValue = (metric: Metric, value: number) => {
-    if (metric === 'distance') return `${value.toFixed(1)} km`
-    if (metric === 'time') return formatDuration(value) ?? '0m'
-    return String(value)
-}
-
-const formatAxis = (metric: Metric, value: number) => {
-    if (metric === 'time') return `${Math.round(value / 3600)}h`
-    return formatCompact(value)
-}
+const averagePace = ({ distanceKm, movingTimeS }: VolumeTotalsDTO) =>
+    (distanceKm > 0 ? formatPaceSeconds(movingTimeS / distanceKm) : null) ?? '-'
 
 export function ProgressHero({ data }: Props) {
-    const { buckets, granularity } = data
+    const { buckets, volume } = data
     const [metric, setMetric] = useState<Metric>('distance')
-    const [picked, setPicked] = useState<number | null>(null)
+    const [pickedWeek, setPickedWeek] = useState<string | null>(null)
+    const summaryRef = useRef<HTMLDivElement>(null)
 
     const last = buckets.length - 1
-    const index = Math.min(picked ?? last, last)
-    const bucket = buckets[index]
-    const previous = buckets.slice(Math.max(index - 1, 0), index)[0]
-    if (bucket === undefined) return null
+    const pickedIndex = buckets.findIndex(({ start }) => start === pickedWeek)
+    const picked = buckets[pickedIndex]
+    const currentWeek = buckets[last]
+    if (currentWeek === undefined) return null
 
-    const period = granularity === 'week' ? 'week' : 'month'
-    const current = valueOf(bucket, metric)
-    const delta = previous === undefined ? null : current - valueOf(previous, metric)
-    const eyebrow =
-        index === last
-            ? `This ${period}`
-            : granularity === 'week'
-              ? bucketRangeLabel(bucket.start, granularity)
-              : bucketLabel(bucket.start, granularity)
+    const { recent } = volume
+    const totals = picked ?? recent
+    const shown = picked === undefined ? recent : { from: picked.start, to: picked.start }
+    const pickAt = (index: number) => setPickedWeek(buckets[index]?.start ?? null)
+    const showFourWeeks = () => {
+        setPickedWeek(null)
+        summaryRef.current?.focus()
+    }
 
     return (
         <section data-testid="progress-hero" aria-label="Training progress" className={SECTION}>
             <Toolbar value={metric} onChange={setMetric} />
 
             <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0 space-y-1">
-                    <p data-testid="hero-eyebrow" className="eyebrow text-muted-foreground">
-                        {eyebrow}
-                    </p>
-                    <p
-                        data-testid="hero-value"
-                        className="display text-5xl tabular-nums md:text-6xl"
-                    >
-                        {formatValue(metric, current)}
-                    </p>
-                    <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
-                        <ChangeBadge
-                            delta={delta}
-                            format={(absolute) => formatValue(metric, absolute)}
-                            testId="hero-delta"
+                <div
+                    ref={summaryRef}
+                    tabIndex={-1}
+                    data-testid="hero-summary"
+                    className="min-w-0 space-y-1"
+                >
+                    {picked === undefined ? (
+                        <FourWeeksSummary volume={volume} metric={metric} />
+                    ) : (
+                        <WeekSummary
+                            week={picked}
+                            previous={buckets[pickedIndex - 1]}
+                            metric={metric}
+                            isCurrent={pickedIndex === last}
                         />
-                        <span>vs previous {period}</span>
-                    </p>
+                    )}
                 </div>
                 <StepButtons
-                    period={period}
-                    canGoBack={index > 0}
-                    canGoForward={index < last}
-                    onBack={() => setPicked(index - 1)}
-                    onForward={() => setPicked(index + 1)}
+                    period="week"
+                    backLabel={picked === undefined ? 'This week so far' : undefined}
+                    forwardLabel={pickedIndex === last ? 'Last 4 weeks' : undefined}
+                    canGoBack={pickedIndex !== 0}
+                    canGoForward={picked !== undefined}
+                    onBack={() => pickAt(picked === undefined ? last : pickedIndex - 1)}
+                    onForward={() => pickAt(pickedIndex + 1)}
                 />
             </div>
 
-            <ChartFrame
-                testId="hero-figure"
-                label={`${METRICS.find((m) => m.value === metric)?.label ?? ''} per ${period}, ${eyebrow.toLowerCase()}: ${formatValue(metric, current)}.`}
-            >
-                <SelectableBarChart
-                    data={buckets.map((item) => ({
-                        label: bucketLabel(item.start, granularity),
-                        value: valueOf(item, metric),
-                    }))}
-                    selected={index}
-                    onSelect={setPicked}
-                    formatAxis={(value) => formatAxis(metric, value)}
-                />
-            </ChartFrame>
+            <div className="space-y-2">
+                <ChartFrame
+                    testId="hero-figure"
+                    label={
+                        picked === undefined
+                            ? fourWeeksSummary(volume, metric)
+                            : `${metricLabel(metric)} per week, ${weekTitle(picked.start, pickedIndex === last).toLowerCase()}: ${formatValue(metric, valueOf(picked, metric))}.`
+                    }
+                >
+                    <SelectableBarChart
+                        data={volumeBars(buckets, metric, shown)}
+                        onSelect={pickAt}
+                        formatAxis={(value) => formatAxis(metric, value)}
+                    />
+                </ChartFrame>
+                <Legend hasAverage={buckets.some((week) => week.fourWeekAverage !== null)} />
+            </div>
+
+            <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                <p data-testid="hero-current-week" className="text-sm tabular-nums">
+                    {currentWeekText(currentWeek, metric)}
+                </p>
+                {picked === undefined ? null : (
+                    <Button
+                        variant="outline"
+                        data-testid="hero-four-weeks"
+                        onClick={showFourWeeks}
+                        className="h-11 md:h-11"
+                    >
+                        Last 4 weeks
+                    </Button>
+                )}
+            </div>
 
             <dl className={STATS}>
-                <Stat id="distance" label="Distance" value={`${bucket.distanceKm.toFixed(1)} km`} />
-                <Stat id="time" label="Time" value={formatDuration(bucket.movingTimeS) ?? '0m'} />
-                <Stat id="runs" label="Runs" value={String(bucket.runs)} />
                 <Stat
-                    id="pace"
-                    label="Avg pace"
-                    value={formatPaceSeconds(bucket.paceSecPerKm) ?? '-'}
+                    id="distance"
+                    label="Distance"
+                    value={formatValue('distance', totals.distanceKm)}
+                />
+                <Stat id="time" label="Time" value={formatValue('time', totals.movingTimeS)} />
+                <Stat id="runs" label="Runs" value={formatValue('runs', totals.runs)} />
+                <Stat id="pace" label="Avg pace" value={averagePace(totals)} />
+                <Stat
+                    id="heart-rate"
+                    label="Avg HR"
+                    value={totals.avgHrBpm === null ? '-' : `${totals.avgHrBpm} bpm`}
                 />
             </dl>
         </section>
+    )
+}
+
+function Legend({ hasAverage }: LegendProps) {
+    return (
+        <ul
+            data-testid="hero-legend"
+            className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground"
+        >
+            {hasAverage ? (
+                <li className="flex items-center gap-2">
+                    <svg width="18" height="4" aria-hidden="true">
+                        <line
+                            x1="0"
+                            y1="2"
+                            x2="18"
+                            y2="2"
+                            stroke={AVERAGE_COLOR}
+                            strokeWidth="2.5"
+                        />
+                    </svg>
+                    4-week average
+                </li>
+            ) : null}
+            <li className="flex items-center gap-2">
+                <span
+                    className="size-3 rounded-[3px] border border-dashed border-ink"
+                    aria-hidden="true"
+                />
+                This week so far
+            </li>
+        </ul>
     )
 }
 
@@ -201,6 +250,8 @@ function MetricTabs({ value, onChange }: MetricTabsProps) {
 
 export function StepButtons({
     period,
+    backLabel = `Previous ${period}`,
+    forwardLabel = `Next ${period}`,
     canGoBack,
     canGoForward,
     onBack,
@@ -211,7 +262,7 @@ export function StepButtons({
             <button
                 type="button"
                 data-testid="hero-previous"
-                aria-label={`Previous ${period}`}
+                aria-label={backLabel}
                 disabled={!canGoBack}
                 onClick={onBack}
                 className={STEP_BUTTON}
@@ -221,7 +272,7 @@ export function StepButtons({
             <button
                 type="button"
                 data-testid="hero-next"
-                aria-label={`Next ${period}`}
+                aria-label={forwardLabel}
                 disabled={!canGoForward}
                 onClick={onForward}
                 className={STEP_BUTTON}
@@ -262,16 +313,24 @@ export function ProgressHeroLoading() {
                 <div className="min-w-0 space-y-2">
                     <Skeleton className="h-3 w-20" />
                     <Skeleton className="h-12 w-40 md:h-14" />
-                    <Skeleton className="h-4 w-32" />
+                    <Skeleton className="h-4 w-48 max-w-full" />
+                    <Skeleton className="h-4 w-56 max-w-full" />
                 </div>
                 <StepButtons period="week" canGoBack={false} canGoForward={false} />
             </div>
-            <ChartFrameSkeleton />
+            <div className="space-y-2">
+                <ChartFrameSkeleton />
+                <Skeleton className="h-4 w-52 max-w-full" />
+            </div>
+            <div className="flex min-h-11 items-center">
+                <Skeleton className="h-5 w-44" />
+            </div>
             <dl className={STATS}>
                 <Stat id="distance" label="Distance" value={null} />
                 <Stat id="time" label="Time" value={null} />
                 <Stat id="runs" label="Runs" value={null} />
                 <Stat id="pace" label="Avg pace" value={null} />
+                <Stat id="heart-rate" label="Avg HR" value={null} />
             </dl>
         </section>
     )

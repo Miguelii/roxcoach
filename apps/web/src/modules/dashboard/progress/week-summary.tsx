@@ -1,0 +1,46 @@
+import type { RunBucketDTO } from '@roxcoach/bff/modules/training/types/progress'
+import { ChangeBadge } from '@/modules/dashboard/progress/change-badge'
+import {
+    formatValue,
+    valueOf,
+    weekTitle,
+    type Metric,
+} from '@/modules/dashboard/progress/volume-trend-utils'
+
+type Props = {
+    week: RunBucketDTO
+    previous: RunBucketDTO | undefined
+    metric: Metric
+    isCurrent: boolean
+}
+
+export function WeekSummary({ week, previous, metric, isCurrent }: Props) {
+    const value = valueOf(week, metric)
+    const isEmpty = week.runs === 0
+
+    return (
+        <>
+            <p data-testid="hero-eyebrow" className="eyebrow text-muted-foreground">
+                {weekTitle(week.start, isCurrent)}
+            </p>
+            <p data-testid="hero-value" className="display text-5xl tabular-nums md:text-6xl">
+                {formatValue(metric, value)}
+            </p>
+            {isEmpty ? (
+                <p data-testid="hero-note" className="text-xs text-muted-foreground">
+                    No recorded runs
+                </p>
+            ) : null}
+            {isEmpty || isCurrent ? null : (
+                <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
+                    <ChangeBadge
+                        delta={previous === undefined ? null : value - valueOf(previous, metric)}
+                        format={(absolute) => formatValue(metric, absolute)}
+                        testId="hero-delta"
+                    />
+                    <span>vs previous week</span>
+                </p>
+            )}
+        </>
+    )
+}

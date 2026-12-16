@@ -6,6 +6,7 @@ import { failureTag } from '@roxcoach/bff/lib/tests-utils'
 import { makeFakeDb, ok } from '@roxcoach/bff/lib/fake-bd'
 import {
     selectTriathlonActivitiesInRange,
+    selectFirstRunDate,
     selectRunsInRange,
     selectStrengthWorkoutsInRange,
 } from '@roxcoach/bff/modules/training/repositories/activities.repository'
@@ -14,6 +15,38 @@ const USER_ID = 'user-1'
 
 // SAFETY: the fake only carries rows through; a jsonb column is not a flat FakeRow value.
 const okRows = (rows: unknown[]) => ok(rows as never)
+
+describe('selectFirstRunDate', () => {
+    it('reads the oldest run of the user that is not deleted', async () => {
+        const { chains, from, supabase } = makeFakeDb([ok({ local_date: '2026-03-02' })])
+        const date = await Effect.runPromise(selectFirstRunDate(supabase, USER_ID))
+
+        expect(from).toHaveBeenCalledWith('activities')
+        expect(chains[0]?.eq).toHaveBeenCalledWith('user_id', USER_ID)
+        expect(chains[0]?.eq).toHaveBeenCalledWith('category', 'run')
+        expect(chains[0]?.is).toHaveBeenCalledWith('deleted_at', null)
+        expect(chains[0]?.order).toHaveBeenCalledWith('local_date', { ascending: true })
+        expect(chains[0]?.limit).toHaveBeenCalledWith(1)
+        expect(date).toBe('2026-03-02')
+    })
+
+    it('is null without runs', async () => {
+        const { supabase } = makeFakeDb([ok(null)])
+
+        expect(await Effect.runPromise(selectFirstRunDate(supabase, USER_ID))).toBeNull()
+    })
+
+    it('tags thrown, returned and malformed results as ActivityQueryError', async () => {
+        const run = (queue: Parameters<typeof makeFakeDb>[0]) =>
+            Effect.runPromiseExit(selectFirstRunDate(makeFakeDb(queue).supabase, USER_ID))
+
+        expect(failureTag(await run([new Error('x')]))).toBe('ActivityQueryError')
+        expect(
+            failureTag(await run([{ data: null, error: { code: '42501', message: 'denied' } }]))
+        ).toBe('ActivityQueryError')
+        expect(failureTag(await run([ok({ local_date: 1 })]))).toBe('ActivityQueryError')
+    })
+})
 
 describe('selectRunsInRange', () => {
     it('filters by user, category, deletion and bounds', async () => {

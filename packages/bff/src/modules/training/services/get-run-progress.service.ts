@@ -4,9 +4,10 @@ import type { User } from '@supabase/supabase-js'
 import { Effect } from 'effect'
 import { createDBServerClient } from '@roxcoach/bff/core/db/server'
 import { zoneBoundsBpm } from '@roxcoach/bff/core/constants/hr-zones.constants'
-import type { ProgressRange } from '@roxcoach/bff/core/constants/progress.constants'
+import { ROLLING_WEEKS, type ProgressRange } from '@roxcoach/bff/core/constants/progress.constants'
 import { todayIn } from '@roxcoach/bff/core/utils/date.utils'
 import { rangeBounds } from '@roxcoach/bff/core/utils/progress-range.utils'
+import { addDays } from '@roxcoach/bff/core/utils/week-dates.utils'
 import { ErrorCode } from '@roxcoach/bff/lib/error-codes'
 import {
     CreateSbClientError,
@@ -19,7 +20,10 @@ import { listRaces } from '@roxcoach/bff/modules/races/services/list-races.servi
 import type { RaceDTO, RaceFilter } from '@roxcoach/bff/modules/races/types'
 import { buildRunProgress } from '@roxcoach/bff/modules/training/helpers/build-run-progress.helper'
 import { pickGoalRace } from '@roxcoach/bff/modules/training/helpers/pick-goal-race.helper'
-import { selectRunsInRange } from '@roxcoach/bff/modules/training/repositories/activities.repository'
+import {
+    selectFirstRunDate,
+    selectRunsInRange,
+} from '@roxcoach/bff/modules/training/repositories/activities.repository'
 import type { TrainingClient } from '@roxcoach/bff/modules/training/types'
 
 type RunProgressDeps = {
@@ -53,13 +57,15 @@ export const getRunProgress = Effect.fn('getRunProgress')(function* (
     const profile = yield* deps.getProfile(user)
     const today = todayIn(profile.timezone, deps.now())
     const { from } = rangeBounds(today, range)
+    const firstAverageFrom = addDays(from, -7 * (ROLLING_WEEKS - 1))
 
-    const [runs, races] = yield* Effect.all(
+    const [runs, firstRunDate, races] = yield* Effect.all(
         [
-            selectRunsInRange(supabase, user.id, from, today),
+            selectRunsInRange(supabase, user.id, firstAverageFrom, today),
+            selectFirstRunDate(supabase, user.id),
             deps.listRaces(user, { status: ['upcoming'] }),
         ],
-        { concurrency: 2 }
+        { concurrency: 3 }
     )
 
     return buildRunProgress({
@@ -68,5 +74,6 @@ export const getRunProgress = Effect.fn('getRunProgress')(function* (
         range,
         zoneBounds: zoneBoundsBpm({ maxHr: profile.maxHr, restingHr: profile.restingHr }),
         goalRace: pickGoalRace(races),
+        firstRunDate,
     })
 })

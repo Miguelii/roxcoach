@@ -21,6 +21,7 @@ import {
 } from '@/modules/dashboard/personal-bests/personal-best-marker'
 import {
     granularityOf,
+    isCurrentRecord,
     markerOf,
     monthTicks,
     type PeriodBest,
@@ -50,7 +51,14 @@ type Props = {
 
 type PlotProps = Pick<Props, 'item' | 'from' | 'to' | 'size'>
 
-type PeriodPoint = { x: number; y: number; start: string; readout: string; marker: PointMarker }
+type PeriodPoint = {
+    x: number
+    y: number
+    start: string
+    readout: string
+    marker: PointMarker
+    currentRecord: boolean
+}
 
 type MarkerProps = { cx?: number; cy?: number; index?: number; payload?: PeriodPoint }
 
@@ -90,12 +98,13 @@ const timeDomain = (values: number[]): [number, number] => {
     ]
 }
 
-const periodPointOf = (period: PeriodBest): PeriodPoint => ({
+const periodPointOf = (period: PeriodBest, currentBest: PersonalBestDTO['best']): PeriodPoint => ({
     x: toMs(period.best.date),
     y: period.best.timeS,
     start: period.start,
     readout: `${formatClock(period.best.timeS) ?? '-'}. ${periodResultLabel(period)}. ${periodSummary(period)}`,
     marker: markerOf(period.best),
+    currentRecord: isCurrentRecord(currentBest, period.best),
 })
 
 const standingRecordLine = (item: PersonalBestDTO, from: string, to: string) =>
@@ -125,6 +134,8 @@ function ResultMarker({ cx, cy, index, payload }: MarkerProps) {
     return (
         <g
             data-testid={`personal-bests-point-${index}`}
+            data-marker={payload.marker}
+            data-current-record={payload.currentRecord}
             role="button"
             tabIndex={0}
             aria-label={payload.readout}
@@ -154,7 +165,17 @@ function ResultMarker({ cx, cy, index, payload }: MarkerProps) {
                     />
                 </>
             ) : null}
-            <PersonalBestMarker marker={payload.marker} x={cx} y={cy} />
+            <PersonalBestMarker
+                marker={payload.marker}
+                currentRecord={payload.currentRecord}
+                testId={
+                    payload.currentRecord && index !== undefined
+                        ? `personal-bests-current-record-marker-${index}`
+                        : undefined
+                }
+                x={cx}
+                y={cy}
+            />
         </g>
     )
 }
@@ -206,7 +227,7 @@ function Scrubber({ periods, from, to }: ScrubberProps) {
 const Plot = memo(function Plot({ item, from, to, size }: PlotProps) {
     const reduceMotion = usePrefersReducedMotion()
     const periods = periodBests(item.points, granularityOf(from, to))
-    const points = periods.map((period) => periodPointOf(period))
+    const points = periods.map((period) => periodPointOf(period, item.best))
     const line = points.length === 0 ? standingRecordLine(item, from, to) : points
     const goalS = item.goal?.targetTimeS ?? null
     const [low, high] = timeDomain([

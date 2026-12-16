@@ -90,6 +90,42 @@ describe('PersonalBestsChart', () => {
         expect(screen.getAllByTestId(/^personal-bests-other-/u)).toHaveLength(1)
     })
 
+    it('colors only the plotted all-time record as the current record', () => {
+        renderChart()
+
+        expect(screen.getByTestId('personal-bests-point-0')).toHaveAttribute(
+            'data-current-record',
+            'false'
+        )
+        expect(screen.getByTestId('personal-bests-point-1')).toHaveAttribute(
+            'data-current-record',
+            'true'
+        )
+        expect(screen.getByTestId('personal-bests-point-1')).toHaveAttribute('data-marker', 'race')
+        const currentRecordMarker = screen.getByTestId('personal-bests-current-record-marker-1')
+        expect(currentRecordMarker).toHaveAttribute('fill', 'var(--color-green)')
+        expect(currentRecordMarker).toHaveAttribute('points')
+    })
+
+    it('does not mark a record outside the range as current', () => {
+        renderChart({
+            item: {
+                ...ITEM,
+                best: {
+                    timeS: 1338,
+                    date: '2025-11-18',
+                    kind: 'race',
+                    activityId: 'run-race',
+                },
+            },
+        })
+
+        expect(screen.getByTestId('personal-bests-point-1')).toHaveAttribute(
+            'data-current-record',
+            'false'
+        )
+    })
+
     it('keeps a race that is not the best of its month as a race, however slow', () => {
         renderChart({
             item: {

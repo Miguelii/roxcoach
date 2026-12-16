@@ -1,0 +1,44 @@
+import type { RunVolumeDTO } from '@roxcoach/bff/modules/training/types/progress'
+import { ChangeBadge } from '@/modules/dashboard/progress/change-badge'
+import { dateRangeLabel } from '@/modules/dashboard/progress/progress-utils'
+import {
+    formatValue,
+    valueOf,
+    volumeChange,
+    weeklyText,
+    type Metric,
+} from '@/modules/dashboard/progress/volume-trend-utils'
+
+type Props = {
+    volume: RunVolumeDTO
+    metric: Metric
+}
+
+export function FourWeeksSummary({ volume, metric }: Props) {
+    const { recent } = volume
+    const { delta, text } = volumeChange(volume, metric)
+
+    return (
+        <>
+            <p data-testid="hero-eyebrow" className="eyebrow text-muted-foreground">
+                Last 4 weeks · {dateRangeLabel(recent.from, recent.to)}
+            </p>
+            <p data-testid="hero-value" className="display text-5xl tabular-nums md:text-6xl">
+                {formatValue(metric, valueOf(recent, metric))}
+            </p>
+            <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
+                {delta === null ? null : (
+                    <ChangeBadge
+                        delta={delta}
+                        format={(absolute) => formatValue(metric, absolute)}
+                        testId="hero-delta"
+                    />
+                )}
+                <span data-testid="hero-change">{text}</span>
+            </p>
+            <p data-testid="hero-weekly" className="text-xs text-muted-foreground">
+                {weeklyText(volume, metric)}
+            </p>
+        </>
+    )
+}

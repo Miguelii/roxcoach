@@ -1,3 +1,4 @@
+export const AVERAGE_COLOR = 'var(--color-blue)'
 export const PACE_COLOR = 'var(--color-blue)'
 export const HEART_RATE_COLOR = 'var(--color-signal)'
 export const VOLUME_COLOR = 'var(--color-green)'

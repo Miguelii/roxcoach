@@ -5,6 +5,22 @@ import type { ProgressRange } from '@roxcoach/bff/core/constants/progress.consta
 
 export type RunZonePointDTO = { zone: ZoneNumber; paceSecPerKm: number | null; minutes: number }
 
+export type VolumeTotalsDTO = { distanceKm: number; movingTimeS: number; runs: number }
+
+export type VolumePeriodDTO = VolumeTotalsDTO & {
+    from: string
+    to: string
+    weeksWithRuns: number
+    avgHrBpm: number | null
+}
+
+export type RunVolumeDTO = {
+    recent: VolumePeriodDTO
+    previous: VolumePeriodDTO
+    // Date of the first run when it leaves part of the eight weeks without history, otherwise null.
+    historyStartsOn: string | null
+}
+
 export type RunBucketDTO = {
     start: string
     paceSecPerKm: number | null
@@ -14,6 +30,8 @@ export type RunBucketDTO = {
     // Average heart rate of the runs in the bucket, weighted by moving time.
     avgHrBpm: number | null
     zones: RunZonePointDTO[]
+    // This week and the three before it. Null in the week under way and without four weeks of history.
+    fourWeekAverage: VolumeTotalsDTO | null
 }
 
 export type TriathlonCategory = 'run' | 'ride' | 'strength'
@@ -61,6 +79,7 @@ export type RunProgressDTO = {
     buckets: RunBucketDTO[]
     zoneBounds: HrZoneBounds[] | null
     hasZoneData: boolean
+    volume: RunVolumeDTO
     goal: RunGoalDTO | null
     kpis: {
         avgPaceSecPerKm: number | null
