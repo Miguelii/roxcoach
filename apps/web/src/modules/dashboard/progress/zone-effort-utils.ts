@@ -1,5 +1,4 @@
 import type { HrZoneBounds } from '@roxcoach/bff/core/constants/hr-zones.constants'
-import { MIN_ZONE_RUN_S } from '@roxcoach/bff/core/constants/progress.constants'
 import { formatClock, formatPaceSeconds } from '@roxcoach/bff/core/utils/formatters.utils'
 import type {
     ZoneComparisonDTO,
@@ -30,7 +29,7 @@ export const effortChange = ({ isComparable, recent, previous }: ZoneEffortDTO):
 
 const evidenceText = ({ runs, minutes }: ZoneEffortPeriodDTO) =>
     runs === 0
-        ? `no runs with ${MIN_ZONE_RUN_S / 60} min in this zone`
+        ? 'no runs in this zone'
         : `${runs} ${runs === 1 ? 'run' : 'runs'}, ${Math.floor(minutes)} min`
 
 export const recentPeriodText = ({ recent }: ZoneComparisonDTO, effort: ZoneEffortDTO) =>

@@ -71,9 +71,7 @@ describe('the period texts', () => {
             '19 Oct to 15 Nov: 5:50 /km, 7 runs, 168 min'
         )
         expect(recentPeriodText(COMPARISON, thin)).toBe('16 Nov to 13 Dec: 1 run, 19 min')
-        expect(previousPeriodText(COMPARISON, thin)).toBe(
-            '19 Oct to 15 Nov: no runs with 10 min in this zone'
-        )
+        expect(previousPeriodText(COMPARISON, thin)).toBe('19 Oct to 15 Nov: no runs in this zone')
     })
 })
 

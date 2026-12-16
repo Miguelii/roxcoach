@@ -50,6 +50,8 @@ function ZoneEmpty({ testId, children }: ZoneEmptyProps) {
 
 export const ZONE_TITLE = 'Pace by heart rate zone'
 const ZONE_TAKEAWAY = 'Average pace inside each zone, so you see if the same effort gets faster.'
+const RUN_START_NOTE =
+    'The start of a run counts too, while your heart rate is still rising, so a low zone can look faster than it is.'
 const PACE_CONDITIONS = 'Terrain, heat and wind can also change your pace.'
 
 export function ZoneCard({ data }: Props) {
@@ -163,7 +165,7 @@ export function ZoneCard({ data }: Props) {
             controls={picker}
             footnote={
                 showChart
-                    ? `${chartNote} ${PACE_CONDITIONS} Zones use your current max (${zoneComparison.maxHr}) and resting (${zoneComparison.restingHr}) heart rate.`
+                    ? `${chartNote} ${RUN_START_NOTE} ${PACE_CONDITIONS} Zones use your current max (${zoneComparison.maxHr}) and resting (${zoneComparison.restingHr}) heart rate.`
                     : undefined
             }
         >

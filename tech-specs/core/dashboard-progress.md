@@ -241,9 +241,8 @@ no data are present in the response with `null` values so the x axis is continuo
 - **Zone comparison** (`zoneComparison`, built by `build-zone-comparison.helper.ts`): per zone, the last
   four complete weeks against the four before (`rollingPeriods`, whatever the range). Each period has
   its dates, and per zone the pace (total time over total distance in the zone, never a mean of paces),
-  the minutes and the runs. A run counts from `MIN_ZONE_RUN_S` (600 s)
-  in the zone; a shorter stay adds nothing, because the heart rate lags at the start of a run and a fast
-  run spends its first minutes in a low zone. `isComparable` needs `MIN_ZONE_COMPARISON_RUNS` (3) in
+  the minutes and the runs. A run counts from `MIN_ZONE_RUN_S` (60 s) in the zone; a shorter pass adds
+  nothing. `isComparable` needs `MIN_ZONE_COMPARISON_S` (1200 s) and `MIN_ZONE_COMPARISON_RUNS` (3) in
   both periods. Both use the bounds of the current profile, whose max and resting heart rate travel with
   it. Null without zones.
 - **Goal**: the next upcoming `running` race (priority A first, then the earliest date) with a
@@ -583,7 +582,8 @@ Chart rules:
   "Not enough data to compare", with the minutes (rounded down) and runs there are and no pace. Under
   "All" it names the two periods once and gives one line per zone. The change is worked out from the
   rounded paces on screen. Copy in `zone-effort-utils.ts`; `effortSentence` is the chart label (under
-  "All", one sentence per zone). The footnote says that terrain, heat and wind can also change the pace,
+  "All", one sentence per zone). The footnote says that the start of a run counts while the heart rate is still rising (so a low zone
+  can look faster than it is), that terrain, heat and wind can also change the pace,
   and which max and resting heart rate the zones use.
 - The pace trend takeaway is the average pace of the range, "easy and hard runs together"
   (`paceSummary`), and gives no verdict: a different mix of runs moves it without any change in fitness.
@@ -629,7 +629,7 @@ The cache is cleared on logout as today.
   bucketing (week and month), pace aggregation, zone aggregation with the minimum sample rule, goal
   selection, top exercise ranking and tie breaks, top set per date, exercise picture,
   the four-week periods and averages (turn of the year, week 53, short history, empty weeks) and the copy
-  of their change, the zone comparison (weighted pace, the minimums, short stays, other zone bounds) and
+  of their change, the zone comparison (weighted pace, both minimums, short passes, other zone bounds) and
   its copy.
 - Parsers: each of FIT, TCX and GPX returns a histogram for its fixture, and `null`-safe output for
   a file without heart rate.
@@ -654,6 +654,8 @@ sentence), [architecture.md](architecture.md) (module map and procedures), and t
   zone chart.
 - Zones use the profile as it is today, for every date in the range; the athlete's fitness changes
   are not modelled.
+- The zones count from the first second of a run, when the heart rate still lags behind the pace, so the
+  first minutes of a fast run fall in a low zone. The athlete chose to keep them in the comparison.
 - A zone is wide, so running near its top or its bottom also moves the pace in the zone comparison.
 - Hyrox activities are excluded from the running charts even when they contain running.
 - Exercises are matched by Lyfta's exercise id or by exact normalized name, so a renamed exercise can

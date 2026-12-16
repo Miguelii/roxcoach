@@ -16,7 +16,7 @@
 - Alias imports only, `type Props`, types at the top of the file, `cn()`, semantic tokens, no green or red for a change.
 - Tests run with `pnpm test <path>`, never vitest, and locate elements by `data-testid` only.
 - Periods come from `rollingPeriods(today)` and never depend on the range.
-- A run counts in a zone from 60 s in it. A comparison needs 1200 s and 3 runs in each period. (Replaced after the check by hand: a run counts from 600 s, and a comparison needs 3 runs. The spec has the final rule.) Up to 3 s of difference is "About the same".
+- A run counts in a zone from 60 s in it. A comparison needs 1200 s and 3 runs in each period. Up to 3 s of difference is "About the same".
 - Text wraps at 375 px and is never cut. No migration and no new query.
 - Never start a dev server unless the owner asks. Nothing is pushed.
 - Commits end with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.

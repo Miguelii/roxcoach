@@ -2,7 +2,7 @@ import { IconArrowDownRight, IconArrowUpRight, IconMinus } from '@tabler/icons-r
 import type { HrZoneBounds } from '@roxcoach/bff/core/constants/hr-zones.constants'
 import {
     MIN_ZONE_COMPARISON_RUNS,
-    MIN_ZONE_RUN_S,
+    MIN_ZONE_COMPARISON_S,
 } from '@roxcoach/bff/core/constants/progress.constants'
 import { formatPaceSeconds } from '@roxcoach/bff/core/utils/formatters.utils'
 import type {
@@ -41,7 +41,7 @@ const DIRECTION_ICONS = {
     same: IconMinus,
 }
 
-const MINIMUM_TEXT = `Needs ${MIN_ZONE_COMPARISON_RUNS} runs with ${MIN_ZONE_RUN_S / 60} min in this zone in each period.`
+const MINIMUM_TEXT = `Needs ${MIN_ZONE_COMPARISON_S / 60} min and ${MIN_ZONE_COMPARISON_RUNS} runs in each period.`
 
 function DirectionIcon({ direction }: Pick<EffortChange, 'direction'>) {
     if (direction === null) return null
