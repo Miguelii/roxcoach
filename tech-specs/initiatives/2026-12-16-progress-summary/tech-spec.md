@@ -57,7 +57,7 @@ RUNNING, LAST 4 WEEKS · 16 Nov to 13 Dec
 
 Volume         148.0 km        +24.0 km (+19%) vs 124.0 km, 19 Oct to 15 Nov
 Consistency    4 of 4 weeks    4 of 4 before
-Pace in Z2     5:42 /km        0:08 faster
+Pace in Z2     5:42 /km        0:08 faster in your most run zone
 
 Heart rate data in 11 of 14 runs, 8 of 12 before.
 
@@ -72,7 +72,9 @@ See your running
 - **Volume** is the distance, with the same sentence as the training headline. **Consistency** is the
   number of weeks with a run.
 - **Pace** shows one zone: among those with enough data to compare, the one with the most minutes over both
-  periods (a tie goes to the lower zone). The rules and the words are the ones of the zone card. **(call)**
+  periods (a tie goes to the lower zone). The rules and the words are the ones of the zone card. **(call)** The row
+  says why that zone: "in your most run zone", with "with enough data" after it when a zone with more minutes
+  cannot be compared (asked by the athlete on 2026-12-16).
 - "See your running" opens the Run tab and keeps the range. The Run tab may open on another zone, since it
   picks its zone from the range. **(call)**
 - While it loads, the card keeps its title and labels, with placeholders for the values. If the query

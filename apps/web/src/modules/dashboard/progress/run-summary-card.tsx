@@ -205,7 +205,7 @@ function PaceRow({ pace }: PaceRowProps) {
             </Row>
         )
 
-    const { effort } = pace
+    const { effort, isMostRunZone } = pace
     const { direction, text } = effortChange(effort)
 
     return (
@@ -217,6 +217,9 @@ function PaceRow({ pace }: PaceRowProps) {
                 <span className="inline-flex items-center gap-1 font-medium text-foreground tabular-nums">
                     <DirectionIcon direction={direction} />
                     {text}
+                </span>
+                <span data-testid="run-summary-pace-reason">
+                    in your most run zone{isMostRunZone ? '' : ' with enough data'}
                 </span>
             </dd>
         </Row>

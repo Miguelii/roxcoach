@@ -83,6 +83,7 @@ describe('RunSummaryCard', () => {
             'pace-label': 'Pace in Z2',
             pace: '5:42 /km',
             'pace-change': '0:08 faster',
+            'pace-reason': 'in your most run zone',
             coverage: 'Heart rate data in 11 of 14 runs, 8 of 12 before.',
         })
         expect(screen.getByTestId('zone-effort-icon-faster')).toBeInTheDocument()
@@ -95,6 +96,28 @@ describe('RunSummaryCard', () => {
 
         expect(heading).toHaveTextContent('Running, last 4 weeks · 16 Nov to 13 Dec')
         expect(heading.childNodes).toHaveLength(1)
+    })
+
+    it('never calls a zone the most run when a busier one has too little data to compare', () => {
+        card({
+            zoneComparison: {
+                ...COMPARISON,
+                zones: [
+                    ...COMPARISON.zones,
+                    {
+                        zone: 3,
+                        recent: { paceSecPerKm: 320, minutes: 600, runs: 9 },
+                        previous: { paceSecPerKm: null, minutes: 10, runs: 1 },
+                        isComparable: false,
+                    },
+                ],
+            },
+        })
+
+        expectTexts({ 'pace-label': 'Pace in Z2' })
+        expect(screen.getByTestId('run-summary-pace-reason')).toHaveTextContent(
+            /^in your most run zone with enough data$/u
+        )
     })
 
     it('points to Settings without a max or resting heart rate', () => {
@@ -127,7 +150,7 @@ describe('RunSummaryCard', () => {
             'pace-missing': 'Not enough data to compare. Needs 20 min and 3 runs in each period.',
             coverage: 'Heart rate data in 0 of 14 runs, 8 of 12 before.',
         })
-        expectMissing(['pace', 'pace-change'])
+        expectMissing(['pace', 'pace-change', 'pace-reason'])
     })
 
     it('shows empty weeks when every run is older', () => {

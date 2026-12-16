@@ -501,7 +501,9 @@ control.
   (`volumeChange`). **Consistency**: "4 of 4 weeks" with a run, and "4 of 4 before" when the history covers
   both periods.
 - **Pace** (`summaryPace`, `run-summary-utils.ts`): among the zones that can be compared, the one with the most
-  minutes over both periods (a tie goes to the lower zone), with the words of the zone card. The Run tab can
+  minutes over both periods (a tie goes to the lower zone), with the words of the zone card. The row says why
+  that zone: "0:08 faster in your most run zone", or "in your most run zone with enough data" when a zone with
+  more minutes cannot be compared. The Run tab can
   open on another zone, since it picks its own from the range.
 - Under the rows, the coverage line of the zone card, when there is a pace or too little data for one.
 - Without a pace it says why, in this order: no runs in the eight weeks ("No recorded runs in these weeks."),

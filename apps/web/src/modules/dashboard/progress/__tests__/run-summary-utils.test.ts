@@ -42,6 +42,23 @@ describe('summaryPace', () => {
     })
 
     it.each([
+        ['the most run zone', [effort(2, 60, 40), effort(3, 70, 50)], true],
+        ['a tie for the most run zone', [effort(2, 60, 60), effort(3, 70, 50)], true],
+        [
+            'another zone, when the most run one cannot be compared',
+            [effort(2, 300, 10, false), effort(4, 30, 25)],
+            false,
+        ],
+    ])('tells %s', (_name, zones, isMostRunZone) => {
+        expect(
+            summaryPace({
+                volume: makeVolume([14, 11], [12, 8]),
+                zoneComparison: compared(zones),
+            })
+        ).toMatchObject({ isMostRunZone })
+    })
+
+    it.each([
         ['no-runs', [0, 0], [0, 0], compared([])],
         ['no-runs', [0, 0], [0, 0], null],
         ['no-heart-rates', [14, 11], [12, 8], null],

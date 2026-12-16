@@ -6,11 +6,13 @@ import type {
 
 type MissingPaceKind = 'no-runs' | 'no-heart-rates' | 'no-heart-rate-data' | 'not-enough'
 
-export type SummaryPace = { kind: 'compared'; effort: ZoneEffortDTO } | { kind: MissingPaceKind }
+export type SummaryPace =
+    | { kind: 'compared'; effort: ZoneEffortDTO; isMostRunZone: boolean }
+    | { kind: MissingPaceKind }
 
 const minutesOf = ({ recent, previous }: ZoneEffortDTO) => recent.minutes + previous.minutes
 
-const mostRunZone = ({ zones }: ZoneComparisonDTO) =>
+const mostRunComparableZone = ({ zones }: ZoneComparisonDTO) =>
     zones
         .filter(({ isComparable }) => isComparable)
         .toSorted((a, b) => minutesOf(b) - minutesOf(a) || a.zone - b.zone)[0]
@@ -24,6 +26,8 @@ export const summaryPace = ({
     if (recent.runsWithHeartRate + previous.runsWithHeartRate === 0)
         return { kind: 'no-heart-rate-data' }
 
-    const effort = mostRunZone(zoneComparison)
-    return effort === undefined ? { kind: 'not-enough' } : { kind: 'compared', effort }
+    const effort = mostRunComparableZone(zoneComparison)
+    if (effort === undefined) return { kind: 'not-enough' }
+    const isMostRunZone = zoneComparison.zones.every((zone) => minutesOf(zone) <= minutesOf(effort))
+    return { kind: 'compared', effort, isMostRunZone }
 }
