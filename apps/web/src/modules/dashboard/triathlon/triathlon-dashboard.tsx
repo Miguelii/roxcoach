@@ -1,5 +1,6 @@
 'use client'
 
+import { useRef } from 'react'
 import type { ProgressRange } from '@roxcoach/bff/core/constants/progress.constants'
 import type { TriathlonView } from '@/modules/dashboard/constants'
 import { BikeTab, BikeTabLoading } from '@/modules/dashboard/triathlon/bike-tab'
@@ -15,6 +16,7 @@ type Props = {
 
 type TabProps = Props & {
     view: TriathlonView
+    onOpenRun: () => void
 }
 
 type LoadingProps = {
@@ -24,10 +26,10 @@ type LoadingProps = {
 const LAYOUT = 'space-y-4'
 
 // Only the open tab is mounted, so each tab creates only its own queries.
-function TabContent({ view, range, today }: TabProps) {
+function TabContent({ view, range, today, onOpenRun }: TabProps) {
     if (view === 'run') return <RunTab range={range} today={today} />
     if (view === 'bike') return <BikeTab range={range} today={today} />
-    return <OverviewTab range={range} today={today} />
+    return <OverviewTab range={range} today={today} onOpenRun={onOpenRun} />
 }
 
 function TabLoading({ view }: LoadingProps) {
@@ -38,11 +40,19 @@ function TabLoading({ view }: LoadingProps) {
 
 export function TriathlonDashboard({ range, today }: Props) {
     const { view, setView } = useTriathlonView()
+    const contentRef = useRef<HTMLDivElement>(null)
+
+    const openRun = () => {
+        void setView('run', { scroll: true })
+        contentRef.current?.focus({ preventScroll: true })
+    }
 
     return (
         <div data-testid="triathlon-dashboard" className={LAYOUT}>
             <TriathlonTabs value={view} onChange={(next) => void setView(next)} />
-            <TabContent view={view} range={range} today={today} />
+            <div ref={contentRef} tabIndex={-1} data-testid="triathlon-content">
+                <TabContent view={view} range={range} today={today} onOpenRun={openRun} />
+            </div>
         </div>
     )
 }

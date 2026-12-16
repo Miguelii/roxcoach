@@ -22,7 +22,8 @@ seconds, on a phone, from charts that are readable first and pretty second.
 
 - A Triathlon/Strength mode switch, persisted in `athlete_profiles`, in the desktop sidebar and in
   Settings (its own Dashboard tab). It is not on the dashboard page itself.
-- Triathlon mode: three tabs. Overview: the next event, this week's totals and goals, weekly volume
+- Triathlon mode: three tabs. Overview: the next event, this week's totals and goals, a running summary
+  of the last four complete weeks (volume, consistency, pace at the same effort), weekly volume
   against the goal and the latest runs and rides. Run: personal bests, a headline that
   opens on the last four complete weeks against the four before (distance, time or runs, with a bar per
   week to pick one and a four-week average line), the pace trend with the goal pace as a reference line, pace by heart rate zone
@@ -317,11 +318,11 @@ tab is in the URL as `view` (`overview`, `run`, `bike`, default `overview`, `his
 not saved in the profile. Only the open tab is mounted, so each tab loads only its own queries. The
 components live in `apps/web/src/modules/dashboard/triathlon/`.
 
-| Tab      | Content, in reading order                                                                                                |
-| -------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Overview | Next event, week strip, weekly goals, weekly volume against the goal (Run, Bike, Strength picker), recent runs and rides |
-| Run      | Personal bests, training headline, pace by heart rate zone, pace trend, recent runs, average heart rate                  |
-| Bike     | Weekly bike distance against the goal (with time, rides and average speed of the picked week), recent rides              |
+| Tab      | Content, in reading order                                                                                                                 |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Overview | Next event, week strip, weekly goals, running summary, weekly volume against the goal (Run, Bike, Strength picker), recent runs and rides |
+| Run      | Personal bests, training headline, pace by heart rate zone, pace trend, recent runs, average heart rate                                   |
+| Bike     | Weekly bike distance against the goal (with time, rides and average speed of the picked week), recent rides                               |
 
 Run tab on a wide screen:
 
@@ -399,8 +400,8 @@ strength sessions in strength mode), or a link to
   params there would suspend the static shell). Inside it, the cookie gives the mode and the loading
   layout of that mode is drawn (see below). Then the profile first (for the timezone and mode), then in parallel the week strip calendar
   window (`weekStripWindow(today)`, the last 35 days) and the progress query of the current mode, or
-  of the triathlon tab in the URL (Run: run progress and personal bests; Overview and Bike: triathlon
-  progress), for the `range` in the URL (parsed with `loadProgressSearchParams`, a nuqs loader of
+  of the triathlon tab in the URL (Run: run progress and personal bests; Overview: triathlon progress
+  and run progress; Bike: triathlon progress), for the `range` in the URL (parsed with `loadProgressSearchParams`, a nuqs loader of
   `range` and `view`). The results reach the client cache through a `HydrationBoundary`, so the page
   opens with data and no client round-trip. A failed server read is left out of the cache and the client
   query fetches it with its own loading and error states.
@@ -435,7 +436,9 @@ strength sessions in strength mode), or a link to
       drawn; the calendar query is shared with the week strip, so its failure is toasted once (the
       toast id is the query hash).
     - The triathlon loading layout matches the tab in the URL.
-    - While the running series loads, `RunProgressLoading` shows the headline card (metric tabs,
+    - While the running series loads, the Overview shows `RunSummaryCardLoading` (title and row labels).
+      If it fails, the running summary is not drawn and the rest of the tab stays.
+    - In the Run tab, while the running series loads, `RunProgressLoading` shows the headline card (metric tabs,
       disabled arrows, stat labels) and the pace trend and zone cards with their titles.
     - While the strength series loads, `StrengthProgressLoading` shows the progress summary (tile
       labels), the Top exercises heading with two exercise card frames, and the volume and workouts
@@ -482,6 +485,27 @@ metric tabs (distance, time, runs) change every figure, the bars and the line.
 - Under the chart: distance, time, runs, average pace and average heart rate of what is shown, four
   weeks or one. Without a heart rate it reads "-".
 - The legend names the average line (only when there is one) and the dashed bar.
+
+### Running summary
+
+`RunSummary` (`progress/run-summary.tsx`, card in `run-summary-card.tsx`) sits in the Overview after the weekly
+goals. It reads the same `training.getRunProgress` as the Run tab (`useRunProgress`), so the numbers always
+match and the Run tab opens from the cache. Its periods never change with the range, so it has no range
+control.
+
+- **Volume**: the distance of the last four complete weeks and the sentence of the training headline
+  (`volumeChange`). **Consistency**: "4 of 4 weeks" with a run, and "4 of 4 before" when the history covers
+  both periods.
+- **Pace** (`summaryPace`, `run-summary-utils.ts`): among the zones that can be compared, the one with the most
+  minutes over both periods (a tie goes to the lower zone), with the words of the zone card. The Run tab can
+  open on another zone, since it picks its own from the range.
+- Under the rows, the coverage line of the zone card, when there is a pace or too little data for one.
+- Without a pace it says why, in this order: no runs in the eight weeks ("No recorded runs in these weeks."),
+  no heart rates in the profile (the link to Settings), no run with heart rate data ("None of these runs has
+  heart rate data."), or the minimum ("Not enough data to compare. Needs 20 min and 3 runs in each period.").
+- An athlete with no run at all (`hasRuns`) sees only "Upload a run to see your running progress.".
+- "See your running" switches to the Run tab in place, keeps the range, scrolls to the top and moves the focus
+  to the content of the tab. It is a button and not a link: a navigation would wait for the server.
 
 ### Personal bests card
 
@@ -639,7 +663,8 @@ The cache is cleared on logout as today.
   selection, top exercise ranking and tie breaks, top set per date, exercise picture,
   the four-week periods and averages (turn of the year, week 53, short history, empty weeks) and the copy
   of their change, the zone comparison (weighted pace, both minimums, short passes, other zone bounds) and
-  its copy.
+  its copy, the runs with heart rate data in each period, and the zone and the missing data of the running
+  summary.
 - Parsers: each of FIT, TCX and GPX returns a histogram for its fixture, and `null`-safe output for
   a file without heart rate.
 - Services with a fake Supabase client; the backfill service with fake storage; repositories check

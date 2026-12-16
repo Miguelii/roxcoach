@@ -1,5 +1,5 @@
 /* oxlint-disable max-lines -- one suite per module, one case per behavior */
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { withNuqsTestingAdapter, type UrlUpdateEvent } from 'nuqs/adapters/testing'
 import { zoneBoundsBpm } from '@roxcoach/bff/core/constants/hr-zones.constants'
@@ -15,6 +15,7 @@ import type {
 } from '@roxcoach/bff/modules/training/types/progress'
 import { makeItem } from '@/modules/calendar/__tests__/fixtures'
 import type { TrpcKeyed } from '@/lib/__mocks__/trpc-path'
+import { stubMatchMedia } from '@/modules/compare-runs/__tests__/stub-match-media'
 import {
     TriathlonDashboard,
     TriathlonDashboardLoading,
@@ -233,6 +234,14 @@ const setup = (searchParams = '') => {
 const renderLoading = (view: 'overview' | 'run' | 'bike') =>
     render(<TriathlonDashboardLoading view={view} />, { wrapper: withNuqsTestingAdapter() })
 
+beforeEach(() => {
+    stubMatchMedia()
+})
+
+afterEach(() => {
+    vi.unstubAllGlobals()
+})
+
 const expectInOrder = (testIds: string[]) => {
     const elements = testIds.map((id) => screen.getByTestId(id))
     for (let index = 1; index < elements.length; index += 1) {
@@ -310,6 +319,7 @@ describe('TriathlonDashboard', () => {
             'race-banner',
             'week-strip',
             'weekly-goals-card',
+            'run-summary',
             'triathlon-hero',
             'recent-activities',
         ])
@@ -325,8 +335,34 @@ describe('TriathlonDashboard', () => {
         expect(mocks.getTriathlonProgressQuery).toHaveBeenCalled()
         expect(mocks.getWeeklyGoalsQuery).toHaveBeenCalled()
         expect(mocks.getCalendarQuery).toHaveBeenCalled()
-        expect(mocks.getRunProgressQuery).not.toHaveBeenCalled()
+        expect(mocks.getRunProgressQuery).toHaveBeenCalled()
         expect(mocks.getPersonalBestsQuery).not.toHaveBeenCalled()
+    })
+
+    it('opens the Run tab from the summary, at its top and with the focus inside', async () => {
+        const { updates } = setup('?range=3m')
+
+        fireEvent.click(screen.getByTestId('run-summary-open'))
+
+        await waitFor(() => expect(screen.getByTestId('triathlon-run')).toBeInTheDocument())
+        expect(updates.at(-1)?.searchParams.get('view')).toBe('run')
+        expect(updates.at(-1)?.searchParams.get('range')).toBe('3m')
+        expect(updates.at(-1)?.options.scroll).toBe(true)
+        expect(screen.getByTestId('triathlon-content')).toHaveFocus()
+    })
+
+    it('keeps the rest of the Overview when the running progress fails', () => {
+        mocks.getRunProgressQuery.mockReturnValue({
+            data: undefined,
+            isPending: false,
+            isError: true,
+        })
+        setup()
+
+        expect(screen.queryByTestId('run-summary')).toBeNull()
+        expect(screen.queryByTestId('run-summary-loading')).toBeNull()
+        expect(screen.getByTestId('week-strip')).toBeInTheDocument()
+        expect(screen.getByTestId('triathlon-hero')).toBeInTheDocument()
     })
 
     it('shows the running cards in the Run tab without the banner, the week strip or the goals', () => {
@@ -440,7 +476,7 @@ describe('TriathlonDashboardLoading', () => {
             'true'
         )
         expect(screen.getByTestId('week-strip')).toHaveAttribute('aria-busy', 'true')
-        expect(screen.getByTestId('weekly-goals-loading')).toBeInTheDocument()
+        expectInOrder(['weekly-goals-loading', 'run-summary-loading'])
         expect(screen.getByTestId('triathlon-progress-loading')).toBeInTheDocument()
         expect(screen.getByTestId('triathlon-sport-run')).toBeInTheDocument()
     })

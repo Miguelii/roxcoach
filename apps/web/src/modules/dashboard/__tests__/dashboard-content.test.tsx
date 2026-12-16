@@ -267,6 +267,10 @@ describe('DashboardContent', () => {
         expect(mocks.queryMeta.get(JSON.stringify(['training', 'getTriathlonProgress']))).toEqual({
             errorMessage: 'Could not load your training progress.',
         })
+        expect(screen.getByTestId('run-summary-loading')).toBeInTheDocument()
+        expect(mocks.queryMeta.get(JSON.stringify(['training', 'getRunProgress']))).toEqual({
+            errorMessage: 'Could not load your running progress.',
+        })
     })
 
     it('renders from the server profile while the client query has no data yet', () => {

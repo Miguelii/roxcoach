@@ -262,7 +262,8 @@ desktop sidebar and in its own Settings tab, Dashboard (so a phone user, who has
 saved in `athlete_profiles.dashboard_mode` (applied at once, reverted with a toast if the save
 fails) and is not on the dashboard page. Every chart has its own range control (3M, 6M, 1Y), and they all share the one range kept in the URL
 (`range`, default `12m`), so picking it on one chart moves them all; the page header has none.
-In triathlon mode the week summary and goals sit in the Overview tab with the next event, weekly run,
+In triathlon mode the week summary and goals sit in the Overview tab with the next event, a running summary of the
+last four complete weeks (volume, consistency, pace at the same effort, and how many runs have heart rate data), weekly run,
 ride or strength volume against the goal (a dashed goal line, "X of Y weeks at goal") and the latest runs
 and rides. The Run tab shows personal bests, a headline on the last four complete weeks against the four before (with a bar per week to pick one), pace by heart rate
 zone at full width, then pace trend beside recent runs, and average heart rate. The Bike tab shows weekly bike distance and recent rides.
