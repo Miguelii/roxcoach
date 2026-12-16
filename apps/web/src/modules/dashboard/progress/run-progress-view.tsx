@@ -103,8 +103,10 @@ export function RunProgressView({ data, items }: ViewProps) {
             <div className="lg:col-span-2">
                 <ProgressHero data={data} />
             </div>
+            <div className="lg:col-span-2">
+                <ZoneCard data={data} />
+            </div>
             <PaceCard data={data} />
-            <ZoneCard data={data} />
             <RecentActivities items={items} categories={['run']} />
             <div className="lg:col-span-2">
                 <HeartRateCard data={data} />
@@ -123,10 +125,12 @@ export function RunProgressLoading() {
             <div className="lg:col-span-2">
                 <ProgressHeroLoading />
             </div>
+            <div className="lg:col-span-2">
+                <ChartCard testId="zone-chart" title={ZONE_TITLE} takeaway={null}>
+                    <ChartFrameSkeleton />
+                </ChartCard>
+            </div>
             <ChartCard testId="pace-chart" title={PACE_TITLE} takeaway={null}>
-                <ChartFrameSkeleton />
-            </ChartCard>
-            <ChartCard testId="zone-chart" title={ZONE_TITLE} takeaway={null}>
                 <ChartFrameSkeleton />
             </ChartCard>
         </div>

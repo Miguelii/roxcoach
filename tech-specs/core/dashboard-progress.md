@@ -316,7 +316,7 @@ components live in `apps/web/src/modules/dashboard/triathlon/`.
 | Tab      | Content, in reading order                                                                                                |
 | -------- | ------------------------------------------------------------------------------------------------------------------------ |
 | Overview | Next event, week strip, weekly goals, weekly volume against the goal (Run, Bike, Strength picker), recent runs and rides |
-| Run      | Personal bests, training headline, pace trend, pace by heart rate zone, recent runs, average heart rate                  |
+| Run      | Personal bests, training headline, pace by heart rate zone, pace trend, recent runs, average heart rate                  |
 | Bike     | Weekly bike distance against the goal (with time, rides and average speed of the picked week), recent rides              |
 
 Run tab on a wide screen:
@@ -327,9 +327,9 @@ Run tab on a wide screen:
 +--------------------------------------+--------------------------------------+
 | Training headline (spans both columns)                                      |
 +--------------------------------------+--------------------------------------+
-| Pace trend                           | Pace by heart rate zone              |
+| Pace by heart rate zone (spans both columns)                                |
 +--------------------------------------+--------------------------------------+
-| Recent runs                          |                                      |
+| Pace trend                           | Recent runs                          |
 +--------------------------------------+--------------------------------------+
 | Average heart rate, when data exists (spans both columns)                   |
 +--------------------------------------+--------------------------------------+

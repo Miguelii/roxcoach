@@ -335,8 +335,8 @@ describe('TriathlonDashboard', () => {
         expectInOrder([
             'personal-bests',
             'progress-hero',
-            'pace-chart',
             'zone-chart',
+            'pace-chart',
             'recent-runs',
             'heart-rate-chart',
         ])

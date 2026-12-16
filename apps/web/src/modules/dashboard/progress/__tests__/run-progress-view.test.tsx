@@ -468,7 +468,7 @@ describe('RunProgressView', () => {
     it('shows the cards in the order of a training app', () => {
         view()
 
-        const order = ['progress-hero', 'pace-chart', 'zone-chart', 'recent-runs'].map((id) =>
+        const order = ['progress-hero', 'zone-chart', 'pace-chart', 'recent-runs'].map((id) =>
             screen.getByTestId(id)
         )
         for (let index = 1; index < order.length; index += 1) {
