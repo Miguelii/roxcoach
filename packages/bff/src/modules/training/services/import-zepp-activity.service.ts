@@ -15,7 +15,6 @@ import {
     insertZeppActivity,
     selectIdNearStartedAt,
     selectSourceIds,
-    selectStartedAtsBetween,
     selectActivityIdsWithoutTrack,
     selectZeppActivityIds,
     updateTrack,
@@ -25,6 +24,7 @@ import {
     replaceLaps,
     selectActivityIdsWithLaps,
 } from '@roxcoach/bff/modules/training/repositories/activity-laps.repository'
+import { findIdsNearOtherSources } from '@roxcoach/bff/modules/training/services/find-ids-near-other-sources.service'
 import type { ImportContext } from '@roxcoach/bff/modules/training/services/import-context.service'
 import type { LapRow, ParsedLap } from '@roxcoach/bff/modules/training/types'
 import type { AdaptedActivity, ZeppRunSummary } from '@roxcoach/bff/modules/zepp/types'
@@ -49,31 +49,17 @@ export const findKnownZeppTrackIds = Effect.fn('findKnownZeppTrackIds')(function
     return yield* selectSourceIds(context.supabase, userId, 'zepp', trackIds)
 })
 
-// The runs that start within the duplicate window of an activity the athlete already has from
-// another source (for example a Zepp file uploaded by hand), found with one query for all of them.
-export const findZeppDuplicateTrackIds = Effect.fn('findZeppDuplicateTrackIds')(function* (
+export const findZeppDuplicateTrackIds = (
     userId: string,
     trackIds: string[],
     context: ImportContext
-) {
-    if (trackIds.length === 0) return new Set<string>()
-
-    const windowMs = DUPLICATE_WINDOW_SECONDS * 1000
-    const startsMs = trackIds.map((id) => Number(id) * 1000)
-    const existing = yield* selectStartedAtsBetween(
-        context.supabase,
+) =>
+    findIdsNearOtherSources(
         userId,
-        new Date(Math.min(...startsMs) - windowMs).toISOString(),
-        new Date(Math.max(...startsMs) + windowMs).toISOString(),
-        'zepp'
+        trackIds.map((id) => ({ id, startMs: Number(id) * 1000 })),
+        'zepp',
+        context
     )
-    const existingMs = existing.map((iso) => Date.parse(iso))
-    return new Set(
-        trackIds.filter((id) =>
-            existingMs.some((start) => Math.abs(start - Number(id) * 1000) <= windowMs)
-        )
-    )
-})
 
 export const importZeppActivity = Effect.fn('importZeppActivity')(function* (
     userId: string,

@@ -691,6 +691,8 @@ hydrated from the server is not refetched as soon as the page mounts. Uploading 
 invalidate the training queries; add `training.getRunProgress` and `training.getStrengthProgress`
 to those invalidations. Uploading an activity, a Zepp sync and clearing the Zepp activities also
 invalidate `training.getRideProgress`, `training.getPersonalBests` and `training.listRuns` (the runs to compare).
+These three share `invalidateEnduranceQueries` (`apps/web/src/lib/invalidate-endurance-queries.ts`), which also covers
+the calendar and `training.getRunProgress`; every provider that imports runs or rides uses it.
 The race changes invalidate `training.getRunProgress`, `training.getPersonalBests` and `training.getNextRace`.
 A Lyfta sync and clearing the Lyfta activities leave `training.getRideProgress` alone: it holds no
 strength data. An upload and a Zepp sync also invalidate `athlete.getProfile` (they can raise `max_hr`); a mounted

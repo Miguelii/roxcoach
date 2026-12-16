@@ -10,8 +10,10 @@ import { persistLog } from '@roxcoach/bff/lib/server-logger'
 
 export type SyncTaskError = { _tag: string; error_hash: string }
 
+export type SyncLogPrefix = 'lyftaSync' | 'zeppSync' | 'corosSync'
+
 type SyncLogging = {
-    prefix: 'lyftaSync' | 'zeppSync'
+    prefix: SyncLogPrefix
     log?: (props: LogProps) => Promise<void>
 }
 

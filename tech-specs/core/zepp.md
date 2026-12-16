@@ -201,7 +201,9 @@ instead of reporting an error.
 
 Every `zepp.getConnectionStatus` query polls every 5 seconds (`pollWhileSyncing`,
 `SYNC_POLL_INTERVAL_MS`) only while `sync.status` is `running`; the row and the card show a spinner
-and stay disabled while it is, so a reload keeps the spinner. `useSyncCompletion` remembers the
+and stay disabled while it is, so a reload keeps the spinner. `useZeppSync` is a thin binding of the
+shared `useProviderSync` (`apps/web/src/hooks/use-provider-sync.ts`), which runs the start, error, dismissal and
+completion logic of every provider. `useSyncCompletion` remembers the
 `startedAt` the tab saw `running`; when that run turns `succeeded` or `failed`, the row shows the
 final toast once ("Zepp synced: Imported 2 activities." or "Updated 3 activities.", an info toast
 when `remaining` is above zero, or the mapped error) and the hook invalidates

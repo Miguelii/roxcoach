@@ -210,6 +210,15 @@ readable. Client-side checks
    invalidates `training.listRuns` (the runs to compare) and `athlete.getProfile`, since an upload can
    raise `max_hr`. The client does not navigate.
 
+### Shared with the COROS import
+
+Storing the file is one service, `store-activity-file.service.ts` (size check, hash, Storage object, rows and
+the cleanup after a failed write), used by the upload and by `import-coros-activity.service.ts`. The COROS
+import runs in a background job with the service-role client, keeps the COROS activity id in `source_id`,
+and accepts FIT only. It skips, instead of failing, a file or an activity id that is already stored and an
+activity that starts inside the duplicate window of one from another source. Clearing the COROS activities
+removes their Storage objects first, then the rows.
+
 ### Route behavior
 
 `apps/web/src/app/api/activities/upload/route.ts` exports `POST` and `maxDuration = 60`. The handler is built
@@ -239,7 +248,7 @@ Authentication and the access check run before anything is read (the proxy match
 `api/`). The optional form field `hyrox` is `true` only when the string is `"true"`. Logs carry the
 tag and `error_hash` only, never the file name or content.
 
-Everything runs with the session-bound client, so RLS applies. No service-role client is needed.
+The upload runs with the session-bound client, so RLS applies. It needs no service-role client.
 
 ### Known limitations
 

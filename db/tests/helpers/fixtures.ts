@@ -120,6 +120,32 @@ const ROW_BUILDERS = new Map<string, RowBuilder>([
             params: [graph.userId],
         }),
     ],
+    [
+        'coros_connections',
+        (graph) => ({
+            sql: `insert into roxcoach.coros_connections
+                      (user_id, issuer, client_id, encrypted_access_token, encrypted_refresh_token,
+                       access_token_expires_at)
+                  values ($1, 'https://mcpeu.coros.com', 'client', 'encrypted', 'encrypted', now())`,
+            params: [graph.userId],
+        }),
+    ],
+    [
+        'coros_fit_quotas',
+        (graph) => ({
+            sql: 'insert into roxcoach.coros_fit_quotas (user_id) values ($1)',
+            params: [graph.userId],
+        }),
+    ],
+    [
+        'coros_oauth_states',
+        (graph) => ({
+            sql: `insert into roxcoach.coros_oauth_states
+                      (user_id, state_hash, issuer, client_id, encrypted_verifier, expires_at)
+                  values ($1, 'hash', 'https://mcpeu.coros.com', 'client', 'encrypted', now())`,
+            params: [graph.userId],
+        }),
+    ],
 ])
 
 // Seeded after the parents, in this order (coach_messages needs the conversation).
@@ -134,6 +160,9 @@ const GRAPH_CHILD_TABLES = [
     'coach_usage',
     'lyfta_connections',
     'zepp_connections',
+    'coros_connections',
+    'coros_fit_quotas',
+    'coros_oauth_states',
 ]
 
 // Inserts an auth user as the superuser, then hands control back to the service role.

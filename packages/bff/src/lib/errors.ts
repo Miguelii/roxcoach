@@ -160,5 +160,54 @@ export class ZeppSyncEnqueueError extends Data.TaggedError(
 )<ServiceErrorFields> {}
 export class ZeppImportError extends Data.TaggedError('ZeppImportError')<ServiceErrorFields> {}
 
+export class CorosConfigurationError extends Data.TaggedError(
+    'CorosConfigurationError'
+)<ServiceErrorFields> {}
+export class CorosCredentialError extends Data.TaggedError(
+    'CorosCredentialError'
+)<ServiceErrorFields> {}
+export class CorosConnectionNotFoundError extends Data.TaggedError(
+    'CorosConnectionNotFoundError'
+)<ServiceErrorFields> {}
+export class CorosConnectionQueryError extends Data.TaggedError(
+    'CorosConnectionQueryError'
+)<ServiceErrorFields> {}
+export class CorosConnectionWriteError extends Data.TaggedError(
+    'CorosConnectionWriteError'
+)<ServiceErrorFields> {}
+export class CorosConnectionParseError extends Data.TaggedError(
+    'CorosConnectionParseError'
+)<ServiceErrorFields> {}
+export class CorosOAuthStateError extends Data.TaggedError(
+    'CorosOAuthStateError'
+)<ServiceErrorFields> {}
+export class CorosApiRequestError extends Data.TaggedError(
+    'CorosApiRequestError'
+)<ServiceErrorFields> {}
+export class CorosApiResponseError extends Data.TaggedError(
+    'CorosApiResponseError'
+)<ServiceErrorFields> {}
+export class CorosRateLimitError extends Data.TaggedError(
+    'CorosRateLimitError'
+)<ServiceErrorFields> {}
+export class CorosSessionExpiredError extends Data.TaggedError(
+    'CorosSessionExpiredError'
+)<ServiceErrorFields> {}
+export class CorosToolRefusedError extends Data.TaggedError(
+    'CorosToolRefusedError'
+)<ServiceErrorFields> {}
+export class CorosActivityFormatError extends Data.TaggedError(
+    'CorosActivityFormatError'
+)<ServiceErrorFields> {}
+export class CorosInvalidFitError extends Data.TaggedError(
+    'CorosInvalidFitError'
+)<ServiceErrorFields> {}
+export class CorosSyncInProgressError extends Data.TaggedError(
+    'CorosSyncInProgressError'
+)<ServiceErrorFields> {}
+export class CorosSyncEnqueueError extends Data.TaggedError(
+    'CorosSyncEnqueueError'
+)<ServiceErrorFields> {}
+
 export class LogsClientError extends Data.TaggedError('LogsClientError')<ServiceErrorFields> {}
 export class LogsQueryError extends Data.TaggedError('LogsQueryError')<ServiceErrorFields> {}

@@ -31,6 +31,9 @@ const ROXCOACH_TABLES = [
     'coach_conversations',
     'coach_messages',
     'coach_usage',
+    'coros_connections',
+    'coros_fit_quotas',
+    'coros_oauth_states',
     'lyfta_connections',
     'races',
     'schema_migrations',
@@ -42,8 +45,15 @@ const ROXCOACH_TABLES = [
 
 const USER_TABLES = ROXCOACH_TABLES.filter((table) => table !== 'schema_migrations')
 
-// Tables only the service role may touch: 0006, 0010 and 0020 revoke client privileges.
-const SERVICE_ONLY_TABLES = new Set(['lyfta_connections', 'schema_migrations', 'zepp_connections'])
+// Tables only the service role may touch: 0006, 0010, 0020 and 0038 revoke client privileges.
+const SERVICE_ONLY_TABLES = new Set([
+    'coros_connections',
+    'coros_fit_quotas',
+    'coros_oauth_states',
+    'lyfta_connections',
+    'schema_migrations',
+    'zepp_connections',
+])
 
 const UNIQUE_ERROR = /unique/u
 const CHECK_ERROR = /check constraint/u
@@ -124,6 +134,7 @@ describe('schema layout', () => {
             '0035_triathlon_dashboard.sql',
             '0036_activity_max_hr.sql',
             '0037_default_resting_hr.sql',
+            '0038_coros.sql',
         ])
     })
 
@@ -189,7 +200,7 @@ describe('schema layout', () => {
         ])
     })
 
-    it('retains the old activity source labels and adds lyfta and zepp', async () => {
+    it('retains the old activity source labels and adds lyfta, zepp and coros', async () => {
         await testDb.asSuperuser()
         const result = await testDb.db.query<{ enumlabel: string }>(
             `select e.enumlabel
@@ -205,6 +216,7 @@ describe('schema layout', () => {
             'manual',
             'lyfta',
             'zepp',
+            'coros',
         ])
     })
 
@@ -262,7 +274,7 @@ describe('unique constraints', () => {
 })
 
 describe('background sync state', () => {
-    it('adds the sync state columns to both connection tables', async () => {
+    it('adds the sync state columns to every connection table', async () => {
         await testDb.asSuperuser()
         const expected = [
             ['sync_error', 'text'],
@@ -274,7 +286,7 @@ describe('background sync state', () => {
         ]
 
         const results = await Promise.all(
-            ['lyfta_connections', 'zepp_connections'].map((table) =>
+            ['coros_connections', 'lyfta_connections', 'zepp_connections'].map((table) =>
                 testDb.db.query<ColumnRow>(
                     `select column_name, data_type, udt_name, column_default
                  from information_schema.columns
@@ -296,7 +308,7 @@ describe('background sync state', () => {
         await testDb.asSuperuser()
         const result = await testDb.db.query(
             `select tablename from pg_policies
-             where schemaname = 'roxcoach' and tablename in ('lyfta_connections', 'zepp_connections')`
+             where schemaname = 'roxcoach' and tablename in ('coros_connections', 'coros_fit_quotas', 'coros_oauth_states', 'lyfta_connections', 'zepp_connections')`
         )
 
         expect(result.rows).toEqual([])

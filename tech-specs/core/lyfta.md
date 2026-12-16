@@ -92,7 +92,7 @@ request runs both buttons are disabled; a failure keeps the dialog open and show
   existing connection until the replacement key has been validated and stored successfully.
 - **Sync feedback:** the sync runs in the background (see
   [2026-11-23-background-sync-design.md](../initiatives/2026-11-23-background-sync/tech-spec.md)). `useLyftaSync`
-  starts it, then invalidates `lyfta.getConnectionStatus`. Every `getConnectionStatus` query polls
+  (a thin binding of the shared `useProviderSync`, `apps/web/src/hooks/use-provider-sync.ts`) starts it, then invalidates `lyfta.getConnectionStatus`. Every `getConnectionStatus` query polls
   every 5 seconds (`SYNC_POLL_INTERVAL_MS`, `pollWhileSyncing` in `apps/web/src/lib/sync-state.ts`) only while
   `sync.status` is `running`. The button shows a spinner and stays disabled while the stored state is
   `running` (not stale), so a reload keeps the spinner. `useSyncCompletion` remembers the

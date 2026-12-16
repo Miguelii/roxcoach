@@ -11,7 +11,7 @@ import { useTRPC } from '@/lib/trpc'
 import { pollWhileSyncing } from '@/lib/sync-state'
 import { useClearZeppActivities } from '@/modules/zepp/use-clear-zepp-activities'
 import { useZeppSync } from '@/modules/zepp/use-zepp-sync'
-import { messageForZeppError } from '@/modules/zepp/zepp-ui.utils'
+import { messageForZeppError, zeppSyncMessage } from '@/modules/zepp/zepp-ui.utils'
 
 export type ZeppFormValues = z.infer<typeof zeppFormSchema>
 
@@ -58,7 +58,7 @@ export function useZeppConnection() {
         queryClient.invalidateQueries(trpc.zepp.getConnectionStatus.queryFilter())
 
     const submit = form.handleSubmit(async (values) => {
-        zeppSync.clearMessage()
+        zeppSync.clearResult()
         try {
             await connectMutation.mutateAsync(values)
         } catch (error) {
@@ -94,7 +94,7 @@ export function useZeppConnection() {
         disconnectMutation.reset()
         setConfirmDisconnect(false)
         setShowForm(false)
-        zeppSync.clearMessage()
+        zeppSync.clearResult()
         form.reset({ email: '', password: '' })
         await refreshStatus()
     }
@@ -102,7 +102,7 @@ export function useZeppConnection() {
     return {
         query,
         form,
-        syncMessage: zeppSync.syncMessage,
+        syncMessage: zeppSync.syncResult ? zeppSyncMessage(zeppSync.syncResult) : null,
         showForm,
         confirmDisconnect,
         isConnecting: form.formState.isSubmitting || connectMutation.isPending,

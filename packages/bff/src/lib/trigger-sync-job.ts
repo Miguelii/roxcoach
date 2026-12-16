@@ -4,6 +4,7 @@ import {
     recordFailedSyncJob,
     runSyncJob,
     type SyncJobDependencies,
+    type SyncLogPrefix,
     type SyncTaskError,
 } from '@roxcoach/bff/sync-jobs/run-sync-job'
 import type { SyncTaskPayload } from '@roxcoach/bff/core/helpers/sync-state.helper'
@@ -26,7 +27,7 @@ export const recordFailedTriggerSyncJob = <A>(
     payload: SyncTaskPayload,
     finish: SyncJobDependencies<A, SyncTaskError>['finish'],
     errorCode: string,
-    prefix: 'lyftaSync' | 'zeppSync',
+    prefix: SyncLogPrefix,
     alreadyLogged: boolean
 ) =>
     recordFailedSyncJob(payload, finish, errorCode, {

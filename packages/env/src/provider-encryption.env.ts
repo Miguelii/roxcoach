@@ -14,11 +14,14 @@ export const createProviderEncryptionEnv = (source: NodeJS.ProcessEnv) =>
         server: {
             NEXT_LYFTA_ENCRYPTION_KEY: ENCRYPTION_KEY_SCHEMA,
             NEXT_ZEPP_ENCRYPTION_KEY: ENCRYPTION_KEY_SCHEMA,
+            NEXT_COROS_ENCRYPTION_KEY: ENCRYPTION_KEY_SCHEMA,
         },
         runtimeEnv: {
             ...source,
             // Intentional: Zepp tokens are encrypted with the same key as Lyfta, read from its variable.
             NEXT_ZEPP_ENCRYPTION_KEY: source.NEXT_LYFTA_ENCRYPTION_KEY,
+            // Intentional: Coros tokens are encrypted with the same key as Lyfta, read from its variable.
+            NEXT_COROS_ENCRYPTION_KEY: source.NEXT_LYFTA_ENCRYPTION_KEY,
         },
         // An empty value copied from .env.example reads as unset.
         emptyStringAsUndefined: true,

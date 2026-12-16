@@ -9,7 +9,7 @@ type Props = {
     onOpenChange: (open: boolean) => void
     onConfirm: () => void
     clearing: boolean
-    provider: 'Lyfta' | 'Zepp'
+    provider: 'Lyfta' | 'Zepp' | 'COROS'
     items: 'workouts' | 'activities'
     extra: 'sets' | 'laps'
     count: number

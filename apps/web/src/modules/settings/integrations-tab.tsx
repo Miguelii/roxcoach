@@ -5,10 +5,11 @@ import { useQuery } from '@tanstack/react-query'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useTRPC } from '@/lib/trpc'
 import { cn } from '@/lib/utils'
+import { CorosCard } from '@/modules/coros/coros-card'
 import { LyftaCard } from '@/modules/lyfta/lyfta-card'
 import { ZeppCard } from '@/modules/zepp/zepp-card'
 
-type IntegrationValue = 'lyfta' | 'zepp'
+type IntegrationValue = 'lyfta' | 'zepp' | 'coros'
 
 type Props = { initialTab?: string }
 
@@ -18,7 +19,7 @@ type TabStatusProps = {
 }
 
 const isIntegrationValue = (value: unknown): value is IntegrationValue =>
-    value === 'lyfta' || value === 'zepp'
+    value === 'lyfta' || value === 'zepp' || value === 'coros'
 
 function TabStatus({ value, connected }: TabStatusProps) {
     if (connected === undefined) return null
@@ -42,11 +43,14 @@ export function IntegrationsTab({ initialTab }: Props) {
     const trpc = useTRPC()
     const lyftaStatus = useQuery(trpc.lyfta.getConnectionStatus.queryOptions())
     const zeppStatus = useQuery(trpc.zepp.getConnectionStatus.queryOptions())
-    const [firstTab] = useState<IntegrationValue>(
+    const corosStatus = useQuery(trpc.coros.getConnectionStatus.queryOptions())
+    const [selected, setSelected] = useState<IntegrationValue>(
         isIntegrationValue(initialTab) ? initialTab : 'lyfta'
     )
-    const [visited, setVisited] = useState<ReadonlySet<IntegrationValue>>(new Set([firstTab]))
-    const open = (value: IntegrationValue) => visited.has(value)
+    const [visited, setVisited] = useState<ReadonlySet<IntegrationValue>>(new Set([selected]))
+    const corosAvailable = corosStatus.data?.available === true
+    const shown = selected === 'coros' && !corosAvailable ? 'lyfta' : selected
+    const open = (value: IntegrationValue) => shown === value || visited.has(value)
 
     return (
         <div data-testid="integrations-tab" className="grid gap-6">
@@ -54,10 +58,11 @@ export function IntegrationsTab({ initialTab }: Props) {
                 Integrations
             </h2>
             <Tabs
-                defaultValue={firstTab}
+                value={shown}
                 onValueChange={(value) => {
-                    if (isIntegrationValue(value))
-                        setVisited((current) => new Set(current).add(value))
+                    if (!isIntegrationValue(value)) return
+                    setSelected(value)
+                    setVisited((current) => new Set(current).add(value))
                 }}
             >
                 <TabsList>
@@ -73,6 +78,16 @@ export function IntegrationsTab({ initialTab }: Props) {
                         Zepp
                         <TabStatus value="zepp" connected={zeppStatus.data?.connected} />
                     </TabsTrigger>
+                    {corosAvailable ? (
+                        <TabsTrigger
+                            value="coros"
+                            data-testid="integrations-tab-coros"
+                            className="gap-2"
+                        >
+                            COROS
+                            <TabStatus value="coros" connected={corosStatus.data?.connected} />
+                        </TabsTrigger>
+                    ) : null}
                 </TabsList>
                 <TabsContent value="lyfta" keepMounted>
                     {open('lyfta') ? <LyftaCard /> : null}
@@ -80,6 +95,11 @@ export function IntegrationsTab({ initialTab }: Props) {
                 <TabsContent value="zepp" keepMounted>
                     {open('zepp') ? <ZeppCard /> : null}
                 </TabsContent>
+                {corosAvailable ? (
+                    <TabsContent value="coros" keepMounted>
+                        {open('coros') ? <CorosCard /> : null}
+                    </TabsContent>
+                ) : null}
             </Tabs>
         </div>
     )
