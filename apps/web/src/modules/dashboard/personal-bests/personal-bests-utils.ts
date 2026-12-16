@@ -1,19 +1,29 @@
+import type { PointMarker } from '@/modules/dashboard/personal-bests/personal-best-marker'
 import type { ProgressRange } from '@roxcoach/bff/core/constants/progress.constants'
 import {
     RACE_DISTANCES,
     type RaceDistanceId,
 } from '@roxcoach/bff/core/constants/race-distances.constants'
 import { formatClock } from '@roxcoach/bff/core/utils/formatters.utils'
+import { bucketStartOf } from '@roxcoach/bff/core/utils/progress-range.utils'
 import type {
     PersonalBestDTO,
     PersonalBestGoalDTO,
     PersonalBestResultDTO,
 } from '@roxcoach/bff/modules/training/types/progress'
-import { rangeLabel } from '@/modules/dashboard/progress/progress-utils'
+import { bucketRangeLabel, rangeLabel } from '@/modules/dashboard/progress/progress-utils'
 
-export type RecordStep = { date: string; timeS: number }
+type Granularity = 'week' | 'month'
+
+type Result = PersonalBestDTO['points'][number]
+
+export type PeriodBest = { start: string; granularity: Granularity; best: Result; runCount: number }
 
 export type GapText = { text: string; met: boolean }
+
+const MAX_DAYS_SHOWN_BY_WEEK = 100
+
+const DAY_MS = 86_400_000
 
 const DEFAULT_DISTANCE: RaceDistanceId = '5k'
 
@@ -92,13 +102,50 @@ export const monthTicks = (from: string, to: string) => {
     return ticks
 }
 
-export const recordSteps = (item: PersonalBestDTO, from: string, to: string): RecordStep[] => {
-    const steps: RecordStep[] =
-        item.previousBestS === null ? [] : [{ date: from, timeS: item.previousBestS }]
-    for (const point of item.points)
-        if (point.isNewBest) steps.push({ date: point.date, timeS: point.timeS })
+const daysBetween = (from: string, to: string) => (Date.parse(to) - Date.parse(from)) / DAY_MS
 
-    const last = steps.at(-1)
-    if (last === undefined) return []
-    return [...steps, { date: to, timeS: last.timeS }]
+export const granularityOf = (from: string, to: string): Granularity =>
+    daysBetween(from, to) <= MAX_DAYS_SHOWN_BY_WEEK ? 'week' : 'month'
+
+export const periodBests = (points: Result[], granularity: Granularity): PeriodBest[] => {
+    const byStart = new Map<string, PeriodBest>()
+    for (const point of points) {
+        const start = bucketStartOf(point.date, granularity)
+        const period = byStart.get(start)
+        byStart.set(start, {
+            start,
+            granularity,
+            best: period === undefined || point.timeS < period.best.timeS ? point : period.best,
+            runCount: (period?.runCount ?? 0) + 1,
+        })
+    }
+    return [...byStart.values()].toSorted((a, b) => a.start.localeCompare(b.start))
 }
+
+export const periodStartNear = (periods: PeriodBest[], date: string): string | null => {
+    const [first] = periods
+    if (first === undefined) return null
+    const start = bucketStartOf(date, first.granularity)
+    const distance = (period: PeriodBest) => Math.abs(daysBetween(period.start, start))
+    return periods.reduce((nearest, period) =>
+        distance(period) < distance(nearest) ? period : nearest
+    ).start
+}
+
+export const markerOf = (result: Result): PointMarker => {
+    if (result.kind === 'race') return 'race'
+    return result.isNewBest ? 'newRecord' : 'periodBest'
+}
+
+export const periodResultLabel = ({ best }: PeriodBest) => {
+    const source = best.kind === 'race' ? 'Race' : 'In a run'
+    return `${best.isNewBest ? 'New record. ' : ''}${source}, ${formatResultDate(best.date)}`
+}
+
+export const periodSummary = ({ start, granularity, runCount }: PeriodBest) => {
+    const period = bucketRangeLabel(start, granularity)
+    return runCount === 1 ? `Only result of ${period}` : `Best of ${runCount} results, ${period}`
+}
+
+export const goalGapOf = (goal: PersonalBestGoalDTO | null, timeS: number) =>
+    goal === null ? null : gapText({ ...goal, gapS: timeS - goal.targetTimeS }).text

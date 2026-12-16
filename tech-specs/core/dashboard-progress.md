@@ -439,7 +439,7 @@ personal bests." and lives in `apps/web/src/modules/dashboard/personal-bests/`: 
 (query), `personal-bests-card.tsx` (card and loading layout), `personal-bests-chart.tsx` (Recharts,
 loaded with `next/dynamic`, `ssr: false`), `personal-best-marker.tsx` (marker shapes shared by the
 chart and its legend) and `personal-bests-utils.ts` (`defaultDistance`, `gapText`,
-`progressSentence`, `monthTicks`, `recordSteps`). The server prefetches it with the run progress when the URL opens
+`progressSentence`, `monthTicks`, `periodBests`, `periodStartNear`). The server prefetches it with the run progress when the URL opens
 the Run tab.
 
 - Four record tiles (`personal-best-tile-<id>`, `grid-cols-2 lg:grid-cols-4`, buttons at least 44 px
@@ -453,21 +453,32 @@ the Run tab.
   period." (one point and no earlier record) or "No full 5K yet.". While the previous range's data
   is still on screen, the takeaway shows its loading placeholder.
 - The chart is a `ComposedChart` on a numeric axis from the range start to its end, ticked at UTC
-  month starts (`monthTicks`), with a
-  reversed time axis: a `stepAfter` record line (`--blue`) built by `recordSteps` (it starts at the
-  range start with `previousBestS` when there is one and ends at the range end), the results as a
-  `Scatter` with custom shapes (filled `--blue` circle: new best in a run, hollow `--blue` circle:
-  other run, `--signal-deep` diamond: race result) and the goal as a dashed `--signal` reference
-  line. The y domain covers the points, the steps and the goal. A legend names the three markers.
-- There is no Recharts tooltip. Hovering, tapping or focusing a marker (tap area 44 px) shows that
-  result's date, time and kind in a line under the chart (`personal-bests-readout`). The chart
-  frame is `role="group"` so the markers stay reachable.
+  month starts (`monthTicks`), with a reversed time axis (faster is higher). A `--blue` line joins the
+  best result of each period (`periodBests`), drawn at that result's own date: one per month, or one
+  per week when the range is at most 100 days (`granularityOf`, so the 3 month range). An empty period
+  has no marker. Best markers: filled `--blue` circle (new record), hollow `--blue` circle (best of the
+  period), `--signal-deep` diamond (best in a race). Every other result is a small faint dot that
+  cannot be picked. The goal is a dashed `--signal` reference line. A legend names the four markers.
+- The y domain covers the bests and the goal only, so one slow long run never flattens the line.
+  Other results slower than the axis are not drawn, but they count in the panel.
+- There is no Recharts tooltip. A panel above the chart (`personal-bests-readout`) shows a time, its
+  kind and date, and a link to the run or to the races. With nothing picked it shows the current
+  record ("Current record: Race, 18 Oct 2026"). With a period picked it shows its best ("New record.
+  In a run, 5 Oct 2026"), how many results that period had and the gap to the goal ("Best of 4 results,
+  October 2026. 48 s to go"). The whole plot is a pointer surface that
+  resolves to the period under the pointer, or the nearest one with a result (`periodStartNear`).
+  Hovering previews it and leaving the plot goes back to the record. A click pins it, so the mouse can
+  reach the link without changing it: while a period is pinned hovering does nothing, clicking another
+  period moves the pin and clicking the same one releases it. Tapping or sliding a finger pins, and
+  vertical swipes still scroll the page. The shown best gets a ring and a vertical guide, dashed for a
+  preview and solid when pinned. Picking another distance releases the pin. Best markers are also focusable buttons for the keyboard. The chart frame is `role="group"` so
+  they stay reachable.
 - Without a result for the distance the chart is replaced by "Run the full distance to see it
   here." (`personal-bests-empty`). With a record but no result in the range, the flat record line
   is drawn alone.
-- Below the chart: "Best: Race, 18 Oct 2026." with a link to the run (`/activities/<id>`) or to
-  `/races` for an unlinked race (the link is at least 44 px tall), and the goal's race name, date and target time. The footnote reads
-  "Faster is up. Run times are measured from GPS and can be off by a few seconds."
+- The link in the panel goes to the run (`/activities/<id>`) or to `/races` for an unlinked race and is
+  at least 44 px tall. Below the chart: the goal's race name, date and target time. The card has no
+  footnote.
 
 ### Visual design
 

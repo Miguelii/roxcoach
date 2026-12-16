@@ -1,5 +1,6 @@
+import type { ComponentProps } from 'react'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { createEvent, fireEvent, render, screen } from '@testing-library/react'
 import type { PersonalBestDTO } from '@roxcoach/bff/modules/training/types/progress'
 import { PersonalBestsChart } from '@/modules/dashboard/personal-bests/personal-bests-chart'
 
@@ -9,6 +10,20 @@ const ITEM: PersonalBestDTO = {
     goal: null,
     previousBestS: 1422,
     points: [
+        {
+            timeS: 1460,
+            date: '2026-09-08',
+            kind: 'segment',
+            activityId: 'run-b',
+            isNewBest: false,
+        },
+        {
+            timeS: 1900,
+            date: '2026-09-12',
+            kind: 'segment',
+            activityId: 'run-slow',
+            isNewBest: false,
+        },
         {
             timeS: 1450,
             date: '2026-09-20',
@@ -36,46 +51,124 @@ beforeAll(() => {
     }))
 })
 
-const renderChart = () =>
-    render(<PersonalBestsChart item={ITEM} from="2025-12-01" to="2026-12-01" size={SIZE} />)
+type ChartProps = Partial<ComponentProps<typeof PersonalBestsChart>>
 
-const readout = () => screen.getByTestId('personal-bests-readout')
+const renderChart = (props: ChartProps = {}) => {
+    const onPin = vi.fn()
+    const onPreview = vi.fn()
+    render(
+        <PersonalBestsChart
+            item={ITEM}
+            from="2025-12-01"
+            to="2026-12-01"
+            size={SIZE}
+            pinnedStart={null}
+            previewStart={null}
+            onPin={onPin}
+            onPreview={onPreview}
+            {...props}
+        />
+    )
+    return { onPin, onPreview }
+}
+
+const scrub = (
+    type: 'pointerDown' | 'pointerMove' | 'pointerOut',
+    pointerType: 'mouse' | 'touch',
+    clientX = 0
+) => {
+    const event = createEvent[type](screen.getByTestId('personal-bests-scrubber'), { clientX })
+    Object.defineProperty(event, 'pointerType', { value: pointerType })
+    Object.defineProperty(event, 'clientX', { value: clientX })
+    fireEvent(screen.getByTestId('personal-bests-scrubber'), event)
+}
 
 describe('PersonalBestsChart', () => {
-    it('shows no result until a point is picked', () => {
+    it('marks one best per month and keeps the other results as plain dots', () => {
         renderChart()
 
-        expect(readout()).toBeEmptyDOMElement()
+        expect(screen.getAllByTestId(/^personal-bests-point-/u)).toHaveLength(2)
+        expect(screen.getAllByTestId(/^personal-bests-other-/u)).toHaveLength(1)
     })
 
-    it('shows the time, date and kind of a tapped point', () => {
-        renderChart()
+    it('has nothing to pick when no result is in the range', () => {
+        renderChart({ item: { ...ITEM, points: [] } })
 
-        fireEvent.click(screen.getByTestId('personal-bests-point-1'))
-
-        expect(readout()).toHaveTextContent(/^18 Oct 2026, 22:18, Race result$/u)
+        expect(screen.queryByTestId('personal-bests-point-0')).toBeNull()
+        expect(screen.queryByTestId('personal-bests-scrubber')).toBeNull()
     })
 
-    it('shows a focused point and clears it on blur', () => {
+    it('marks nothing until a month is picked', () => {
         renderChart()
-        const point = screen.getByTestId('personal-bests-point-0')
 
-        fireEvent.focus(point)
-        expect(readout()).toHaveTextContent(/^20 Sept? 2026, 24:10, Other run$/u)
-
-        expect(screen.getByTestId('personal-bests-point-0')).toBe(point)
-
-        fireEvent.blur(point)
-        expect(readout()).toBeEmptyDOMElement()
+        expect(screen.queryByTestId('personal-bests-guide')).toBeNull()
     })
 
-    it('gives every point a 44 px tap area', () => {
-        renderChart()
+    it('draws the guide line on the picked month only', () => {
+        renderChart({ previewStart: '2026-10-01' })
 
-        const hit = screen.getByTestId('personal-bests-hit-0')
-        expect(hit).toHaveAttribute('r', '22')
+        expect(screen.getByTestId('personal-bests-guide')).toBeInTheDocument()
+        expect(screen.getByTestId('personal-bests-point-1')).toHaveAttribute('aria-pressed', 'true')
+        expect(screen.getByTestId('personal-bests-point-0')).toHaveAttribute(
+            'aria-pressed',
+            'false'
+        )
+    })
 
-        fireEvent.click(hit)
-        expect(readout()).toHaveTextContent('24:10')
+    it('keeps the pinned month on screen while the mouse previews another', () => {
+        renderChart({ pinnedStart: '2026-10-01', previewStart: '2026-09-01' })
+
+        expect(screen.getByTestId('personal-bests-point-1')).toHaveAttribute('aria-pressed', 'true')
+        expect(screen.getByTestId('personal-bests-point-0')).toHaveAttribute(
+            'aria-pressed',
+            'false'
+        )
+    })
+
+    it('pins a month on keyboard focus', () => {
+        const { onPin } = renderChart()
+
+        fireEvent.focus(screen.getByTestId('personal-bests-point-0'))
+
+        expect(onPin).toHaveBeenCalledWith('2026-09-01')
+    })
+
+    it('previews the month under the mouse and pins it on click', () => {
+        const { onPin, onPreview } = renderChart()
+
+        scrub('pointerMove', 'mouse', 599)
+        expect(onPreview).toHaveBeenCalledWith('2026-10-01')
+        expect(onPin).not.toHaveBeenCalled()
+
+        scrub('pointerDown', 'mouse', 599)
+        expect(onPin).toHaveBeenCalledWith('2026-10-01')
+    })
+
+    it('releases the pinned month when it is clicked again', () => {
+        const { onPin } = renderChart({ pinnedStart: '2026-10-01' })
+
+        scrub('pointerDown', 'mouse', 599)
+
+        expect(onPin).toHaveBeenCalledWith(null)
+    })
+
+    it('pins the month under the finger while it taps or slides', () => {
+        const { onPin, onPreview } = renderChart({ pinnedStart: '2026-10-01' })
+
+        scrub('pointerDown', 'touch', 599)
+        scrub('pointerMove', 'touch', 0)
+        scrub('pointerOut', 'touch')
+
+        expect(onPin.mock.calls).toEqual([['2026-10-01'], ['2026-09-01']])
+        expect(onPreview).not.toHaveBeenCalled()
+    })
+
+    it('ends the preview, not the pin, when the mouse leaves', () => {
+        const { onPin, onPreview } = renderChart({ pinnedStart: '2026-10-01' })
+
+        scrub('pointerOut', 'mouse')
+
+        expect(onPreview).toHaveBeenCalledWith(null)
+        expect(onPin).not.toHaveBeenCalled()
     })
 })

@@ -297,3 +297,6 @@ this section and the core specs win.
 - Added migrations `0036` (an activity's peak heart rate raises the profile max heart rate) and `0037`
   (default resting heart rate of 60 for new profiles).
 - The profile form no longer has the weekly hours cap.
+- The personal bests chart joins the best result of each month (each week in the 3 month range) instead
+  of stepping through every record, with the other results as faint dots. A panel above the chart
+  replaces the tooltip, and the footnote is gone.

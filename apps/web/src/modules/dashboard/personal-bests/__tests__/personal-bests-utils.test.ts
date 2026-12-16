@@ -6,9 +6,14 @@ import type {
 import {
     defaultDistance,
     gapText,
+    goalGapOf,
+    granularityOf,
     monthTicks,
+    periodBests,
+    periodResultLabel,
+    periodStartNear,
+    periodSummary,
     progressSentence,
-    recordSteps,
 } from '@/modules/dashboard/personal-bests/personal-bests-utils'
 
 type Point = PersonalBestDTO['points'][number]
@@ -163,62 +168,80 @@ describe('progressSentence', () => {
     })
 })
 
-describe('recordSteps', () => {
-    const FROM = '2026-09-01'
-    const TO = '2026-12-01'
+describe('granularityOf', () => {
+    it('groups the 3 month range by week and the longer ones by month', () => {
+        expect(granularityOf('2026-09-21', '2026-12-16')).toBe('week')
+        expect(granularityOf('2026-06-22', '2026-12-16')).toBe('month')
+    })
+})
 
-    it('starts at the range start with the record standing then and changes only on new bests', () => {
-        expect(
-            recordSteps(
-                item({
-                    best: best(1338),
-                    previousBestS: 1422,
-                    points: [
-                        point('2026-09-20', 1450, false),
-                        point('2026-10-05', 1400, true),
-                        point('2026-11-01', 1420, false),
-                        point('2026-11-22', 1338, true),
-                    ],
-                }),
-                FROM,
-                TO
-            )
-        ).toEqual([
-            { date: FROM, timeS: 1422 },
-            { date: '2026-10-05', timeS: 1400 },
-            { date: '2026-11-22', timeS: 1338 },
-            { date: TO, timeS: 1338 },
+describe('periodBests', () => {
+    const POINTS = [
+        point('2026-09-20', 1450, false),
+        point('2026-10-05', 1400, true),
+        point('2026-10-06', 1420, false),
+        point('2026-10-20', 1380, true),
+    ]
+
+    it('keeps the fastest result of each month with the number of results', () => {
+        expect(periodBests(POINTS, 'month')).toEqual([
+            { start: '2026-09-01', granularity: 'month', best: POINTS[0], runCount: 1 },
+            { start: '2026-10-01', granularity: 'month', best: POINTS[3], runCount: 3 },
         ])
     })
 
-    it('starts at the first new best when there was no record before the range', () => {
-        expect(
-            recordSteps(
-                item({
-                    best: best(1338),
-                    points: [point('2026-10-05', 1400, true), point('2026-11-22', 1338, true)],
-                }),
-                FROM,
-                TO
-            )
-        ).toEqual([
-            { date: '2026-10-05', timeS: 1400 },
-            { date: '2026-11-22', timeS: 1338 },
-            { date: TO, timeS: 1338 },
+    it('starts weeks on Monday', () => {
+        expect(periodBests(POINTS, 'week').map(({ start }) => start)).toEqual([
+            '2026-09-14',
+            '2026-10-05',
+            '2026-10-19',
         ])
     })
 
-    it('draws a flat record across the range with a record before it and no point', () => {
-        expect(
-            recordSteps(item({ best: best(1338, '2026-01-01'), previousBestS: 1338 }), FROM, TO)
-        ).toEqual([
-            { date: FROM, timeS: 1338 },
-            { date: TO, timeS: 1338 },
-        ])
+    it('is empty without results', () => {
+        expect(periodBests([], 'month')).toEqual([])
+    })
+})
+
+describe('periodStartNear', () => {
+    const periods = periodBests(
+        [point('2026-05-31', 1450, false), point('2026-09-02', 1400, true)],
+        'month'
+    )
+
+    it('picks the month that holds the date', () => {
+        expect(periodStartNear(periods, '2026-05-01')).toBe('2026-05-01')
     })
 
-    it('is empty without any result', () => {
-        expect(recordSteps(item(), FROM, TO)).toEqual([])
+    it('picks the closest month with a result when the month has none', () => {
+        expect(periodStartNear(periods, '2026-08-30')).toBe('2026-09-01')
+    })
+
+    it('picks nothing without results', () => {
+        expect(periodStartNear([], '2026-08-30')).toBeNull()
+    })
+})
+
+describe('period texts', () => {
+    const [period] = periodBests(
+        [point('2026-10-05', 1400, true), point('2026-10-06', 1420, false)],
+        'month'
+    )
+    const [single] = periodBests([{ ...point('2026-10-05', 1400, false), kind: 'race' }], 'month')
+
+    it('says the kind of the result and whether it set a record', () => {
+        expect(period && periodResultLabel(period)).toBe('New record. In a run, 5 Oct 2026')
+        expect(single && periodResultLabel(single)).toBe('Race, 5 Oct 2026')
+    })
+
+    it('says how many results it was the best of', () => {
+        expect(period && periodSummary(period)).toBe('Best of 2 results, October 2026')
+        expect(single && periodSummary(single)).toBe('Only result of October 2026')
+    })
+
+    it('says the gap of that result to the goal', () => {
+        expect(goalGapOf(goal({ targetTimeS: 1290 }), 1400)).toBe('1:50 to go')
+        expect(goalGapOf(null, 1400)).toBeNull()
     })
 })
 

@@ -1,6 +1,6 @@
 import { PACE_COLOR } from '@/modules/dashboard/progress/series-styles'
 
-export type PointMarker = 'newBest' | 'otherRun' | 'race'
+export type PointMarker = 'newRecord' | 'periodBest' | 'race' | 'otherResult'
 
 type Props = {
     marker: PointMarker
@@ -8,17 +8,20 @@ type Props = {
     y?: number
 }
 
-export const POINT_MARKERS: PointMarker[] = ['newBest', 'otherRun', 'race']
+export const POINT_MARKERS: PointMarker[] = ['newRecord', 'periodBest', 'race', 'otherResult']
 
 export const POINT_MARKER_LABELS: Record<PointMarker, string> = {
-    newBest: 'New best in a run',
-    otherRun: 'Other run',
-    race: 'Race result',
+    newRecord: 'New record',
+    periodBest: 'Best of the period',
+    race: 'Best in a race',
+    otherResult: 'Other results',
 }
 
 const RACE_RESULT_COLOR = 'var(--color-signal-deep)'
 
 const R = 4.5
+
+const OTHER_RESULT_RADIUS = 2.5
 
 export function PersonalBestMarker({ marker, x = 0, y = 0 }: Props) {
     const at = `translate(${x} ${y})`
@@ -30,7 +33,16 @@ export function PersonalBestMarker({ marker, x = 0, y = 0 }: Props) {
                 fill={RACE_RESULT_COLOR}
             />
         )
-    if (marker === 'newBest') return <circle transform={at} r={R} fill={PACE_COLOR} />
+    if (marker === 'newRecord') return <circle transform={at} r={R} fill={PACE_COLOR} />
+    if (marker === 'otherResult')
+        return (
+            <circle
+                transform={at}
+                r={OTHER_RESULT_RADIUS}
+                fill="var(--color-muted-foreground)"
+                fillOpacity={0.35}
+            />
+        )
     return (
         <circle
             transform={at}

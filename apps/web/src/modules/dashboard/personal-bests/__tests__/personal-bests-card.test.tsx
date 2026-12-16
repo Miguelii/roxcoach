@@ -142,7 +142,7 @@ describe('PersonalBestsCard', () => {
         renderCard()
 
         expect(screen.getByTestId('personal-best-detail')).toHaveTextContent(
-            'Best: Race, 18 Oct 2026.'
+            'Current record: Race, 18 Oct 2026'
         )
         expect(screen.getByTestId('personal-best-source')).toHaveAttribute(
             'href',
@@ -221,18 +221,15 @@ describe('PersonalBestsCard', () => {
         )
     })
 
-    it('explains the axis and the precision, and names every marker', () => {
+    it('names every marker and has no footnote', () => {
         renderCard()
 
-        const footnote = screen.getByTestId('personal-bests-footnote')
-        expect(footnote).toHaveTextContent('Faster is up.')
-        expect(footnote).toHaveTextContent(
-            'Run times are measured from GPS and can be off by a few seconds.'
-        )
+        expect(screen.queryByTestId('personal-bests-footnote')).toBeNull()
         const legend = screen.getByTestId('personal-bests-legend')
-        expect(legend).toHaveTextContent('New best in a run')
-        expect(legend).toHaveTextContent('Other run')
-        expect(legend).toHaveTextContent('Race result')
+        expect(legend).toHaveTextContent('New record')
+        expect(legend).toHaveTextContent('Best of the period')
+        expect(legend).toHaveTextContent('Best in a race')
+        expect(legend).toHaveTextContent('Other results')
     })
 
     it('offers the shared range tabs', () => {

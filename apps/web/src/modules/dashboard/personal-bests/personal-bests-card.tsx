@@ -26,6 +26,13 @@ import {
     distanceName,
     formatResultDate,
     gapText,
+    goalGapOf,
+    granularityOf,
+    markerOf,
+    type PeriodBest,
+    periodBests,
+    periodResultLabel,
+    periodSummary,
     progressSentence,
     resultHref,
     resultSourceLabel,
@@ -45,13 +52,17 @@ type TileProps = {
     onPick: () => void
 }
 
-type DetailProps = {
+type GoalProps = {
     item: PersonalBestDTO
+}
+
+type ResultPanelProps = {
+    item: PersonalBestDTO
+    period: PeriodBest | undefined
 }
 
 const TITLE = 'Personal bests'
 const TEST_ID = 'personal-bests'
-const FOOTNOTE = 'Faster is up. Run times are measured from GPS and can be off by a few seconds.'
 const TILES_GRID = 'grid grid-cols-2 gap-2 lg:grid-cols-4'
 
 const ChartSkeleton = () => <Skeleton className="h-full w-full" />
@@ -128,40 +139,83 @@ function Legend() {
     )
 }
 
-function BestDetail({ item }: DetailProps) {
-    const { best, goal } = item
-    if (best === null && goal === null) return null
+function ResultPanel({ item, period }: ResultPanelProps) {
+    const result = period?.best ?? item.best
+    if (result === null) return null
+    const gap = period === undefined ? null : goalGapOf(item.goal, period.best.timeS)
 
     return (
-        <div className="space-y-1 text-sm">
-            {best === null ? null : (
-                <p data-testid="personal-best-detail" className="break-words">
-                    Best: {resultSourceLabel(best)}.{' '}
-                    <Link
-                        data-testid="personal-best-source"
-                        href={resultHref(best)}
-                        className="inline-flex min-h-11 items-center underline underline-offset-4"
+        <div
+            data-testid="personal-bests-readout"
+            aria-live="polite"
+            className="flex min-h-20 flex-wrap items-center justify-between gap-x-4 gap-y-1"
+        >
+            <div className="min-w-0">
+                <p
+                    data-testid="personal-bests-readout-time"
+                    className="display text-3xl tabular-nums"
+                >
+                    {formatClock(result.timeS)}
+                </p>
+                <p
+                    data-testid="personal-best-detail"
+                    className="flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground"
+                >
+                    {period === undefined ? null : (
+                        <svg width="14" height="14" viewBox="-7 -7 14 14" aria-hidden="true">
+                            <PersonalBestMarker marker={markerOf(period.best)} />
+                        </svg>
+                    )}
+                    <span>
+                        {period === undefined
+                            ? `Current record: ${resultSourceLabel(result)}`
+                            : periodResultLabel(period)}
+                    </span>
+                </p>
+                {period === undefined ? null : (
+                    <p
+                        data-testid="personal-best-period"
+                        className="text-xs break-words text-muted-foreground"
                     >
-                        {best.activityId === null ? 'See your races' : 'See the run'}
-                    </Link>
-                </p>
-            )}
-            {goal === null ? null : (
-                <p data-testid="personal-best-goal" className="break-words text-muted-foreground">
-                    Goal: {goal.name}, {formatResultDate(goal.raceDate)}, in{' '}
-                    {formatClock(goal.targetTimeS)}.
-                </p>
-            )}
+                        {periodSummary(period)}
+                        {gap === null ? '' : `. ${gap}`}
+                    </p>
+                )}
+            </div>
+            <Link
+                data-testid="personal-best-source"
+                href={resultHref(result)}
+                className="inline-flex min-h-11 items-center text-sm underline underline-offset-4"
+            >
+                {result.activityId === null ? 'See your races' : 'See the run'}
+            </Link>
         </div>
+    )
+}
+
+function GoalDetail({ item }: GoalProps) {
+    const { goal } = item
+    if (goal === null) return null
+
+    return (
+        <p data-testid="personal-best-goal" className="text-sm break-words text-muted-foreground">
+            Goal: {goal.name}, {formatResultDate(goal.raceDate)}, in {formatClock(goal.targetTimeS)}
+            .
+        </p>
     )
 }
 
 export function PersonalBestsCard({ data, range, isPreviousRange = false }: Props) {
     const [picked, setPicked] = useState<RaceDistanceId | null>(null)
+    const [pinnedStart, setPinnedStart] = useState<string | null>(null)
+    const [previewStart, setPreviewStart] = useState<string | null>(null)
     const distance = picked ?? defaultDistance(data.distances)
     const item = data.distances.find((entry) => entry.distance === distance)
     const sentence = item === undefined ? '' : progressSentence(item, range)
     const takeaway = isPreviousRange ? null : sentence
+    const period = periodBests(item?.points ?? [], granularityOf(data.from, data.to)).find(
+        (entry) => entry.start === (pinnedStart ?? previewStart)
+    )
     const showChart = item !== undefined && item.best !== null
 
     const tiles = (
@@ -171,22 +225,21 @@ export function PersonalBestsCard({ data, range, isPreviousRange = false }: Prop
                     key={entry.distance}
                     item={entry}
                     selected={entry.distance === distance}
-                    onPick={() => setPicked(entry.distance)}
+                    onPick={() => {
+                        setPicked(entry.distance)
+                        setPinnedStart(null)
+                        setPreviewStart(null)
+                    }}
                 />
             ))}
         </div>
     )
 
     return (
-        <ChartCard
-            testId={TEST_ID}
-            title={TITLE}
-            takeaway={takeaway}
-            controls={tiles}
-            footnote={showChart ? FOOTNOTE : undefined}
-        >
+        <ChartCard testId={TEST_ID} title={TITLE} takeaway={takeaway} controls={tiles}>
             {showChart ? (
                 <>
+                    <ResultPanel item={item} period={period} />
                     <ChartFrame
                         testId="personal-bests-figure"
                         label={`${distanceLabel(distance)} record over time. ${takeaway ?? ''}`.trim()}
@@ -197,6 +250,10 @@ export function PersonalBestsCard({ data, range, isPreviousRange = false }: Prop
                             item={item}
                             from={data.from}
                             to={data.to}
+                            pinnedStart={pinnedStart}
+                            previewStart={previewStart}
+                            onPin={setPinnedStart}
+                            onPreview={setPreviewStart}
                         />
                     </ChartFrame>
                     <Legend />
@@ -206,7 +263,7 @@ export function PersonalBestsCard({ data, range, isPreviousRange = false }: Prop
                     Run the full distance to see it here.
                 </p>
             )}
-            {item === undefined ? null : <BestDetail item={item} />}
+            {item === undefined ? null : <GoalDetail item={item} />}
         </ChartCard>
     )
 }

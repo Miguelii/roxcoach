@@ -1,6 +1,6 @@
 'use client'
 
-import { createContext, memo, type PointerEvent, useContext, useState } from 'react'
+import { createContext, memo, type PointerEvent, useContext, useMemo } from 'react'
 import {
     CartesianGrid,
     ComposedChart,
@@ -8,6 +8,7 @@ import {
     ReferenceLine,
     ResponsiveContainer,
     Scatter,
+    usePlotArea,
     XAxis,
     YAxis,
 } from 'recharts'
@@ -16,13 +17,17 @@ import type { PersonalBestDTO } from '@roxcoach/bff/modules/training/types/progr
 import { usePrefersReducedMotion } from '@/hooks/use-prefers-reduced-motion'
 import {
     PersonalBestMarker,
-    POINT_MARKER_LABELS,
     type PointMarker,
 } from '@/modules/dashboard/personal-bests/personal-best-marker'
 import {
-    formatResultDate,
+    granularityOf,
+    markerOf,
     monthTicks,
-    recordSteps,
+    type PeriodBest,
+    periodBests,
+    periodResultLabel,
+    periodStartNear,
+    periodSummary,
 } from '@/modules/dashboard/personal-bests/personal-bests-utils'
 import { bucketLabel } from '@/modules/dashboard/progress/progress-utils'
 import {
@@ -36,31 +41,37 @@ type Props = {
     item: PersonalBestDTO
     from: string
     to: string
+    pinnedStart: string | null
+    previewStart: string | null
+    onPin: (start: string | null) => void
+    onPreview: (start: string | null) => void
     size?: { width: number; height: number }
 }
 
-type ChartPoint = { x: number; y: number; id: string; readout: string; marker: PointMarker }
+type PlotProps = Pick<Props, 'item' | 'from' | 'to' | 'size'>
 
-type MarkerSlot = { cx?: number; cy?: number; index?: number }
+type PeriodPoint = { x: number; y: number; start: string; readout: string; marker: PointMarker }
 
-type ShowPoint = (id: string | null) => void
+type MarkerProps = { cx?: number; cy?: number; index?: number; payload?: PeriodPoint }
 
-type MarkerProps = MarkerSlot & { payload?: ChartPoint }
+type Selection = Pick<Props, 'pinnedStart' | 'previewStart' | 'onPin' | 'onPreview'>
+
+type ScrubberProps = { periods: PeriodBest[]; from: string; to: string }
 
 const MIN_PADDING_S = 10
 const PADDING_SHARE = 0.03
 const ROUND_TO_S = 10
-const TAP_RADIUS = 22
-const ShowPointContext = createContext<ShowPoint>(() => {})
+const ACTIVE_RING_RADIUS = 10
+const SelectionContext = createContext<Selection>({
+    pinnedStart: null,
+    previewStart: null,
+    onPin: () => {},
+    onPreview: () => {},
+})
 
 const toMs = (date: string) => Date.parse(`${date}T00:00:00Z`)
 
 const isoDate = (ms: number) => new Date(ms).toISOString().slice(0, 10)
-
-const markerOf = (point: PersonalBestDTO['points'][number]): PointMarker => {
-    if (point.kind === 'race') return 'race'
-    return point.isNewBest ? 'newBest' : 'otherRun'
-}
 
 const timeDomain = (values: number[]): [number, number] => {
     const min = Math.min(...values)
@@ -72,77 +83,130 @@ const timeDomain = (values: number[]): [number, number] => {
     ]
 }
 
-const chartPointOf = (point: PersonalBestDTO['points'][number]): ChartPoint => {
-    const marker = markerOf(point)
-    return {
-        x: toMs(point.date),
-        y: point.timeS,
-        id: `${point.kind}-${point.activityId}-${point.date}-${point.timeS}`,
-        readout: `${formatResultDate(point.date)}, ${formatClock(point.timeS) ?? '-'}, ${POINT_MARKER_LABELS[marker]}`,
-        marker,
-    }
-}
+const periodPointOf = (period: PeriodBest): PeriodPoint => ({
+    x: toMs(period.best.date),
+    y: period.best.timeS,
+    start: period.start,
+    readout: `${formatClock(period.best.timeS) ?? '-'}. ${periodResultLabel(period)}. ${periodSummary(period)}`,
+    marker: markerOf(period.best),
+})
 
-function usePointerHandlers(id: string | undefined) {
-    const show = useContext(ShowPointContext)
-    const pick = () => show(id ?? null)
-    return {
-        onClick: pick,
-        onPointerEnter: pick,
-        onPointerLeave: (event: PointerEvent) => {
-            if (event.pointerType === 'mouse') show(null)
-        },
-    }
-}
+const standingRecordLine = (item: PersonalBestDTO, from: string, to: string) =>
+    item.best === null
+        ? []
+        : [from, to].map((date) => ({ x: toMs(date), y: item.best?.timeS ?? 0 }))
 
-function TapArea({ cx, cy, index, payload }: MarkerProps) {
-    const handlers = usePointerHandlers(payload?.id)
+function OtherResultMarker({ cx, cy, index }: MarkerProps) {
     if (cx === undefined || cy === undefined) return <g />
     return (
-        <circle
-            data-testid={`personal-bests-hit-${index}`}
-            cx={cx}
-            cy={cy}
-            r={TAP_RADIUS}
-            fill="transparent"
-            {...handlers}
-        />
+        <g data-testid={`personal-bests-other-${index}`} aria-hidden="true">
+            <PersonalBestMarker marker="otherResult" x={cx} y={cy} />
+        </g>
     )
 }
 
 function ResultMarker({ cx, cy, index, payload }: MarkerProps) {
-    const show = useContext(ShowPointContext)
-    const handlers = usePointerHandlers(payload?.id)
+    const { pinnedStart, previewStart, onPin } = useContext(SelectionContext)
+    const area = usePlotArea()
     if (cx === undefined || cy === undefined || payload === undefined) return <g />
+    const pinned = payload.start === pinnedStart
+    const active = payload.start === (pinnedStart ?? previewStart)
     return (
         <g
             data-testid={`personal-bests-point-${index}`}
             role="button"
             tabIndex={0}
             aria-label={payload.readout}
-            className="cursor-pointer outline-none focus-visible:[&>*]:stroke-ring focus-visible:[&>*]:stroke-[3px]"
-            onFocus={() => show(payload.id)}
-            onBlur={() => show(null)}
-            {...handlers}
+            aria-pressed={active}
+            className="outline-none focus-visible:[&>*]:stroke-ring focus-visible:[&>*]:stroke-[3px]"
+            onFocus={() => onPin(payload.start)}
+            onClick={() => onPin(payload.start)}
         >
+            {active && area !== undefined ? (
+                <>
+                    <line
+                        data-testid="personal-bests-guide"
+                        x1={cx}
+                        x2={cx}
+                        y1={area.y}
+                        y2={area.y + area.height}
+                        stroke={AXIS_COLOR}
+                        strokeDasharray={pinned ? undefined : '3 3'}
+                    />
+                    <circle
+                        cx={cx}
+                        cy={cy}
+                        r={ACTIVE_RING_RADIUS}
+                        fill="none"
+                        stroke={PACE_COLOR}
+                        strokeWidth={2}
+                    />
+                </>
+            ) : null}
             <PersonalBestMarker marker={payload.marker} x={cx} y={cy} />
         </g>
     )
 }
 
+// Covers the whole plot so a finger never has to hit a marker: the week or month
+// under it wins, and `pan-y` leaves vertical swipes to the page.
+function Scrubber({ periods, from, to }: ScrubberProps) {
+    const { pinnedStart, onPin, onPreview } = useContext(SelectionContext)
+    const area = usePlotArea()
+    if (area === undefined || periods.length === 0) return null
+    const span = toMs(to) - toMs(from)
+
+    const periodUnder = (event: PointerEvent<SVGRectElement>) => {
+        const bounds = event.currentTarget.ownerSVGElement?.getBoundingClientRect()
+        if (bounds === undefined) return null
+        const share = (event.clientX - bounds.left - area.x) / area.width
+        const pointed = toMs(from) + Math.min(1, Math.max(0, share)) * span
+        return periodStartNear(periods, isoDate(pointed))
+    }
+
+    return (
+        <rect
+            data-testid="personal-bests-scrubber"
+            x={area.x}
+            y={area.y}
+            width={area.width}
+            height={area.height}
+            fill="transparent"
+            className="cursor-crosshair touch-pan-y"
+            onPointerDown={(event) => {
+                const start = periodUnder(event)
+                const releases = event.pointerType === 'mouse' && start === pinnedStart
+                onPin(releases ? null : start)
+            }}
+            onPointerMove={(event) => {
+                const show = event.pointerType === 'mouse' ? onPreview : onPin
+                show(periodUnder(event))
+            }}
+            onPointerLeave={(event) => {
+                if (event.pointerType === 'mouse') onPreview(null)
+            }}
+        />
+    )
+}
+
 // The time axis is reversed: a lower time is faster, so faster sits higher.
-// Memoized so showing a result never re-renders the plot: Recharts would replace the marker nodes and
+// Memoized so picking a period never re-renders the plot: Recharts would replace the marker nodes and
 // drop the keyboard focus.
-const Plot = memo(function Plot({ item, from, to, size }: Props) {
+const Plot = memo(function Plot({ item, from, to, size }: PlotProps) {
     const reduceMotion = usePrefersReducedMotion()
-    const steps = recordSteps(item, from, to).map((step) => ({ x: toMs(step.date), y: step.timeS }))
-    const points = item.points.map(chartPointOf)
+    const periods = periodBests(item.points, granularityOf(from, to))
+    const points = periods.map((period) => periodPointOf(period))
+    const line = points.length === 0 ? standingRecordLine(item, from, to) : points
     const goalS = item.goal?.targetTimeS ?? null
     const [low, high] = timeDomain([
-        ...points.map((point) => point.y),
-        ...steps.map((step) => step.y),
+        ...line.map((point) => point.y),
         ...(goalS === null ? [] : [goalS]),
     ])
+    const bests = new Set(periods.map((period) => period.best))
+    // The axis follows the bests: one slow long run would otherwise flatten the whole line.
+    const otherResults = item.points
+        .filter((point) => !bests.has(point) && point.timeS <= high)
+        .map((point) => ({ x: toMs(point.date), y: point.timeS }))
 
     return (
         <ResponsiveContainer width={size?.width ?? '100%'} height={size?.height ?? '100%'}>
@@ -188,10 +252,17 @@ const Plot = memo(function Plot({ item, from, to, size }: Props) {
                         }}
                     />
                 )}
-                <Line
-                    data={steps}
+                <Scatter
+                    data={otherResults}
                     dataKey="y"
-                    type="stepAfter"
+                    // oxlint-disable-next-line anti-slop/no-shape-in-symbol-names -- shape is the Recharts Scatter prop that draws a custom marker
+                    shape={OtherResultMarker}
+                    isAnimationActive={!reduceMotion}
+                />
+                <Line
+                    data={line}
+                    dataKey="y"
+                    type="linear"
                     stroke={PACE_COLOR}
                     strokeWidth={2.5}
                     dot={false}
@@ -203,39 +274,30 @@ const Plot = memo(function Plot({ item, from, to, size }: Props) {
                     data={points}
                     dataKey="y"
                     // oxlint-disable-next-line anti-slop/no-shape-in-symbol-names -- shape is the Recharts Scatter prop that draws a custom marker
-                    shape={TapArea}
-                    isAnimationActive={false}
-                />
-                <Scatter
-                    data={points}
-                    dataKey="y"
-                    // oxlint-disable-next-line anti-slop/no-shape-in-symbol-names -- shape is the Recharts Scatter prop that draws a custom marker
                     shape={ResultMarker}
                     isAnimationActive={!reduceMotion}
                 />
+                <Scrubber periods={periods} from={from} to={to} />
             </ComposedChart>
         </ResponsiveContainer>
     )
 })
 
-export function PersonalBestsChart(props: Props) {
-    const [activeId, setActiveId] = useState<string | null>(null)
-    const active = props.item.points.map(chartPointOf).find((point) => point.id === activeId)
+export function PersonalBestsChart({
+    pinnedStart,
+    previewStart,
+    onPin,
+    onPreview,
+    ...plot
+}: Props) {
+    const selection = useMemo(
+        () => ({ pinnedStart, previewStart, onPin, onPreview }),
+        [pinnedStart, previewStart, onPin, onPreview]
+    )
 
     return (
-        <ShowPointContext value={setActiveId}>
-            <div className="flex h-full flex-col">
-                <div className="min-h-0 flex-1">
-                    <Plot {...props} />
-                </div>
-                <p
-                    data-testid="personal-bests-readout"
-                    aria-live="polite"
-                    className="min-h-5 text-center text-xs text-foreground tabular-nums"
-                >
-                    {active?.readout}
-                </p>
-            </div>
-        </ShowPointContext>
+        <SelectionContext value={selection}>
+            <Plot {...plot} />
+        </SelectionContext>
     )
 }
