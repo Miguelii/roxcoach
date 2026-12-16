@@ -63,7 +63,7 @@ export function RunSummaryCard({ data, onOpenRun }: Props) {
         )
 
     const { recent, previous, historyStartsOn } = data.volume
-    const { delta, text } = volumeChange(data.volume, 'distance')
+    const { delta, text } = volumeChange(data.volume, 'distance', 'run')
     const pace = summaryPace(data)
     const coverage =
         pace.kind === 'compared' || pace.kind === 'not-enough' ? coverageText(data.volume) : null

@@ -1,9 +1,14 @@
 import { HR_ZONES, type ZoneNumber } from '@roxcoach/bff/core/constants/hr-zones.constants'
-import type { ProgressRange } from '@roxcoach/bff/core/constants/progress.constants'
-import { formatPaceSeconds } from '@roxcoach/bff/core/utils/formatters.utils'
-import type { RunBucketDTO, TopExerciseDTO } from '@roxcoach/bff/modules/training/types/progress'
+import type { EnduranceSport, ProgressRange } from '@roxcoach/bff/core/constants/progress.constants'
+import { formatPaceSeconds, formatSpeed } from '@roxcoach/bff/core/utils/formatters.utils'
+import type {
+    RunBucketDTO,
+    TopExerciseDTO,
+    VolumeTotalsDTO,
+} from '@roxcoach/bff/modules/training/types/progress'
 import { addDays } from '@roxcoach/bff/core/utils/week-dates.utils'
 import { isoWeekNumber } from '@/modules/calendar/date-utils'
+import { SPORT_COPY } from '@/modules/dashboard/progress/sport-copy'
 
 type Granularity = 'week' | 'month'
 
@@ -92,11 +97,25 @@ export const paceSummary = (avgPaceSecPerKm: number | null, range: ProgressRange
     return `Average pace ${pace} over ${rangeLabel(range)}, easy and hard runs together.`
 }
 
-export const emptyRangeText = (range: ProgressRange, hasSessions: boolean) => {
-    if (!hasSessions) return 'Upload a run to see your pace.'
-    const next =
-        range === '12m' ? 'Upload a run to see your pace.' : 'Pick a longer range or upload a run.'
-    return `No recorded runs in the last ${rangeLabel(range)}. ${next}`
+export const averageSpeed = ({ distanceKm, movingTimeS }: VolumeTotalsDTO) =>
+    movingTimeS > 0 ? formatSpeed((distanceKm * 1000) / movingTimeS) : null
+
+export const speedSummary = (totals: VolumeTotalsDTO, range: ProgressRange) => {
+    const speed = averageSpeed(totals)
+    if (speed === null) return 'No speed data in this range.'
+    return `Average speed ${speed} over ${rangeLabel(range)}, easy and hard rides together.`
+}
+
+export const emptyRangeText = (
+    range: ProgressRange,
+    hasSessions: boolean,
+    sport: EnduranceSport
+) => {
+    const { session, sessions, rate } = SPORT_COPY[sport]
+    const upload = `Upload a ${session} to see your ${rate}.`
+    if (!hasSessions) return upload
+    const next = range === '12m' ? upload : `Pick a longer range or upload a ${session}.`
+    return `No recorded ${sessions} in the last ${rangeLabel(range)}. ${next}`
 }
 
 export const ZONE_TREND_WINDOW = 3

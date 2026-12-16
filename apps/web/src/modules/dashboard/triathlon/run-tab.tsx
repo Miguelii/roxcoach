@@ -14,7 +14,7 @@ type Props = {
 export function RunTab({ range, today }: Props) {
     return (
         <div data-testid="triathlon-run" className="flex flex-col gap-4">
-            <PersonalBests range={range} />
+            <PersonalBests range={range} sport="run" />
             <RunProgress range={range} today={today} />
         </div>
     )
@@ -23,7 +23,7 @@ export function RunTab({ range, today }: Props) {
 export function RunTabLoading() {
     return (
         <div className="flex flex-col gap-4">
-            <PersonalBestsCardLoading />
+            <PersonalBestsCardLoading sport="run" />
             <RunProgressLoading />
         </div>
     )

@@ -12,6 +12,7 @@ import {
     XAxis,
     YAxis,
 } from 'recharts'
+import type { EnduranceSport } from '@roxcoach/bff/core/constants/progress.constants'
 import { formatClock } from '@roxcoach/bff/core/utils/formatters.utils'
 import type { PersonalBestDTO } from '@roxcoach/bff/modules/training/types/progress'
 import { usePrefersReducedMotion } from '@/hooks/use-prefers-reduced-motion'
@@ -40,6 +41,7 @@ import {
 
 type Props = {
     item: PersonalBestDTO
+    sport: EnduranceSport
     from: string
     to: string
     pinnedStart: string | null
@@ -49,7 +51,7 @@ type Props = {
     size?: { width: number; height: number }
 }
 
-type PlotProps = Pick<Props, 'item' | 'from' | 'to' | 'size'>
+type PlotProps = Pick<Props, 'item' | 'sport' | 'from' | 'to' | 'size'>
 
 type PeriodPoint = {
     x: number
@@ -98,11 +100,15 @@ const timeDomain = (values: number[]): [number, number] => {
     ]
 }
 
-const periodPointOf = (period: PeriodBest, currentBest: PersonalBestDTO['best']): PeriodPoint => ({
+const periodPointOf = (
+    period: PeriodBest,
+    currentBest: PersonalBestDTO['best'],
+    sport: EnduranceSport
+): PeriodPoint => ({
     x: toMs(period.best.date),
     y: period.best.timeS,
     start: period.start,
-    readout: `${formatClock(period.best.timeS) ?? '-'}. ${periodResultLabel(period)}. ${periodSummary(period)}`,
+    readout: `${formatClock(period.best.timeS) ?? '-'}. ${periodResultLabel(period, sport)}. ${periodSummary(period)}`,
     marker: markerOf(period.best),
     currentRecord: isCurrentRecord(currentBest, period.best),
 })
@@ -224,10 +230,10 @@ function Scrubber({ periods, from, to }: ScrubberProps) {
 // The time axis is reversed: a lower time is faster, so faster sits higher.
 // Memoized so picking a period never re-renders the plot: Recharts would replace the marker nodes and
 // drop the keyboard focus.
-const Plot = memo(function Plot({ item, from, to, size }: PlotProps) {
+const Plot = memo(function Plot({ item, sport, from, to, size }: PlotProps) {
     const reduceMotion = usePrefersReducedMotion()
     const periods = periodBests(item.points, granularityOf(from, to))
-    const points = periods.map((period) => periodPointOf(period, item.best))
+    const points = periods.map((period) => periodPointOf(period, item.best, sport))
     const line = points.length === 0 ? standingRecordLine(item, from, to) : points
     const goalS = item.goal?.targetTimeS ?? null
     const [low, high] = timeDomain([

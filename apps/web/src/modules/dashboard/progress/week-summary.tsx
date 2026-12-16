@@ -1,5 +1,7 @@
-import type { RunBucketDTO } from '@roxcoach/bff/modules/training/types/progress'
+import type { EnduranceSport } from '@roxcoach/bff/core/constants/progress.constants'
+import type { SportBucketDTO } from '@roxcoach/bff/modules/training/types/progress'
 import { ChangeBadge } from '@/modules/dashboard/progress/change-badge'
+import { SPORT_COPY } from '@/modules/dashboard/progress/sport-copy'
 import {
     formatValue,
     valueOf,
@@ -8,13 +10,14 @@ import {
 } from '@/modules/dashboard/progress/volume-trend-utils'
 
 type Props = {
-    week: RunBucketDTO
-    previous: RunBucketDTO | undefined
+    week: SportBucketDTO
+    previous: SportBucketDTO | undefined
     metric: Metric
+    sport: EnduranceSport
     isCurrent: boolean
 }
 
-export function WeekSummary({ week, previous, metric, isCurrent }: Props) {
+export function WeekSummary({ week, previous, metric, sport, isCurrent }: Props) {
     const value = valueOf(week, metric)
     const isEmpty = week.sessions === 0
 
@@ -28,7 +31,7 @@ export function WeekSummary({ week, previous, metric, isCurrent }: Props) {
             </p>
             {isEmpty ? (
                 <p data-testid="hero-note" className="text-xs text-muted-foreground">
-                    No recorded runs
+                    No recorded {SPORT_COPY[sport].sessions}
                 </p>
             ) : null}
             {isEmpty || isCurrent ? null : (

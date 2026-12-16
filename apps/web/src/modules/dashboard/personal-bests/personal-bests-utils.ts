@@ -1,10 +1,10 @@
 import type { PointMarker } from '@/modules/dashboard/personal-bests/personal-best-marker'
-import type { ProgressRange } from '@roxcoach/bff/core/constants/progress.constants'
+import type { EnduranceSport, ProgressRange } from '@roxcoach/bff/core/constants/progress.constants'
 import {
     BEST_EFFORTS,
     type BestEffortDistanceId,
 } from '@roxcoach/bff/core/constants/best-efforts.constants'
-import { formatClock } from '@roxcoach/bff/core/utils/formatters.utils'
+import { formatClock, formatSpeed } from '@roxcoach/bff/core/utils/formatters.utils'
 import { bucketStartOf } from '@roxcoach/bff/core/utils/progress-range.utils'
 import type {
     PersonalBestDTO,
@@ -12,12 +12,18 @@ import type {
     PersonalBestResultDTO,
 } from '@roxcoach/bff/modules/training/types/progress'
 import { bucketRangeLabel, rangeLabel } from '@/modules/dashboard/progress/progress-utils'
+import { SPORT_COPY } from '@/modules/dashboard/progress/sport-copy'
 
 type Granularity = 'week' | 'month'
 
 type Result = PersonalBestDTO['points'][number]
 
-export type PeriodBest = { start: string; granularity: Granularity; best: Result; runCount: number }
+export type PeriodBest = {
+    start: string
+    granularity: Granularity
+    best: Result
+    resultCount: number
+}
 
 export type GapText = { text: string; met: boolean }
 
@@ -34,8 +40,11 @@ const RESULT_DATE = new Intl.DateTimeFormat('en-GB', {
     timeZone: 'UTC',
 })
 
+const catalogEntry = (distance: BestEffortDistanceId) =>
+    DISTANCES.find((entry) => entry.id === distance)
+
 export const distanceLabel = (distance: BestEffortDistanceId) =>
-    DISTANCES.find((entry) => entry.id === distance)?.label ?? distance
+    catalogEntry(distance)?.label ?? distance
 
 /** The label inside a sentence: "half marathon", but "5K". */
 export const distanceName = (distance: BestEffortDistanceId) => {
@@ -45,8 +54,13 @@ export const distanceName = (distance: BestEffortDistanceId) => {
 
 export const formatResultDate = (date: string) => RESULT_DATE.format(new Date(`${date}T00:00:00Z`))
 
-export const resultSourceLabel = (result: PersonalBestResultDTO) =>
-    `${result.kind === 'race' ? 'Race' : 'In a run'}, ${formatResultDate(result.date)}`
+export const resultSourceLabel = (
+    { kind, date }: Pick<PersonalBestResultDTO, 'kind' | 'date'>,
+    sport: EnduranceSport
+) => `${kind === 'race' ? 'Race' : `In a ${SPORT_COPY[sport].session}`}, ${formatResultDate(date)}`
+
+export const resultSpeed = (distance: BestEffortDistanceId, timeS: number) =>
+    formatSpeed((catalogEntry(distance)?.distanceM ?? 0) / timeS)
 
 export const resultHref = (result: PersonalBestResultDTO) =>
     result.activityId === null ? '/races' : `/activities/${result.activityId}`
@@ -109,7 +123,7 @@ export const periodBests = (points: Result[], granularity: Granularity): PeriodB
             start,
             granularity,
             best: period === undefined || point.timeS < period.best.timeS ? point : period.best,
-            runCount: (period?.runCount ?? 0) + 1,
+            resultCount: (period?.resultCount ?? 0) + 1,
         })
     }
     return [...byStart.values()].toSorted((a, b) => a.start.localeCompare(b.start))
@@ -140,14 +154,14 @@ export const markerOf = (result: Result): PointMarker => {
     return result.isNewBest ? 'newRecord' : 'periodBest'
 }
 
-export const periodResultLabel = ({ best }: PeriodBest) => {
-    const source = best.kind === 'race' ? 'Race' : 'In a run'
-    return `${best.isNewBest ? 'New record. ' : ''}${source}, ${formatResultDate(best.date)}`
-}
+export const periodResultLabel = ({ best }: PeriodBest, sport: EnduranceSport) =>
+    `${best.isNewBest ? 'New record. ' : ''}${resultSourceLabel(best, sport)}`
 
-export const periodSummary = ({ start, granularity, runCount }: PeriodBest) => {
+export const periodSummary = ({ start, granularity, resultCount }: PeriodBest) => {
     const period = bucketRangeLabel(start, granularity)
-    return runCount === 1 ? `Only result of ${period}` : `Best of ${runCount} results, ${period}`
+    return resultCount === 1
+        ? `Only result of ${period}`
+        : `Best of ${resultCount} results, ${period}`
 }
 
 export const goalGapOf = (goal: PersonalBestGoalDTO | null, timeS: number) =>

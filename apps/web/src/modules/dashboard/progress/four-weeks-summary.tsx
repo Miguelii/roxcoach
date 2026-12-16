@@ -1,4 +1,5 @@
-import type { RunVolumeDTO } from '@roxcoach/bff/modules/training/types/progress'
+import type { EnduranceSport } from '@roxcoach/bff/core/constants/progress.constants'
+import type { SportVolumeDTO } from '@roxcoach/bff/modules/training/types/progress'
 import { ChangeBadge } from '@/modules/dashboard/progress/change-badge'
 import { dateRangeLabel } from '@/modules/dashboard/progress/progress-utils'
 import {
@@ -10,13 +11,14 @@ import {
 } from '@/modules/dashboard/progress/volume-trend-utils'
 
 type Props = {
-    volume: RunVolumeDTO
+    volume: SportVolumeDTO
     metric: Metric
+    sport: EnduranceSport
 }
 
-export function FourWeeksSummary({ volume, metric }: Props) {
+export function FourWeeksSummary({ volume, metric, sport }: Props) {
     const { recent } = volume
-    const { delta, text } = volumeChange(volume, metric)
+    const { delta, text } = volumeChange(volume, metric, sport)
 
     return (
         <>
@@ -37,7 +39,7 @@ export function FourWeeksSummary({ volume, metric }: Props) {
                 <span data-testid="hero-change">{text}</span>
             </p>
             <p data-testid="hero-weekly" className="text-xs text-muted-foreground">
-                {weeklyText(volume, metric)}
+                {weeklyText(volume, metric, sport)}
             </p>
         </>
     )

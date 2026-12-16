@@ -58,6 +58,7 @@ const renderChart = (props: ChartProps = {}) => {
     render(
         <PersonalBestsChart
             item={ITEM}
+            sport="run"
             from="2025-12-01"
             to="2026-12-01"
             size={SIZE}
@@ -105,6 +106,29 @@ describe('PersonalBestsChart', () => {
         const currentRecordMarker = screen.getByTestId('personal-bests-current-record-marker-1')
         expect(currentRecordMarker).toHaveAttribute('fill', 'var(--color-green)')
         expect(currentRecordMarker).toHaveAttribute('points')
+    })
+
+    it('names the ride of each best', () => {
+        const ride = {
+            timeS: 2400,
+            date: '2026-10-18',
+            kind: 'segment' as const,
+            activityId: 'ride-1',
+        }
+        renderChart({
+            sport: 'ride',
+            item: {
+                distance: '20k',
+                best: ride,
+                goal: null,
+                points: [{ ...ride, isNewBest: true }],
+            },
+        })
+
+        expect(screen.getByTestId('personal-bests-point-0')).toHaveAttribute(
+            'aria-label',
+            '40:00. New record. In a ride, 18 Oct 2026. Only result of October 2026'
+        )
     })
 
     it('does not mark a record outside the range as current', () => {

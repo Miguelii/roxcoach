@@ -281,7 +281,7 @@ describe('ProgressHero', () => {
         )
         expect(screen.getByTestId('hero-stat-distance')).toHaveTextContent('60.0 km')
         expect(screen.getByTestId('hero-stat-time')).toHaveTextContent('5h 00m')
-        expect(screen.getByTestId('hero-stat-runs')).toHaveTextContent('9')
+        expect(screen.getByTestId('hero-stat-sessions')).toHaveTextContent('9')
         expect(screen.getByTestId('hero-stat-pace')).toHaveTextContent('5:00 /km')
         expect(screen.getByTestId('hero-stat-heart-rate')).toHaveTextContent('152 bpm')
         expect(screen.getByTestId('hero-next')).toBeDisabled()
@@ -310,7 +310,7 @@ describe('ProgressHero', () => {
             'This week so far: 1h 40m'
         )
 
-        fireEvent.click(screen.getByTestId('hero-metric-runs'))
+        fireEvent.click(screen.getByTestId('hero-metric-sessions'))
         expect(screen.getByTestId('hero-value')).toHaveTextContent('9')
         expect(screen.getByTestId('hero-delta')).toHaveTextContent('+1')
         expect(screen.getByTestId('hero-current-week')).toHaveTextContent(
@@ -332,7 +332,7 @@ describe('ProgressHero', () => {
 
     it('shows the heart rate of the picked week, or a dash without one', () => {
         const buckets = [...WEEKS.slice(0, -1), bucket('2026-11-09', 312, 345, 149)]
-        renderWithUrl(<ProgressHero data={data({ buckets })} />)
+        renderWithUrl(<ProgressHero data={data({ buckets })} sport="run" />)
         stepBack(1)
         expect(screen.getByTestId('hero-stat-heart-rate')).toHaveTextContent('149 bpm')
 
@@ -387,25 +387,30 @@ describe('ProgressHero', () => {
     })
 
     it('keeps the picked week when the range grows', () => {
-        const { rerender } = renderWithUrl(<ProgressHero data={data()} />)
+        const { rerender } = renderWithUrl(<ProgressHero data={data()} sport="run" />)
         stepBack(2)
         const older = ['2026-09-21', '2026-09-28', '2026-10-05'].map((start) => bucket(start, 330))
-        rerender(<ProgressHero data={data({ range: '6m', buckets: [...older, ...WEEKS] })} />)
+        rerender(
+            <ProgressHero data={data({ range: '6m', buckets: [...older, ...WEEKS] })} sport="run" />
+        )
 
         expect(screen.getByTestId('hero-eyebrow')).toHaveTextContent('Week 45 · 2 to 8 Nov')
     })
 
     it('goes back to the four weeks when the range loses the picked week', () => {
-        const { rerender } = renderWithUrl(<ProgressHero data={data()} />)
+        const { rerender } = renderWithUrl(<ProgressHero data={data()} sport="run" />)
         stepBack(5)
-        rerender(<ProgressHero data={data({ buckets: WEEKS.slice(1) })} />)
+        rerender(<ProgressHero data={data({ buckets: WEEKS.slice(1) })} sport="run" />)
 
         expectFourWeeks()
     })
 
     it('explains a short history instead of a change', () => {
         renderWithUrl(
-            <ProgressHero data={data({ volume: { ...VOLUME, historyStartsOn: '2026-10-20' } })} />
+            <ProgressHero
+                data={data({ volume: { ...VOLUME, historyStartsOn: '2026-10-20' } })}
+                sport="run"
+            />
         )
 
         expect(screen.getByTestId('hero-change')).toHaveTextContent(
@@ -433,11 +438,13 @@ describe('ProgressHero', () => {
         const withAverage = WEEKS.map((week) =>
             week.start === '2026-11-02' ? { ...week, fourWeekAverage: average } : week
         )
-        const { rerender } = renderWithUrl(<ProgressHero data={data({ buckets: withAverage })} />)
+        const { rerender } = renderWithUrl(
+            <ProgressHero data={data({ buckets: withAverage })} sport="run" />
+        )
         expect(screen.getByTestId('hero-legend')).toHaveTextContent('4-week average')
         expect(screen.getByTestId('hero-legend')).toHaveTextContent('This week so far')
 
-        rerender(<ProgressHero data={data()} />)
+        rerender(<ProgressHero data={data()} sport="run" />)
         expect(screen.getByTestId('hero-legend')).not.toHaveTextContent('4-week average')
     })
 })
