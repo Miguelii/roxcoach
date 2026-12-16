@@ -20,7 +20,7 @@ import {
     GRID_COLOR,
 } from '@/modules/dashboard/progress/series-styles'
 
-type BarPoint = {
+export type BarPoint = {
     label: string
     value: number
     isSelected: boolean
@@ -44,7 +44,7 @@ const barFill = ({ isSelected, isPartial = false }: BarPoint) => {
     return isSelected ? SELECTED_COLOR : MUTED_COLOR
 }
 
-const TAP_COLUMN = { fill: 'transparent' }
+const TAP_COLUMN = { fill: 'transparent', cursor: 'pointer', 'data-testid': 'chart-column' }
 
 export const goalAxisTop = (dataMax: number, goal: number) => Math.max(dataMax, goal)
 

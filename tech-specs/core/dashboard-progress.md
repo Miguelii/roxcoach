@@ -453,7 +453,8 @@ metric tabs (distance, time, runs) change every figure, the bars and the line.
 - The change is worked out from the two values on screen, so they always add up. The same shown value
   reads "Same as 19 Oct to 15 Nov". Without runs in the four weeks before there is no change ("No
   recorded runs from 19 Oct to 15 Nov"), and when the history does not cover the eight weeks the card
-  says from when the first run is, with no change and no mean week. The copy is in
+  says from when the first run is, with no change; the mean week is left out
+  only when that run is after the four weeks start. The copy is in
   `volume-trend-utils.ts`.
 - The week under way is never compared: it has its own line ("This week so far: 12.3 km") and a dashed
   bar.

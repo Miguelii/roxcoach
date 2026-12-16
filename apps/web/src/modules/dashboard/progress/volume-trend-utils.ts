@@ -1,8 +1,18 @@
 import { ROLLING_WEEKS } from '@roxcoach/bff/core/constants/progress.constants'
 import { formatCompact, formatDuration } from '@roxcoach/bff/core/utils/formatters.utils'
-import type { RunVolumeDTO, VolumeTotalsDTO } from '@roxcoach/bff/modules/training/types/progress'
+import { startOfWeek } from '@roxcoach/bff/core/utils/week-dates.utils'
+import type {
+    RunBucketDTO,
+    RunVolumeDTO,
+    VolumeTotalsDTO,
+} from '@roxcoach/bff/modules/training/types/progress'
 import { formatResultDate } from '@/modules/dashboard/personal-bests/personal-bests-utils'
-import { bucketRangeLabel, dateRangeLabel } from '@/modules/dashboard/progress/progress-utils'
+import {
+    bucketLabel,
+    bucketRangeLabel,
+    dateRangeLabel,
+} from '@/modules/dashboard/progress/progress-utils'
+import type { BarPoint } from '@/modules/dashboard/progress/selectable-bar-chart'
 
 export type Metric = 'distance' | 'time' | 'runs'
 
@@ -83,11 +93,13 @@ export const volumeChange = (
 export const weeklyText = ({ recent, previous, historyStartsOn }: RunVolumeDTO, metric: Metric) => {
     const ran = `Ran in ${recent.weeksWithRuns} of ${ROLLING_WEEKS} weeks`
     // A mean over weeks before the first run would read too low.
-    if (historyStartsOn !== null) return `${ran}.`
+    if (historyStartsOn !== null && startOfWeek(historyStartsOn) > recent.from) return `${ran}.`
 
     const mean = valueOf(recent, metric) / ROLLING_WEEKS
     const meanText = metric === 'runs' ? `${mean.toFixed(1)} runs` : formatValue(metric, mean)
-    return `${meanText} a week. ${ran}, ${previous.weeksWithRuns} of ${ROLLING_WEEKS} before.`
+    const before =
+        historyStartsOn === null ? `, ${previous.weeksWithRuns} of ${ROLLING_WEEKS} before` : ''
+    return `${meanText} a week. ${ran}${before}.`
 }
 
 export const currentWeekText = (week: VolumeTotalsDTO, metric: Metric) =>
@@ -103,3 +115,17 @@ export const fourWeeksSummary = (volume: RunVolumeDTO, metric: Metric) => {
     const direction = delta > 0 ? 'more' : 'less'
     return `${intro}, ${formatWithUnit(metric, Math.abs(delta))} ${direction} than ${dateRangeLabel(previous.from, previous.to)}.`
 }
+
+/** One bar per week. The last one is the week under way. */
+export const volumeBars = (
+    weeks: RunBucketDTO[],
+    metric: Metric,
+    shown: { from: string; to: string }
+): BarPoint[] =>
+    weeks.map((week, index) => ({
+        label: bucketLabel(week.start, 'week'),
+        value: valueOf(week, metric),
+        isSelected: week.start >= shown.from && week.start <= shown.to,
+        isPartial: index === weeks.length - 1,
+        average: week.fourWeekAverage === null ? null : valueOf(week.fourWeekAverage, metric),
+    }))

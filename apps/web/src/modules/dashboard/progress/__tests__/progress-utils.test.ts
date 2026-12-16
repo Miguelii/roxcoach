@@ -47,7 +47,6 @@ const zoneBucket = (
 })
 
 const STARTS = ['2026-10-05', '2026-10-12', '2026-10-19', '2026-10-26', '2026-11-02', '2026-11-09']
-
 const z2Weeks = (paces: Array<number | null>) =>
     paces.map((pace, index) => zoneBucket(STARTS[index] ?? '2026-11-16', pace))
 

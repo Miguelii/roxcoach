@@ -569,7 +569,6 @@ const triathlonRowSchema = z.object({
     moving_time_s: numeric,
 })
 
-// Runs bounded by `from` and `to` (plain YYYY-MM-DD), oldest first.
 const firstRunRowSchema = z.object({ local_date: z.string() }).nullable()
 
 export const selectFirstRunDate = Effect.fn('selectFirstRunDate')(function* (
@@ -603,6 +602,7 @@ export const selectFirstRunDate = Effect.fn('selectFirstRunDate')(function* (
     return parsed.data?.local_date ?? null
 })
 
+// Runs bounded by `from` and `to` (plain YYYY-MM-DD), oldest first.
 export const selectRunsInRange = Effect.fn('selectRunsInRange')(function* (
     supabase: TrainingClient,
     userId: string,

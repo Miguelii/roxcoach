@@ -243,6 +243,10 @@ describe('ProgressHero', () => {
         expect(screen.getByTestId('hero-stat-runs')).toHaveTextContent('9')
         expect(screen.getByTestId('hero-stat-pace')).toHaveTextContent('5:00 /km')
         expect(screen.getByTestId('hero-next')).toBeDisabled()
+        expect(screen.getByTestId('hero-previous')).toHaveAttribute(
+            'aria-label',
+            'This week so far'
+        )
         expect(screen.queryByTestId('hero-four-weeks')).toBeNull()
     })
 
@@ -281,6 +285,7 @@ describe('ProgressHero', () => {
         expect(screen.getByTestId('hero-stat-time')).toHaveTextContent('1h 40m')
         expect(screen.queryByTestId('hero-delta')).toBeNull()
         expect(screen.getByTestId('hero-next')).toHaveAttribute('aria-label', 'Last 4 weeks')
+        expect(screen.getByTestId('hero-previous')).toHaveAttribute('aria-label', 'Previous week')
     })
 
     it('compares a complete week with the one before', () => {

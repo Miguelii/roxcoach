@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import type { RunVolumeDTO } from '@roxcoach/bff/modules/training/types/progress'
+import type { RunBucketDTO, RunVolumeDTO } from '@roxcoach/bff/modules/training/types/progress'
 import { dateRangeLabel } from '@/modules/dashboard/progress/progress-utils'
 import {
     currentWeekText,
     fourWeeksSummary,
+    volumeBars,
     volumeChange,
     weeklyText,
 } from '@/modules/dashboard/progress/volume-trend-utils'
@@ -123,8 +124,14 @@ describe('weeklyText', () => {
         expect(weeklyText(volume(), metric)).toBe(text)
     })
 
-    it('leaves the mean out with a short history', () => {
-        expect(weeklyText(volume({ historyStartsOn: '2026-11-03' }), 'distance')).toBe(
+    it('keeps the mean when the history covers the last four weeks only', () => {
+        expect(weeklyText(volume({ historyStartsOn: '2026-11-18' }), 'distance')).toBe(
+            '37.0 km a week. Ran in 4 of 4 weeks.'
+        )
+    })
+
+    it('leaves the mean out when the first run is after the four weeks start', () => {
+        expect(weeklyText(volume({ historyStartsOn: '2026-11-23' }), 'distance')).toBe(
             'Ran in 4 of 4 weeks.'
         )
     })
@@ -164,6 +171,43 @@ describe('fourWeeksSummary', () => {
         expect(fourWeeksSummary(volume(), 'runs')).toBe(
             'Runs per week. Last 4 weeks, 16 Nov to 13 Dec: 14 runs, 2 runs more than 19 Oct to 15 Nov.'
         )
+    })
+})
+
+const week = (start: string, distanceKm: number, averageKm: number | null): RunBucketDTO => ({
+    start,
+    paceSecPerKm: null,
+    distanceKm,
+    movingTimeS: distanceKm * 300,
+    runs: 2,
+    avgHrBpm: null,
+    zones: [],
+    fourWeekAverage:
+        averageKm === null
+            ? null
+            : { distanceKm: averageKm, movingTimeS: averageKm * 300, runs: 1.5 },
+})
+
+describe('volumeBars', () => {
+    const weeks = [
+        week('2026-11-30', 36, null),
+        week('2026-12-07', 40, 37),
+        week('2026-12-14', 12.3, null),
+    ]
+
+    it('marks the weeks shown, the week under way and the average', () => {
+        expect(volumeBars(weeks, 'distance', { from: '2026-12-07', to: '2026-12-13' })).toEqual([
+            { label: '30 Nov', value: 36, isSelected: false, isPartial: false, average: null },
+            { label: '7 Dec', value: 40, isSelected: true, isPartial: false, average: 37 },
+            { label: '14 Dec', value: 12.3, isSelected: false, isPartial: true, average: null },
+        ])
+    })
+
+    it('follows the metric', () => {
+        const bars = volumeBars(weeks, 'runs', { from: '2026-12-14', to: '2026-12-14' })
+
+        expect(bars[1]).toMatchObject({ value: 2, average: 1.5, isSelected: false })
+        expect(bars[2]).toMatchObject({ value: 2, isSelected: true, isPartial: true })
     })
 })
 

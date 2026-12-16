@@ -10,7 +10,6 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ChartFrame, ChartFrameSkeleton } from '@/modules/dashboard/progress/chart-frame'
 import { FourWeeksSummary } from '@/modules/dashboard/progress/four-weeks-summary'
-import { bucketLabel } from '@/modules/dashboard/progress/progress-utils'
 import { RangeTabs } from '@/modules/dashboard/progress/range-tabs'
 import { AVERAGE_COLOR } from '@/modules/dashboard/progress/series-styles'
 import {
@@ -22,6 +21,7 @@ import {
     fourWeeksSummary,
     metricLabel,
     valueOf,
+    volumeBars,
     weekTitle,
     type Metric,
 } from '@/modules/dashboard/progress/volume-trend-utils'
@@ -38,6 +38,7 @@ type MetricTabsProps = {
 
 type StepButtonsProps = {
     period: string
+    backLabel?: string
     forwardLabel?: string
     canGoBack: boolean
     canGoForward: boolean
@@ -87,8 +88,7 @@ export function ProgressHero({ data }: Props) {
 
     const { recent } = volume
     const totals = picked ?? recent
-    const isShown = (start: string) =>
-        picked === undefined ? start >= recent.from && start <= recent.to : start === picked.start
+    const shown = picked === undefined ? recent : { from: picked.start, to: picked.start }
     const pickAt = (index: number) => setPickedWeek(buckets[index]?.start ?? null)
     const showFourWeeks = () => {
         setPickedWeek(null)
@@ -119,6 +119,7 @@ export function ProgressHero({ data }: Props) {
                 </div>
                 <StepButtons
                     period="week"
+                    backLabel={picked === undefined ? 'This week so far' : undefined}
                     forwardLabel={pickedIndex === last ? 'Last 4 weeks' : undefined}
                     canGoBack={pickedIndex !== 0}
                     canGoForward={picked !== undefined}
@@ -137,16 +138,7 @@ export function ProgressHero({ data }: Props) {
                     }
                 >
                     <SelectableBarChart
-                        data={buckets.map((week, index) => ({
-                            label: bucketLabel(week.start, 'week'),
-                            value: valueOf(week, metric),
-                            isSelected: isShown(week.start),
-                            isPartial: index === last,
-                            average:
-                                week.fourWeekAverage === null
-                                    ? null
-                                    : valueOf(week.fourWeekAverage, metric),
-                        }))}
+                        data={volumeBars(buckets, metric, shown)}
                         onSelect={pickAt}
                         formatAxis={(value) => formatAxis(metric, value)}
                     />
@@ -253,6 +245,7 @@ function MetricTabs({ value, onChange }: MetricTabsProps) {
 
 export function StepButtons({
     period,
+    backLabel = `Previous ${period}`,
     forwardLabel = `Next ${period}`,
     canGoBack,
     canGoForward,
@@ -264,7 +257,7 @@ export function StepButtons({
             <button
                 type="button"
                 data-testid="hero-previous"
-                aria-label={`Previous ${period}`}
+                aria-label={backLabel}
                 disabled={!canGoBack}
                 onClick={onBack}
                 className={STEP_BUTTON}
@@ -320,7 +313,10 @@ export function ProgressHeroLoading() {
                 </div>
                 <StepButtons period="week" canGoBack={false} canGoForward={false} />
             </div>
-            <ChartFrameSkeleton />
+            <div className="space-y-2">
+                <ChartFrameSkeleton />
+                <Skeleton className="h-4 w-52 max-w-full" />
+            </div>
             <div className="flex min-h-11 items-center">
                 <Skeleton className="h-5 w-44" />
             </div>
