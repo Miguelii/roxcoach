@@ -1,6 +1,10 @@
+import { createLoader, parseAsString } from 'nuqs/server'
+import { z } from 'zod'
 import type { RunType } from '@roxcoach/bff/core/constants/weekly-goals.constants'
 
 export type MetricId = 'pace' | 'hr' | 'distance' | 'moving-time' | 'elapsed-time' | 'elevation'
+
+export type ComparedIds = { first: string | null; second: string | null }
 
 export const MAX_DISTANCE_DIFFERENCE_PERCENT = 10
 export const MAX_CLIMB_DIFFERENCE_M_PER_KM = 10
@@ -32,3 +36,16 @@ export const METRIC_LABELS: Record<MetricId, string> = {
     'elapsed-time': 'Elapsed time',
     elevation: 'Elevation gain',
 }
+
+export const COMPARE_SEARCH_PARAMS = { first: parseAsString, second: parseAsString }
+
+export const loadCompareSearchParams = createLoader(COMPARE_SEARCH_PARAMS)
+
+const idSchema = z.uuid().nullable()
+
+export const comparedIds = ({ first, second }: ComparedIds): ComparedIds | null => {
+    if (!idSchema.safeParse(first).success || !idSchema.safeParse(second).success) return null
+    return { first, second: second === first ? null : second }
+}
+
+export const compareRunsHref = (firstId: string) => `/activities/compare?first=${firstId}`
