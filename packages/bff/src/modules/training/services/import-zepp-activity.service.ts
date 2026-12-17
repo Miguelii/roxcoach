@@ -38,7 +38,6 @@ const toLapRows = (laps: ParsedLap[]): LapRow[] =>
         moving_time_s: lap.movingTimeS,
         avg_hr: lap.avgHr,
         avg_speed_mps: lap.avgSpeedMps,
-        station: null,
     }))
 
 export const findKnownZeppTrackIds = Effect.fn('findKnownZeppTrackIds')(function* (

@@ -1,12 +1,10 @@
 import type { DashboardMode } from '@roxcoach/bff/core/constants/athlete.constants'
-import type { HyroxDivision } from '@roxcoach/bff/core/constants/hyrox.constants'
 
 export type ProfileDTO = {
     displayName: string
     timezone: string
     maxHr: number | null
     restingHr: number | null
-    hyroxDivision: HyroxDivision | null
     notes: string | null
     dashboardMode: DashboardMode
 }

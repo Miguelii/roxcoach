@@ -1,7 +1,5 @@
 'use client'
 
-import type { HyroxDivision } from '@roxcoach/bff/core/constants/hyrox.constants'
-import { HYROX_DIVISIONS } from '@roxcoach/bff/core/constants/hyrox.constants'
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import {
@@ -19,7 +17,6 @@ type FormInstance = ReturnType<typeof useRaceForm>
 
 type Props = {
     form: FormInstance
-    defaultDivision: HyroxDivision | null
     raceType: RaceFormValues['raceType']
     showResult: boolean
 }
@@ -30,7 +27,7 @@ const PRIORITY_OPTIONS = Object.entries(PRIORITY_LABELS).map(([value, label]) =>
     label: `${value}: ${label}`,
 }))
 
-export function RaceFormFields({ form, defaultDivision, raceType, showResult }: Props) {
+export function RaceFormFields({ form, raceType, showResult }: Props) {
     return (
         <>
             <FormField
@@ -53,18 +50,7 @@ export function RaceFormFields({ form, defaultDivision, raceType, showResult }: 
                     render={({ field }) => (
                         <FormItem>
                             <FormLabel>Type</FormLabel>
-                            <Select
-                                value={field.value}
-                                onValueChange={(value) => {
-                                    field.onChange(value)
-                                    if (
-                                        value === 'hyrox' &&
-                                        form.getValues('hyroxDivision') === '' &&
-                                        defaultDivision
-                                    )
-                                        form.setValue('hyroxDivision', defaultDivision)
-                                }}
-                            >
+                            <Select value={field.value} onValueChange={field.onChange}>
                                 <FormControl>
                                     <SelectTrigger data-testid="race-form-type" className="w-full">
                                         <SelectValue>
@@ -125,39 +111,6 @@ export function RaceFormFields({ form, defaultDivision, raceType, showResult }: 
                                 />
                             </FormControl>
                             <FormMessage data-testid="race-form-distance-error" />
-                        </FormItem>
-                    )}
-                />
-            ) : null}
-            {raceType === 'hyrox' ? (
-                <FormField
-                    control={form.control}
-                    name="hyroxDivision"
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Division</FormLabel>
-                            <Select value={field.value} onValueChange={field.onChange}>
-                                <FormControl>
-                                    <SelectTrigger
-                                        data-testid="race-form-division"
-                                        className="w-full"
-                                    >
-                                        <SelectValue>
-                                            {HYROX_DIVISIONS.find(
-                                                (item) => item.key === field.value
-                                            )?.label ?? 'Choose a division'}
-                                        </SelectValue>
-                                    </SelectTrigger>
-                                </FormControl>
-                                <SelectContent>
-                                    {HYROX_DIVISIONS.map((item) => (
-                                        <SelectItem key={item.key} value={item.key}>
-                                            {item.label}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                            <FormMessage data-testid="race-form-division-error" />
                         </FormItem>
                     )}
                 />

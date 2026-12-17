@@ -43,7 +43,6 @@ const goalRace: RaceDTO = {
     raceDate: '2026-12-20',
     location: null,
     distanceM: 10_000,
-    hyroxDivision: null,
     targetTimeS: 3000,
     priority: 'A',
     status: 'upcoming',

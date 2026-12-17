@@ -1,10 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
-import {
-    HYROX_DIVISION_KEYS,
-    type HyroxDivision,
-} from '@roxcoach/bff/core/constants/hyrox.constants'
 import { RACE_TYPES } from '@roxcoach/bff/core/constants/race.constants'
 import { formatClock, parseClock } from '@roxcoach/bff/core/utils/formatters.utils'
 import type { RaceDTO, RaceInput, RaceStatus } from '@roxcoach/bff/modules/races/types'
@@ -37,8 +33,7 @@ const isDateAllowed = (raceDate: string, today: string, original?: OriginalRace)
     return raceDate > today || raceDate === original.date
 }
 
-// Inputs hold strings: distance in km, goal and result time `h:mm:ss`; an empty division means
-// "not chosen".
+// Inputs hold strings: distance in km, goal and result time `h:mm:ss`.
 export const createRaceSchema = (today: string, original?: OriginalRace) =>
     z
         .object({
@@ -55,7 +50,6 @@ export const createRaceSchema = (today: string, original?: OriginalRace) =>
                 ),
             location: z.string().max(80, 'Use at most 80 characters'),
             distanceKm: z.string(),
-            hyroxDivision: z.union([z.literal(''), z.enum(HYROX_DIVISION_KEYS)]),
             targetTime: z.string(),
             resultTime: z.string(),
             priority: z.enum(PRIORITIES),
@@ -81,12 +75,6 @@ export const createRaceSchema = (today: string, original?: OriginalRace) =>
                         message: `Enter a distance from ${MIN_DISTANCE_KM} to ${MAX_DISTANCE_KM} km`,
                     })
             }
-            if (value.raceType === 'hyrox' && value.hyroxDivision === '')
-                ctx.addIssue({
-                    code: 'custom',
-                    path: ['hyroxDivision'],
-                    message: 'Choose a division',
-                })
             const goal = parseClock(value.targetTime)
             if (goal === null || goal < MIN_GOAL_S || goal > MAX_GOAL_S)
                 ctx.addIssue({
@@ -96,13 +84,12 @@ export const createRaceSchema = (today: string, original?: OriginalRace) =>
                 })
         })
 
-export const emptyRaceFormValues = (defaultDivision: HyroxDivision | null): RaceFormValues => ({
+export const emptyRaceFormValues = (): RaceFormValues => ({
     name: '',
     raceType: 'hyrox',
     raceDate: '',
     location: '',
     distanceKm: '',
-    hyroxDivision: defaultDivision ?? '',
     targetTime: '',
     resultTime: '',
     priority: 'A',
@@ -115,15 +102,14 @@ export const raceToFormValues = (race: RaceDTO): RaceFormValues => ({
     raceDate: race.raceDate,
     location: race.location ?? '',
     distanceKm: race.distanceM === null ? '' : String(race.distanceM / 1000),
-    hyroxDivision: race.hyroxDivision ?? '',
     targetTime: formatClock(race.targetTimeS) ?? '',
     resultTime: formatClock(race.resultTimeS) ?? '',
     priority: race.priority,
     notes: race.notes ?? '',
 })
 
-// Converts validated form values to the server input. The distance only goes with running and the
-// division only with hyrox (the server rejects any other combination).
+// Converts validated form values to the server input. The distance only goes with running (the server
+// rejects any other combination).
 export const toRaceInput = (
     values: RaceFormValues,
     today: string,
@@ -134,8 +120,6 @@ export const toRaceInput = (
     raceDate: values.raceDate,
     location: values.location.trim() === '' ? null : values.location.trim(),
     distanceM: values.raceType === 'running' ? Math.round(Number(values.distanceKm) * 1000) : null,
-    hyroxDivision:
-        values.raceType === 'hyrox' && values.hyroxDivision !== '' ? values.hyroxDivision : null,
     targetTimeS: parseClock(values.targetTime) ?? 0,
     priority: values.priority,
     notes: values.notes.trim() === '' ? null : values.notes.trim(),

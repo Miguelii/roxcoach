@@ -5,7 +5,7 @@ import { APPLE_STARTUP_IMAGES } from '@/lib/apple-splash'
 const SITE_NAME = 'Roxcoach'
 
 const SITE_DESCRIPTION =
-    'Open source training coach for Hyrox and running: one calendar for all workouts, running and strength progress, and a coach that knows your data.'
+    'Open source training coach for endurance and strength athletes: one calendar for all workouts, running and strength progress, and a coach that knows your data.'
 
 // The poster of the README video, 1920x1080.
 const SHARE_IMAGE = {
@@ -22,7 +22,15 @@ export const SITE_METADATA: Metadata = {
     title: { default: SITE_NAME, template: `%s | ${SITE_NAME}` },
     description: SITE_DESCRIPTION,
     applicationName: SITE_NAME,
-    keywords: ['Hyrox', 'running', 'strength training', 'training log', 'AI coach', 'open source'],
+    keywords: [
+        'running',
+        'triathlon',
+        'cycling',
+        'strength training',
+        'training log',
+        'AI coach',
+        'open source',
+    ],
     category: 'sports',
     robots: { index: true, follow: true },
     icons: { apple: '/apple-touch-icon.png' },

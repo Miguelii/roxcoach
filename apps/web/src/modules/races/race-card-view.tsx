@@ -11,7 +11,6 @@ import {
     IconTrash,
     IconX,
 } from '@tabler/icons-react'
-import { HYROX_DIVISIONS } from '@roxcoach/bff/core/constants/hyrox.constants'
 import { formatClock, formatPaceSeconds } from '@roxcoach/bff/core/utils/formatters.utils'
 import { racePaceSPerKm } from '@roxcoach/bff/core/utils/race-pace.utils'
 import type { RaceDTO } from '@roxcoach/bff/modules/races/types'
@@ -50,11 +49,7 @@ const toneOf = (race: RaceDTO): Tone => {
     return PRIORITY_TONES[race.priority]
 }
 
-const typeText = (race: RaceDTO) => {
-    const base = RACE_TYPE_LABELS[race.raceType]
-    const division = HYROX_DIVISIONS.find((item) => item.key === race.hyroxDivision)
-    return division ? `${base} (${division.label})` : base
-}
+const typeText = (race: RaceDTO) => RACE_TYPE_LABELS[race.raceType]
 
 export function RaceCardView({
     race,

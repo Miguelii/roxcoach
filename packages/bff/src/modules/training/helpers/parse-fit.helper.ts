@@ -133,7 +133,6 @@ function build(messages: FitMessages): ParsedActivity | null {
         category: categoryFromSport(sport, subSport),
         name: sport ?? 'Activity',
         elevationGainM: num(session?.totalAscent),
-        noteText: null,
         laps,
         hrHistogram: buildHrHistogram(samples),
         paceHistogram: buildPaceHistogram(samples),

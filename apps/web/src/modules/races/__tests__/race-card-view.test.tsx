@@ -42,7 +42,7 @@ describe('RaceCardView', () => {
         expect(screen.getByTestId('race-card-r-hyrox')).toHaveTextContent('Fri, 1 Jan 2027')
         expect(screen.getByTestId('race-days-r-hyrox')).toHaveTextContent('42 days to go')
         expect(screen.getByTestId('race-goal-r-hyrox')).toHaveTextContent('Goal 1:10:00')
-        expect(screen.getByTestId('race-type-r-hyrox')).toHaveTextContent('Hyrox (Open Men)')
+        expect(screen.getByTestId('race-type-r-hyrox')).toHaveTextContent('Hyrox')
         expect(screen.getByTestId('race-priority-r-hyrox')).toHaveTextContent('Main event')
         expect(screen.getByTestId('race-location-r-hyrox')).toHaveTextContent('Lisbon')
         expect(screen.getByTestId('race-notes-r-hyrox')).toHaveTextContent('Bring grips')

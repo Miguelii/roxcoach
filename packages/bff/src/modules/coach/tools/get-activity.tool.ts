@@ -8,8 +8,7 @@ const inputSchema = z.object({ id: z.uuid() })
 
 export const makeGetActivityTool = (user: User, deps: CoachToolDeps): CoachTool => ({
     name: 'getActivity',
-    description:
-        'Returns one activity by id with its laps, strength sets, and Hyrox stations when known.',
+    description: 'Returns one activity by id with its laps and strength sets.',
     inputSchema,
     execute: (input) =>
         runTool(inputSchema, input, async ({ id }) => {

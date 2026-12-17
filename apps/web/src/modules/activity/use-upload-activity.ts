@@ -20,55 +20,36 @@ const uploadSchema = z.object({
         .instanceof(File, { message: 'Choose a file' })
         .refine((file) => EXTENSIONS.has(extensionOf(file.name)), 'Use a FIT, TCX or GPX file')
         .refine((file) => file.size <= MAX_BYTES, 'The file is larger than 10 MB'),
-    hyrox: z.boolean(),
 })
 
 type FormValues = z.infer<typeof uploadSchema>
 
 const defaultUpload = (body: FormData) => fetch('/api/activities/upload', { method: 'POST', body })
 
-export const detectHyroxHint = (text: string) => /hyrox/iu.test(text)
-
 export function useUploadActivity({ upload = defaultUpload, onSuccess }: Options = {}) {
     const [status, setStatus] = useState<Status>('idle')
     const form = useForm<FormValues>({
         resolver: zodResolver(uploadSchema),
         mode: 'onChange',
-        defaultValues: { file: undefined, hyrox: false },
+        defaultValues: { file: undefined },
     })
 
     const uploadingRef = useRef(false)
-    const hyroxTouchedRef = useRef(false)
     const [inputKey, setInputKey] = useState(0)
 
     const file = useWatch({ control: form.control, name: 'file' })
-    const showHyroxOption = !(file && extensionOf(file.name) === 'gpx')
 
-    const selectFile = async (next: File | undefined) => {
+    const selectFile = (next: File | undefined) => {
         setStatus('idle')
-        hyroxTouchedRef.current = false
-        form.setValue('hyrox', false)
         if (!next) {
             form.reset()
             return
         }
         form.setValue('file', next, { shouldValidate: true })
-        if (extensionOf(next.name) === 'tcx') {
-            const head = await next.slice(0, 4096).text()
-            // Ignore a late read when the file changed or the user already chose a value.
-            if (form.getValues('file') !== next || hyroxTouchedRef.current) return
-            if (detectHyroxHint(head)) form.setValue('hyrox', true)
-        }
-    }
-
-    const setHyrox = (value: boolean) => {
-        hyroxTouchedRef.current = true
-        form.setValue('hyrox', value)
     }
 
     const reset = () => {
         form.reset()
-        hyroxTouchedRef.current = false
         setStatus('idle')
         setInputKey((key) => key + 1)
     }
@@ -79,7 +60,6 @@ export function useUploadActivity({ upload = defaultUpload, onSuccess }: Options
         setStatus('uploading')
         const body = new FormData()
         body.append('file', values.file)
-        if (values.hyrox && extensionOf(values.file.name) !== 'gpx') body.append('hyrox', 'true')
         try {
             const response = await upload(body)
             if (response.ok) {
@@ -108,10 +88,8 @@ export function useUploadActivity({ upload = defaultUpload, onSuccess }: Options
         file,
         submit,
         selectFile,
-        setHyrox,
         reset,
         inputKey,
         status,
-        showHyroxOption,
     }
 }

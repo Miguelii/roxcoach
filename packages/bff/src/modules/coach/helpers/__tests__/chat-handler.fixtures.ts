@@ -100,7 +100,6 @@ export const makeStore = (options: { timezone?: string; tools?: CoachTool[] } = 
                 timezone: options.timezone ?? 'UTC',
                 maxHr: null,
                 restingHr: null,
-                hyroxDivision: null,
                 notes: null,
                 dashboardMode: 'triathlon' as const,
             }),

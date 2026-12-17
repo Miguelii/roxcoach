@@ -14,7 +14,6 @@ const RUNNING: RaceInput = {
     raceDate: '2026-12-31',
     location: null,
     distanceM: 10000,
-    hyroxDivision: null,
     targetTimeS: 2399,
     priority: 'A',
     notes: null,
@@ -25,7 +24,6 @@ const HYROX: RaceInput = {
     name: 'Hyrox Lisbon',
     raceType: 'hyrox',
     distanceM: null,
-    hyroxDivision: 'open_men',
     targetTimeS: 4200,
 }
 
@@ -129,37 +127,21 @@ describe('validateRace', () => {
         expect(check({ distanceM: null })).toMatchObject({ ok: false, field: 'distanceM' })
     })
 
-    it('requires a known division and no distance for hyrox', () => {
+    it('accepts a hyrox race without a distance and rejects one with a distance', () => {
+        expect(check({ distanceM: null }, HYROX)).toEqual({ ok: true })
         expect(check({ distanceM: 1000 }, HYROX)).toMatchObject({ ok: false, field: 'distanceM' })
-        expect(check({ hyroxDivision: null }, HYROX)).toMatchObject({
-            ok: false,
-            field: 'hyroxDivision',
-        })
     })
 
-    it('rejects a division on a race that is not hyrox', () => {
-        expect(check({ hyroxDivision: 'open_men' })).toMatchObject({
-            ok: false,
-            field: 'hyroxDivision',
-        })
-        expect(
-            check({ raceType: 'other', distanceM: null, hyroxDivision: 'open_men' })
-        ).toMatchObject({ ok: false, field: 'hyroxDivision' })
-    })
-
-    it('accepts triathlon, duathlon and ironman races without a distance or division', () => {
+    it('accepts triathlon, duathlon and ironman races without a distance', () => {
         for (const raceType of ['triathlon', 'duathlon', 'ironman'] as const)
-            expect(check({ raceType, distanceM: null, hyroxDivision: null })).toEqual({ ok: true })
+            expect(check({ raceType, distanceM: null })).toEqual({ ok: true })
     })
 
-    it('rejects a distance or a division on a multisport race', () => {
+    it('rejects a distance on a multisport race', () => {
         expect(check({ raceType: 'ironman', distanceM: 113000 })).toMatchObject({
             ok: false,
             field: 'distanceM',
         })
-        expect(
-            check({ raceType: 'triathlon', distanceM: null, hyroxDivision: 'open_men' })
-        ).toMatchObject({ ok: false, field: 'hyroxDivision' })
     })
 
     it('rejects a distance on an other race', () => {

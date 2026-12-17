@@ -7,7 +7,6 @@ const VALID: ProfileInput = {
     timezone: 'Europe/Lisbon',
     maxHr: 190,
     restingHr: 50,
-    hyroxDivision: 'open_women',
     notes: 'Left knee',
 }
 
@@ -24,7 +23,6 @@ describe('validateProfile', () => {
                 ...VALID,
                 maxHr: null,
                 restingHr: null,
-                hyroxDivision: null,
                 notes: null,
             })
         ).toEqual({ ok: true })
@@ -67,10 +65,5 @@ describe('validateProfile', () => {
     it('limits notes to 1000 characters', () => {
         expect(fieldOf({ notes: 'a'.repeat(1001) })).toBe('notes')
         expect(fieldOf({ notes: 'a'.repeat(1000) })).toBeNull()
-    })
-
-    it('rejects an unknown division', () => {
-        // SAFETY: exercises a value the type forbids.
-        expect(fieldOf({ hyroxDivision: 'masters' as never })).toBe('hyroxDivision')
     })
 })

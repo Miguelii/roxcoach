@@ -82,7 +82,6 @@ export const importCorosActivity = Effect.fn('importCorosActivity')(function* (
             bytes: fit.bytes,
             sha256,
             originalName: `coros-${fit.id}.fit`,
-            isHyrox: false,
             timeZone,
             runTypeRules,
         },

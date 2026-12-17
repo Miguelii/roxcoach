@@ -21,7 +21,7 @@ const setup = (races: RaceDTO[]) => {
         onRestore: vi.fn().mockResolvedValue(null),
         onDelete: vi.fn().mockResolvedValue(null),
     }
-    render(<RacesList races={races} today={TODAY} defaultDivision="open_men" {...handlers} />)
+    render(<RacesList races={races} today={TODAY} {...handlers} />)
     return handlers
 }
 
@@ -68,7 +68,6 @@ describe('RacesList', () => {
         const handlers = setup([])
         fireEvent.click(screen.getByTestId('race-new'))
         expect(await screen.findByTestId('race-form-drawer')).toBeInTheDocument()
-        expect(await screen.findByTestId('race-form-division')).toHaveTextContent('Open Men')
         fireEvent.change(screen.getByTestId('race-form-name'), { target: { value: 'Hyrox Porto' } })
         fireEvent.change(screen.getByTestId('race-form-date'), { target: { value: '2027-02-01' } })
         fireEvent.change(screen.getByTestId('race-form-goal'), { target: { value: '1:10:00' } })

@@ -382,8 +382,8 @@ the root `.env.example`, and the environment table in [architecture.md](architec
 
 `lyfta.clearActivities` (protected mutation, no input) deletes every activity of the signed-in
 athlete with `source = 'lyfta'` and forgets the sync checkpoint (`last_synced_at = null`), so the
-next Sync imports them again; the connection and the saved key stay. The strength sets, laps and
-station results go with the activities (on delete cascade), and anything the athlete added by hand
+next Sync imports them again; the connection and the saved key stay. The strength sets and laps
+go with the activities (on delete cascade), and anything the athlete added by hand
 to them is lost. Only the last 360 days come back with a Sync: older workouts are gone for good.
 
 The order is fixed: take the sync lease (the same compare-and-set and stale rule as a sync; a sync

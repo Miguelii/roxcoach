@@ -22,7 +22,6 @@ const ROW = {
     race_date: '2027-03-06',
     location: null,
     distance_m: null,
-    hyrox_division: 'open_men',
     target_time_s: 4200,
     priority: 'A',
     status: 'upcoming',
@@ -37,7 +36,6 @@ const RACE: RaceDTO = {
     raceDate: '2027-03-06',
     location: null,
     distanceM: null,
-    hyroxDivision: 'open_men',
     targetTimeS: 4200,
     priority: 'A',
     status: 'upcoming',
@@ -51,7 +49,6 @@ const INPUT: RaceInput = {
     raceDate: '2027-03-06',
     location: null,
     distanceM: null,
-    hyroxDivision: 'open_men',
     targetTimeS: 4200,
     priority: 'A',
     notes: null,
@@ -93,9 +90,7 @@ describe('selectRaces', () => {
     })
 
     it('reads a triathlon race', async () => {
-        const { supabase } = makeFakeAdminDb(() =>
-            ok([{ ...ROW, race_type: 'triathlon', hyrox_division: null }])
-        )
+        const { supabase } = makeFakeAdminDb(() => ok([{ ...ROW, race_type: 'triathlon' }]))
 
         const races = await Effect.runPromise(selectRaces(supabase, 'user-1', {}))
 
@@ -170,7 +165,6 @@ describe('insertRace', () => {
             race_date: '2027-03-06',
             location: null,
             distance_m: null,
-            hyrox_division: 'open_men',
             target_time_s: 4200,
             priority: 'A',
             notes: null,

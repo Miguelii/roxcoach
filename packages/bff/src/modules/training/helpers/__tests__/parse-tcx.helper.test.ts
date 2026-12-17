@@ -26,7 +26,6 @@ describe('parseTcx on the real Zepp file', () => {
         expect(a.maxHr).toBe(104)
         expect(a.calories).toBe(7)
         expect(a.distanceM).toBeNull()
-        expect(a.noteText).toBe('Corrida HYROX')
         expect(a.sportType).toBe('Other')
         expect(a.category).toBe('other')
         expect(a.name).toBe('Corrida HYROX')
@@ -87,7 +86,6 @@ describe('parseTcx synthetic', () => {
         )
         const result = run(enc(xml))
         if (Result.isFailure(result)) throw new Error('expected success')
-        expect(result.success.noteText).toBe('Tom & Jerry <x> &lt;')
         expect(result.success.name).toBe('Tom & Jerry <x> &lt;')
     })
 

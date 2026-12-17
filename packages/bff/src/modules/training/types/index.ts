@@ -1,7 +1,6 @@
 import type { createDBAdminClient } from '@roxcoach/bff/core/db/admin'
 import type { createDBServerClient } from '@roxcoach/bff/core/db/server'
 import type { RunType } from '@roxcoach/bff/core/constants/weekly-goals.constants'
-import type { HyroxStation } from '@roxcoach/bff/core/constants/hyrox.constants'
 import type { RaceDTO } from '@roxcoach/bff/modules/races/types'
 import type {
     HrHistogram,
@@ -11,7 +10,7 @@ import type {
     Track,
 } from '@roxcoach/bff/modules/training/types/progress'
 
-export type ActivityCategory = 'run' | 'ride' | 'hyrox' | 'strength' | 'cross' | 'other'
+export type ActivityCategory = 'run' | 'ride' | 'strength' | 'cross' | 'other'
 export type ActivitySource = 'strava' | 'manual' | 'lyfta' | 'zepp' | 'coros'
 
 // The sources an integration imports: the only ones an athlete can clear in one go.
@@ -91,7 +90,6 @@ export type LapRow = {
     moving_time_s: number | null
     avg_hr: number | null
     avg_speed_mps: number | null
-    station: HyroxStation | null
 }
 
 export type ActivityFormat = 'fit' | 'tcx' | 'gpx'
@@ -122,8 +120,6 @@ export type ParsedActivity = {
     maxHr: number | null
     avgSpeedMps: number | null
     calories: number | null
-    // TCX Notes, used for Hyrox hinting
-    noteText: string | null
     laps: ParsedLap[]
     hrHistogram: HrHistogram
     paceHistogram: PaceHistogram
@@ -235,7 +231,6 @@ export type LapDTO = {
     movingTimeS: number | null
     avgHr: number | null
     avgSpeedMps: number | null
-    station: HyroxStation | null
 }
 
 export type RaceSummaryDTO = Pick<

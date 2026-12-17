@@ -3,7 +3,6 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { IconArrowLeft, IconArrowsLeftRight } from '@tabler/icons-react'
-import { HYROX_STATION_LABELS } from '@roxcoach/bff/core/constants/hyrox.constants'
 import {
     formatClock,
     formatDuration,
@@ -367,16 +366,10 @@ export function ActivityView({
                                             <td className="px-4 py-2">{lap.lapIndex}</td>
                                             {lapsHaveDistance && (
                                                 <td
-                                                    data-testid={`lap-${lap.lapIndex}-${lap.station ? 'station' : 'segment'}`}
+                                                    data-testid={`lap-${lap.lapIndex}-segment`}
                                                     className="px-4 py-2 font-sans"
                                                 >
-                                                    {lap.station ? (
-                                                        <span className="rounded-full bg-signal-soft px-2 py-0.5 text-xs text-signal-deep">
-                                                            {HYROX_STATION_LABELS[lap.station]}
-                                                        </span>
-                                                    ) : (
-                                                        (formatKm(lap.distanceM) ?? DASH)
-                                                    )}
+                                                    {formatKm(lap.distanceM) ?? DASH}
                                                 </td>
                                             )}
                                             <td
@@ -390,13 +383,11 @@ export function ActivityView({
                                                     data-testid={`lap-${lap.lapIndex}-pace`}
                                                     className="px-4 py-2"
                                                 >
-                                                    {(lap.station
-                                                        ? null
-                                                        : paceOf(
-                                                              lap.avgSpeedMps,
-                                                              lap.distanceM,
-                                                              lapTimeS
-                                                          )) ?? DASH}
+                                                    {paceOf(
+                                                        lap.avgSpeedMps,
+                                                        lap.distanceM,
+                                                        lapTimeS
+                                                    ) ?? DASH}
                                                 </td>
                                             )}
                                             <td

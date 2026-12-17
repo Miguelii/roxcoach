@@ -68,7 +68,6 @@ export function adaptZeppActivity(summary: ZeppRunSummary, detail: ZeppRunDetail
         maxHr: summary.maxHrBpm,
         avgSpeedMps: summary.movingTimeS > 0 ? summary.distanceM / summary.movingTimeS : null,
         calories: summary.calories,
-        noteText: null,
         laps: buildZeppLaps(summary, detail),
         samples: buildSamples(summary, detail),
     }

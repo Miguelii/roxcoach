@@ -19,7 +19,7 @@ const ID = '7a1f0f4e-3b0e-4c53-9a0a-6a3a3d2f9c11'
 const DB_ROW = {
     id: ID,
     source: 'manual',
-    category: 'hyrox',
+    category: 'cross',
     name: 'Hyrox session',
     started_at: '2026-11-18T07:30:00+00:00',
     local_date: '2026-11-18',
@@ -47,7 +47,6 @@ const DB_LAP = {
     moving_time_s: 295,
     avg_hr: null,
     avg_speed_mps: null,
-    station: 'ski_erg',
 }
 
 const DB_STRENGTH_SET = {
@@ -67,7 +66,6 @@ const PROFILE: ProfileDTO = {
     timezone: 'Europe/Lisbon',
     maxHr: 190,
     restingHr: 50,
-    hyroxDivision: null,
     notes: null,
     dashboardMode: 'triathlon',
 }
@@ -91,7 +89,6 @@ describe('getActivity', () => {
 
         expect(result?.activity.id).toBe(ID)
         expect(result?.laps).toHaveLength(1)
-        expect(result?.laps[0]?.station).toBe('ski_erg')
         expect(result?.strengthSets).toEqual([
             {
                 exercise: 'Bench Press',

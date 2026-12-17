@@ -30,7 +30,7 @@ import {
 } from '@roxcoach/bff/modules/training/services/store-activity-file.service'
 import type { StorageClient, TrainingClient } from '@roxcoach/bff/modules/training/types'
 
-type UploadInput = { bytes: Uint8Array; originalName: string; isHyrox: boolean }
+type UploadInput = { bytes: Uint8Array; originalName: string }
 
 type UploadClient = { supabase: TrainingClient; storage: StorageClient }
 
@@ -93,7 +93,6 @@ export const uploadActivity = Effect.fn('uploadActivity')(function* (
             bytes: input.bytes,
             sha256,
             originalName: input.originalName,
-            isHyrox: input.isHyrox,
             timeZone: timezone,
             runTypeRules,
         },

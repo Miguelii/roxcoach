@@ -462,8 +462,7 @@ Follow BrewStock's rule: ownership follows usage.
 | A single module             | Colocated `utils.ts` or `constants.ts`                              |
 
 Pace, duration, distance and load formatters are used by both the calendar and the coach prompt,
-so they live in `packages/bff/src/core/utils/formatters.utils.ts`. Hyrox station definitions and division
-loads live in `packages/bff/src/core/constants/hyrox.constants.ts`.
+so they live in `packages/bff/src/core/utils/formatters.utils.ts`.
 
 ## Project conventions to port
 
@@ -476,7 +475,7 @@ color tokens, no em-dashes, `PageProps<'...'>` and `LayoutProps<'...'>` helpers,
 
 ## Testing
 
-Unit tests with `vp test run` for pure logic: pace and load math, lap-to-station mapping, the
+Unit tests with `vp test run` for pure logic: pace and load math, the
 coach context builder and tools. Services are tested with a fake Supabase client. Smoke
 tests (Playwright) are added once the login and dashboard exist; read the e2e conventions ported
 from BrewStock first.

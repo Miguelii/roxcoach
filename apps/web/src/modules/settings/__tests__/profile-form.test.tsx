@@ -8,7 +8,6 @@ const DEFAULTS: ProfileFormValues = {
     timezone: 'Europe/Lisbon',
     maxHr: '190',
     restingHr: '50',
-    hyroxDivision: 'open_women',
     notes: 'Left knee',
 }
 
@@ -23,7 +22,6 @@ describe('ProfileForm', () => {
         expect(screen.queryByTestId('profile-hours-cap')).toBeNull()
         expect(screen.getByTestId('profile-notes')).toHaveValue('Left knee')
         expect(screen.getByTestId('profile-timezone')).toHaveTextContent('Lisbon')
-        expect(screen.getByTestId('profile-division')).toHaveTextContent('Open Women')
     })
 
     it('shows field errors and does not submit when invalid', async () => {
@@ -48,7 +46,6 @@ describe('ProfileForm', () => {
             timezone: 'Europe/Lisbon',
             maxHr: 190,
             restingHr: null,
-            hyroxDivision: 'open_women',
             notes: 'Left knee',
         })
     })

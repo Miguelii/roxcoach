@@ -44,7 +44,7 @@ seconds, on a phone, from charts that are readable first and pretty second.
 
 ## Non-goals
 
-- Hyrox specific charts (stations, splits). Hyrox activities are not part of the running charts.
+- Hyrox specific charts (stations, splits).
 - Per-activity charts (heart rate curve, map, laps). That belongs to the activity detail page.
 - Zoom, brush, export, or editing the zone model. Zones are fixed (see Heart rate zones).
 - Showing the new data to the coach. The coach tools stay as they are; feeding them progress data
@@ -737,7 +737,6 @@ sentence), [architecture.md](architecture.md) (module map and procedures), and t
 - The zones count from the first second of a run, when the heart rate still lags behind the pace, so the
   first minutes of a fast run fall in a low zone. The athlete chose to keep them in the comparison.
 - A zone is wide, so running near its top or its bottom also moves the pace in the zone comparison.
-- Hyrox activities are excluded from the running charts even when they contain running.
 - Exercises are matched by Lyfta's exercise id or by exact normalized name, so a renamed exercise can
   split into two series.
 

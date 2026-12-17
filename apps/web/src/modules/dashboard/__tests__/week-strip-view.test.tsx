@@ -118,7 +118,7 @@ describe('WeekStripView', () => {
             }),
             makeItem({
                 id: 'h',
-                category: 'hyrox',
+                category: 'cross',
                 localDate: '2026-11-19',
                 movingTimeS: 3600,
                 distanceM: 8000,

@@ -3,7 +3,6 @@ import 'server-only'
 
 import { Effect } from 'effect'
 import { z } from 'zod'
-import { HYROX_DIVISION_KEYS } from '@roxcoach/bff/core/constants/hyrox.constants'
 import type { createDBAdminClient } from '@roxcoach/bff/core/db/admin'
 import type { createDBServerClient } from '@roxcoach/bff/core/db/server'
 import { ErrorCode } from '@roxcoach/bff/lib/error-codes'
@@ -29,7 +28,6 @@ const COLUMNS = selectColumns(DbTables.RACES, [
     'race_date',
     'location',
     'distance_m',
-    'hyrox_division',
     'target_time_s',
     'priority',
     'status',
@@ -44,7 +42,6 @@ const raceRowSchema = z.object({
     race_date: z.string(),
     location: z.string().nullable(),
     distance_m: z.number().int().nullable(),
-    hyrox_division: z.enum(HYROX_DIVISION_KEYS).nullable(),
     target_time_s: z.number().int(),
     priority: z.enum(['A', 'B', 'C']),
     status: z.enum(['upcoming', 'completed', 'cancelled']),
@@ -90,7 +87,6 @@ const toDTO = (row: RaceRow): RaceDTO => ({
     raceDate: row.race_date,
     location: row.location,
     distanceM: row.distance_m,
-    hyroxDivision: row.hyrox_division,
     targetTimeS: row.target_time_s,
     priority: row.priority,
     status: row.status,
@@ -109,7 +105,6 @@ const toColumns = (input: RaceInput) => ({
     race_date: input.raceDate,
     location: blankToNull(input.location),
     distance_m: input.distanceM,
-    hyrox_division: input.hyroxDivision,
     target_time_s: input.targetTimeS,
     priority: input.priority,
     notes: blankToNull(input.notes),

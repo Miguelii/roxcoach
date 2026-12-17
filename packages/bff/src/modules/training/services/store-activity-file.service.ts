@@ -8,7 +8,6 @@ import { ErrorCode } from '@roxcoach/bff/lib/error-codes'
 import { ActivityFileTooLargeError, type ActivityWriteError } from '@roxcoach/bff/lib/errors'
 import { bestEffortsForCategory } from '@roxcoach/bff/modules/training/helpers/build-best-efforts.helper'
 import { classifyRun } from '@roxcoach/bff/modules/training/helpers/classify-run.helper'
-import { labelHyroxLaps } from '@roxcoach/bff/modules/training/helpers/label-hyrox-laps.helper'
 import { deleteActivity } from '@roxcoach/bff/modules/training/repositories/activities.repository'
 import { insertActivityFile } from '@roxcoach/bff/modules/training/repositories/activity-files.repository'
 import {
@@ -29,7 +28,6 @@ type ActivityFileInput = {
     bytes: Uint8Array
     sha256: string
     originalName: string
-    isHyrox: boolean
     timeZone: string
     runTypeRules: RunTypeRules
 }
@@ -61,9 +59,8 @@ export const sha256Hex = (bytes: Uint8Array) =>
         ).join('')
     })
 
-const toLapRows = (parsed: ParsedActivity, isHyrox: boolean): LapRow[] => {
-    const stations = isHyrox ? labelHyroxLaps(parsed.laps) : null
-    return parsed.laps.map((lap, index) => ({
+const toLapRows = (parsed: ParsedActivity): LapRow[] =>
+    parsed.laps.map((lap) => ({
         lap_index: lap.lapIndex,
         name: lap.name,
         distance_m: lap.distanceM,
@@ -71,9 +68,7 @@ const toLapRows = (parsed: ParsedActivity, isHyrox: boolean): LapRow[] => {
         moving_time_s: lap.movingTimeS,
         avg_hr: lap.avgHr,
         avg_speed_mps: lap.avgSpeedMps,
-        station: stations?.[index] ?? null,
     }))
-}
 
 // The object is written first; any later failure removes it and the activity, without masking the
 // original error. Null when the activity already existed, and then nothing new is kept.
@@ -83,9 +78,8 @@ export const storeActivityFile = Effect.fn('storeActivityFile')(function* (
     { supabase, storage, insert }: StoreDependencies
 ) {
     const { parsed, bytes, runTypeRules } = input
-    const laps = toLapRows(parsed, input.isHyrox)
-    const isLabelled = laps.some((lap) => lap.station !== null)
-    const category = isLabelled ? 'hyrox' : parsed.category
+    const laps = toLapRows(parsed)
+    const { category } = parsed
     const track = isEnduranceSport(category) ? parsed.track : null
 
     const fileId = crypto.randomUUID()

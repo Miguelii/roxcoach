@@ -43,7 +43,6 @@ const RACE_ROW = {
     race_date: '2026-11-17',
     location: null,
     distance_m: null,
-    hyrox_division: 'open_men',
     target_time_s: 4200,
     priority: 'A',
     status: 'upcoming',

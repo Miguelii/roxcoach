@@ -12,7 +12,7 @@ import { DONE_RACE, HYROX_RACE, RUN_RACE, TODAY } from '@/modules/races/__tests_
 const schema = createRaceSchema(TODAY)
 
 const HYROX_VALUES: RaceFormValues = {
-    ...emptyRaceFormValues('open_men'),
+    ...emptyRaceFormValues(),
     name: 'Hyrox Lisbon',
     raceDate: '2026-11-21',
     targetTime: '1:10:00',
@@ -20,7 +20,6 @@ const HYROX_VALUES: RaceFormValues = {
 const RUN_VALUES: RaceFormValues = {
     ...HYROX_VALUES,
     raceType: 'running',
-    hyroxDivision: '',
     distanceKm: '10',
     targetTime: '39:59',
 }
@@ -104,15 +103,8 @@ describe('race form schema', () => {
         expect(firstError({ distanceKm: '200.1' }, RUN_VALUES)?.path).toEqual(path)
     })
 
-    it('ignores the distance for hyrox and requires a division', () => {
+    it('ignores the distance for hyrox', () => {
         expect(firstError({ distanceKm: '' })).toBeNull()
-        expect(firstError({ hyroxDivision: '' })?.path).toEqual(['hyroxDivision'])
-    })
-
-    it('does not require a division for running or other races', () => {
-        expect(firstError({ hyroxDivision: '' }, RUN_VALUES)).toBeNull()
-        expect(firstError({ raceType: 'other', hyroxDivision: '' })).toBeNull()
-        expect(firstError({ raceType: 'triathlon', hyroxDivision: '' })).toBeNull()
     })
 
     it('rejects invalid goal times and checks the 1 minute to 24 hour range', () => {
@@ -156,14 +148,13 @@ describe('needsResult', () => {
 })
 
 describe('toRaceInput', () => {
-    it('converts hyrox values: no distance, division kept, blanks become null', () => {
+    it('converts hyrox values: no distance, blanks become null', () => {
         expect(toRaceInput({ ...HYROX_VALUES, distanceKm: '5', location: ' ' }, TODAY)).toEqual({
             name: 'Hyrox Lisbon',
             raceType: 'hyrox',
             raceDate: '2026-11-21',
             location: null,
             distanceM: null,
-            hyroxDivision: 'open_men',
             targetTimeS: 4200,
             priority: 'A',
             notes: null,
@@ -171,11 +162,10 @@ describe('toRaceInput', () => {
         })
     })
 
-    it('converts running values: km to meters, no division, goal 39:59', () => {
+    it('converts running values: km to meters, goal 39:59', () => {
         const input = toRaceInput(
             {
                 ...RUN_VALUES,
-                hyroxDivision: 'open_men',
                 distanceKm: '10.5',
                 location: ' Lisbon ',
             },
@@ -183,30 +173,28 @@ describe('toRaceInput', () => {
         )
         expect(input).toMatchObject({
             distanceM: 10500,
-            hyroxDivision: null,
             targetTimeS: 2399,
             location: 'Lisbon',
         })
     })
 
-    it('keeps neither distance nor division for multisport races', () => {
+    it('keeps no distance for multisport races', () => {
         expect(
             toRaceInput(
                 {
                     ...RUN_VALUES,
                     raceType: 'ironman',
                     distanceKm: '113',
-                    hyroxDivision: 'open_men',
                 },
                 TODAY
             )
-        ).toMatchObject({ raceType: 'ironman', distanceM: null, hyroxDivision: null })
+        ).toMatchObject({ raceType: 'ironman', distanceM: null })
     })
 
-    it('keeps neither distance nor division for other races', () => {
-        expect(
-            toRaceInput({ ...RUN_VALUES, raceType: 'other', hyroxDivision: 'open_men' }, TODAY)
-        ).toMatchObject({ distanceM: null, hyroxDivision: null })
+    it('keeps no distance for other races', () => {
+        expect(toRaceInput({ ...RUN_VALUES, raceType: 'other' }, TODAY)).toMatchObject({
+            distanceM: null,
+        })
     })
 })
 
@@ -231,21 +219,15 @@ describe('toRaceInput result', () => {
 })
 
 describe('form value mapping', () => {
-    it('starts empty with the profile division', () => {
-        expect(emptyRaceFormValues('pro_women')).toMatchObject({
-            raceType: 'hyrox',
-            hyroxDivision: 'pro_women',
-            priority: 'A',
-        })
-        expect(emptyRaceFormValues(null).hyroxDivision).toBe('')
-        expect(emptyRaceFormValues(null).resultTime).toBe('')
+    it('starts empty', () => {
+        expect(emptyRaceFormValues()).toMatchObject({ raceType: 'hyrox', priority: 'A' })
+        expect(emptyRaceFormValues().resultTime).toBe('')
     })
 
     it('turns a race into form strings', () => {
         expect(raceToFormValues(HYROX_RACE)).toMatchObject({
             targetTime: '1:10:00',
             distanceKm: '',
-            hyroxDivision: 'open_men',
             notes: 'Bring grips',
         })
         expect(raceToFormValues(RUN_RACE)).toMatchObject({

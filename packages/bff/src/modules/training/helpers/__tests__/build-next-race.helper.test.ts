@@ -11,7 +11,6 @@ const RACE: RaceDTO = {
     raceDate: '2027-03-21',
     location: 'Cascais',
     distanceM: null,
-    hyroxDivision: null,
     targetTimeS: 21600,
     priority: 'A',
     status: 'upcoming',

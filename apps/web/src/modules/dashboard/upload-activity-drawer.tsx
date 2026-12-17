@@ -3,7 +3,6 @@
 import { FileCheck2Icon, FileUpIcon, Loader2Icon, UploadIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
 import { Drawer, DrawerContent, DrawerTrigger } from '@/components/ui/drawer'
 import { DrawerFormLayout } from '@/components/ui/drawer-form-layout'
 import { Form, FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form'
@@ -17,7 +16,7 @@ type Props = {
 }
 
 const BANNER =
-    'Accepted formats: FIT, TCX and GPX (up to 10 MB). FIT is the best choice for Hyrox: it keeps the laps, so your stations can be matched. TCX merges the laps and GPX has none. On Strava, the recommended option is "Export Original".'
+    'Accepted formats: FIT, TCX and GPX (up to 10 MB). FIT is the best choice: it keeps the laps. TCX merges the laps and GPX has none. On Strava, the recommended option is "Export Original".'
 
 const formatSize = (bytes: number) =>
     bytes >= 1024 * 1024
@@ -27,14 +26,13 @@ const formatSize = (bytes: number) =>
 export function UploadActivityDrawer({ upload, onUploaded }: Props) {
     const [open, setOpen] = useState(false)
     const [dragOver, setDragOver] = useState(false)
-    const { form, file, submit, selectFile, setHyrox, reset, inputKey, status, showHyroxOption } =
-        useUploadActivity({
-            upload,
-            onSuccess: () => {
-                setOpen(false)
-                onUploaded?.()
-            },
-        })
+    const { form, file, submit, selectFile, reset, inputKey, status } = useUploadActivity({
+        upload,
+        onSuccess: () => {
+            setOpen(false)
+            onUploaded?.()
+        },
+    })
     const uploading = status === 'uploading'
 
     return (
@@ -172,28 +170,6 @@ export function UploadActivityDrawer({ upload, onUploaded }: Props) {
                                     </FormItem>
                                 )}
                             />
-                            {showHyroxOption ? (
-                                <FormField
-                                    control={form.control}
-                                    name="hyrox"
-                                    render={({ field }) => (
-                                        <FormItem>
-                                            <FormControl>
-                                                <label className="flex items-center gap-2 text-sm">
-                                                    <Checkbox
-                                                        data-testid="upload-hyrox-checkbox"
-                                                        checked={field.value}
-                                                        onCheckedChange={setHyrox}
-                                                    />
-                                                    <span data-testid="upload-hyrox-label">
-                                                        This is a Hyrox session
-                                                    </span>
-                                                </label>
-                                            </FormControl>
-                                        </FormItem>
-                                    )}
-                                />
-                            ) : null}
                         </DrawerFormLayout>
                     </form>
                 </Form>

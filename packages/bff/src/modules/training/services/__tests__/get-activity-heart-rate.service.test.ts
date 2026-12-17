@@ -22,8 +22,8 @@ const ID = '7a1f0f4e-3b0e-4c53-9a0a-6a3a3d2f9c11'
 const DB_ROW = {
     id: ID,
     source: 'manual',
-    category: 'hyrox',
-    name: 'Hyrox session',
+    category: 'cross',
+    name: 'Cross session',
     started_at: '2026-11-18T07:30:00+00:00',
     local_date: '2026-11-18',
     distance_m: 8000,
@@ -47,7 +47,6 @@ const PROFILE: ProfileDTO = {
     timezone: 'Europe/Lisbon',
     maxHr: 190,
     restingHr: 50,
-    hyroxDivision: null,
     notes: null,
     dashboardMode: 'triathlon',
 }
@@ -182,8 +181,8 @@ describe('getActivity heart rate', () => {
         expect(result?.hrZoneBounds).toBeNull()
     })
 
-    it('returns no heart rate for a hyrox activity', async () => {
-        const { db, getProfile } = setup('hyrox', SERIES)
+    it('returns no heart rate for a cross activity', async () => {
+        const { db, getProfile } = setup('cross', SERIES)
 
         const result = await Effect.runPromise(getActivity(USER, ID, {}, { getProfile }))
 
@@ -219,7 +218,7 @@ describe('getActivity heart rate', () => {
     })
 
     it('ignores a failed profile read when no heart rate needs zones', async () => {
-        setup('hyrox', SERIES)
+        setup('cross', SERIES)
         const getProfile = () =>
             Effect.fail(
                 new ProfileQueryError({ cause: 'x', error_hash: ErrorCode.ATHLETE_PROFILE_SELECT })

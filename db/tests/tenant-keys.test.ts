@@ -33,20 +33,6 @@ describe('composite foreign keys keep tenants apart (as the service role)', () =
         ).rejects.toThrow(FOREIGN_KEY_ERROR)
     })
 
-    it('rejects a station result whose user_id differs from its activity', async () => {
-        const owner = await createUser(testDb)
-        const other = await createUser(testDb)
-        const activityId = await insertActivity(testDb, owner)
-
-        await expect(
-            testDb.db.query(
-                `insert into roxcoach.station_results (user_id, activity_id, station)
-                 values ($1, $2, 'wall_balls')`,
-                [other, activityId]
-            )
-        ).rejects.toThrow(FOREIGN_KEY_ERROR)
-    })
-
     it('rejects a strength set whose user_id differs from its activity', async () => {
         const owner = await createUser(testDb)
         const other = await createUser(testDb)

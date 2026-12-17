@@ -63,7 +63,7 @@ Because the project is shared, nothing of Roxcoach may touch what already exists
 The app has one athlete today, but nothing in the schema or the queries may assume it. These rules
 make a second user work with no migration:
 
-1. **`user_id` on every table, child tables included.** A child row (laps, station results, sets,
+1. **`user_id` on every table, child tables included.** A child row (laps, sets,
    messages) carries its own `user_id`, so every RLS policy is the same one-liner and no
    policy needs a join.
 2. **Composite foreign keys keep tenants apart.** Each parent table has `unique (id, user_id)`, and
@@ -84,15 +84,14 @@ make a second user work with no migration:
 
 ## Enums
 
-| Enum                | Values                                                                                                              |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `activity_source`   | `strava`, `manual`, `lyfta`, `zepp`, `coros` (`0038`)                                                               |
-| `activity_category` | `run`, `hyrox`, `strength`, `cross`, `other`, `ride` (`0029`)                                                       |
-| `race_type`         | `hyrox`, `running`, `other`, `triathlon`, `duathlon`, `ironman` (`0031`)                                            |
-| `race_priority`     | `A`, `B`, `C`                                                                                                       |
-| `race_status`       | `upcoming`, `completed`, `cancelled`                                                                                |
-| `run_type`          | `long`, `fast` (`0025`), `chill` (`0032`); null on an activity = no type                                            |
-| `hyrox_station`     | `ski_erg`, `sled_push`, `sled_pull`, `burpee_broad_jump`, `rowing`, `farmers_carry`, `sandbag_lunges`, `wall_balls` |
+| Enum                | Values                                                                                                          |
+| ------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `activity_source`   | `strava`, `manual`, `lyfta`, `zepp`, `coros` (`0038`)                                                           |
+| `activity_category` | `run`, `strength`, `cross`, `other`, `ride` (`0029`); `hyrox` removed by `0040`, stored sessions became `cross` |
+| `race_type`         | `hyrox`, `running`, `other`, `triathlon`, `duathlon`, `ironman` (`0031`)                                        |
+| `race_priority`     | `A`, `B`, `C`                                                                                                   |
+| `race_status`       | `upcoming`, `completed`, `cancelled`                                                                            |
+| `run_type`          | `long`, `fast` (`0025`), `chill` (`0032`); null on an activity = no type                                        |
 
 ## Tables
 
@@ -106,31 +105,28 @@ One row per user (`user_id` is the primary key).
 | `timezone`       | text not null | default `Europe/Lisbon`                                                          |
 | `max_hr`         | int null      |                                                                                  |
 | `resting_hr`     | int null      | defaults to 60 for new profile rows (`0037`)                                     |
-| `hyrox_division` | text null     | for example `open_men`, `pro_women`; keys defined in `hyrox.constants.ts`        |
 | `notes`          | text null     | injuries, constraints, preferences                                               |
 | `dashboard_mode` | text not null | `triathlon` (default) or `strength` (`0035`), check constraint; dashboard charts |
 
 ### `races`
 
-| Column           | Type            | Notes                                                 |
-| ---------------- | --------------- | ----------------------------------------------------- |
-| `name`           | text not null   | for example `S. Silvestre Guimaraes 10k`              |
-| `race_type`      | `race_type`     |                                                       |
-| `race_date`      | date not null   |                                                       |
-| `location`       | text null       |                                                       |
-| `distance_m`     | int null        | required for `running`, null for `hyrox`              |
-| `hyrox_division` | text null       | required for `hyrox`                                  |
-| `target_time_s`  | int not null    | the goal, for example 4200 for 1h10                   |
-| `priority`       | `race_priority` | default `A`. See [athlete-races.md](athlete-races.md) |
-| `status`         | `race_status`   | default `upcoming`                                    |
-| `result_time_s`  | int null        | filled after the race                                 |
-| `notes`          | text null       |                                                       |
+| Column          | Type            | Notes                                                 |
+| --------------- | --------------- | ----------------------------------------------------- |
+| `name`          | text not null   | for example `S. Silvestre Guimaraes 10k`              |
+| `race_type`     | `race_type`     |                                                       |
+| `race_date`     | date not null   |                                                       |
+| `location`      | text null       |                                                       |
+| `distance_m`    | int null        | required for `running`, null for `hyrox`              |
+| `target_time_s` | int not null    | the goal, for example 4200 for 1h10                   |
+| `priority`      | `race_priority` | default `A`. See [athlete-races.md](athlete-races.md) |
+| `status`        | `race_status`   | default `upcoming`                                    |
+| `result_time_s` | int null        | filled after the race                                 |
+| `notes`         | text null       |                                                       |
 
 Index on `(user_id, race_date)`.
 
 Rules enforced by the app on top of the checks above: a `running` race has a distance (400 to
-200000 m), `hyrox` has a division and no distance, `other` has neither, and `running` carries no
-division. Blank `location` and `notes` are stored as NULL. `result_time_s` is set only by completing
+200000 m), `hyrox` has no distance, and `other` has neither. A check constraint (`races_hyrox_no_distance_check`) enforces it for `hyrox`. Blank `location` and `notes` are stored as NULL. `result_time_s` is set only by completing
 a race, or sent when a race that already took place is created or edited; a completed race cannot be
 cancelled, and any race can be deleted.
 
@@ -189,17 +185,16 @@ as `reclassifyRuns` does. Runs typed by hand kept their type.
 Every child table below has its own `user_id` and a composite foreign key
 `(activity_id, user_id)` to `activities (id, user_id)`.
 
-| Column           | Type                                           | Notes                                               |
-| ---------------- | ---------------------------------------------- | --------------------------------------------------- |
-| `activity_id`    | uuid references `activities` on delete cascade |                                                     |
-| `lap_index`      | int                                            |                                                     |
-| `name`           | text null                                      |                                                     |
-| `distance_m`     | numeric null                                   |                                                     |
-| `elapsed_time_s` | int null                                       |                                                     |
-| `moving_time_s`  | int null                                       |                                                     |
-| `avg_hr`         | numeric null                                   |                                                     |
-| `avg_speed_mps`  | numeric null                                   |                                                     |
-| `station`        | `hyrox_station` null                           | set when a lap is recognised or tagged as a station |
+| Column           | Type                                           | Notes |
+| ---------------- | ---------------------------------------------- | ----- |
+| `activity_id`    | uuid references `activities` on delete cascade |       |
+| `lap_index`      | int                                            |       |
+| `name`           | text null                                      |       |
+| `distance_m`     | numeric null                                   |       |
+| `elapsed_time_s` | int null                                       |       |
+| `moving_time_s`  | int null                                       |       |
+| `avg_hr`         | numeric null                                   |       |
+| `avg_speed_mps`  | numeric null                                   |       |
 
 Unique on `(user_id, activity_id, lap_index)`. Laps of an activity are replaced by deleting
 the old rows and then inserting the new ones (not atomic: a failed insert leaves no laps until the
@@ -214,19 +209,6 @@ and `unique (user_id, sha256)` blocks the same file twice. Standard owner polici
 live in the private Storage bucket `activity-files` (10 MB limit), whose policies on
 `storage.objects` allow select, insert and delete only in the caller's own folder with
 `roxcoach.has_access()`. The PGlite helper stubs the `storage` schema.
-
-### `station_results`
-
-Hand-entered Hyrox station data. See [manual-logging.md](manual-logging.md).
-
-| Column        | Type                                           | Notes |
-| ------------- | ---------------------------------------------- | ----- |
-| `activity_id` | uuid references `activities` on delete cascade |       |
-| `station`     | `hyrox_station`                                |       |
-| `time_s`      | int null                                       |       |
-| `load_kg`     | numeric null                                   |       |
-| `reps`        | int null                                       |       |
-| `distance_m`  | numeric null                                   |       |
 
 ### `strength_sets`
 
@@ -438,47 +420,48 @@ gets a `DbTables` member.
 
 ## Migrations
 
-| File                                    | Content                                                                                                                                                                                                     |
-| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `0001_schema_and_enums.sql`             | schema, `schema_migrations`, grants, enums, `set_updated_at()`                                                                                                                                              |
-| `0002_athlete_and_races.sql`            | `athlete_profiles`, `availability_slots` (dropped in `0026`), `races`                                                                                                                                       |
-| `0003_strava.sql`                       | `strava_connections`, `strava_webhook_events` (dropped by `0007`)                                                                                                                                           |
-| `0004_training.sql`                     | `activities`, `activity_laps`, `station_results`, `strength_sets`                                                                                                                                           |
-| `0005_coach_and_plan.sql`               | `weekly_reports`, `planned_sessions` (dropped by `0009`)                                                                                                                                                    |
-| `0006_rls.sql`                          | `has_access()`, RLS on every table, policies, service-only revokes                                                                                                                                          |
-| `0007_remove_strava.sql`                | drops the Strava tables, `webhook_event_status` and `strava_id`                                                                                                                                             |
-| `0008_activity_files.sql`               | `activity_files`, private bucket `activity-files` and its policies                                                                                                                                          |
-| `0009_coach_chat.sql`                   | `coach_conversations`, `coach_messages`; drops the report and plan tables and enums                                                                                                                         |
-| `0010_lyfta.sql`                        | Adds `lyfta` activity source, provider source IDs and `lyfta_connections`                                                                                                                                   |
-| `0011_lyfta_progress_metrics.sql`       | Adds Lyfta duration, weight, volume, RIR and source exercise IDs; requests one full manual resync                                                                                                           |
-| `0012_strength_exercise_order.sql`      | Stores exercise order for strength sets; requests one full manual Lyfta resync                                                                                                                              |
-| `0013_strength_exercise_images.sql`     | Stores optional Lyfta exercise image URLs; requests one full manual Lyfta resync                                                                                                                            |
-| `0014_coach_usage.sql`                  | `coach_usage` and `coach_take_message_slot()` (atomic daily coach cap); `lyfta_connections.sync_started_at`                                                                                                 |
-| `0015_dashboard_progress.sql`           | `athlete_profiles.dashboard_mode`, `activities.hr_histogram`                                                                                                                                                |
-| `0016_race_readiness.sql`               | `activities.pace_histogram`                                                                                                                                                                                 |
-| `0017_grant_access_fn.sql`              | `roxcoach.grant_access(user_id, display_name)`: sets the flag and creates the profile (service role only)                                                                                                   |
-| `0018_lyfta_resync_incomplete_sets.sql` | Requests one full manual Lyfta resync so sets Lyfta never marked completed are imported                                                                                                                     |
-| `0019_strength_set_lyfta_records.sql`   | `strength_sets.lyfta_records` (records Lyfta flagged per set); requests one full manual Lyfta resync                                                                                                        |
-| `0020_zepp.sql`                         | Adds the `zepp` activity source and `zepp_connections` (service role only)                                                                                                                                  |
-| `0021_background_sync.sql`              | Adds the `sync_status` enum and sync state columns to `lyfta_connections` and `zepp_connections`                                                                                                            |
-| `0022_shared_logs_project.sql`          | Adds `project` to the shared `public.logs` table and its indexes (see Shared logs table)                                                                                                                    |
-| `0023_rls_initplan.sql`                 | Wraps `auth.uid()` and `has_access()` in a subselect in every policy (evaluated once per statement)                                                                                                         |
-| `0024_query_indexes.sql`                | Adds `activities (user_id, started_at)`, replaces the `coach_messages` history index with one starting at `user_id`, adds `public.logs (user_id)` (build it by hand first with `create index concurrently`) |
-| `0025_weekly_goals.sql`                 | Adds the `run_type` enum, `activities.run_type` and `run_type_manual`, `classify_run_default()` (classifies existing runs) and `weekly_goals`                                                               |
-| `0026_remove_availability.sql`          | Drops `availability_slots` and the `session_kind` enum (weekly goals replace availability)                                                                                                                  |
-| `0027_activity_hr_series.sql`           | `activities.hr_series` (heart rate every 5 s, read by the free activity page)                                                                                                                               |
-| `0028_activity_track.sql`               | `activities.track` (run track every 5 s with GPS, heart rate and speed, read by the run page map and chart)                                                                                                 |
-| `0029_ride_category.sql`                | Adds `ride` to `activity_category` (Zepp outdoor rides and cycling files)                                                                                                                                   |
-| `0030_ironman_dashboard.sql`            | `ironman` dashboard mode, `weekly_goals.weekly_ride_distance_m`                                                                                                                                             |
-| `0031_multisport_race_types.sql`        | Adds `triathlon`, `duathlon` and `ironman` to `race_type`                                                                                                                                                   |
-| `0032_chill_run_type.sql`               | Adds `chill` to `run_type`                                                                                                                                                                                  |
-| `0033_classify_chill_runs.sql`          | Default rules 1000 m and 7000 m; `classify_run_default()` returns `chill` for a slow run in the middle range; every rule-typed run is classified again                                                      |
-| `0034_chill_runs_goal.sql`              | `weekly_goals.chill_runs_per_week` (1..7, null = no goal)                                                                                                                                                   |
-| `0035_triathlon_dashboard.sql`          | `triathlon` dashboard mode and `activities.best_efforts`                                                                                                                                                    |
-| `0036_activity_max_hr.sql`              | Creates `roxcoach.update_athlete_max_hr_from_activity()`, an `AFTER INSERT OR UPDATE OF max_hr` trigger on `activities`                                                                                     |
-| `0037_default_resting_hr.sql`           | Defaults `athlete_profiles.resting_hr` to 60 for new profiles                                                                                                                                               |
-| `0038_coros.sql`                        | Adds `coros` to `activity_source`, creates the three COROS tables and `reserve_coros_fit_download()`                                                                                                        |
-| `0039_remove_weekly_hours_cap.sql`      | Drops `athlete_profiles.weekly_hours_cap` (weekly goals replace it)                                                                                                                                         |
+| File                                    | Content                                                                                                                                                                                                                   |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `0001_schema_and_enums.sql`             | schema, `schema_migrations`, grants, enums, `set_updated_at()`                                                                                                                                                            |
+| `0002_athlete_and_races.sql`            | `athlete_profiles`, `availability_slots` (dropped in `0026`), `races`                                                                                                                                                     |
+| `0003_strava.sql`                       | `strava_connections`, `strava_webhook_events` (dropped by `0007`)                                                                                                                                                         |
+| `0004_training.sql`                     | `activities`, `activity_laps`, `station_results` (dropped by `0040`), `strength_sets`                                                                                                                                     |
+| `0005_coach_and_plan.sql`               | `weekly_reports`, `planned_sessions` (dropped by `0009`)                                                                                                                                                                  |
+| `0006_rls.sql`                          | `has_access()`, RLS on every table, policies, service-only revokes                                                                                                                                                        |
+| `0007_remove_strava.sql`                | drops the Strava tables, `webhook_event_status` and `strava_id`                                                                                                                                                           |
+| `0008_activity_files.sql`               | `activity_files`, private bucket `activity-files` and its policies                                                                                                                                                        |
+| `0009_coach_chat.sql`                   | `coach_conversations`, `coach_messages`; drops the report and plan tables and enums                                                                                                                                       |
+| `0010_lyfta.sql`                        | Adds `lyfta` activity source, provider source IDs and `lyfta_connections`                                                                                                                                                 |
+| `0011_lyfta_progress_metrics.sql`       | Adds Lyfta duration, weight, volume, RIR and source exercise IDs; requests one full manual resync                                                                                                                         |
+| `0012_strength_exercise_order.sql`      | Stores exercise order for strength sets; requests one full manual Lyfta resync                                                                                                                                            |
+| `0013_strength_exercise_images.sql`     | Stores optional Lyfta exercise image URLs; requests one full manual Lyfta resync                                                                                                                                          |
+| `0014_coach_usage.sql`                  | `coach_usage` and `coach_take_message_slot()` (atomic daily coach cap); `lyfta_connections.sync_started_at`                                                                                                               |
+| `0015_dashboard_progress.sql`           | `athlete_profiles.dashboard_mode`, `activities.hr_histogram`                                                                                                                                                              |
+| `0016_race_readiness.sql`               | `activities.pace_histogram`                                                                                                                                                                                               |
+| `0017_grant_access_fn.sql`              | `roxcoach.grant_access(user_id, display_name)`: sets the flag and creates the profile (service role only)                                                                                                                 |
+| `0018_lyfta_resync_incomplete_sets.sql` | Requests one full manual Lyfta resync so sets Lyfta never marked completed are imported                                                                                                                                   |
+| `0019_strength_set_lyfta_records.sql`   | `strength_sets.lyfta_records` (records Lyfta flagged per set); requests one full manual Lyfta resync                                                                                                                      |
+| `0020_zepp.sql`                         | Adds the `zepp` activity source and `zepp_connections` (service role only)                                                                                                                                                |
+| `0021_background_sync.sql`              | Adds the `sync_status` enum and sync state columns to `lyfta_connections` and `zepp_connections`                                                                                                                          |
+| `0022_shared_logs_project.sql`          | Adds `project` to the shared `public.logs` table and its indexes (see Shared logs table)                                                                                                                                  |
+| `0023_rls_initplan.sql`                 | Wraps `auth.uid()` and `has_access()` in a subselect in every policy (evaluated once per statement)                                                                                                                       |
+| `0024_query_indexes.sql`                | Adds `activities (user_id, started_at)`, replaces the `coach_messages` history index with one starting at `user_id`, adds `public.logs (user_id)` (build it by hand first with `create index concurrently`)               |
+| `0025_weekly_goals.sql`                 | Adds the `run_type` enum, `activities.run_type` and `run_type_manual`, `classify_run_default()` (classifies existing runs) and `weekly_goals`                                                                             |
+| `0026_remove_availability.sql`          | Drops `availability_slots` and the `session_kind` enum (weekly goals replace availability)                                                                                                                                |
+| `0027_activity_hr_series.sql`           | `activities.hr_series` (heart rate every 5 s, read by the free activity page)                                                                                                                                             |
+| `0028_activity_track.sql`               | `activities.track` (run track every 5 s with GPS, heart rate and speed, read by the run page map and chart)                                                                                                               |
+| `0029_ride_category.sql`                | Adds `ride` to `activity_category` (Zepp outdoor rides and cycling files)                                                                                                                                                 |
+| `0030_ironman_dashboard.sql`            | `ironman` dashboard mode, `weekly_goals.weekly_ride_distance_m`                                                                                                                                                           |
+| `0031_multisport_race_types.sql`        | Adds `triathlon`, `duathlon` and `ironman` to `race_type`                                                                                                                                                                 |
+| `0032_chill_run_type.sql`               | Adds `chill` to `run_type`                                                                                                                                                                                                |
+| `0033_classify_chill_runs.sql`          | Default rules 1000 m and 7000 m; `classify_run_default()` returns `chill` for a slow run in the middle range; every rule-typed run is classified again                                                                    |
+| `0034_chill_runs_goal.sql`              | `weekly_goals.chill_runs_per_week` (1..7, null = no goal)                                                                                                                                                                 |
+| `0035_triathlon_dashboard.sql`          | `triathlon` dashboard mode and `activities.best_efforts`                                                                                                                                                                  |
+| `0036_activity_max_hr.sql`              | Creates `roxcoach.update_athlete_max_hr_from_activity()`, an `AFTER INSERT OR UPDATE OF max_hr` trigger on `activities`                                                                                                   |
+| `0037_default_resting_hr.sql`           | Defaults `athlete_profiles.resting_hr` to 60 for new profiles                                                                                                                                                             |
+| `0038_coros.sql`                        | Adds `coros` to `activity_source`, creates the three COROS tables and `reserve_coros_fit_download()`                                                                                                                      |
+| `0039_remove_weekly_hours_cap.sql`      | Drops `athlete_profiles.weekly_hours_cap` (weekly goals replace it)                                                                                                                                                       |
+| `0040_remove_hyrox_logging.sql`         | Drops `station_results`, `activity_laps.station`, the `hyrox_station` type and both `hyrox_division` columns; removes `hyrox` from `activity_category` (stored rows become `cross`); adds `races_hyrox_no_distance_check` |     |
 
 ### Releasing the triathlon dashboard (`0035` to `0037`)
 

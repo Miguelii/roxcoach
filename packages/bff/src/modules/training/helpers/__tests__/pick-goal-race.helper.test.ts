@@ -9,7 +9,6 @@ const race = (overrides: Partial<RaceDTO>): RaceDTO => ({
     raceDate: '2027-03-01',
     location: null,
     distanceM: 10_000,
-    hyroxDivision: null,
     targetTimeS: 3000,
     priority: 'A',
     status: 'upcoming',

@@ -32,13 +32,7 @@ export function RacesView() {
     if (failed) return null
     if (missingData) return <RacesSkeleton />
 
-    return (
-        <RacesManager
-            races={races.data}
-            today={todayIn(profile.data.timezone)}
-            defaultDivision={profile.data.hyroxDivision}
-        />
-    )
+    return <RacesManager races={races.data} today={todayIn(profile.data.timezone)} />
 }
 
 function RacesSkeleton() {

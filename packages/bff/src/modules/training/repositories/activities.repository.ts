@@ -100,7 +100,7 @@ const numeric = z
 const activityRowSchema = z.object({
     id: z.string(),
     source: z.enum(['strava', 'manual', 'lyfta', 'zepp', 'coros']),
-    category: z.enum(['run', 'ride', 'hyrox', 'strength', 'cross', 'other']),
+    category: z.enum(['run', 'ride', 'strength', 'cross', 'other']),
     name: z.string(),
     started_at: z.string(),
     local_date: z.string(),

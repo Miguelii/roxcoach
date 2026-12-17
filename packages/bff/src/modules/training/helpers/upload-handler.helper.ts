@@ -4,7 +4,7 @@ import type { User } from '@supabase/supabase-js'
 import { hasRoxcoachAccess } from '@roxcoach/bff/core/helpers/access.helper'
 import { Logger } from '@roxcoach/bff/lib/request-logger'
 
-type UploadInput = { bytes: Uint8Array; originalName: string; isHyrox: boolean }
+type UploadInput = { bytes: Uint8Array; originalName: string }
 
 // A plain outcome: the wiring turns the Effect exit into this, so the handler never sees Effect.
 // `errorHash` is the tagged error code, never the cause (which can hold file data).
@@ -74,7 +74,6 @@ export const createUploadHandler =
             const outcome = await upload(user, {
                 bytes: new Uint8Array(await file.arrayBuffer()),
                 originalName: file.name.slice(0, MAX_NAME_LENGTH),
-                isHyrox: form?.get('hyrox') === 'true',
             })
             if (outcome.ok) return Response.json({ activityId: outcome.activityId })
 

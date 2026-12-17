@@ -37,7 +37,6 @@ export const makeLap = (overrides: Partial<LapDTO> = {}): LapDTO => ({
     movingTimeS: 295,
     avgHr: null,
     avgSpeedMps: null,
-    station: null,
     ...overrides,
 })
 

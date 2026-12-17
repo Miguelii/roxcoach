@@ -166,7 +166,6 @@ describe('makeCoachTools', () => {
             movingTimeS: 290,
             avgHr: null,
             avgSpeedMps: null,
-            station: 'sled_push',
         }
         const a = activity({ id: ID })
         const strengthSet = {

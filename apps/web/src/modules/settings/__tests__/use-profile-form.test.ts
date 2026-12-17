@@ -6,7 +6,6 @@ const VALID: ProfileFormValues = {
     timezone: 'Europe/Lisbon',
     maxHr: '190',
     restingHr: '50',
-    hyroxDivision: 'open_women',
     notes: 'Left knee',
 }
 
@@ -23,7 +22,6 @@ describe('parseProfileValues', () => {
             timezone: 'Europe/Lisbon',
             maxHr: 190,
             restingHr: 50,
-            hyroxDivision: 'open_women',
             notes: 'Left knee',
         })
     })
@@ -33,13 +31,11 @@ describe('parseProfileValues', () => {
             ...VALID,
             maxHr: '',
             restingHr: ' ',
-            hyroxDivision: '',
             notes: '   ',
         })
         expect(result.success && result.values).toMatchObject({
             maxHr: null,
             restingHr: null,
-            hyroxDivision: null,
             notes: null,
         })
     })

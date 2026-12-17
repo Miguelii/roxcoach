@@ -57,7 +57,6 @@ const INPUT: RaceInput = {
     raceDate: '2027-03-06',
     location: null,
     distanceM: null,
-    hyroxDivision: 'open_men',
     targetTimeS: 4200,
     priority: 'A',
     notes: null,

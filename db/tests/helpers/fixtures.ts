@@ -56,14 +56,6 @@ const ROW_BUILDERS = new Map<string, RowBuilder>([
         }),
     ],
     [
-        'station_results',
-        (graph) => ({
-            sql: `insert into roxcoach.station_results (user_id, activity_id, station)
-                  values ($1, $2, 'ski_erg')`,
-            params: [graph.userId, graph.activityId],
-        }),
-    ],
-    [
         'strength_sets',
         (graph) => ({
             sql: `insert into roxcoach.strength_sets (user_id, activity_id, exercise, set_index)
@@ -153,7 +145,6 @@ const GRAPH_CHILD_TABLES = [
     'athlete_profiles',
     'weekly_goals',
     'activity_laps',
-    'station_results',
     'strength_sets',
     'activity_files',
     'coach_messages',

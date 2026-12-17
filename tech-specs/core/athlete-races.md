@@ -17,12 +17,10 @@ controller input and the form.
 | Timezone           | yes      | a valid IANA zone, default `Europe/Lisbon`                                           |
 | Max heart rate     | no       | integer 120 to 230; editable and raised by valid activity peaks                      |
 | Resting heart rate | no       | integer 30 to 120, must be below max heart rate when set; new profiles default to 60 |
-| Hyrox division     | no       | a key from `HYROX_DIVISIONS`, default for new Hyrox races                            |
 | Notes              | no       | at most 1000 characters, an empty string is stored as NULL                           |
 
 What reads it today: the timezone drives `todayIn(timezone)` (the dashboard, the races page, the
-calendar and race date validation) through `athlete.getTimezone`, and the division is the default
-of the race form. The heart rates also feed the dashboard heart rate zones (`max_hr` and `resting_hr`, both
+calendar and race date validation) through `athlete.getTimezone`. The heart rates also feed the dashboard heart rate zones (`max_hr` and `resting_hr`, both
 required, see [dashboard-progress.md](dashboard-progress.md)); the notes are stored for the coach
 chat. The profile also carries `dashboardMode` (`triathlon` or `strength`, default
 `triathlon`), saved on its own by `athlete.setDashboardMode`; `updateProfile` never writes it.
@@ -106,7 +104,6 @@ ranges).
 | Date        | a real calendar date. see the date rules below                                                                                          |
 | Location    | optional, at most 80 characters, blank is stored as NULL                                                                                |
 | Distance    | required for `running` (integer meters, 400 to 200000), rejected for every other type                                                   |
-| Division    | required for `hyrox` (a valid key). Rejected for every other type: non-hyrox races carry no division                                    |
 | Target time | required integer seconds, 60 to 86400, entered as `h:mm:ss`. Examples: Hyrox `1:10:00`, 10k `0:39:59`                                   |
 | Priority    | `A`, `B` or `C`, default `A`                                                                                                            |
 | Status      | `upcoming`, `completed`, `cancelled`. A new race is `upcoming`, or `completed` when it is created with a result                         |
@@ -246,7 +243,7 @@ the client) deletes the user's account and everything Roxcoach stores for it.
    everything, so nothing is lost and the user can retry.
 2. The auth user is deleted with `supabase.auth.admin.deleteUser` (service-role client). Every
    Roxcoach table references `auth.users (id)` with `on delete cascade`, so all the user's rows go
-   with it: activities (laps, station results, strength sets and file rows), races, weekly
+   with it: activities (laps, strength sets and file rows), races, weekly
    goals, coach conversations and messages, the Lyfta connection (the encrypted API key goes
    with it), the coach usage counter and the profile. There is no delete function to maintain: a
    table added later is covered by its own foreign key, and `db/tests/schema.test.ts` ("deleting a

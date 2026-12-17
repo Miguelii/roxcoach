@@ -1,7 +1,6 @@
 'use client'
 
 import { Loader2Icon } from 'lucide-react'
-import { HYROX_DIVISIONS } from '@roxcoach/bff/core/constants/hyrox.constants'
 import { TIMEZONE_OPTIONS } from '@roxcoach/bff/core/constants/timezone.constants'
 import { Button } from '@/components/ui/button'
 import {
@@ -33,9 +32,6 @@ type Props = {
     email: string | null
     onSubmit: (values: ProfileValues) => Promise<void>
 }
-
-// Select value standing for "not set" (an empty value is not a valid select item).
-const NONE = 'none'
 
 export function ProfileForm({ defaults, email, onSubmit }: Props) {
     const form = useProfileForm(defaults)
@@ -162,43 +158,6 @@ export function ProfileForm({ defaults, email, onSubmit }: Props) {
                         )}
                     />
                 </div>
-                <FormField
-                    control={form.control}
-                    name="hyroxDivision"
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Hyrox division</FormLabel>
-                            <Select
-                                value={field.value === '' ? NONE : field.value}
-                                onValueChange={(value) =>
-                                    field.onChange(value === NONE ? '' : value)
-                                }
-                            >
-                                <FormControl>
-                                    <SelectTrigger
-                                        data-testid="profile-division"
-                                        className="w-full"
-                                    >
-                                        <SelectValue>
-                                            {HYROX_DIVISIONS.find(
-                                                (item) => item.key === field.value
-                                            )?.label ?? 'Not set'}
-                                        </SelectValue>
-                                    </SelectTrigger>
-                                </FormControl>
-                                <SelectContent>
-                                    <SelectItem value={NONE}>Not set</SelectItem>
-                                    {HYROX_DIVISIONS.map((item) => (
-                                        <SelectItem key={item.key} value={item.key}>
-                                            {item.label}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                            <FormMessage data-testid="profile-division-error" />
-                        </FormItem>
-                    )}
-                />
                 <FormField
                     control={form.control}
                     name="notes"

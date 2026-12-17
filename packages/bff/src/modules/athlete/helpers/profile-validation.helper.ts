@@ -1,5 +1,4 @@
 import { PROFILE_LIMITS } from '@roxcoach/bff/core/constants/athlete.constants'
-import { HYROX_DIVISIONS } from '@roxcoach/bff/core/constants/hyrox.constants'
 import type { ProfileInput } from '@roxcoach/bff/modules/athlete/types'
 
 type ProfileField = keyof ProfileInput
@@ -48,10 +47,5 @@ export const validateProfile = (input: ProfileInput): ValidationResult => {
         return fail('restingHr', 'Resting heart rate must be below max heart rate')
     if (input.notes !== null && input.notes.length > PROFILE_LIMITS.notesMaxLength)
         return fail('notes', `Notes must be at most ${PROFILE_LIMITS.notesMaxLength} characters`)
-    if (
-        input.hyroxDivision !== null &&
-        !HYROX_DIVISIONS.some((division) => division.key === input.hyroxDivision)
-    )
-        return fail('hyroxDivision', 'Unknown Hyrox division')
     return { ok: true }
 }

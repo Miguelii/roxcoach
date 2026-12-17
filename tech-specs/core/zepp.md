@@ -238,7 +238,7 @@ maps it to copy (`apps/web/src/modules/zepp/zepp-ui.utils.ts`).
 - How long an `app_token` lasts.
 - Paging is implemented from the open source exporter but never seen on a real account: the first
   account with more than one page confirms it.
-- Types 6 and 214 (and Hyrox stations) need a real detail mock before they are imported.
+- Types 6 and 214 need a real detail mock before they are imported.
 
 A login redirect that carries an `error` parameter instead of `access` (Zepp answered `error=401`) is Zepp refusing the login: it fails as `ZeppLoginRejectedError` ("Zepp did not accept this email or password."). The logged cause names the redirect's parameters and the `error` value, never the other values.
 

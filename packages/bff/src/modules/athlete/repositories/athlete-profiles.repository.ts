@@ -3,7 +3,6 @@ import 'server-only'
 import { Effect } from 'effect'
 import { z } from 'zod'
 import { DASHBOARD_MODES, type DashboardMode } from '@roxcoach/bff/core/constants/athlete.constants'
-import { HYROX_DIVISION_KEYS } from '@roxcoach/bff/core/constants/hyrox.constants'
 import type { createDBAdminClient } from '@roxcoach/bff/core/db/admin'
 import type { createDBServerClient } from '@roxcoach/bff/core/db/server'
 import { ErrorCode } from '@roxcoach/bff/lib/error-codes'
@@ -72,7 +71,6 @@ const profileRowSchema = z.object({
     timezone: z.string().min(1),
     max_hr: numeric,
     resting_hr: numeric,
-    hyrox_division: z.enum(HYROX_DIVISION_KEYS).nullable(),
     notes: z.string().nullable(),
     dashboard_mode: z.enum(DASHBOARD_MODES),
 })
@@ -86,7 +84,6 @@ const PROFILE_COLUMNS = selectColumns(DbTables.ATHLETE_PROFILES, [
     'timezone',
     'max_hr',
     'resting_hr',
-    'hyrox_division',
     'notes',
     'dashboard_mode',
 ])
@@ -129,7 +126,6 @@ export const selectProfile = Effect.fn('selectProfile')(function* (
         timezone: row.timezone,
         maxHr: row.max_hr,
         restingHr: row.resting_hr,
-        hyroxDivision: row.hyrox_division,
         notes: row.notes,
         dashboardMode: row.dashboard_mode,
     }
@@ -187,7 +183,6 @@ export const upsertProfile = Effect.fn('upsertProfile')(function* (
                     timezone: input.timezone,
                     max_hr: input.maxHr,
                     resting_hr: input.restingHr,
-                    hyrox_division: input.hyroxDivision,
                     notes: input.notes,
                 },
                 { onConflict: 'user_id' }

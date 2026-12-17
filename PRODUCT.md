@@ -6,7 +6,7 @@ product
 
 ## Users
 
-One athlete training for Hyrox and running events, mostly checking the app on a phone.
+One athlete training for running, triathlon and Hyrox events, mostly checking the app on a phone.
 
 ## Product Purpose
 

@@ -1,7 +1,6 @@
 import { useForm, type Resolver } from 'react-hook-form'
 import { z } from 'zod'
 import { PROFILE_LIMITS } from '@roxcoach/bff/core/constants/athlete.constants'
-import { HYROX_DIVISION_KEYS } from '@roxcoach/bff/core/constants/hyrox.constants'
 
 // What the inputs hold: numbers are strings, "not set" is an empty string.
 export type ProfileFormValues = z.input<typeof profileSchema>
@@ -32,7 +31,7 @@ const heartRate = (min: number, max: number) =>
             : `Enter a whole number from ${min} to ${max}`
     )
 
-const FIELDS = ['displayName', 'timezone', 'maxHr', 'restingHr', 'hyroxDivision', 'notes'] as const
+const FIELDS = ['displayName', 'timezone', 'maxHr', 'restingHr', 'notes'] as const
 
 const profileSchema = z
     .object({
@@ -47,9 +46,6 @@ const profileSchema = z
         timezone: z.string().min(1, 'Choose a timezone'),
         maxHr: heartRate(PROFILE_LIMITS.minMaxHr, PROFILE_LIMITS.maxMaxHr),
         restingHr: heartRate(PROFILE_LIMITS.minRestingHr, PROFILE_LIMITS.maxRestingHr),
-        hyroxDivision: z
-            .union([z.literal(''), z.enum(HYROX_DIVISION_KEYS)])
-            .transform((value) => (value === '' ? null : value)),
         notes: z
             .string()
             .max(

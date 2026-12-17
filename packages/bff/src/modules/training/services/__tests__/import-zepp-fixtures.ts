@@ -32,7 +32,6 @@ export const ACTIVITY = (startedAt: string): AdaptedActivity => ({
     maxHr: 150,
     avgSpeedMps: 3,
     calories: null,
-    noteText: null,
     laps: [],
     samples: Array.from({ length: 30 }, (_, index) => ({
         t: Date.parse(startedAt) + index * 1000,
@@ -63,7 +62,6 @@ export const LAP_ROW = {
     moving_time_s: 29,
     avg_hr: 150,
     avg_speed_mps: 3,
-    station: null,
     user_id: USER,
     activity_id: 'activity-1',
 }

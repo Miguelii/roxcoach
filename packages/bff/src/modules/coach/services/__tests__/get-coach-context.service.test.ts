@@ -52,7 +52,6 @@ const PROFILE: ProfileDTO = {
     timezone: 'Pacific/Auckland',
     maxHr: null,
     restingHr: null,
-    hyroxDivision: null,
     notes: null,
     dashboardMode: 'triathlon',
 }

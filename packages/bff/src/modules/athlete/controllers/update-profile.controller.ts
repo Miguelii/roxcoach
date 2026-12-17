@@ -1,7 +1,6 @@
 import { Match } from 'effect'
 import { z } from 'zod'
 import { PROFILE_LIMITS } from '@roxcoach/bff/core/constants/athlete.constants'
-import { HYROX_DIVISION_KEYS } from '@roxcoach/bff/core/constants/hyrox.constants'
 import { protectedProcedure } from '@roxcoach/bff/trpc/server'
 import { runEffect } from '@roxcoach/bff/trpc/utils'
 import { updateProfile } from '@roxcoach/bff/modules/athlete/services/update-profile.service'
@@ -17,7 +16,6 @@ const PROFILE_INPUT = z.object({
         .min(PROFILE_LIMITS.minRestingHr)
         .max(PROFILE_LIMITS.maxRestingHr)
         .nullable(),
-    hyroxDivision: z.enum(HYROX_DIVISION_KEYS).nullable(),
     notes: z.string().max(PROFILE_LIMITS.notesMaxLength).nullable(),
 })
 

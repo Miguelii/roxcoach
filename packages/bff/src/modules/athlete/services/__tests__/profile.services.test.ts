@@ -21,7 +21,6 @@ const INPUT: ProfileInput = {
     timezone: 'Europe/Madrid',
     maxHr: 190,
     restingHr: 50,
-    hyroxDivision: 'open_women',
     notes: null,
 }
 
@@ -41,7 +40,6 @@ describe('getProfile', () => {
             timezone: 'Europe/Lisbon',
             maxHr: null,
             restingHr: null,
-            hyroxDivision: null,
             notes: null,
             dashboardMode: 'triathlon',
         })

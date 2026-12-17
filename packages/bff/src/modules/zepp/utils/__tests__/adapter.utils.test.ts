@@ -28,7 +28,6 @@ describe('adaptZeppActivity', () => {
             avgHr: 143,
             maxHr: 166,
             calories: 85,
-            noteText: null,
         })
         expect(activity.avgSpeedMps).toBeCloseTo(4.32, 2)
     })

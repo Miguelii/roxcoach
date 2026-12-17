@@ -64,7 +64,6 @@ const ROW = {
     timezone: 'Europe/Madrid',
     max_hr: 190,
     resting_hr: '50',
-    hyrox_division: 'pro_women',
     notes: null,
     dashboard_mode: 'strength',
 }
@@ -80,7 +79,6 @@ describe('selectProfile', () => {
             timezone: 'Europe/Madrid',
             maxHr: 190,
             restingHr: 50,
-            hyroxDivision: 'pro_women',
             notes: null,
             dashboardMode: 'strength',
         })
@@ -117,7 +115,6 @@ const INPUT: ProfileInput = {
     timezone: 'Europe/Madrid',
     maxHr: null,
     restingHr: 50,
-    hyroxDivision: null,
     notes: null,
 }
 
@@ -135,7 +132,6 @@ describe('upsertProfile', () => {
             timezone: 'Europe/Madrid',
             max_hr: null,
             resting_hr: 50,
-            hyrox_division: null,
             notes: null,
         })
     })

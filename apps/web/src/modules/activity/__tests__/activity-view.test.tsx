@@ -39,7 +39,7 @@ describe('ActivityView', () => {
         expect(screen.getByTestId('activity-compare')).toHaveTextContent('Compare')
     })
 
-    it.each(['ride', 'strength', 'hyrox', 'other'] as const)(
+    it.each(['ride', 'strength', 'cross', 'other'] as const)(
         'offers no comparison for a %s activity',
         (category) => {
             render(
@@ -50,13 +50,13 @@ describe('ActivityView', () => {
         }
     )
 
-    it('renders the laps table with station tags and dashes for missing values', () => {
+    it('renders the laps table with dashes for missing values', () => {
         render(
             <ActivityView
-                activity={makeActivity({ category: 'hyrox' })}
+                activity={makeActivity({ category: 'cross' })}
                 laps={[
                     makeLap({ lapIndex: 1, movingTimeS: 295, distanceM: 1000 }),
-                    makeLap({ lapIndex: 2, station: 'ski_erg', movingTimeS: 240 }),
+                    makeLap({ lapIndex: 2, distanceM: null, movingTimeS: 240 }),
                 ]}
                 strengthSets={[]}
             />
@@ -65,7 +65,7 @@ describe('ActivityView', () => {
         expect(screen.getByTestId('lap-1-segment')).toHaveTextContent('1.0 km')
         expect(screen.getByTestId('lap-1-pace')).toHaveTextContent('4:55 /km')
         expect(screen.getByTestId('lap-1-hr')).toHaveTextContent('-')
-        expect(screen.getByTestId('lap-2-station')).toHaveTextContent('SkiErg')
+        expect(screen.getByTestId('lap-2-segment')).toHaveTextContent('-')
         expect(screen.getByTestId('lap-2-pace')).toHaveTextContent('-')
         expect(screen.getByTestId('lap-2-time')).toHaveTextContent('4:00')
     })

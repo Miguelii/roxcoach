@@ -25,7 +25,7 @@ Never hardcode colors: use semantic tokens (`bg-primary`, `text-muted-foreground
 - **Lavender accent:** `plum` is `#7C5CFF`, `plum-soft` `#EDE8FE`, `plum-deep` `#4A2BB8`. The soft
   tint with deep text is the callout and highlight surface; the focus ring is lavender
   (`rgba(124, 92, 255, 0.5)`).
-- **Orange rule:** `signal` (`#FF5B2E`) means only Hyrox, the primary call to action, the logo dot
+- **Orange rule:** `signal` (`#FF5B2E`) means only the primary call to action, the logo dot
   and the heart rate and goal lines in charts. White text never sits on it (3.1:1); a fill that
   carries white text uses `signal-strong` (`#CC3D15`, 5.0:1). Bad news is `red`, caution is `amber`.
 - **Tones:** `data-tone="<hue>"` remaps `--tone`, `--tone-soft`, `--tone-deep` and `--tone-ink`.
@@ -80,7 +80,6 @@ composition pattern, not a variant.
 | Meaning        | Token                          |
 | -------------- | ------------------------------ |
 | Run            | blue                           |
-| Hyrox          | signal                         |
 | Strength       | plum                           |
 | Cross-training | slate                          |
 | Race           | amber, always with a flag icon |
@@ -202,7 +201,7 @@ session (the proxy sends crawlers to `/login`) and `/signup` stays `noindex` (ac
 | `/signup`             | public    | create an account with an access code (404 while closed)                              |
 | `/dashboard`          | protected | training progress overview                                                            |
 | `/calendar`           | protected | activity and race calendar, activity upload                                           |
-| `/activities/[id]`    | protected | one workout: numbers, laps, station results                                           |
+| `/activities/[id]`    | protected | one workout: numbers and laps                                                         |
 | `/activities/compare` | protected | two runs compared: differences, charts, splits                                        |
 | `/races`              | protected | list, create, edit races and goals                                                    |
 | `/goals`              | protected | weekly goals and run types                                                            |
@@ -344,7 +343,7 @@ merged and ordered by date. Every switch on `type` is exhaustive (`Match.exhaust
 - A run has a Compare button in the same row as Back, at the right. It opens the comparison with this
   run as the first one (see Compare runs).
 - Key numbers: distance, time, average pace, average and max heart rate, calories when stored (Zepp, FIT and TCX give them, GPX does not), effort.
-- Laps table with pace per lap and station tags (Hyrox).
+- Laps table with pace per lap.
 - Runs (`category = run`) replace the laps table with Strava-style sections
   (`run-route-section.tsx`, see [2026-12-01-run-route-map-design.md](../initiatives/2026-12-01-run-route-map/tech-spec.md)):
     - A route map (MapLibre GL with the OpenFreeMap `positron` style, loaded client side only) with
@@ -439,7 +438,7 @@ merged and ordered by date. Every switch on `type` is exhaustive (`Match.exhaust
       Only the strength comparison waits on the activity, because it needs `started_at`: one more
       round-trip (measured on 2026-12-03: 66 to 73 ms, against 131 to 149 ms for the two reads in a
       row it replaced).
-- Station results and other activity details when present, plus "Add details" (see
+- Other activity details when present, plus "Add details" (see
   [manual-logging.md](manual-logging.md)).
 - Loading and caching (see
   [2026-12-03-activity-page-speed](../initiatives/2026-12-03-activity-page-speed/implementation-plan.md)):
@@ -557,11 +556,10 @@ again." and renders nothing. Mutations in `RacesManager` invalidate `races.list`
 
 - A "New event" button (`race-new`) opening `RaceFormDrawer` (create and edit), right-side on
   desktop and a bottom sheet on mobile. Fields: name, type, date (must be after the athlete's
-  today), location, distance in km (running only), division (Hyrox only, defaults to the profile
-  division), goal time `h:mm:ss`, priority and notes. The form sends no distance unless the race is
-  running and no division unless it is Hyrox. Blank location and notes are stored as NULL.
+  today), location, distance in km (running only), goal time `h:mm:ss`, priority and notes. The form sends no distance unless the race is
+  running. Blank location and notes are stored as NULL.
 - Upcoming races sorted by date as cards (`RaceCardView`): name, date, days to go (from the
-  athlete's today), type (with the division), location, goal time, priority chip (A: Main event,
+  athlete's today), type, location, goal time, priority chip (A: Main event,
   B: Warm-up event, C: Just for training) and, for running races, the required pace (`requiredPaceMps` through
   `formatPace`). Actions: Edit, Complete (`CompleteRaceDialog`: result time with the goal and the
   delta shown while typing), Cancel and Delete. Complete shows a result dialog; Cancel and Delete
@@ -581,7 +579,7 @@ management and manual workout sync. All of them have loading and error states; p
 states are specified in [lyfta.md](lyfta.md) and [zepp.md](zepp.md).
 
 - **Profile** (`ProfileForm`, hook `use-profile-form`): name, timezone (select of common IANA zones,
-  the saved zone is kept when it is not listed), max and resting heart rate, Hyrox division and
+  the saved zone is kept when it is not listed), max and resting heart rate and
   notes for the coach. Number fields are entered as text and converted; an empty optional field is
   saved as null. Ranges come from `PROFILE_LIMITS`
   (`packages/bff/src/core/constants/athlete.constants.ts`), shared with the server. Below the form,

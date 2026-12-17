@@ -17,7 +17,6 @@ const toFormValues = (profile: ProfileDTO): ProfileFormValues => ({
     timezone: profile.timezone,
     maxHr: profile.maxHr === null ? '' : String(profile.maxHr),
     restingHr: profile.restingHr === null ? '' : String(profile.restingHr),
-    hyroxDivision: profile.hyroxDivision ?? '',
     notes: profile.notes ?? '',
 })
 

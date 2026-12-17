@@ -10,7 +10,7 @@ export type Database = {
                     id: string
                     user_id: string
                     source: 'strava' | 'manual' | 'lyfta' | 'zepp' | 'coros'
-                    category: 'run' | 'hyrox' | 'strength' | 'cross' | 'other' | 'ride'
+                    category: 'run' | 'strength' | 'cross' | 'other' | 'ride'
                     sport_type: string | null
                     name: string
                     started_at: string
@@ -43,7 +43,7 @@ export type Database = {
                     id?: string
                     user_id?: string
                     source: 'strava' | 'manual' | 'lyfta' | 'zepp' | 'coros'
-                    category: 'run' | 'hyrox' | 'strength' | 'cross' | 'other' | 'ride'
+                    category: 'run' | 'strength' | 'cross' | 'other' | 'ride'
                     sport_type?: string | null
                     name: string
                     started_at: string
@@ -76,7 +76,7 @@ export type Database = {
                     id?: string
                     user_id?: string
                     source?: 'strava' | 'manual' | 'lyfta' | 'zepp' | 'coros'
-                    category?: 'run' | 'hyrox' | 'strength' | 'cross' | 'other' | 'ride'
+                    category?: 'run' | 'strength' | 'cross' | 'other' | 'ride'
                     sport_type?: string | null
                     name?: string
                     started_at?: string
@@ -162,16 +162,6 @@ export type Database = {
                     moving_time_s: number | null
                     avg_hr: number | null
                     avg_speed_mps: number | null
-                    station:
-                        | 'ski_erg'
-                        | 'sled_push'
-                        | 'sled_pull'
-                        | 'burpee_broad_jump'
-                        | 'rowing'
-                        | 'farmers_carry'
-                        | 'sandbag_lunges'
-                        | 'wall_balls'
-                        | null
                     created_at: string
                     updated_at: string
                 }
@@ -186,16 +176,6 @@ export type Database = {
                     moving_time_s?: number | null
                     avg_hr?: number | null
                     avg_speed_mps?: number | null
-                    station?:
-                        | 'ski_erg'
-                        | 'sled_push'
-                        | 'sled_pull'
-                        | 'burpee_broad_jump'
-                        | 'rowing'
-                        | 'farmers_carry'
-                        | 'sandbag_lunges'
-                        | 'wall_balls'
-                        | null
                     created_at?: string
                     updated_at?: string
                 }
@@ -210,16 +190,6 @@ export type Database = {
                     moving_time_s?: number | null
                     avg_hr?: number | null
                     avg_speed_mps?: number | null
-                    station?:
-                        | 'ski_erg'
-                        | 'sled_push'
-                        | 'sled_pull'
-                        | 'burpee_broad_jump'
-                        | 'rowing'
-                        | 'farmers_carry'
-                        | 'sandbag_lunges'
-                        | 'wall_balls'
-                        | null
                     created_at?: string
                     updated_at?: string
                 }
@@ -231,7 +201,6 @@ export type Database = {
                     timezone: string
                     max_hr: number | null
                     resting_hr: number | null
-                    hyrox_division: string | null
                     notes: string | null
                     created_at: string
                     updated_at: string
@@ -243,7 +212,6 @@ export type Database = {
                     timezone?: string
                     max_hr?: number | null
                     resting_hr?: number | null
-                    hyrox_division?: string | null
                     notes?: string | null
                     created_at?: string
                     updated_at?: string
@@ -255,7 +223,6 @@ export type Database = {
                     timezone?: string
                     max_hr?: number | null
                     resting_hr?: number | null
-                    hyrox_division?: string | null
                     notes?: string | null
                     created_at?: string
                     updated_at?: string
@@ -498,7 +465,6 @@ export type Database = {
                     race_date: string
                     location: string | null
                     distance_m: number | null
-                    hyrox_division: string | null
                     target_time_s: number
                     priority: 'A' | 'B' | 'C'
                     status: 'upcoming' | 'completed' | 'cancelled'
@@ -515,7 +481,6 @@ export type Database = {
                     race_date: string
                     location?: string | null
                     distance_m?: number | null
-                    hyrox_division?: string | null
                     target_time_s: number
                     priority?: 'A' | 'B' | 'C'
                     status?: 'upcoming' | 'completed' | 'cancelled'
@@ -532,74 +497,11 @@ export type Database = {
                     race_date?: string
                     location?: string | null
                     distance_m?: number | null
-                    hyrox_division?: string | null
                     target_time_s?: number
                     priority?: 'A' | 'B' | 'C'
                     status?: 'upcoming' | 'completed' | 'cancelled'
                     result_time_s?: number | null
                     notes?: string | null
-                    created_at?: string
-                    updated_at?: string
-                }
-            }
-            station_results: {
-                Row: {
-                    id: string
-                    user_id: string
-                    activity_id: string
-                    station:
-                        | 'ski_erg'
-                        | 'sled_push'
-                        | 'sled_pull'
-                        | 'burpee_broad_jump'
-                        | 'rowing'
-                        | 'farmers_carry'
-                        | 'sandbag_lunges'
-                        | 'wall_balls'
-                    time_s: number | null
-                    load_kg: number | null
-                    reps: number | null
-                    distance_m: number | null
-                    created_at: string
-                    updated_at: string
-                }
-                Insert: {
-                    id?: string
-                    user_id?: string
-                    activity_id: string
-                    station:
-                        | 'ski_erg'
-                        | 'sled_push'
-                        | 'sled_pull'
-                        | 'burpee_broad_jump'
-                        | 'rowing'
-                        | 'farmers_carry'
-                        | 'sandbag_lunges'
-                        | 'wall_balls'
-                    time_s?: number | null
-                    load_kg?: number | null
-                    reps?: number | null
-                    distance_m?: number | null
-                    created_at?: string
-                    updated_at?: string
-                }
-                Update: {
-                    id?: string
-                    user_id?: string
-                    activity_id?: string
-                    station?:
-                        | 'ski_erg'
-                        | 'sled_push'
-                        | 'sled_pull'
-                        | 'burpee_broad_jump'
-                        | 'rowing'
-                        | 'farmers_carry'
-                        | 'sandbag_lunges'
-                        | 'wall_balls'
-                    time_s?: number | null
-                    load_kg?: number | null
-                    reps?: number | null
-                    distance_m?: number | null
                     created_at?: string
                     updated_at?: string
                 }
@@ -744,17 +646,8 @@ export type Database = {
             }
         }
         Enums: {
-            activity_category: 'run' | 'hyrox' | 'strength' | 'cross' | 'other' | 'ride'
+            activity_category: 'run' | 'strength' | 'cross' | 'other' | 'ride'
             activity_source: 'strava' | 'manual' | 'lyfta' | 'zepp' | 'coros'
-            hyrox_station:
-                | 'ski_erg'
-                | 'sled_push'
-                | 'sled_pull'
-                | 'burpee_broad_jump'
-                | 'rowing'
-                | 'farmers_carry'
-                | 'sandbag_lunges'
-                | 'wall_balls'
             race_priority: 'A' | 'B' | 'C'
             race_status: 'upcoming' | 'completed' | 'cancelled'
             race_type: 'hyrox' | 'running' | 'other' | 'triathlon' | 'duathlon' | 'ironman'

@@ -19,7 +19,6 @@ const COLUMNS = selectColumns(DbTables.ACTIVITY_LAPS, [
     'moving_time_s',
     'avg_hr',
     'avg_speed_mps',
-    'station',
 ])
 
 // PostgREST serializes numeric as a JSON number, but a string is accepted too.
@@ -41,18 +40,6 @@ const lapRowSchema = z.object({
     moving_time_s: numeric,
     avg_hr: numeric,
     avg_speed_mps: numeric,
-    station: z
-        .enum([
-            'ski_erg',
-            'sled_push',
-            'sled_pull',
-            'burpee_broad_jump',
-            'rowing',
-            'farmers_carry',
-            'sandbag_lunges',
-            'wall_balls',
-        ])
-        .nullable(),
 })
 
 // Only the code and the message of a returned error are kept as the cause (details can echo rows).
@@ -149,7 +136,6 @@ export const selectLaps = Effect.fn('selectLaps')(function* (
         movingTimeS: row.moving_time_s,
         avgHr: row.avg_hr,
         avgSpeedMps: row.avg_speed_mps,
-        station: row.station,
     }))
 })
 

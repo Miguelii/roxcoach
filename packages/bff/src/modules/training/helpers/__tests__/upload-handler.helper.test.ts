@@ -69,7 +69,7 @@ describe('createUploadHandler', () => {
 
     it('returns 422 when the file field is missing', async () => {
         const { handler, upload } = setup(ACCESS_USER, { ok: true, activityId: 'a' })
-        const response = await handler(request({ hyrox: 'true' }))
+        const response = await handler(request({}))
         expect(response.status).toBe(422)
         expect(await response.json()).toEqual({ error: 'Choose a file to upload' })
         expect(upload).not.toHaveBeenCalled()
@@ -181,15 +181,14 @@ describe('createUploadHandler', () => {
         expect(upload).not.toHaveBeenCalled()
     })
 
-    it('returns the activity id and passes isHyrox and the bytes', async () => {
+    it('returns the activity id and passes the bytes', async () => {
         const { handler, upload } = setup(ACCESS_USER, { ok: true, activityId: 'act-9' })
-        const response = await handler(request({ file: file(), hyrox: 'true' }))
+        const response = await handler(request({ file: file() }))
         expect(response.status).toBe(200)
         expect(await response.json()).toEqual({ activityId: 'act-9' })
         expect(upload).toHaveBeenCalledWith(ACCESS_USER, {
             bytes: new Uint8Array([1, 2, 3]),
             originalName: 'secret-name.fit',
-            isHyrox: true,
         })
     })
 
@@ -205,15 +204,6 @@ describe('createUploadHandler', () => {
         const long = new File([new Uint8Array([1])], `${'a'.repeat(300)}.fit`)
         await handler(request({ file: long }))
         expect(names[0]).toHaveLength(255)
-    })
-
-    it('defaults isHyrox to false', async () => {
-        const { handler, upload } = setup(ACCESS_USER, { ok: true, activityId: 'a' })
-        await handler(request({ file: file(), hyrox: 'yes' }))
-        expect(upload).toHaveBeenCalledWith(
-            ACCESS_USER,
-            expect.objectContaining({ isHyrox: false })
-        )
     })
 
     it('returns a generic 500 when upload throws', async () => {

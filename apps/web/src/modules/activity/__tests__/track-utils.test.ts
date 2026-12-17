@@ -21,7 +21,6 @@ const lap = (lapIndex: number, distanceM: number): LapDTO => ({
     movingTimeS: distanceM / 3,
     avgHr: 150,
     avgSpeedMps: 3,
-    station: null,
 })
 
 describe('toTrackSeries', () => {

@@ -13,7 +13,6 @@ const DEFAULT_PROFILE: ProfileDTO = {
     timezone: 'Europe/Lisbon',
     maxHr: null,
     restingHr: null,
-    hyroxDivision: null,
     notes: null,
     dashboardMode: 'triathlon',
 }

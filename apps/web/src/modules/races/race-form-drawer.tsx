@@ -3,7 +3,6 @@
 import { Loader2Icon } from 'lucide-react'
 import { useState } from 'react'
 import { useWatch } from 'react-hook-form'
-import type { HyroxDivision } from '@roxcoach/bff/core/constants/hyrox.constants'
 import type { RaceInput, RaceStatus } from '@roxcoach/bff/modules/races/types'
 import { Button } from '@/components/ui/button'
 import { Drawer, DrawerContent } from '@/components/ui/drawer'
@@ -20,11 +19,10 @@ import { RaceFormFields } from '@/modules/races/race-form-fields'
 
 type Props = {
     mode: 'create' | 'edit'
-    // Null in create mode: the form starts empty with the profile division.
+    // Null in create mode: the form starts empty.
     defaults: RaceFormValues | null
     status?: RaceStatus
     today: string
-    defaultDivision: HyroxDivision | null
     open: boolean
     onOpenChange: (open: boolean) => void
     onSubmit: (input: RaceInput) => Promise<void>
@@ -40,13 +38,12 @@ function RaceFormBody({
     defaults,
     status = 'upcoming',
     today,
-    defaultDivision,
     onSubmit,
     onClose,
     onSubmittingChange,
 }: BodyProps) {
     const original = mode === 'edit' && defaults ? { date: defaults.raceDate, status } : undefined
-    const form = useRaceForm(defaults ?? emptyRaceFormValues(defaultDivision), today, original)
+    const form = useRaceForm(defaults ?? emptyRaceFormValues(), today, original)
     const raceType = useWatch({ control: form.control, name: 'raceType' })
     const raceDate = useWatch({ control: form.control, name: 'raceDate' })
 
@@ -93,7 +90,6 @@ function RaceFormBody({
                 >
                     <RaceFormFields
                         form={form}
-                        defaultDivision={defaultDivision}
                         raceType={raceType}
                         showResult={needsResult(raceDate, today, original)}
                     />

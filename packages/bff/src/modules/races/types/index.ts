@@ -1,4 +1,3 @@
-import type { HyroxDivision } from '@roxcoach/bff/core/constants/hyrox.constants'
 import type { RaceType } from '@roxcoach/bff/core/constants/race.constants'
 
 type RacePriority = 'A' | 'B' | 'C'
@@ -11,7 +10,6 @@ export type RaceDTO = {
     raceDate: string
     location: string | null
     distanceM: number | null
-    hyroxDivision: HyroxDivision | null
     targetTimeS: number
     priority: RacePriority
     status: RaceStatus

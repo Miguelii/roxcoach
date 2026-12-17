@@ -155,7 +155,6 @@ function build(root: XmlTree): ParsedActivity | 'missing-time' | null {
         maxHr: hrs.length > 0 ? Math.round(hrs.reduce((a, b) => Math.max(a, b), -Infinity)) : null,
         avgSpeedMps: distance !== null && elapsed > 0 ? distance / elapsed : null,
         calories: null,
-        noteText: null,
         laps: [],
         hrHistogram: buildHrHistogram(samples),
         paceHistogram: buildPaceHistogram(samples),

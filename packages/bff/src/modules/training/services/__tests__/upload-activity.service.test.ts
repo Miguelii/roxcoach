@@ -45,22 +45,9 @@ const rideTcx = () =>
         `<?xml version="1.0"?><TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2"><Activities><Activity Sport="Biking"><Id>2026-11-20T12:00:00Z</Id><Lap StartTime="2026-11-20T12:00:00Z"><TotalTimeSeconds>1800</TotalTimeSeconds><DistanceMeters>15000</DistanceMeters></Lap></Activity></Activities></TrainingCenterDatabase>`
     )
 
-// A Running file of 16 laps of 1000 m in 300 s: a long run under the default rules unless the laps
-// are labelled as Hyrox stations.
-const sixteenLapRunTcx = () => {
-    const laps = Array.from(
-        { length: 16 },
-        (_, index) =>
-            `<Lap StartTime="${new Date(Date.UTC(2026, 10, 20, 12, index * 5)).toISOString()}"><TotalTimeSeconds>300</TotalTimeSeconds><DistanceMeters>1000</DistanceMeters></Lap>`
-    ).join('')
-    return new TextEncoder().encode(
-        `<?xml version="1.0"?><TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2"><Activities><Activity Sport="Running"><Id>2026-11-20T12:00:00Z</Id>${laps}</Activity></Activities></TrainingCenterDatabase>`
-    )
-}
-
 type Chain = ReturnType<typeof makeFakeDb>['chains'][number]
 
-const lapsSchema = z.array(z.object({ station: z.string().nullable() }))
+const lapsSchema = z.array(z.object({ lap_index: z.number() }))
 const trackSchema = z.custom<Track>()
 const activitySchema = z.object({
     source: z.string(),
@@ -82,9 +69,9 @@ const insertedActivity = (chain: Chain | undefined) => {
     return activitySchema.parse(calls[0]?.[0])
 }
 
-const insertedLapStations = (chain: Chain | undefined) => {
+const insertedLapIndexes = (chain: Chain | undefined) => {
     const calls: unknown[][] = chain?.insert.mock.calls ?? []
-    return lapsSchema.parse(calls[0]?.[0]).map((lap) => lap.station)
+    return lapsSchema.parse(calls[0]?.[0]).map((lap) => lap.lap_index)
 }
 
 const violation = { code: '23505', message: 'duplicate key' }
@@ -99,9 +86,9 @@ const setup = (queue: Parameters<typeof makeFakeDb>[0], timezone = 'Europe/Lisbo
         getRunTypeRules: () => Effect.succeed(DEFAULT_RUN_TYPE_RULES),
         createClient: () => Effect.succeed({ supabase: db.supabase, storage }),
     }
-    const run = (bytes: Uint8Array, isHyrox = false) =>
+    const run = (bytes: Uint8Array) =>
         Effect.runPromiseExit(
-            uploadActivity(USER, { bytes, originalName: 'secret-name.tcx', isHyrox }, deps)
+            uploadActivity(USER, { bytes, originalName: 'secret-name.tcx' }, deps)
         )
     return { db, upload, remove, run, deps }
 }
@@ -111,10 +98,10 @@ const setup = (queue: Parameters<typeof makeFakeDb>[0], timezone = 'Europe/Lisbo
 const HAPPY = [ok(), ok(), ok({ id: 'act-1' }), ok(), ok()]
 
 describe('uploadActivity', () => {
-    it('writes the object, the activity, the laps and the file row, labelling Hyrox laps', async () => {
+    it('writes the object, the activity, the laps and the file row', async () => {
         const { db, upload, run } = setup(HAPPY)
 
-        const exit = await run(sixteenLapTcx(), true)
+        const exit = await run(sixteenLapTcx())
 
         expect(failureTag(exit)).toBeNull()
         expect(JSON.stringify(exit)).toContain('act-1')
@@ -129,16 +116,14 @@ describe('uploadActivity', () => {
         expect(insertedActivity(db.chains[2])).toMatchObject({
             source: 'manual',
             user_id: 'user-1',
-            category: 'hyrox',
+            category: 'other',
             hr_histogram: { v: 1, bins: [] },
             pace_histogram: { v: 1, bins: [] },
             hr_series: { v: 1, step_s: 5, points: [] },
             track: null,
             best_efforts: null,
         })
-        const stations = insertedLapStations(db.chains[3])
-        expect(stations).toHaveLength(16)
-        expect(stations.filter((station) => station !== null)).toHaveLength(8)
+        expect(insertedLapIndexes(db.chains[3])).toHaveLength(16)
         const calls: unknown[][] = upload.mock.calls
         const path = String(calls[0]?.[0])
         expect(path).toMatch(/^user-1\/[0-9a-f-]{36}\.tcx$/u)
@@ -147,13 +132,13 @@ describe('uploadActivity', () => {
 
     it('an uploaded run gets its type from the athlete rules', async () => {
         const { db, run } = setup(HAPPY)
-        await run(runTcx(), false)
+        await run(runTcx())
         expect(insertedActivity(db.chains[2])).toMatchObject({ category: 'run', run_type: 'fast' })
     })
 
     it('an uploaded run stores its track', async () => {
         const { db, run } = setup(HAPPY)
-        await run(runTcx(), false)
+        await run(runTcx())
         const inserted = insertedActivity(db.chains[2])
         expect(inserted.track?.v).toBe(1)
         expect(inserted.track?.step_s).toBe(5)
@@ -161,7 +146,7 @@ describe('uploadActivity', () => {
 
     it('an uploaded run stores the best efforts of its track', async () => {
         const { db, run } = setup(HAPPY)
-        await run(runTcx(), false)
+        await run(runTcx())
         const inserted = insertedActivity(db.chains[2])
         const track = trackSchema.parse(inserted.track)
         expect(inserted.best_efforts).toEqual(buildBestEfforts(track, 'run'))
@@ -170,7 +155,7 @@ describe('uploadActivity', () => {
 
     it('an uploaded ride stores the best efforts of its track', async () => {
         const { db, run } = setup(HAPPY)
-        await run(rideTcx(), false)
+        await run(rideTcx())
         const inserted = insertedActivity(db.chains[2])
         const track = trackSchema.parse(inserted.track)
         expect(inserted.best_efforts).toEqual(buildBestEfforts(track, 'ride'))
@@ -178,7 +163,7 @@ describe('uploadActivity', () => {
 
     it('an uploaded ride stores its track and gets no run type', async () => {
         const { db, run } = setup(HAPPY)
-        await run(rideTcx(), false)
+        await run(rideTcx())
         const inserted = insertedActivity(db.chains[2])
         expect(inserted.category).toBe('ride')
         expect(inserted.track?.v).toBe(1)
@@ -199,39 +184,11 @@ describe('uploadActivity', () => {
         }
 
         const exit = await Effect.runPromiseExit(
-            uploadActivity(
-                USER,
-                { bytes: runTcx(), originalName: 'run.tcx', isHyrox: false },
-                failingDeps
-            )
+            uploadActivity(USER, { bytes: runTcx(), originalName: 'run.tcx' }, failingDeps)
         )
 
         expect(failureTag(exit)).toBeNull()
         expect(insertedActivity(db.chains[2])).toMatchObject({ category: 'run', run_type: 'fast' })
-    })
-
-    it('an upload labelled Hyrox gets no run type', async () => {
-        const plain = setup(HAPPY)
-        await plain.run(sixteenLapRunTcx(), false)
-        expect(insertedActivity(plain.db.chains[2])).toMatchObject({
-            category: 'run',
-            run_type: 'long',
-        })
-
-        const hyrox = setup(HAPPY)
-        await hyrox.run(sixteenLapRunTcx(), true)
-        expect(insertedActivity(hyrox.db.chains[2])).toMatchObject({
-            category: 'hyrox',
-            run_type: null,
-        })
-    })
-
-    it('leaves laps unlabelled when the file is not marked as Hyrox', async () => {
-        const { db, run } = setup(HAPPY)
-        await run(sixteenLapTcx(), false)
-        const stations = insertedLapStations(db.chains[3])
-        expect(stations).toHaveLength(16)
-        expect(stations.every((station) => station === null)).toBe(true)
     })
 
     it('rejects a file over 10 MB before parsing or touching anything', async () => {

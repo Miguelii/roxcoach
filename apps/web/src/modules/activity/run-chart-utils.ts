@@ -10,12 +10,12 @@ export type RunSplit = {
 
 export type ChartPoint = { x: number; y: number }
 
-// Splits that count for a run: not a Hyrox station, with a distance and a derivable pace.
+// Splits that count for a run: with a distance and a derivable pace.
 export function toRunSplits(laps: LapDTO[]): RunSplit[] {
     const splits: RunSplit[] = []
     let startM = 0
     for (const lap of laps) {
-        if (lap.station !== null || !lap.distanceM || lap.distanceM <= 0) continue
+        if (!lap.distanceM || lap.distanceM <= 0) continue
         const timeS = lap.movingTimeS ?? lap.elapsedTimeS
         const speed = lap.avgSpeedMps ?? (timeS ? lap.distanceM / timeS : null)
         if (!speed || speed <= 0) continue

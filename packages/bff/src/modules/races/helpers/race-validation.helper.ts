@@ -1,4 +1,3 @@
-import { HYROX_DIVISIONS } from '@roxcoach/bff/core/constants/hyrox.constants'
 import type { RaceInput, RaceStatus } from '@roxcoach/bff/modules/races/types'
 
 type RaceField = keyof RaceInput
@@ -73,16 +72,8 @@ export const validateRace = (
     }
     if (input.raceType !== 'running' && input.raceType !== 'hyrox' && input.distanceM !== null)
         return fail('distanceM', 'Only running races have a distance')
-    if (input.raceType !== 'hyrox' && input.hyroxDivision !== null)
-        return fail('hyroxDivision', 'Only Hyrox races have a division')
-    if (input.raceType === 'hyrox') {
-        if (
-            input.hyroxDivision === null ||
-            !HYROX_DIVISIONS.some((division) => division.key === input.hyroxDivision)
-        )
-            return fail('hyroxDivision', 'A valid Hyrox division is required')
-        if (input.distanceM !== null) return fail('distanceM', 'Hyrox races have no distance')
-    }
+    if (input.raceType === 'hyrox' && input.distanceM !== null)
+        return fail('distanceM', 'Hyrox races have no distance')
 
     if (!Number.isInteger(input.targetTimeS) || input.targetTimeS < 60 || input.targetTimeS > 86400)
         return fail('targetTimeS', 'Target time must be 1 minute to 24 hours')

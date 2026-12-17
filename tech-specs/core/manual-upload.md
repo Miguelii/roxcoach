@@ -75,7 +75,7 @@ extends past the last point, and does not cross falling distance, speed above 10
 categories store `null`. See [dashboard-progress.md](dashboard-progress.md) for how it is read.
 
 An uploaded `run` gets `activities.run_type` (long, fast, chill or null) from `classifyRun` with the athlete's
-rules, loaded with the timezone; an upload labelled as Hyrox gets no type (see
+rules, loaded with the timezone (see
 [2026-11-27-weekly-goals-design.md](../initiatives/2026-11-27-weekly-goals/tech-spec.md)).
 
 ### Backfill of the histograms and the heart rate series
@@ -146,11 +146,10 @@ the shared `ActivityActions` component on Dashboard and Calendar). It opens from
 desktop and from the bottom on mobile, using
 the shared `Drawer` default. Its title, close control, scrollable form body, Cancel button and
 Upload action use `DrawerFormLayout`, the same layout as the race form. The form logic lives in
-`use-upload-activity.ts` next to it (react-hook-form, zod schema, `detectHyroxHint`). Test ids:
+`use-upload-activity.ts` next to it (react-hook-form, zod schema). Test ids:
 `upload-activity-button`, `upload-activity-drawer`, `upload-close`, `upload-cancel`,
 `upload-format-banner`,
-`upload-file-input`, `upload-file-name`, `upload-file-error`, `upload-hyrox-checkbox`,
-`upload-hyrox-label`, `upload-submit`. Opened by an "Upload activity" button on
+`upload-file-input`, `upload-file-name`, `upload-file-error`, `upload-submit`. Opened by an "Upload activity" button on
 Dashboard and Calendar.
 
 Contents, top to bottom:
@@ -158,13 +157,11 @@ Contents, top to bottom:
 1. Header with title "Upload activity", a one-line description ("Add a workout file exported from
    your watch or Strava.") and a close button.
 2. **Banner** (an informational note, semantic tokens only, no fixed colors) with this copy:
-   "Accepted formats: FIT, TCX and GPX (up to 10 MB). FIT is the best choice for Hyrox: it keeps
-   the laps, so your stations can be matched. TCX merges the laps and GPX has none. On Strava, the recommended option is "Export Original"."
+   "Accepted formats: FIT, TCX and GPX (up to 10 MB). FIT is the best choice: it keeps
+   the laps. TCX merges the laps and GPX has none. On Strava, the recommended option is "Export Original"."
    Test id `upload-format-banner`.
 3. Dropzone (`upload-dropzone`): a dashed label around the visually hidden file input (`accept=".fit,.tcx,.gpx"`). It accepts a click or a dropped file, and shows the chosen file name and size (`upload-file-name`) with a check icon.
-4. Checkbox "This is a Hyrox session". Unchecked by default, checked automatically when a TCX
-   `Notes` text contains "HYROX". Hidden for GPX, which has no laps.
-5. Footer with Cancel and Submit ("Upload"). On mobile they stack vertically at full width; on
+4. Footer with Cancel and Submit ("Upload"). On mobile they stack vertically at full width; on
    desktop they sit side by side and each fills half the footer. Submit is disabled until a valid
    file is chosen and shows a loading state during upload. Both dismissal buttons are disabled
    while uploading.
@@ -199,8 +196,7 @@ readable. Client-side checks
        `DuplicateActivityFileError`. Two different workouts that start less than five minutes
        apart are treated as one.
     4. Reads the athlete timezone through the `athlete` service and computes `local_date`. The two duplicate checks above and this read run together.
-    5. Builds the lap rows. With the "Hyrox" flag, `labelHyroxLaps` sets `station` (below); when any
-       lap got a station the activity `category` is `hyrox`, otherwise the category of its sport.
+    5. Builds the lap rows and takes the category of the sport.
     6. Writes the object to Storage at `<user_id>/<file_id>.<format>`, then the `activities` row,
        then the laps (a plain insert, the activity is new) and the `activity_files` row together. If a later write fails, the activity (hard-deleted, laps
        cascade) and
@@ -245,7 +241,7 @@ every error body is `{ "error": "<fixed message>" }`:
 recording or log the activity manually."
 
 Authentication and the access check run before anything is read (the proxy matcher excludes
-`api/`). The optional form field `hyrox` is `true` only when the string is `"true"`. Logs carry the
+`api/`). Logs carry the
 tag and `error_hash` only, never the file name or content.
 
 The upload runs with the session-bound client, so RLS applies. It needs no service-role client.
@@ -285,21 +281,15 @@ One type shared by all parsers, in `packages/bff/src/modules/training/types`:
 The mapping to `category` is a pure helper with tests: FIT `running` is `run`, `cycling` is `ride`
 except the `indoor_cycling` and `spin` sub sports (`other`); TCX `Running` is `run` and `Biking` is
 `ride`; a GPX `type` of `running` or `run` is `run` and `cycling`, `biking`, `ride` or `road_biking`
-is `ride` (case insensitive); everything else is `other`. Hyrox is recognised from the laps, not from
-the sport alone (see below).
+is `ride` (case insensitive); everything else is `other`.
 
-### Station detection
+### Station detection (removed)
 
-Zepp writes no station names, so stations are inferred from the lap order. The removed Strava
-detector is not reused. `labelHyroxLaps` (`helpers/label-hyrox-laps.helper.ts`) returns labels only
-when the file has exactly 16 laps: even indexes are runs (no station), odd indexes are the stations
-in race order (`HYROX_STATION_ORDER`). Any other lap count returns null and the laps are stored
-unlabelled. It runs only when the athlete ticked "This is a Hyrox session" (default off, auto-ticked
-when a TCX `Notes` contains "HYROX", hidden for GPX). When any lap is labelled, the activity
-`category` becomes `hyrox`; otherwise it keeps the category of its sport. GPX has no laps, so it is
-never labelled. Manual tagging stays described in [manual-logging.md](manual-logging.md).
+Hyrox stations are no longer detected or stored: `activity_laps.station`, `station_results` and the
+"This is a Hyrox session" option were removed (migration `0040`). A Hyrox workout is stored as the
+category of its sport, and Hyrox stays only as a race type.
 
-### What a real Zepp Hyrox export contains
+### What a real Zepp export contains
 
 Checked against one short Hyrox test (Amazfit Bip 6, two stations, 2 minutes, no GPS):
 
@@ -314,19 +304,10 @@ Checked against one short Hyrox test (Amazfit Bip 6, two stations, 2 minutes, no
 
 Consequences:
 
-- Zepp does **not** write station names. The only signal is the lap boundaries (the athlete presses
-  the lap button between segments). FIT keeps them, TCX merges them into one lap in this sample, so
-  **FIT is the format to use for Hyrox** and TCX is only good for the whole-activity summary.
-- A name-based detector cannot work on Zepp laps: the station can only be inferred from the lap
-  order (run, station, run, station, and so on), and only when the activity is known to be a Hyrox
-  one. That is what `labelHyroxLaps` does.
-- Recognising a Hyrox activity: the TCX `Notes` text is the only marker found. FIT has no name and
-  a generic sport. So the drawer asks the athlete to confirm "This is a Hyrox session" (default off,
-  or on when the TCX note contains "HYROX"). When confirmed and the lap count matches the 16
-  segments, laps are labelled in order; otherwise the laps are stored unlabelled and the athlete
-  tags them by hand ([manual-logging.md](manual-logging.md)).
-- Distance and speed will be null for indoor segments. Outdoor runs are expected to carry them
-  (not yet seen in a real file).
+- Zepp does **not** write station names. FIT keeps the lap boundaries, TCX merges them into one lap
+  in this sample, so FIT is the better format for any workout with laps.
+- Distance and speed are null for indoor segments. Outdoor runs are expected to carry them (not yet
+  seen in a real file).
 
 ## Parsing libraries
 
@@ -354,7 +335,7 @@ and the original name never reach logs or error payloads.
 
 ## Tests
 
-- Parsers: fixture files (a small FIT with laps, a Hyrox FIT and TCX from Zepp, a TCX with laps, a GPX with and without heart
+- Parsers: fixture files (a small FIT with laps, a FIT and a TCX from Zepp (a short Hyrox test), a TCX with laps, a GPX with and without heart
   rate, a truncated file, a file with the wrong extension). Use real exports from Zepp and Strava.
 - Service with a fake Supabase client and a fake storage client: success, duplicate hash, parse
   failure leaves nothing stored, database failure removes the object.
@@ -365,8 +346,6 @@ and the original name never reach logs or error payloads.
 
 ## Open questions
 
-1. A full Hyrox export (16 segments, outdoor runs) to confirm the lap count and order, and that
-   outdoor runs carry distance and speed. The sample so far had 2 stations and no GPS.
-2. Whether to keep `sport_type` raw or map it only to `category` (the column exists).
-3. Whether the Supabase plan of the shared project has enough Storage quota (check before first
+1. Whether to keep `sport_type` raw or map it only to `category` (the column exists).
+2. Whether the Supabase plan of the shared project has enough Storage quota (check before first
    use).

@@ -20,7 +20,6 @@ const LAPS: LapRow[] = [
         moving_time_s: 295,
         avg_hr: 150,
         avg_speed_mps: 3.4,
-        station: null,
     },
     {
         lap_index: 2,
@@ -30,7 +29,6 @@ const LAPS: LapRow[] = [
         moving_time_s: 240,
         avg_hr: null,
         avg_speed_mps: null,
-        station: 'sled_push',
     },
 ]
 
@@ -120,7 +118,6 @@ describe('selectLaps', () => {
                     moving_time_s: 295,
                     avg_hr: '150',
                     avg_speed_mps: 3.4,
-                    station: null,
                 },
                 {
                     lap_index: 2,
@@ -130,7 +127,6 @@ describe('selectLaps', () => {
                     moving_time_s: null,
                     avg_hr: null,
                     avg_speed_mps: null,
-                    station: 'sled_push',
                 },
             ]),
         ])
@@ -150,7 +146,6 @@ describe('selectLaps', () => {
                 movingTimeS: 295,
                 avgHr: 150,
                 avgSpeedMps: 3.4,
-                station: null,
             },
             {
                 lapIndex: 2,
@@ -160,7 +155,6 @@ describe('selectLaps', () => {
                 movingTimeS: null,
                 avgHr: null,
                 avgSpeedMps: null,
-                station: 'sled_push',
             },
         ])
     })

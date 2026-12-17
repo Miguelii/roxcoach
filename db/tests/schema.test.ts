@@ -37,7 +37,6 @@ const ROXCOACH_TABLES = [
     'lyfta_connections',
     'races',
     'schema_migrations',
-    'station_results',
     'strength_sets',
     'weekly_goals',
     'zepp_connections',
@@ -136,6 +135,7 @@ describe('schema layout', () => {
             '0037_default_resting_hr.sql',
             '0038_coros.sql',
             '0039_remove_weekly_hours_cap.sql',
+            '0040_remove_hyrox_logging.sql',
         ])
     })
 
@@ -674,6 +674,41 @@ describe('coach chat tables', () => {
 
         expect(types.rows).toEqual([])
         expect(ROXCOACH_TABLES).not.toContain('availability_slots')
+    })
+})
+
+describe('Hyrox removal (0040)', () => {
+    it('keeps Hyrox only as a race type', async () => {
+        await testDb.asSuperuser()
+        const labels = await testDb.db.query<{ enumlabel: string }>(
+            `select e.enumlabel
+             from pg_enum e
+             join pg_type t on t.oid = e.enumtypid
+             join pg_namespace n on n.oid = t.typnamespace
+             where n.nspname = 'roxcoach' and t.typname = 'activity_category'
+             order by e.enumsortorder`
+        )
+        const leftovers = await testDb.db.query<{ name: string }>(
+            `select c.relname as name from pg_class c join pg_namespace n on n.oid = c.relnamespace
+             where n.nspname = 'roxcoach' and c.relname = 'station_results'
+             union all
+             select t.typname from pg_type t join pg_namespace n on n.oid = t.typnamespace
+             where n.nspname = 'roxcoach' and t.typname = 'hyrox_station'
+             union all
+             select a.attname from pg_attribute a join pg_class c on c.oid = a.attrelid
+             join pg_namespace n on n.oid = c.relnamespace
+             where n.nspname = 'roxcoach' and not a.attisdropped
+               and (a.attname = 'hyrox_division' or (c.relname = 'activity_laps' and a.attname = 'station'))`
+        )
+
+        expect(labels.rows.map((row) => row.enumlabel)).toEqual([
+            'run',
+            'strength',
+            'cross',
+            'other',
+            'ride',
+        ])
+        expect(leftovers.rows).toEqual([])
     })
 })
 

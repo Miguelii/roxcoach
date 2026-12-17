@@ -48,15 +48,8 @@ describe('RunSplits', () => {
         expect(screen.getByTestId('run-hr-chart')).toBeInTheDocument()
     })
 
-    it('omits the heart rate chart without heart rate and ignores stations', () => {
-        render(
-            <RunSplits
-                laps={[
-                    ...laps.map((lap) => ({ ...lap, avgHr: null })),
-                    makeLap({ lapIndex: 5, station: 'ski_erg' }),
-                ]}
-            />
-        )
+    it('omits the heart rate chart without heart rate', () => {
+        render(<RunSplits laps={laps.map((lap) => ({ ...lap, avgHr: null }))} />)
 
         expect(screen.queryByTestId('run-hr-chart')).toBeNull()
         expect(screen.queryByTestId('split-5')).toBeNull()

@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
-import type { HyroxDivision } from '@roxcoach/bff/core/constants/hyrox.constants'
 import type { RaceDTO } from '@roxcoach/bff/modules/races/types'
 import type { ProfileDTO } from '@roxcoach/bff/modules/athlete/types'
 import { HYROX_RACE } from '@/modules/races/__tests__/fixtures'
@@ -18,7 +17,6 @@ type QueryState<Data> = {
 type RacesManagerProps = {
     races: RaceDTO[]
     today: string
-    defaultDivision: HyroxDivision | null
 }
 
 const mocks = vi.hoisted(() => {
@@ -28,7 +26,6 @@ const mocks = vi.hoisted(() => {
             timezone: 'UTC',
             maxHr: null,
             restingHr: null,
-            hyroxDivision: 'open_men',
             notes: null,
             dashboardMode: 'triathlon',
         },
@@ -64,13 +61,8 @@ vi.mock('@tanstack/react-query', async (importOriginal) => {
 })
 
 vi.mock('@/modules/races/races-manager', () => ({
-    RacesManager: ({ races, today, defaultDivision }: RacesManagerProps) => (
-        <div
-            data-testid="races-manager"
-            data-race-count={races.length}
-            data-today={today}
-            data-default-division={defaultDivision ?? ''}
-        />
+    RacesManager: ({ races, today }: RacesManagerProps) => (
+        <div data-testid="races-manager" data-race-count={races.length} data-today={today} />
     ),
 }))
 
@@ -81,7 +73,6 @@ describe('RacesView', () => {
             timezone: 'UTC',
             maxHr: null,
             restingHr: null,
-            hyroxDivision: 'open_men',
             notes: null,
             dashboardMode: 'triathlon',
         }
@@ -102,7 +93,6 @@ describe('RacesView', () => {
 
         const manager = screen.getByTestId('races-manager')
         expect(manager.dataset.raceCount).toBe('1')
-        expect(manager.dataset.defaultDivision).toBe('open_men')
         expect(screen.queryByTestId('races-loading')).toBeNull()
     })
 

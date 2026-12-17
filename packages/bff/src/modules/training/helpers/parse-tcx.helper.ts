@@ -160,7 +160,6 @@ function build(root: XmlTree): ParsedActivity | null {
             maxes.length > 0 ? Math.round(maxes.reduce((a, b) => Math.max(a, b), -Infinity)) : null,
         avgSpeedMps: elapsed && distance !== null ? distance / elapsed : null,
         calories: sum(laps.map((l) => l.calories)),
-        noteText: note,
         laps,
         hrHistogram: buildHrHistogram(samples),
         paceHistogram: buildPaceHistogram(samples),

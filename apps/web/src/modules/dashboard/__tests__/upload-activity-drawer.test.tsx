@@ -10,7 +10,7 @@ vi.mock('sonner', () => ({ toast: { error: mocks.toastError } }))
 type Props = { upload?: (form: FormData) => Promise<Response>; onUploaded?: () => void }
 
 const BANNER =
-    'Accepted formats: FIT, TCX and GPX (up to 10 MB). FIT is the best choice for Hyrox: it keeps the laps, so your stations can be matched. TCX merges the laps and GPX has none. On Strava, the recommended option is "Export Original".'
+    'Accepted formats: FIT, TCX and GPX (up to 10 MB). FIT is the best choice: it keeps the laps. TCX merges the laps and GPX has none. On Strava, the recommended option is "Export Original".'
 
 type Body = { activityId: string } | { error: string }
 
@@ -104,25 +104,6 @@ describe('UploadActivityDrawer', () => {
         expect(screen.getByTestId('upload-submit')).toBeDisabled()
     })
 
-    it('hides the Hyrox checkbox for gpx', async () => {
-        await open()
-        await choose(fit())
-        expect(screen.getByTestId('upload-hyrox-checkbox')).toBeInTheDocument()
-        await choose(new File(['<gpx/>'], 'run.GPX'))
-        expect(screen.queryByTestId('upload-hyrox-checkbox')).not.toBeInTheDocument()
-    })
-
-    it('checks the box for a tcx mentioning HYROX', async () => {
-        await open()
-        await choose(new File(['<Notes>hyrox day</Notes>'], 'run.tcx'))
-        await waitFor(() =>
-            expect(screen.getByTestId('upload-hyrox-checkbox')).toHaveAttribute(
-                'aria-checked',
-                'true'
-            )
-        )
-    })
-
     it('disables submit and keeps the drawer open while uploading', async () => {
         let resolve: (r: Response) => void = () => {}
         const upload = vi.fn(
@@ -176,7 +157,7 @@ describe('UploadActivityDrawer', () => {
         expect(screen.queryByTestId('upload-error')).toBeNull()
     })
 
-    it('closes and runs onUploaded on success, sending hyrox only when checked', async () => {
+    it('closes and runs onUploaded on success', async () => {
         const upload = vi.fn(async (_form: FormData) => json({ activityId: 'a1' }))
         const onUploaded = vi.fn()
         await open({ upload, onUploaded })
@@ -193,24 +174,6 @@ describe('UploadActivityDrawer', () => {
         const sent = upload.mock.calls[0]![0]
         const sentFile = sent.get('file')
         expect(sentFile instanceof File && sentFile.name).toBe('run.fit')
-        expect(sent.has('hyrox')).toBe(false)
-    })
-
-    it('sends hyrox=true when checked', async () => {
-        const upload = vi.fn(async (_form: FormData) => json({ activityId: 'a1' }))
-        await open({ upload })
-        await choose(fit())
-        fireEvent.click(screen.getByTestId('upload-hyrox-checkbox'))
-        fireEvent.click(screen.getByTestId('upload-submit'))
-        await waitFor(() => expect(upload).toHaveBeenCalled())
-        expect(upload.mock.calls[0]![0].get('hyrox')).toBe('true')
-    })
-
-    it('toggles the checkbox from its label text', async () => {
-        await open()
-        await choose(fit())
-        fireEvent.click(screen.getByTestId('upload-hyrox-label'))
-        expect(screen.getByTestId('upload-hyrox-checkbox')).toHaveAttribute('aria-checked', 'true')
     })
 
     it('shows the generic error when the upload rejects', async () => {

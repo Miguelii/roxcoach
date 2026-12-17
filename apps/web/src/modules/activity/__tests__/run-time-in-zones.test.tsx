@@ -86,10 +86,10 @@ describe('ActivityView run time in zones', () => {
         expect(screen.queryByTestId('hr-zones')).toBeNull()
     })
 
-    it('shows no zones for a hyrox activity', () => {
+    it('shows no zones for a cross activity', () => {
         render(
             <ActivityView
-                activity={makeActivity({ category: 'hyrox' })}
+                activity={makeActivity({ category: 'cross' })}
                 laps={LAPS}
                 strengthSets={[]}
                 hrHistogram={HISTOGRAM}

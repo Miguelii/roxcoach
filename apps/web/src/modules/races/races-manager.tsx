@@ -2,7 +2,6 @@
 
 import { toast } from 'sonner'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import type { HyroxDivision } from '@roxcoach/bff/core/constants/hyrox.constants'
 import type { RaceDTO } from '@roxcoach/bff/modules/races/types'
 import { useTRPC } from '@/lib/trpc'
 import { invalidateRaceQueries } from '@/modules/races/invalidate-race-queries'
@@ -12,7 +11,6 @@ import { runRaceAction } from '@/modules/races/run-race-action'
 type Props = {
     races: RaceDTO[]
     today: string
-    defaultDivision: HyroxDivision | null
 }
 
 const BAD_REQUEST_COPY = 'Check the event details and try again'
@@ -23,7 +21,7 @@ const quiet = (promise: Promise<void>) =>
         // Nothing more to do.
     })
 
-export function RacesManager({ races, today, defaultDivision }: Props) {
+export function RacesManager({ races, today }: Props) {
     const trpc = useTRPC()
     const queryClient = useQueryClient()
     const create = useMutation(trpc.races.create.mutationOptions())
@@ -48,7 +46,6 @@ export function RacesManager({ races, today, defaultDivision }: Props) {
         <RacesList
             races={races}
             today={today}
-            defaultDivision={defaultDivision}
             onCreate={(input) =>
                 run(
                     () => create.mutateAsync(input),

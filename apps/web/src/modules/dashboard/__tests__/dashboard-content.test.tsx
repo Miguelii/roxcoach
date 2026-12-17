@@ -289,7 +289,6 @@ describe('DashboardContent', () => {
             timezone: 'UTC',
             maxHr: null,
             restingHr: null,
-            hyroxDivision: null,
             notes: null,
             dashboardMode: 'strength' as const,
         }

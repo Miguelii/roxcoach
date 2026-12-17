@@ -8,7 +8,7 @@ export default function manifest(): MetadataRoute.Manifest {
         id: '/dashboard',
         name: 'Roxcoach',
         short_name: 'Roxcoach',
-        description: 'A personal training assistant for Hyrox and running.',
+        description: 'A personal training coach for endurance and strength athletes.',
         lang: 'en',
         start_url: '/dashboard',
         scope: '/',

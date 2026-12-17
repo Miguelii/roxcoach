@@ -2,7 +2,6 @@
 
 import { PlusIcon } from 'lucide-react'
 import { useState } from 'react'
-import type { HyroxDivision } from '@roxcoach/bff/core/constants/hyrox.constants'
 import type { RaceDTO, RaceInput } from '@roxcoach/bff/modules/races/types'
 import { Button } from '@/components/ui/button'
 import { CompleteRaceDialog } from '@/modules/races/complete-race-dialog'
@@ -13,7 +12,6 @@ import { raceToFormValues } from '@/modules/races/use-race-form'
 type Props = {
     races: RaceDTO[]
     today: string
-    defaultDivision: HyroxDivision | null
     onCreate: (input: RaceInput) => Promise<void>
     onUpdate: (id: string, input: RaceInput) => Promise<void>
     onComplete: (id: string, resultTimeS: number) => Promise<void>
@@ -31,7 +29,6 @@ type Dialog =
 export function RacesList({
     races,
     today,
-    defaultDivision,
     onCreate,
     onUpdate,
     onComplete,
@@ -123,7 +120,6 @@ export function RacesList({
                 defaults={last.kind === 'edit' ? raceToFormValues(last.race) : null}
                 status={last.kind === 'edit' ? last.race.status : undefined}
                 today={today}
-                defaultDivision={defaultDivision}
                 open={dialog?.kind === 'create' || dialog?.kind === 'edit'}
                 onOpenChange={(next) => {
                     if (!next) close()

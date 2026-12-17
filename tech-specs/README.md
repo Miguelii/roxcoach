@@ -1,6 +1,6 @@
 # Roxcoach Specs
 
-Roxcoach is a personal training assistant for Hyrox and running. It takes workouts from manual
+Roxcoach is a personal training assistant for endurance and strength athletes. It takes workouts from manual
 upload, manual logging and manual Lyfta sync, and has an AI coach: a chat on the dashboard
 (Google Gemini) that answers from the profile, the weekly goals, the races and the recent
 activities. There is no weekly report and no stored plan.
@@ -23,7 +23,7 @@ This folder is the source of truth for what gets built. It has two parts:
 | [auth-security.md](core/auth-security.md)               | Login page, Supabase session, proxy, CSP, key usage                                                                     |
 | [signup-access-code.md](core/signup-access-code.md)     | `/signup` page: shared access code, automatic access grant with `roxcoach.grant_access`                                 |
 | [athlete-races.md](core/athlete-races.md)               | Starting point (profile, weekly goals) and races with goals                                                             |
-| [manual-logging.md](core/manual-logging.md)             | Station times, loads and strength sets entered by hand                                                                  |
+| [manual-logging.md](core/manual-logging.md)             | Strength sets, effort and notes entered by hand                                                                         |
 | [manual-upload.md](core/manual-upload.md)               | FIT, TCX and GPX upload from the dashboard, parsing, file storage                                                       |
 | [lyfta.md](core/lyfta.md)                               | Manual Lyfta workout sync, credentials, import and storage                                                              |
 | [zepp.md](core/zepp.md)                                 | Manual Zepp (Amazfit) run sync, token handling, adapter and import                                                      |
@@ -78,6 +78,7 @@ This folder is the source of truth for what gets built. It has two parts:
 | 2026-12-16 | Bike tab with the cards of the Run tab                                          | [tech spec](initiatives/2026-12-16-bike-tab/tech-spec.md)                     | [plan](initiatives/2026-12-16-bike-tab/implementation-plan.md)                                                                                                                                     | Implemented                                               |
 | 2026-12-16 | Heart rate zone ranges and Karvonen explanation on the Overview dashboard       | [dashboard-progress.md](core/dashboard-progress.md)                           | [plan](initiatives/2026-12-16-dashboard-heart-rate-zones/implementation-plan.md)                                                                                                                   | Implemented                                               |
 | 2026-12-15 | COROS MCP OAuth integration and activity sync                                   | [tech spec](initiatives/2026-12-15-coros-mcp/tech-spec.md)                    | [plan](initiatives/2026-12-15-coros-mcp/implementation-plan.md)                                                                                                                                    | In progress: hidden until one run with real activities    |
+| 2026-12-17 | Remove Hyrox logging: Hyrox stays only as a race type                           | [database.md](core/database.md)                                               | [plan](initiatives/2026-12-17-remove-hyrox-logging/implementation-plan.md)                                                                                                                         |
 
 ## Decisions log
 
@@ -106,10 +107,8 @@ This folder is the source of truth for what gets built. It has two parts:
 
 ## Open questions
 
-1. Hyrox station loads per division. Store them in one constants file and verify against the
-   official HYROX rules for the division you race in before first use.
-2. Manual upload: see [manual-upload.md](core/manual-upload.md) for the open questions.
-3. Coach chat: see [coach-chat.md](core/coach-chat.md) (Gemini free tier in the athlete's region, model id).
+1. Manual upload: see [manual-upload.md](core/manual-upload.md) for the open questions.
+2. Coach chat: see [coach-chat.md](core/coach-chat.md) (Gemini free tier in the athlete's region, model id).
 
 ## Suggested build order
 

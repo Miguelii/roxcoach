@@ -95,7 +95,7 @@ Not verifiable from the docs, and therefore still a rule: the athlete runs the s
 "Configuration changes") and every id that does not answer `OK` on the free tier is removed from
 `COACH_MODELS` instead of being left in as dead weight. The ranking is a judgment, not a benchmark:
 it is revisited after the manual end to end check of five real questions per model (goal check, last
-long run, week comparison, a Hyrox session with stations, a question with no data), and any model
+long run, week comparison, a cross training session, a question with no data), and any model
 that fails tool calls moves down or out.
 
 ## Behavior

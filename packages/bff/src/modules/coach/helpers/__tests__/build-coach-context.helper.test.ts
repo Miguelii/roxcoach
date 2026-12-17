@@ -21,7 +21,6 @@ const PROFILE: ProfileDTO = {
     timezone: 'Europe/Lisbon',
     maxHr: 188,
     restingHr: 48,
-    hyroxDivision: 'open_men',
     notes: 'Left knee sensitive',
     dashboardMode: 'triathlon',
 }
@@ -33,7 +32,6 @@ const race = (overrides: Partial<RaceDTO>): RaceDTO => ({
     raceDate: '2026-12-06',
     location: null,
     distanceM: null,
-    hyroxDivision: null,
     targetTimeS: 3600,
     priority: 'B',
     status: 'upcoming',
@@ -49,7 +47,6 @@ const RACES: RaceDTO[] = [
         raceType: 'hyrox',
         raceDate: '2027-01-16',
         location: 'Lisbon',
-        hyroxDivision: 'open_men',
         targetTimeS: 4200,
         priority: 'A',
         notes: 'Main goal',
@@ -94,7 +91,7 @@ const ACTIVITIES: ActivityDTO[] = [
     activity({
         id: 'a2',
         name: 'Hyrox simulation',
-        category: 'hyrox',
+        category: 'cross',
         startedAt: '2026-11-17T18:00:00Z',
         localDate: '2026-11-17',
         movingTimeS: 4500,
@@ -143,7 +140,6 @@ const hyrox = (raceDate: string, overrides: Partial<RaceDTO> = {}) =>
         name: 'Hyrox Vigo',
         raceType: 'hyrox',
         raceDate,
-        hyroxDivision: 'open_men',
         priority: 'A',
         ...overrides,
     })
@@ -165,7 +161,7 @@ const TODAY_SECTION = 'Today\n2026-11-20 (Friday), timezone Europe/Lisbon'
 
 const GOALS_SECTION = `Goals
 - 2026-12-06 Porto 10k (running, priority B), 16 days to go, target 39:59, 10.0 km
-- 2027-01-16 Hyrox Lisbon (hyrox, priority A), 57 days to go, target 1:10:00, Open Men, location Lisbon, notes: Main goal`
+- 2027-01-16 Hyrox Lisbon (hyrox, priority A), 57 days to go, target 1:10:00, location Lisbon, notes: Main goal`
 
 const RULE_LINE = describeRunTypeRules(DEFAULT_RUN_TYPE_RULES)
 
@@ -186,7 +182,7 @@ const GOALS_WEEK: CoachContextInput = {
         activity({ id: 'w1', localDate: '2026-11-22', distanceM: 10000, runType: 'long' }),
         activity({ id: 'w2', localDate: '2026-11-23', distanceM: 5000, runType: 'fast' }),
         activity({ id: 'w3', localDate: '2026-11-25', distanceM: 8400, runType: 'long' }),
-        activity({ id: 'w4', localDate: '2026-11-24', category: 'hyrox', distanceM: 8000 }),
+        activity({ id: 'w4', localDate: '2026-11-24', category: 'cross', distanceM: 8000 }),
     ],
 }
 
@@ -231,7 +227,6 @@ describe('buildCoachContext', () => {
 Athlete
 Max heart rate: 188 bpm
 Resting heart rate: 48 bpm
-Hyrox division: Open Men
 Notes: Left knee sensitive
 
 ${GOALS_SECTION}
@@ -246,7 +241,7 @@ Week of 2026-10-26: 1h 00m, 1 sessions, 0.0 km run
 
 Recent
 - 2026-11-19 | Tempo run | run | 10.0 km at 5:00 /km | 50m | avg HR 160 | effort 7
-- 2026-11-17 | Hyrox simulation | hyrox | 1h 15m | avg HR 150
+- 2026-11-17 | Hyrox simulation | cross | 1h 15m | avg HR 150
 - 2026-11-10 | Long run | run | 20.0 km at 5:30 /km | 1h 50m
 - 2026-11-03 | Easy run | run | 5.0 km | 30m | avg HR 140
 - 2026-10-28 | Gym | strength | 1h 00m`
@@ -313,7 +308,7 @@ Last 4 weeks`)
 
         expect(text).toContain('- 2026-11-25 | Run | run | 8.4 km | long run')
         expect(text).toContain('- 2026-11-23 | Run | run | 5.0 km | fast run')
-        expect(text).toMatch(/^- 2026-11-24 \| Run \| hyrox \| 8\.0 km$/mu)
+        expect(text).toMatch(/^- 2026-11-24 \| Run \| cross \| 8\.0 km$/mu)
     })
 
     it('never cuts the Weekly goals section for length', () => {

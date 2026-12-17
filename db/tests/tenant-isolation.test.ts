@@ -183,7 +183,6 @@ describe('a user with access (A)', () => {
     it.each([
         ['activity_laps', 'activity_laps_activity_id_user_id_fkey', 'activityId'],
         ['activity_files', 'activity_files_activity_id_user_id_fkey', 'activityId'],
-        ['station_results', 'station_results_activity_id_user_id_fkey', 'activityId'],
         ['strength_sets', 'strength_sets_activity_id_user_id_fkey', 'activityId'],
         ['coach_messages', 'coach_messages_conversation_id_user_id_fkey', 'conversationId'],
     ] as const)('cannot attach a %s row to a B parent (%s)', async (table, constraint, parent) => {

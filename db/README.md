@@ -75,7 +75,6 @@ Human checks, in order. Tick them off as you go; none of them is automated.
         (select count(*) from roxcoach.races) as races,
         (select count(*) from roxcoach.activities) as activities,
         (select count(*) from roxcoach.activity_laps) as activity_laps,
-        (select count(*) from roxcoach.station_results) as station_results,
         (select count(*) from roxcoach.strength_sets) as strength_sets,
         (select count(*) from roxcoach.activity_files) as activity_files,
         (select count(*) from roxcoach.coach_conversations) as coach_conversations,

@@ -23,13 +23,12 @@ describe('RaceFormDrawer', () => {
         }))
     })
 
-    it('create mode starts empty with the profile division and hides the distance', () => {
+    it('create mode starts empty and hides the distance', () => {
         render(
             <RaceFormDrawer
                 mode="create"
                 defaults={null}
                 today={TODAY}
-                defaultDivision="pro_men"
                 open
                 onOpenChange={vi.fn()}
                 onSubmit={vi.fn()}
@@ -40,7 +39,6 @@ describe('RaceFormDrawer', () => {
             'right'
         )
         expect(screen.getByTestId('race-form-name')).toHaveValue('')
-        expect(screen.getByTestId('race-form-division')).toHaveTextContent('Pro Men')
         expect(() =>
             fireEvent.pointerDown(screen.getByTestId('race-form-date'), {
                 pointerId: 1,
@@ -51,45 +49,12 @@ describe('RaceFormDrawer', () => {
         expect(screen.getByTestId('race-form-submit')).toHaveTextContent('Add event')
     })
 
-    it('shows division only while the selected type is Hyrox', async () => {
-        render(
-            <RaceFormDrawer
-                mode="create"
-                defaults={null}
-                today={TODAY}
-                defaultDivision="pro_men"
-                open
-                onOpenChange={vi.fn()}
-                onSubmit={vi.fn()}
-            />
-        )
-
-        const type = screen.getByTestId('race-form-type')
-        fireEvent.click(type)
-        const runningOption = await screen.findByTestId('race-form-type-option-running')
-        expect(screen.getByTestId('race-form-drawer')).toContainElement(runningOption)
-        await selectOption('race-form-type-option-running')
-        await waitFor(() => expect(type).toHaveTextContent('Running'))
-        expect(screen.queryByTestId('race-form-division')).not.toBeInTheDocument()
-
-        fireEvent.click(type)
-        await selectOption('race-form-type-option-hyrox')
-        await waitFor(() => expect(type).toHaveTextContent('Hyrox'))
-        expect(screen.getByTestId('race-form-division')).toBeInTheDocument()
-
-        fireEvent.click(type)
-        await selectOption('race-form-type-option-other')
-        await waitFor(() => expect(type).toHaveTextContent('Other'))
-        expect(screen.queryByTestId('race-form-division')).not.toBeInTheDocument()
-    })
-
     it('edit mode shows the race values and the distance for running', () => {
         render(
             <RaceFormDrawer
                 mode="edit"
                 defaults={raceToFormValues(RUN_RACE)}
                 today={TODAY}
-                defaultDivision={null}
                 open
                 onOpenChange={vi.fn()}
                 onSubmit={vi.fn()}
@@ -98,7 +63,6 @@ describe('RaceFormDrawer', () => {
         expect(screen.getByTestId('race-form-name')).toHaveValue('Sao Silvestre')
         expect(screen.getByTestId('race-form-distance')).toHaveValue('10')
         expect(screen.getByTestId('race-form-goal')).toHaveValue('40:00')
-        expect(screen.queryByTestId('race-form-division')).not.toBeInTheDocument()
         expect(screen.getByTestId('race-form-submit')).toHaveTextContent('Save event')
     })
 
@@ -108,7 +72,6 @@ describe('RaceFormDrawer', () => {
                 mode="create"
                 defaults={null}
                 today={TODAY}
-                defaultDivision={null}
                 open
                 onOpenChange={vi.fn()}
                 onSubmit={vi.fn()}
@@ -137,7 +100,6 @@ describe('RaceFormDrawer', () => {
                 mode="create"
                 defaults={null}
                 today={TODAY}
-                defaultDivision="open_men"
                 open
                 onOpenChange={vi.fn()}
                 onSubmit={onSubmit}
@@ -166,7 +128,6 @@ describe('RaceFormDrawer', () => {
                 mode="create"
                 defaults={null}
                 today={TODAY}
-                defaultDivision="open_men"
                 open
                 onOpenChange={vi.fn()}
                 onSubmit={onSubmit}
@@ -192,7 +153,6 @@ describe('RaceFormDrawer', () => {
                 defaults={raceToFormValues(DONE_RACE)}
                 status="completed"
                 today={TODAY}
-                defaultDivision={null}
                 open
                 onOpenChange={vi.fn()}
                 onSubmit={onSubmit}
@@ -222,7 +182,6 @@ describe('RaceFormDrawer', () => {
                 mode="edit"
                 defaults={raceToFormValues({ ...HYROX_RACE, raceDate: '2026-11-01' })}
                 today={TODAY}
-                defaultDivision={null}
                 open
                 onOpenChange={vi.fn()}
                 onSubmit={onSubmit}
@@ -246,7 +205,6 @@ describe('RaceFormDrawer', () => {
                 mode="create"
                 defaults={null}
                 today={TODAY}
-                defaultDivision={null}
                 open
                 onOpenChange={vi.fn()}
                 onSubmit={vi.fn()}
@@ -266,7 +224,6 @@ describe('RaceFormDrawer', () => {
                 mode="create"
                 defaults={null}
                 today={TODAY}
-                defaultDivision={null}
                 open
                 onOpenChange={vi.fn()}
                 onSubmit={onSubmit}
@@ -275,7 +232,6 @@ describe('RaceFormDrawer', () => {
         fireEvent.click(screen.getByTestId('race-form-submit'))
         expect(await screen.findByTestId('race-form-name-error')).toBeInTheDocument()
         expect(screen.getByTestId('race-form-date-error')).toBeInTheDocument()
-        expect(screen.getByTestId('race-form-division-error')).toBeInTheDocument()
         expect(screen.getByTestId('race-form-goal-error')).toBeInTheDocument()
         expect(onSubmit).not.toHaveBeenCalled()
     })
@@ -287,7 +243,6 @@ describe('RaceFormDrawer', () => {
                 mode="edit"
                 defaults={raceToFormValues(HYROX_RACE)}
                 today={TODAY}
-                defaultDivision={null}
                 open
                 onOpenChange={vi.fn()}
                 onSubmit={onSubmit}
@@ -307,7 +262,6 @@ describe('RaceFormDrawer', () => {
                 mode="edit"
                 defaults={raceToFormValues(HYROX_RACE)}
                 today={TODAY}
-                defaultDivision={null}
                 open
                 onOpenChange={onOpenChange}
                 onSubmit={onSubmit}
@@ -323,7 +277,6 @@ describe('RaceFormDrawer', () => {
             raceDate: '2027-01-01',
             location: null,
             distanceM: null,
-            hyroxDivision: 'open_men',
             targetTimeS: 4170,
             priority: 'A',
             notes: 'Bring grips',
@@ -339,7 +292,6 @@ describe('RaceFormDrawer', () => {
                 mode="edit"
                 defaults={raceToFormValues(HYROX_RACE)}
                 today={TODAY}
-                defaultDivision={null}
                 open
                 onOpenChange={onOpenChange}
                 onSubmit={vi.fn().mockRejectedValue(new Error('boom'))}
