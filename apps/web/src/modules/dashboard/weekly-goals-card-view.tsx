@@ -2,13 +2,16 @@ import Link from 'next/link'
 import { CheckIcon } from 'lucide-react'
 import type { DashboardMode } from '@roxcoach/bff/core/constants/athlete.constants'
 import { formatKmNumber } from '@roxcoach/bff/core/utils/formatters.utils'
+import type { RunTypeRules } from '@roxcoach/bff/core/constants/weekly-goals.constants'
 import type { WeeklyGoalProgress } from '@roxcoach/bff/core/utils/weekly-goals.utils'
+import { RunTypeRulesDetails } from '@/components/run-type-rules-details'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 
 type Props = {
     progress: WeeklyGoalProgress
     mode: DashboardMode
+    runTypeRules: RunTypeRules
 }
 
 type GoalId = 'distance' | 'ride' | 'long' | 'fast' | 'chill' | 'strength'
@@ -124,9 +127,11 @@ const distanceRow = (id: GoalId, label: string, progress: GoalProgress): GoalRow
     ratio: progress.goal > 0 ? Math.min(progress.done / progress.goal, 1) : 1,
 })
 
-export function WeeklyGoalsCardView({ progress, mode }: Props) {
+export function WeeklyGoalsCardView({ progress, mode, runTypeRules }: Props) {
     const { distanceM, rideDistanceM, longRuns, fastRuns, chillRuns, strengthSessions } = progress
     const rows: GoalRowProps[] = []
+    const hasRunTypeGoal =
+        mode === 'triathlon' && (longRuns !== null || fastRuns !== null || chillRuns !== null)
 
     if (mode === 'triathlon') {
         if (distanceM) rows.push(distanceRow('distance', 'Run distance', distanceM))
@@ -195,6 +200,7 @@ export function WeeklyGoalsCardView({ progress, mode }: Props) {
                     <GoalRow key={row.id} {...row} />
                 ))}
             </ul>
+            {hasRunTypeGoal ? <RunTypeRulesDetails rules={runTypeRules} className="mt-3" /> : null}
         </CardShell>
     )
 }

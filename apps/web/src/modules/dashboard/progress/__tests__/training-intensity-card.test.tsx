@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { withNuqsTestingAdapter } from 'nuqs/adapters/testing'
 import type { IntensityDTO } from '@roxcoach/bff/modules/training/types/progress'
 import { ZONE_STYLES } from '@/lib/constants'
@@ -34,12 +34,18 @@ describe('TrainingIntensityCard', () => {
         expectText('training-intensity-easy', ['Easy', 'Z1-Z2', '84%', '76% before'])
         expectText('training-intensity-moderate', ['Moderate', 'Z3', '9%', '14% before'])
         expectText('training-intensity-hard', ['Hard', 'Z4-Z5', '7%', '10% before'])
-        expectText('training-intensity-footnote', [
-            'Each bar is that week and the three before it. The dashed line marks 80% easy, a common rule of thumb. Runs without heart rate are left out.',
-        ])
         expect(screen.getByTestId('training-intensity-figure')).toHaveAttribute(
             'aria-label',
             'Last 4 weeks: 84% easy, 9% moderate, 7% hard.'
+        )
+    })
+
+    it('explains the chart in the info beside the title', async () => {
+        card(INTENSITY)
+        fireEvent.click(screen.getByTestId('training-intensity-info-trigger'))
+
+        expect(await screen.findByTestId('training-intensity-info-content')).toHaveTextContent(
+            'Each bar is that week and the three before it. The dashed line marks 80% easy, a common rule of thumb. Runs without heart rate are left out.'
         )
     })
 

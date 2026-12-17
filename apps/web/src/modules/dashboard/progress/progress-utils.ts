@@ -1,6 +1,6 @@
 import { HR_ZONES, type ZoneNumber } from '@roxcoach/bff/core/constants/hr-zones.constants'
 import type { EnduranceSport, ProgressRange } from '@roxcoach/bff/core/constants/progress.constants'
-import { formatPaceSeconds, formatSpeed } from '@roxcoach/bff/core/utils/formatters.utils'
+import { formatSpeed } from '@roxcoach/bff/core/utils/formatters.utils'
 import type {
     RunBucketDTO,
     TopExerciseDTO,
@@ -90,12 +90,6 @@ export const daysLeftLabel = (days: number) => {
 }
 
 export const PACE_STEADY_SECONDS = 3
-
-export const paceSummary = (avgPaceSecPerKm: number | null, range: ProgressRange) => {
-    const pace = formatPaceSeconds(avgPaceSecPerKm)
-    if (pace === null) return 'No pace data in this range.'
-    return `Average pace ${pace} over ${rangeLabel(range)}, easy and hard runs together.`
-}
 
 export const averageSpeed = ({ distanceKm, movingTimeS }: VolumeTotalsDTO) =>
     movingTimeS > 0 ? formatSpeed((distanceKm * 1000) / movingTimeS) : null

@@ -39,6 +39,7 @@ export function GoalsTab() {
         toast.success(savedMessage(reclassified))
         void queryClient.invalidateQueries(trpc.athlete.getWeeklyGoals.queryFilter())
         void queryClient.invalidateQueries(trpc.training.getCalendar.queryFilter())
+        void queryClient.invalidateQueries(trpc.training.getRunProgress.queryFilter())
         void queryClient.invalidateQueries(trpc.training.getActivity.queryFilter())
         // Activity pages read no goals, only the run types that a rules change reclassifies.
         if (reclassified > 0) refreshActivityPages()

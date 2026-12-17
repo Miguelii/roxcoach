@@ -164,7 +164,7 @@ export function ZoneCard({ data }: Props) {
             title={ZONE_TITLE}
             takeaway={showChart ? undefined : ZONE_TAKEAWAY}
             controls={picker}
-            footnote={
+            info={
                 showChart
                     ? `${chartNote} ${RUN_START_NOTE} ${PACE_CONDITIONS} Zones use your current max (${zoneComparison.maxHr}) and resting (${zoneComparison.restingHr}) heart rate.`
                     : undefined

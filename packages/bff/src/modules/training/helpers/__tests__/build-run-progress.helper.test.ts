@@ -25,6 +25,7 @@ const run = (
     movingTimeS,
     avgHr,
     hrHistogram: bins === null ? null : { v: 1 as const, bins },
+    runType: null,
 })
 
 const base = {

@@ -562,6 +562,7 @@ const runRowSchema = z.object({
     avg_hr: numeric,
     // Validated by parseHrHistogram: a corrupt value must not fail the whole request.
     hr_histogram: z.unknown(),
+    run_type: z.enum(RUN_TYPES).nullable(),
 })
 
 const rideRowSchema = z.object({
@@ -628,6 +629,7 @@ export const selectRunsInRange = Effect.fn('selectRunsInRange')(function* (
                             'moving_time_s',
                             'avg_hr',
                             'hr_histogram',
+                            'run_type',
                         ])
                     )
                     .eq('user_id', userId)
@@ -660,6 +662,7 @@ export const selectRunsInRange = Effect.fn('selectRunsInRange')(function* (
         movingTimeS: row.moving_time_s,
         avgHr: row.avg_hr,
         hrHistogram: parseHrHistogram(row.hr_histogram),
+        runType: row.run_type,
     }))
 })
 

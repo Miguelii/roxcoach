@@ -126,6 +126,20 @@ const RUN_PROGRESS: RunProgressDTO = {
         ],
     },
     zoneComparison: null,
+    runTypePaces: [
+        {
+            runType: 'chill',
+            paceSecPerKm: 326,
+            runs: 3,
+            recent: { paceSecPerKm: 326, runs: 2 },
+            previous: { paceSecPerKm: null, runs: 0 },
+            isComparable: false,
+            points: [
+                { start: '2026-11-23', paceSecPerKm: 330, runs: 2 },
+                { start: '2026-11-30', paceSecPerKm: 320, runs: 1 },
+            ],
+        },
+    ],
     volume: {
         recent: {
             from: '2026-11-02',

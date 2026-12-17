@@ -1,19 +1,17 @@
 'use client'
 
-import dynamic from 'next/dynamic'
 import type { CalendarItem } from '@roxcoach/bff/modules/training/types'
 import type { RunProgressDTO } from '@roxcoach/bff/modules/training/types/progress'
-import { Skeleton } from '@/components/ui/skeleton'
 import { CardCell } from '@/modules/dashboard/progress/card-grid'
 import { ChartCard } from '@/modules/dashboard/progress/chart-card'
-import { ChartFrame, ChartFrameSkeleton } from '@/modules/dashboard/progress/chart-frame'
-import { paceSummary } from '@/modules/dashboard/progress/progress-utils'
+import { ChartFrameSkeleton } from '@/modules/dashboard/progress/chart-frame'
 import { EmptyRangeCard } from '@/modules/dashboard/progress/empty-range-card'
 import { ProgressHero, ProgressHeroLoading } from '@/modules/dashboard/progress/progress-hero'
 import {
     RecentActivities,
     RecentActivitiesLoading,
 } from '@/modules/dashboard/progress/recent-activities'
+import { PACE_TITLE, RunTypePaceCard } from '@/modules/dashboard/progress/run-type-pace-card'
 import {
     INTENSITY_TITLE,
     TrainingIntensityCard,
@@ -22,38 +20,10 @@ import { ZONE_TITLE, ZoneCard } from '@/modules/dashboard/progress/zone-card'
 
 type Props = {
     data: RunProgressDTO
-}
-
-type ViewProps = Props & {
     items: CalendarItem[]
 }
 
-const ChartSkeleton = () => <Skeleton className="h-full w-full" />
-
-const PaceChart = dynamic(
-    () => import('@/modules/dashboard/progress/pace-chart').then((module) => module.PaceChart),
-    { ssr: false, loading: ChartSkeleton }
-)
-const PACE_TITLE = 'Pace trend'
-function PaceCard({ data }: Props) {
-    const { buckets, granularity, goal, range, kpis } = data
-    const summary = paceSummary(kpis.avgPaceSecPerKm, range)
-
-    return (
-        <ChartCard
-            testId="pace-chart"
-            title={PACE_TITLE}
-            takeaway={summary}
-            footnote="Faster is up."
-        >
-            <ChartFrame testId="pace-chart-figure" label={summary}>
-                <PaceChart buckets={buckets} goal={goal} granularity={granularity} />
-            </ChartFrame>
-        </ChartCard>
-    )
-}
-
-export function RunProgressView({ data, items }: ViewProps) {
+export function RunProgressView({ data, items }: Props) {
     if (data.kpis.runs === 0)
         return (
             <CardCell width="full">
@@ -73,7 +43,7 @@ export function RunProgressView({ data, items }: ViewProps) {
                 <ZoneCard data={data} />
             </CardCell>
             <CardCell width="pair">
-                <PaceCard data={data} />
+                <RunTypePaceCard data={data} />
             </CardCell>
             <CardCell width="pair">
                 <RecentActivities items={items} categories={['run']} />

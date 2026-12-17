@@ -26,7 +26,7 @@ seconds, on a phone, from charts that are readable first and pretty second.
   of the last four complete weeks (volume, consistency, pace at the same effort), a heart rate zone
   reference, and the latest runs and rides. Run: personal bests, a headline that
   opens on the last four complete weeks against the four before (distance, time or runs, with a bar per
-  week to pick one and a four-week average line), the pace trend with the goal pace as a reference line, pace by heart rate zone
+  week to pick one and a four-week average line), the pace trend of one run type at a time with the goal pace as a reference line, pace by heart rate zone
   (opening on the pace in the picked zone over the same four weeks against the four before), the
   latest runs and the training intensity (share of easy, moderate and hard time). Bike: the same cards for the rides, with the average speed in the place
   of the pace, the average heart rate in the place of the intensity and without the zones, see [the Bike tab design](../initiatives/2026-12-16-bike-tab/tech-spec.md).
@@ -277,6 +277,10 @@ for a ride.
   shares of that week and the three before it (`from`, `to`), so the last entry equals `recent`. Shares are
   total time per zone over total time, in whole percentages that add up to 100 (largest remainder). They are
   null below `MIN_ZONE_COMPARISON_S` or `MIN_ZONE_COMPARISON_RUNS` runs with heart rate. Null without zones.
+- **Run type paces** (`runTypePaces`, built by `build-run-type-paces.helper.ts`): for each run type with runs in
+  the range (chill, long, fast, then the runs with no type), the pace (total time over total distance), the runs,
+  one point per week, and the last four complete weeks against the four before. `isComparable` needs
+  `MIN_RUN_TYPE_COMPARISON_RUNS` (3) runs in both periods. The runs with no type are never compared.
 - **Goal**: the next upcoming `running` race (priority A first, then the earliest date) with a
   distance. `paceSecPerKm = target_time_s / (distance_m / 1000)`, plus race name, date and days left.
   `null` when there is none (Hyrox races have no distance, so they never give a goal pace).
@@ -500,7 +504,8 @@ strength sessions in strength mode), or a link to
 
 ### Chart cards
 
-One reusable card: title, one-line takeaway, optional controls, the chart, a footnote. Charts are
+One reusable card: title, one-line takeaway, optional controls, the chart. How to read a chart goes in `info`: an `InfoTip` beside the title that opens on
+hover, tap or keyboard (pace trend, pace by heart rate zone, training intensity). Charts are
 client components loaded with `next/dynamic` (`ssr: false`) with a skeleton of the same height, so
 the week strip paints first and the chart library is not in the initial bundle. Each card owns its
 own loading and empty state. A failed load is toasted by the global query error handler with the
@@ -544,14 +549,14 @@ metric tabs (distance, time, runs) change every figure, the bars and the line.
 
 `SpeedCard` (`progress/speed-card.tsx`), in the Bike tab only: the distance over the moving time of each week in
 km/h, with a line. The takeaway is the average of the range, "easy and hard rides together" (`speedSummary`), with
-no verdict, like the pace trend. There is no goal line.
+no verdict: a different mix of rides moves it. There is no goal line.
 
 ### Running summary
 
 `RunSummary` (`progress/run-summary.tsx`, card in `run-summary-card.tsx`) sits in the Overview beside the weekly
 goals. It reads the same `training.getRunProgress` as the Run tab (`useRunProgress`), so the numbers always
 match and the Run tab opens from the cache. Its periods never change with the range, so it has no range
-control.
+control. Its rows are in `run-summary-rows.tsx`.
 
 - **Volume**: the distance of the last four complete weeks and the sentence of the training headline
   (`volumeChange`). **Consistency**: "4 of 4 weeks" with a run, and "4 of 4 before" when the history covers
@@ -561,6 +566,8 @@ control.
   that zone: "0:08 faster in your most run zone", or "in your most run zone with enough data" when a zone with
   more minutes cannot be compared. The Run tab can
   open on another zone, since it picks its own from the range.
+- When no zone can be compared, the run type with the most runs takes its place ("Pace, chill runs"), and the row
+  says that there is not enough heart rate data to compare the same effort.
 - Without a pace it says why, in this order: no runs in the eight weeks ("No recorded runs in these weeks."),
   no heart rates in the profile (the link to Settings), no run with heart rate data ("None of these runs has
   heart rate data."), or the minimum ("Not enough data to compare. Needs 20 min and 3 runs in each period.").
@@ -620,7 +627,7 @@ the Run or the Bike tab.
   is drawn alone.
 - The link in the panel goes to the run (`/activities/<id>`) or to `/races` for an unlinked race and is
   at least 44 px tall. Below the chart: the goal's race name, date and target time. The card has no
-  footnote.
+  info icon.
 
 ### Visual design
 
@@ -676,19 +683,21 @@ Chart rules:
   Missing heart rate data never hides the comparison. Under
   "All" it names the two periods once and gives one line per zone. The change is worked out from the
   rounded paces on screen. Copy in `zone-effort-utils.ts`; `effortSentence` is the chart label (under
-  "All", one sentence per zone). The footnote says that the start of a run counts while the heart rate is still rising (so a low zone
+  "All", one sentence per zone). The info beside the title says that the start of a run counts while the heart rate is still rising (so a low zone
   can look faster than it is), that terrain, heat and wind can also change the pace,
   and which max and resting heart rate the zones use.
 - The training intensity card (`training-intensity-card.tsx`) shows the share of easy (Z1 and Z2), moderate (Z3)
   and hard (Z4 and Z5) time in the last four complete weeks, each with the share of the four before, over a stacked
   bar per week from 0 to 100% with one segment per zone, in its zone color. A dashed line with a card-colored
-  outline (readable over the dark bars) marks 80% easy, a common rule of thumb explained in the footnote, never
+  outline (readable over the dark bars) marks 80% easy, a common rule of thumb explained in the info beside the title, never
   a verdict. Below the minimum, "Not enough data to compare" takes the place of the shares; without the four weeks
   before, only the "before" lines are left out. The card renders nothing without zones or without any bar.
 - `ZONE_STYLES` (`apps/web/src/lib/constants.ts`) is the only source of the zone colors: the zone reference tiles, the zone
   chart, the training intensity and the activity page all read it.
-- The pace trend takeaway is the average pace of the range, "easy and hard runs together"
-  (`paceSummary`), and gives no verdict: a different mix of runs moves it without any change in fitness.
+- The pace trend (`run-type-pace-card.tsx`) shows one run type at a time, never all runs in one average. It opens on
+  the type with the most runs. The takeaway is the average of that type in the range with its runs, and a line
+  compares the last four complete weeks with the four before ("0:08 faster: 5:42 /km in 5 runs ..."), or says how
+  many runs are missing. It needs no heart rate. The info beside the title says that types use distance and pace.
 - Values are readable without hovering: the cards show latest value and change; tooltips are a bonus
   on hover and on tap.
 - A change is shown with a sign and an arrow icon plus text ("+5 kg"), never by color alone. An
@@ -699,8 +708,8 @@ Chart rules:
 
 ### Accessibility and motion
 
-- Each chart is `role="img"` with an `aria-label` summarising its message ("Average pace
-  5:24 /km over 12 months, easy and hard runs together."). The athlete asked for charts and no tables, so
+- Each chart is `role="img"` with an `aria-label` summarising its message ("Chill runs:
+  average 5:45 /km over 12 months, 40 runs."). The athlete asked for charts and no tables, so
   there is no table fallback; the tooltip carries the exact value of every point.
 - Recharts `accessibilityLayer` is on, so the chart is reachable and navigable by keyboard. The
   personal bests chart is the exception: its markers are focusable buttons (see its card above).
@@ -722,6 +731,7 @@ The race changes invalidate `training.getRunProgress`, `training.getPersonalBest
 A Lyfta sync and clearing the Lyfta activities leave `training.getRideProgress` alone: it holds no
 strength data. An upload and a Zepp sync also invalidate `athlete.getProfile` (they can raise `max_hr`); a mounted
 profile form takes the new values into the fields the athlete has not edited.
+Changing a run type or saving the goals (which can reclassify runs) invalidates `training.getRunProgress`.
 Changing `max_hr` or `resting_hr` in Settings invalidates
 `training.getRunProgress` (the zones follow the profile, which is the point of the histogram).
 The cache is cleared on logout as today.
@@ -757,6 +767,8 @@ sentence), [architecture.md](architecture.md) (module map and procedures), and t
 
 - Runs without a stored file, or whose file has no heart rate, count in the pace trend but not in the
   zone chart.
+- Run types depend on pace: a chill run that gets faster than the fast pace becomes a fast run, so the pace of the
+  chill runs can never pass that limit.
 - Zones use the profile as it is today, for every date in the range; the athlete's fitness changes
   are not modelled.
 - The zones count from the first second of a run, when the heart rate still lags behind the pace, so the

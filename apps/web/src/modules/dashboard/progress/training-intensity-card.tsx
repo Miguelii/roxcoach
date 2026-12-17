@@ -36,7 +36,7 @@ const TrainingIntensityChart = dynamic(
 )
 
 export const INTENSITY_TITLE = 'Training intensity'
-const FOOTNOTE =
+const INTENSITY_INFO =
     'Each bar is that week and the three before it. The dashed line marks 80% easy, a common rule of thumb. Runs without heart rate are left out.'
 
 const GROUPS: IntensityGroup[] = [
@@ -106,7 +106,7 @@ export function TrainingIntensityCard({ intensity }: Props) {
             testId="training-intensity"
             title={INTENSITY_TITLE}
             takeaway={recent === null ? undefined : takeawayText(previous)}
-            footnote={FOOTNOTE}
+            info={INTENSITY_INFO}
         >
             {recent === null ? (
                 <p

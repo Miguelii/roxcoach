@@ -10,7 +10,6 @@ import {
     MIN_ZONE_COMPARISON_S,
     MIN_ZONE_RUN_S,
 } from '@roxcoach/bff/core/constants/progress.constants'
-import { rollingPeriods } from '@roxcoach/bff/core/utils/progress-range.utils'
 import type {
     HrHistogram,
     ZoneComparisonDTO,
@@ -23,7 +22,7 @@ type ZoneRun = { localDate: string; hrHistogram: HrHistogram | null }
 
 type Input = {
     runs: ZoneRun[]
-    today: string
+    periods: { recent: Period; previous: Period }
     zoneBounds: HrZoneBounds[] | null
     heartRates: ProfileHeartRates
 }
@@ -78,12 +77,11 @@ const isEnough = ({ paceSecPerKm, minutes, runs }: ZoneEffortPeriodDTO) =>
 
 export function buildZoneComparison({
     runs,
-    today,
+    periods,
     zoneBounds,
     heartRates: { maxHr, restingHr },
 }: Input): ZoneComparisonDTO | null {
     if (zoneBounds === null || maxHr === null || restingHr === null) return null
-    const periods = rollingPeriods(today)
     const recentTotals = totalsByRunIn(runs, periods.recent, zoneBounds)
     const previousTotals = totalsByRunIn(runs, periods.previous, zoneBounds)
     return {

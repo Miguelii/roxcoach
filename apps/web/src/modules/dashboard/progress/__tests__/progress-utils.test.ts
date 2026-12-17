@@ -11,7 +11,6 @@ import {
     daysLeftLabel,
     defaultZone,
     emptyRangeText,
-    paceSummary,
     rangeLabel,
     speedSummary,
     zoneSeries,
@@ -79,15 +78,6 @@ describe('daysLeftLabel', () => {
         [23, 'in 23 days'],
     ])('says %d days as "%s"', (days, text) => {
         expect(daysLeftLabel(days)).toBe(text)
-    })
-})
-
-describe('paceSummary', () => {
-    it('gives the average of the range without a verdict', () => {
-        expect(paceSummary(324, '12m')).toBe(
-            'Average pace 5:24 /km over 12 months, easy and hard runs together.'
-        )
-        expect(paceSummary(null, '3m')).toBe('No pace data in this range.')
     })
 })
 

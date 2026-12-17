@@ -19,6 +19,7 @@ export const ROLLING_WEEKS = 4
 export const MIN_ZONE_RUN_S = 60
 export const MIN_ZONE_COMPARISON_S = 1200
 export const MIN_ZONE_COMPARISON_RUNS = 3
+export const MIN_RUN_TYPE_COMPARISON_RUNS = 3
 export const MAX_EXERCISES = 12
 export const STRENGTH_COMPARISON_HISTORY = 150
 

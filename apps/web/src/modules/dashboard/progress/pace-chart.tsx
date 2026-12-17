@@ -11,7 +11,7 @@ import {
     YAxis,
 } from 'recharts'
 import { formatClock, formatPaceSeconds } from '@roxcoach/bff/core/utils/formatters.utils'
-import type { RunBucketDTO, RunGoalDTO } from '@roxcoach/bff/modules/training/types/progress'
+import type { RunGoalDTO, RunTypePaceDTO } from '@roxcoach/bff/modules/training/types/progress'
 import { usePrefersReducedMotion } from '@/hooks/use-prefers-reduced-motion'
 import { bucketLabel, bucketRangeLabel } from '@/modules/dashboard/progress/progress-utils'
 import {
@@ -22,7 +22,7 @@ import {
 } from '@/modules/dashboard/progress/series-styles'
 
 type Props = {
-    buckets: RunBucketDTO[]
+    points: RunTypePaceDTO['points']
     goal: RunGoalDTO | null
     granularity: 'week' | 'month'
 }
@@ -31,15 +31,15 @@ const PADDING_S = 10
 const STEP_S = 5
 
 // The axis is reversed: a lower number is a faster pace, so faster sits higher.
-export function PaceChart({ buckets, goal, granularity }: Props) {
+export function PaceChart({ points, goal, granularity }: Props) {
     const reduceMotion = usePrefersReducedMotion()
-    const data = buckets.map((bucket) => ({
-        label: bucketLabel(bucket.start, granularity),
-        range: bucketRangeLabel(bucket.start, granularity),
-        pace: bucket.paceSecPerKm,
+    const data = points.map(({ start, paceSecPerKm }) => ({
+        label: bucketLabel(start, granularity),
+        range: bucketRangeLabel(start, granularity),
+        pace: paceSecPerKm,
     }))
     const values = [
-        ...buckets.flatMap((b) => b.paceSecPerKm ?? []),
+        ...points.flatMap(({ paceSecPerKm }) => paceSecPerKm ?? []),
         ...(goal ? [goal.paceSecPerKm] : []),
     ]
     const low = Math.floor((Math.min(...values) - PADDING_S) / STEP_S) * STEP_S

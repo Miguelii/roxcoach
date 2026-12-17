@@ -1,7 +1,8 @@
 'use client'
 
-import type { RunType } from '@roxcoach/bff/core/constants/weekly-goals.constants'
+import type { RunType, RunTypeRules } from '@roxcoach/bff/core/constants/weekly-goals.constants'
 import type { ActivityDTO } from '@roxcoach/bff/modules/training/types'
+import { RunTypeRulesDetails } from '@/components/run-type-rules-details'
 import { Button } from '@/components/ui/button'
 import {
     Select,
@@ -17,6 +18,8 @@ type Props = {
     activityId: string
     runType: ActivityDTO['runType']
     manual: boolean
+    // Undefined until the goals load, or when they fail to.
+    rules: RunTypeRules | undefined
     onChange: (value: RunTypeChoice | 'auto') => void
     pending: boolean
 }
@@ -28,7 +31,7 @@ const OPTIONS: { value: RunTypeChoice; label: string }[] = [
     { value: 'none', label: 'None' },
 ]
 
-export function RunTypeControl({ activityId, runType, manual, onChange, pending }: Props) {
+export function RunTypeControl({ activityId, runType, manual, rules, onChange, pending }: Props) {
     const value: RunTypeChoice = runType ?? 'none'
     const triggerId = `run-type-${activityId}`
 
@@ -80,6 +83,7 @@ export function RunTypeControl({ activityId, runType, manual, onChange, pending 
                     </Button>
                 </p>
             )}
+            {rules === undefined ? null : <RunTypeRulesDetails rules={rules} />}
         </section>
     )
 }

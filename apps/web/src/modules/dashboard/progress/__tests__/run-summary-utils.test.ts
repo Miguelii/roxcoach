@@ -36,6 +36,7 @@ describe('summaryPace', () => {
         const pace = summaryPace({
             volume: makeVolume([14, 11], [12, 8]),
             zoneComparison: compared(zones),
+            runTypes: [],
         })
 
         expect(pace).toMatchObject({ kind: 'compared', effort: { zone } })
@@ -54,6 +55,7 @@ describe('summaryPace', () => {
             summaryPace({
                 volume: makeVolume([14, 11], [12, 8]),
                 zoneComparison: compared(zones),
+                runTypes: [],
             })
         ).toMatchObject({ isMostRunZone })
     })
@@ -65,7 +67,9 @@ describe('summaryPace', () => {
         ['no-heart-rate-data', [14, 0], [12, 0], compared([effort(2, 0, 0, false)])],
         ['not-enough', [14, 0], [12, 8], compared([effort(2, 0, 90, false)])],
     ] as const)('is %s for %s and %s', (kind, recent, previous, zoneComparison) => {
-        expect(summaryPace({ volume: makeVolume(recent, previous), zoneComparison })).toEqual({
+        expect(
+            summaryPace({ volume: makeVolume(recent, previous), zoneComparison, runTypes: [] })
+        ).toEqual({
             kind,
         })
     })

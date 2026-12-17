@@ -366,7 +366,8 @@ merged and ordered by date. Every switch on `type` is exhaustive (`Match.exhaust
   split highlight), then one chart of speed (left axis in km/h, not inverted) and heart rate over the
   distance with the same cursor and replay. No track: no map and no chart. Time in zones below.
 - Runs show the **Run type** control (Long run, Fast run, Chill run, None). Only a type set by hand has a
-  line under it: "Set by you" and "Use my rules". The rules are explained on the Goals page only.
+  line under it: "Set by you" and "Use my rules". "How run types are set" unfolds the rules
+  (`RunTypeRulesDetails`), as it does in the weekly goals card when a run type has a goal.
 - Runs also show Time in zones below the charts (the same section as free activities), from the
   run's heart rate histogram, so moving time only and Zepp runs included. No histogram (not
   backfilled) or no heart rate: the section is not shown. No max or resting heart rate: the

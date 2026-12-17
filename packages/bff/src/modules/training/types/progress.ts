@@ -2,6 +2,7 @@ import type { BestEffortDistanceId } from '@roxcoach/bff/core/constants/best-eff
 import type { RaceType } from '@roxcoach/bff/core/constants/race.constants'
 import type { HrZoneBounds, ZoneNumber } from '@roxcoach/bff/core/constants/hr-zones.constants'
 import type { ProgressRange } from '@roxcoach/bff/core/constants/progress.constants'
+import type { RunType } from '@roxcoach/bff/core/constants/weekly-goals.constants'
 
 export type RunZonePointDTO = { zone: ZoneNumber; paceSecPerKm: number | null; minutes: number }
 
@@ -104,6 +105,20 @@ export type IntensityDTO = {
     weeks: IntensityWeekDTO[]
 }
 
+export type RunTypeEffortPeriodDTO = { paceSecPerKm: number | null; runs: number }
+
+export type RunTypeEffortDTO = {
+    runType: RunType | null
+    recent: RunTypeEffortPeriodDTO
+    previous: RunTypeEffortPeriodDTO
+    isComparable: boolean
+}
+
+export type RunTypePaceDTO = RunTypeEffortDTO &
+    RunTypeEffortPeriodDTO & {
+        points: (RunTypeEffortPeriodDTO & { start: string })[]
+    }
+
 export type RunProgressDTO = {
     range: ProgressRange
     granularity: 'week' | 'month'
@@ -113,6 +128,7 @@ export type RunProgressDTO = {
     hasZoneData: boolean
     zoneComparison: ZoneComparisonDTO | null
     intensity: IntensityDTO | null
+    runTypePaces: RunTypePaceDTO[]
     volume: RunVolumeDTO
     goal: RunGoalDTO | null
     kpis: {

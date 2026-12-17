@@ -7,9 +7,11 @@ import {
     MIN_ZONE_SAMPLE_S,
     type ProgressRange,
 } from '@roxcoach/bff/core/constants/progress.constants'
-import { bucketStartOf } from '@roxcoach/bff/core/utils/progress-range.utils'
+import type { RunType } from '@roxcoach/bff/core/constants/weekly-goals.constants'
+import { bucketStartOf, rollingPeriods } from '@roxcoach/bff/core/utils/progress-range.utils'
 import { DAY_MS, parseIsoDate } from '@roxcoach/bff/core/utils/week-dates.utils'
 import type { RaceDTO } from '@roxcoach/bff/modules/races/types'
+import { buildRunTypePaces } from '@roxcoach/bff/modules/training/helpers/build-run-type-paces.helper'
 import { buildSportProgress } from '@roxcoach/bff/modules/training/helpers/build-sport-progress.helper'
 import {
     measuredIn,
@@ -31,7 +33,7 @@ import type {
     VolumeTotalsDTO,
 } from '@roxcoach/bff/modules/training/types/progress'
 
-type RunRow = SportActivity & { hrHistogram: HrHistogram | null }
+type RunRow = SportActivity & { hrHistogram: HrHistogram | null; runType: RunType | null }
 
 type Input = {
     runs: RunRow[]
@@ -134,6 +136,9 @@ export function buildRunProgress({
         zones: zonePoints(zonesByBucket.get(bucket.start)),
     }))
 
+    const weekStarts = buckets.map(({ start }) => start)
+    const periods = rollingPeriods(today)
+
     return {
         range,
         granularity,
@@ -141,13 +146,14 @@ export function buildRunProgress({
         buckets,
         zoneBounds,
         hasZoneData: buckets.some((b) => b.zones.some((z) => z.paceSecPerKm !== null)),
-        zoneComparison: buildZoneComparison({ runs, today, zoneBounds, heartRates }),
+        zoneComparison: buildZoneComparison({ runs, periods, zoneBounds, heartRates }),
         intensity: buildTrainingIntensity({
             runs,
             today,
-            weekStarts: buckets.map(({ start }) => start),
+            weekStarts,
             zoneBounds,
         }),
+        runTypePaces: buildRunTypePaces({ runs, weekStarts, today, periods }),
         volume: {
             recent: withHeartRateCount(volume.recent, runs),
             previous: withHeartRateCount(volume.previous, runs),

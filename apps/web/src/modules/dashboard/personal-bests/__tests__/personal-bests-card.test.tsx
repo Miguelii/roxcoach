@@ -220,10 +220,10 @@ describe('PersonalBestsCard', () => {
         )
     })
 
-    it('names every marker and has no footnote', () => {
+    it('names every marker and has no info icon', () => {
         renderCard()
 
-        expect(screen.queryByTestId('personal-bests-footnote')).toBeNull()
+        expect(screen.queryByTestId('personal-bests-info-trigger')).toBeNull()
         const legend = screen.getByTestId('personal-bests-legend')
         expect(legend).toHaveTextContent('Current record')
         expect(legend).toHaveTextContent('New record')

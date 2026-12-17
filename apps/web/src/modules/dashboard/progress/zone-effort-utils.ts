@@ -13,6 +13,12 @@ import type {
 } from '@roxcoach/bff/modules/training/types/progress'
 import { dateRangeLabel, PACE_STEADY_SECONDS } from '@/modules/dashboard/progress/progress-utils'
 
+type PaceComparison = {
+    isComparable: boolean
+    recent: { paceSecPerKm: number | null }
+    previous: { paceSecPerKm: number | null }
+}
+
 type EffortDirection = 'faster' | 'slower' | 'same'
 
 export type EffortChange = { direction: EffortDirection | null; text: string }
@@ -20,14 +26,14 @@ export type EffortChange = { direction: EffortDirection | null; text: string }
 export const NOT_ENOUGH_TEXT = 'Not enough data to compare'
 export const MINIMUM_TEXT = `Needs ${MIN_ZONE_COMPARISON_S / 60} min and ${MIN_ZONE_COMPARISON_RUNS} runs in each period.`
 
-const runCount = (runs: number) => `${runs} ${runs === 1 ? 'run' : 'runs'}`
+export const runCount = (runs: number) => `${runs} ${runs === 1 ? 'run' : 'runs'}`
 
 export const zoneRangeText = ({ fromBpm, toBpm }: HrZoneBounds) =>
     toBpm === null ? `${fromBpm}+` : `${fromBpm}-${toBpm}`
 
 export const zoneBoundsText = (bounds: HrZoneBounds) => `${zoneRangeText(bounds)} bpm`
 
-export const effortChange = ({ isComparable, recent, previous }: ZoneEffortDTO): EffortChange => {
+export const effortChange = ({ isComparable, recent, previous }: PaceComparison): EffortChange => {
     if (!isComparable || recent.paceSecPerKm === null || previous.paceSecPerKm === null)
         return { direction: null, text: NOT_ENOUGH_TEXT }
 

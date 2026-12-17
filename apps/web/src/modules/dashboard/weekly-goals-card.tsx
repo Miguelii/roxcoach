@@ -35,6 +35,7 @@ export function WeeklyGoalsCard({ today, mode }: Props) {
     return (
         <WeeklyGoalsCardView
             mode={mode}
+            runTypeRules={goals.data.runTypeRules}
             progress={computeWeeklyGoalProgress({ goals: goals.data, items: calendar.data, today })}
         />
     )

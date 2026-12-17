@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { DEFAULT_RUN_TYPE_RULES } from '@roxcoach/bff/core/constants/weekly-goals.constants'
 import { RunTypeControl } from '@/modules/activity/run-type-control'
 
 const renderControl = (props: Partial<Parameters<typeof RunTypeControl>[0]> = {}) => {
@@ -9,6 +10,7 @@ const renderControl = (props: Partial<Parameters<typeof RunTypeControl>[0]> = {}
             activityId="act-1"
             runType="long"
             manual={false}
+            rules={DEFAULT_RUN_TYPE_RULES}
             onChange={onChange}
             pending={false}
             {...props}
@@ -32,6 +34,16 @@ describe('RunTypeControl', () => {
     it('shows None when the run has no type', () => {
         renderControl({ runType: null })
         expect(screen.getByTestId('run-type-select')).toHaveTextContent('None')
+    })
+
+    it('explains the rules, and leaves them out until they load', () => {
+        renderControl()
+        expect(screen.getByTestId('run-type-rules')).toHaveTextContent(
+            'a run faster than 5:00/km is fast, otherwise chill'
+        )
+        cleanup()
+        renderControl({ rules: undefined })
+        expect(screen.queryByTestId('run-type-rules')).toBeNull()
     })
 
     it('shows no hint when the rules set the type', () => {

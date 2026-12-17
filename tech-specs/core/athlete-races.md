@@ -89,7 +89,8 @@ Run types come from distance and pace only, never from heart rate, so none of th
 heart rate zone: `chill` is "Chill run" everywhere (Goals, dashboard, activity page, coach). Z1 to Z5
 are reserved for metrics measured from heart rate samples and the profile heart rates (time in zones,
 pace by zone) and for the effort the coach prescribes. `describeRunTypeRules` explains the thresholds
-and their order, and that heart rate is not used, on the Goals page and in the coach context.
+and their order, and that heart rate is not used, on the Goals page, in the weekly goals card, on the
+activity page and in the coach context.
 
 ## Races
 

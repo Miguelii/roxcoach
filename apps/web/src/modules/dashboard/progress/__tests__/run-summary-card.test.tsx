@@ -49,6 +49,7 @@ const data = (overrides: Partial<RunProgressDTO> = {}): RunProgressDTO => ({
     hasZoneData: true,
     zoneComparison: COMPARISON,
     intensity: null,
+    runTypePaces: [],
     volume: VOLUME,
     goal: null,
     kpis: { avgPaceSecPerKm: 330, distanceKm: 272, runs: 26, recentPaceSecPerKm: 330 },
@@ -118,6 +119,30 @@ describe('RunSummaryCard', () => {
         expect(screen.getByTestId('run-summary-pace-reason')).toHaveTextContent(
             /^in your most run zone with enough data$/u
         )
+    })
+
+    it('compares a run type when heart rate cannot, and says so', () => {
+        card({
+            zoneComparison: NOT_COMPARABLE,
+            runTypePaces: [
+                {
+                    runType: 'chill',
+                    paceSecPerKm: 350,
+                    runs: 14,
+                    recent: { paceSecPerKm: 340, runs: 8 },
+                    previous: { paceSecPerKm: 360, runs: 6 },
+                    isComparable: true,
+                    points: [],
+                },
+            ],
+        })
+
+        expectTexts({
+            'pace-label': 'Pace, chill runs',
+            pace: '5:40 /km',
+            'pace-change': '0:20 faster',
+            'pace-reason': 'not enough heart rate data',
+        })
     })
 
     it('points to Settings without a max or resting heart rate', () => {

@@ -70,6 +70,7 @@ describe('selectRunsInRange', () => {
                     moving_time_s: 3000,
                     avg_hr: '152.5',
                     hr_histogram: { v: 1, bins: [[150, 10, 30]] },
+                    run_type: 'chill',
                 },
                 {
                     id: 'r0',
@@ -78,6 +79,7 @@ describe('selectRunsInRange', () => {
                     moving_time_s: 1500,
                     avg_hr: null,
                     hr_histogram: null,
+                    run_type: 'chill',
                 },
             ]),
         ])
@@ -99,6 +101,7 @@ describe('selectRunsInRange', () => {
                 movingTimeS: 3000,
                 avgHr: 152.5,
                 hrHistogram: { v: 1, bins: [[150, 10, 30]] },
+                runType: 'chill',
             },
             {
                 localDate: '2026-09-01',
@@ -106,6 +109,7 @@ describe('selectRunsInRange', () => {
                 movingTimeS: 1500,
                 avgHr: null,
                 hrHistogram: null,
+                runType: 'chill',
             },
         ])
     })
@@ -116,6 +120,7 @@ describe('selectRunsInRange', () => {
             distance_m: 5000,
             moving_time_s: 1500,
             avg_hr: null,
+            run_type: null,
         }
         const { supabase } = makeFakeDb([
             okRows([

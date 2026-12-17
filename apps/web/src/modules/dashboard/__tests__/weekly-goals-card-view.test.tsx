@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { render, screen } from '@testing-library/react'
+import { DEFAULT_RUN_TYPE_RULES } from '@roxcoach/bff/core/constants/weekly-goals.constants'
 import type { WeeklyGoalProgress } from '@roxcoach/bff/core/utils/weekly-goals.utils'
 import {
     WeeklyGoalsCardLoading,
@@ -29,7 +30,13 @@ describe('WeeklyGoalsCardView', () => {
         })
 
         it('shows run distance, bike distance, long and fast runs and strength', () => {
-            render(<WeeklyGoalsCardView mode="triathlon" progress={progress} />)
+            render(
+                <WeeklyGoalsCardView
+                    runTypeRules={DEFAULT_RUN_TYPE_RULES}
+                    mode="triathlon"
+                    progress={progress}
+                />
+            )
 
             expect(screen.getByTestId('weekly-goal-distance')).toHaveTextContent('Run distance')
             expect(screen.getByTestId('weekly-goal-ride')).toHaveTextContent('Bike distance')
@@ -52,6 +59,7 @@ describe('WeeklyGoalsCardView', () => {
         it('shows long and fast runs when they are the only goals set', () => {
             render(
                 <WeeklyGoalsCardView
+                    runTypeRules={DEFAULT_RUN_TYPE_RULES}
                     mode="triathlon"
                     progress={progressOf({
                         longRuns: { goal: 1, done: 0, remaining: 1 },
@@ -67,7 +75,13 @@ describe('WeeklyGoalsCardView', () => {
         })
 
         it('orders run distance, bike distance, long, fast and chill runs, then strength', () => {
-            render(<WeeklyGoalsCardView mode="triathlon" progress={progress} />)
+            render(
+                <WeeklyGoalsCardView
+                    runTypeRules={DEFAULT_RUN_TYPE_RULES}
+                    mode="triathlon"
+                    progress={progress}
+                />
+            )
 
             const ids = ['distance', 'ride', 'long', 'fast', 'chill', 'strength'].map((id) =>
                 screen.getByTestId(`weekly-goal-${id}`)
@@ -82,6 +96,7 @@ describe('WeeklyGoalsCardView', () => {
     it('says You still need a long run / You still need 2 long runs', () => {
         const { rerender } = render(
             <WeeklyGoalsCardView
+                runTypeRules={DEFAULT_RUN_TYPE_RULES}
                 mode="triathlon"
                 progress={progressOf({ longRuns: { goal: 1, done: 0, remaining: 1 } })}
             />
@@ -92,6 +107,7 @@ describe('WeeklyGoalsCardView', () => {
 
         rerender(
             <WeeklyGoalsCardView
+                runTypeRules={DEFAULT_RUN_TYPE_RULES}
                 mode="triathlon"
                 progress={progressOf({ longRuns: { goal: 2, done: 0, remaining: 2 } })}
             />
@@ -104,6 +120,7 @@ describe('WeeklyGoalsCardView', () => {
     it('shows Done with a check for a met goal', () => {
         render(
             <WeeklyGoalsCardView
+                runTypeRules={DEFAULT_RUN_TYPE_RULES}
                 mode="triathlon"
                 progress={progressOf({ fastRuns: { goal: 1, done: 1, remaining: 0 } })}
             />
@@ -116,6 +133,7 @@ describe('WeeklyGoalsCardView', () => {
     it('shows only the strength goal in strength mode', () => {
         render(
             <WeeklyGoalsCardView
+                runTypeRules={DEFAULT_RUN_TYPE_RULES}
                 mode="strength"
                 progress={progressOf({
                     distanceM: { goal: 30_000, done: 0, remaining: 30_000 },
@@ -134,6 +152,7 @@ describe('WeeklyGoalsCardView', () => {
     it('shows the empty state linking to /goals when the mode has no goal', () => {
         render(
             <WeeklyGoalsCardView
+                runTypeRules={DEFAULT_RUN_TYPE_RULES}
                 mode="strength"
                 progress={progressOf({ longRuns: { goal: 1, done: 0, remaining: 1 } })}
             />
@@ -148,14 +167,45 @@ describe('WeeklyGoalsCardView', () => {
     it('shows 4 days left, and Last day on Sunday', () => {
         const goals = { strengthSessions: { goal: 3, done: 0, remaining: 3 } }
         const { rerender } = render(
-            <WeeklyGoalsCardView mode="strength" progress={progressOf(goals)} />
+            <WeeklyGoalsCardView
+                runTypeRules={DEFAULT_RUN_TYPE_RULES}
+                mode="strength"
+                progress={progressOf(goals)}
+            />
         )
         expect(screen.getByTestId('weekly-goals-days-left')).toHaveTextContent('4 days left')
 
         rerender(
-            <WeeklyGoalsCardView mode="strength" progress={progressOf({ ...goals, daysLeft: 1 })} />
+            <WeeklyGoalsCardView
+                runTypeRules={DEFAULT_RUN_TYPE_RULES}
+                mode="strength"
+                progress={progressOf({ ...goals, daysLeft: 1 })}
+            />
         )
         expect(screen.getByTestId('weekly-goals-days-left')).toHaveTextContent('Last day')
+    })
+
+    it('explains how run types are set only when a run type has a goal', () => {
+        const longRuns = { goal: 1, done: 0, remaining: 1 }
+        const { rerender } = render(
+            <WeeklyGoalsCardView
+                runTypeRules={DEFAULT_RUN_TYPE_RULES}
+                mode="triathlon"
+                progress={progressOf({ longRuns })}
+            />
+        )
+        expect(screen.getByTestId('run-type-rules')).toHaveTextContent(
+            'Types use distance and pace only, not heart rate.'
+        )
+
+        rerender(
+            <WeeklyGoalsCardView
+                runTypeRules={DEFAULT_RUN_TYPE_RULES}
+                mode="triathlon"
+                progress={progressOf({ distanceM: { goal: 1000, done: 0, remaining: 1000 } })}
+            />
+        )
+        expect(screen.queryByTestId('run-type-rules')).toBeNull()
     })
 
     it('reserves its height while loading', () => {

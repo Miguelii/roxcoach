@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { HrZoneBounds, ZoneNumber } from '@roxcoach/bff/core/constants/hr-zones.constants'
+import { rollingPeriods } from '@roxcoach/bff/core/utils/progress-range.utils'
 import { buildZoneComparison } from '@roxcoach/bff/modules/training/helpers/build-zone-comparison.helper'
 import type { HrHistogram, ZoneComparisonDTO } from '@roxcoach/bff/modules/training/types/progress'
 
@@ -35,7 +36,7 @@ const compare = (
 ) =>
     buildZoneComparison({
         runs,
-        today: '2026-12-16',
+        periods: rollingPeriods('2026-12-16'),
         zoneBounds: BOUNDS,
         heartRates: { maxHr: 190, restingHr: 50 },
         ...overrides,

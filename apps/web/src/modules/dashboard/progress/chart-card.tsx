@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { InfoTip } from '@/components/ui/info-tip'
 import { Skeleton } from '@/components/ui/skeleton'
 
 type Props = {
@@ -9,19 +10,11 @@ type Props = {
     testId: string
     action?: ReactNode
     controls?: ReactNode
-    footnote?: ReactNode
+    info?: ReactNode
     children: ReactNode
 }
 
-export function ChartCard({
-    title,
-    takeaway,
-    testId,
-    action,
-    controls,
-    footnote,
-    children,
-}: Props) {
+export function ChartCard({ title, takeaway, testId, action, controls, info, children }: Props) {
     return (
         <section
             data-testid={testId}
@@ -31,7 +24,14 @@ export function ChartCard({
         >
             <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0 space-y-1 sm:flex-1">
-                    <h2 className="display text-xl">{title}</h2>
+                    <div className="flex items-center gap-1.5">
+                        <h2 className="display text-xl">{title}</h2>
+                        {info === undefined ? null : (
+                            <InfoTip label={title} testId={`${testId}-info`}>
+                                {info}
+                            </InfoTip>
+                        )}
+                    </div>
                     {takeaway === null ? (
                         <Skeleton
                             data-testid={`${testId}-takeaway-loading`}
@@ -50,11 +50,6 @@ export function ChartCard({
             </header>
             {controls}
             {children}
-            {footnote === undefined ? null : (
-                <p data-testid={`${testId}-footnote`} className="text-xs text-muted-foreground">
-                    {footnote}
-                </p>
-            )}
         </section>
     )
 }

@@ -7,6 +7,7 @@ import { zoneBoundsBpm } from '@roxcoach/bff/core/constants/hr-zones.constants'
 import type {
     RunBucketDTO,
     RunProgressDTO,
+    RunTypePaceDTO,
     RunVolumeDTO,
     ZoneComparisonDTO,
     ZoneEffortDTO,
@@ -107,6 +108,26 @@ const COMPARISON: ZoneComparisonDTO = {
     ],
 }
 
+const CHILL_RUNS: RunTypePaceDTO = {
+    runType: 'chill',
+    paceSecPerKm: 345,
+    runs: 9,
+    recent: { paceSecPerKm: 342, runs: 5 },
+    previous: { paceSecPerKm: 350, runs: 4 },
+    isComparable: true,
+    points: [{ start: '2026-11-09', paceSecPerKm: 342, runs: 2 }],
+}
+
+const LONG_RUNS: RunTypePaceDTO = {
+    runType: 'long',
+    paceSecPerKm: 321,
+    runs: 3,
+    recent: { paceSecPerKm: 321, runs: 2 },
+    previous: { paceSecPerKm: 325, runs: 1 },
+    isComparable: false,
+    points: [{ start: '2026-11-09', paceSecPerKm: 321, runs: 1 }],
+}
+
 const data = (overrides: Partial<RunProgressDTO> = {}): RunProgressDTO => ({
     range: '3m',
     granularity: 'week',
@@ -116,6 +137,7 @@ const data = (overrides: Partial<RunProgressDTO> = {}): RunProgressDTO => ({
     hasZoneData: true,
     zoneComparison: COMPARISON,
     intensity: null,
+    runTypePaces: [LONG_RUNS, CHILL_RUNS],
     volume: VOLUME,
     goal: {
         raceId: 'r1',
@@ -450,6 +472,38 @@ describe('ProgressHero', () => {
     })
 })
 
+describe('RunTypePaceCard', () => {
+    it('opens the pace trend on the most run type, against the four weeks before', () => {
+        view()
+
+        expect(screen.getByTestId('pace-tab-chill')).toHaveAttribute('aria-selected', 'true')
+        expect(screen.getByTestId('pace-chart-change')).toHaveTextContent(
+            '0:08 faster: 5:42 /km in 5 runs in the last 4 weeks, 5:50 /km in 4 runs in the 4 before.'
+        )
+    })
+
+    it('shows one run type at a time and says when it has too few runs to compare', () => {
+        view()
+        fireEvent.click(screen.getByTestId('pace-tab-long'))
+
+        expect(screen.getByTestId('pace-chart-takeaway')).toHaveTextContent(
+            'Long runs: average 5:21 /km over 3 months, 3 runs.'
+        )
+        expect(screen.getByTestId('pace-chart-change')).toHaveTextContent(
+            'Not enough data to compare the last 4 weeks with the 4 before. Needs 3 long runs in each period.'
+        )
+    })
+
+    it('never compares the runs without a type', () => {
+        view({ runTypePaces: [{ ...CHILL_RUNS, runType: null, isComparable: false }] })
+
+        expect(screen.getByTestId('pace-tab-none')).toHaveTextContent('No type')
+        expect(screen.getByTestId('pace-chart-change')).toHaveTextContent(
+            'Runs with no type can be very different, so their pace is not compared.'
+        )
+    })
+})
+
 describe('RunProgressView', () => {
     it('asks for a run when the range has none, and keeps the range to pick another', () => {
         renderWithUrl(
@@ -508,11 +562,11 @@ describe('RunProgressView', () => {
         view()
 
         expect(screen.getByTestId('pace-chart-takeaway')).toHaveTextContent(
-            'Average pace 5:21 /km over 3 months, easy and hard runs together.'
+            'Chill runs: average 5:45 /km over 3 months, 9 runs.'
         )
         expect(screen.getByTestId('pace-chart-figure')).toHaveAttribute(
             'aria-label',
-            'Average pace 5:21 /km over 3 months, easy and hard runs together.'
+            'Chill runs: average 5:45 /km over 3 months, 9 runs.'
         )
         expect(screen.queryByTestId('pace-chart-table-toggle')).toBeNull()
     })
@@ -603,10 +657,11 @@ describe('RunProgressView', () => {
         )
     })
 
-    it('names what else changes the pace and the heart rates behind the zones', () => {
+    it('names what else changes the pace and the heart rates behind the zones', async () => {
         view()
+        fireEvent.click(screen.getByTestId('zone-chart-info-trigger'))
 
-        expect(screen.getByTestId('zone-chart-footnote')).toHaveTextContent(
+        expect(await screen.findByTestId('zone-chart-info-content')).toHaveTextContent(
             'The start of a run counts too, while your heart rate is still rising, so a low zone can look faster than it is. Terrain, heat and wind can also change your pace. Zones use your current max (190) and resting (50) heart rate.'
         )
     })
@@ -621,14 +676,15 @@ describe('RunProgressView', () => {
         expect(screen.getByTestId('zone-effort-pace')).toHaveTextContent('5:42 /km')
     })
 
-    it('leaves All when the range has a single zone left', () => {
+    it('leaves All when the range has a single zone left', async () => {
         const { rerender } = view()
         fireEvent.click(screen.getByTestId('zone-tab-all'))
         const onlyZ2 = WEEKS.map((week) => ({ ...week, zones: zones(350, null) }))
         rerender(<RunProgressView data={data({ buckets: onlyZ2 })} items={ITEMS} />)
 
         expect(screen.getByTestId('zone-tab-2')).toHaveAttribute('aria-selected', 'true')
-        expect(screen.getByTestId('zone-chart-footnote')).toHaveTextContent(
+        fireEvent.click(screen.getByTestId('zone-chart-info-trigger'))
+        expect(await screen.findByTestId('zone-chart-info-content')).toHaveTextContent(
             "Markers are each week's average"
         )
     })
