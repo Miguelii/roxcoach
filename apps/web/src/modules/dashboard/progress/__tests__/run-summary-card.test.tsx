@@ -48,6 +48,7 @@ const data = (overrides: Partial<RunProgressDTO> = {}): RunProgressDTO => ({
     zoneBounds: zoneBoundsBpm({ maxHr: 190, restingHr: 50 }),
     hasZoneData: true,
     zoneComparison: COMPARISON,
+    intensity: null,
     volume: VOLUME,
     goal: null,
     kpis: { avgPaceSecPerKm: 330, distanceKm: 272, runs: 26, recentPaceSecPerKm: 330 },
@@ -84,7 +85,6 @@ describe('RunSummaryCard', () => {
             pace: '5:42 /km',
             'pace-change': '0:08 faster',
             'pace-reason': 'in your most run zone',
-            coverage: 'Heart rate data in 11 of 14 runs, 8 of 12 before.',
         })
         expect(screen.getByTestId('zone-effort-icon-faster')).toBeInTheDocument()
         expectMissing(['pace-missing', 'empty'])
@@ -129,7 +129,7 @@ describe('RunSummaryCard', () => {
                 'Add your max and resting heart rate in Settings to compare your pace at the same effort.',
         })
         expect(screen.getByTestId('run-summary-settings')).toHaveAttribute('href', '/settings')
-        expectMissing(['pace', 'pace-change', 'coverage'])
+        expectMissing(['pace', 'pace-change'])
     })
 
     it('says that no run has heart rate data', () => {
@@ -139,16 +139,15 @@ describe('RunSummaryCard', () => {
             'pace-label': 'Pace at the same effort',
             'pace-missing': 'None of these runs has heart rate data.',
         })
-        expectMissing(['pace', 'pace-change', 'coverage'])
+        expectMissing(['pace', 'pace-change'])
     })
 
-    it('says what a comparison needs, also with heart rate data only in the older weeks', () => {
+    it('says what a comparison needs when heart rate data is only in the older weeks', () => {
         card({ volume: makeVolume([14, 0], [12, 8]), zoneComparison: NOT_COMPARABLE })
 
         expectTexts({
             'pace-label': 'Pace at the same effort',
             'pace-missing': 'Not enough data to compare. Needs 20 min and 3 runs in each period.',
-            coverage: 'Heart rate data in 0 of 14 runs, 8 of 12 before.',
         })
         expectMissing(['pace', 'pace-change', 'pace-reason'])
     })
@@ -163,7 +162,7 @@ describe('RunSummaryCard', () => {
             'consistency-before': '0 of 4 before',
             'pace-missing': 'No recorded runs in these weeks.',
         })
-        expectMissing(['volume-delta', 'pace', 'coverage'])
+        expectMissing(['volume-delta', 'pace'])
     })
 
     it('compares nothing for an athlete who started this week', () => {
@@ -179,7 +178,7 @@ describe('RunSummaryCard', () => {
             consistency: '0 of 4 weeks',
             'pace-missing': 'No recorded runs in these weeks.',
         })
-        expectMissing(['volume-delta', 'consistency-before', 'coverage'])
+        expectMissing(['volume-delta', 'consistency-before'])
     })
 
     it('asks for a run when there is none at all', () => {

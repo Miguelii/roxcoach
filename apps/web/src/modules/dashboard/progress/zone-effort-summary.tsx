@@ -8,7 +8,6 @@ import type {
 } from '@roxcoach/bff/modules/training/types/progress'
 import { dateRangeLabel } from '@/modules/dashboard/progress/progress-utils'
 import {
-    coverageText,
     effortChange,
     MINIMUM_TEXT,
     previousPeriodText,
@@ -125,7 +124,6 @@ function AllZones({ comparison: { recent, previous }, efforts }: AllZonesProps) 
 export function ZoneEffortSummary({ comparison, volume, zoneBounds, efforts }: Props) {
     const [effort, ...others] = efforts
     if (effort === undefined) return null
-    const coverage = coverageText(volume)
 
     return (
         <div className="space-y-1">
@@ -137,11 +135,6 @@ export function ZoneEffortSummary({ comparison, volume, zoneBounds, efforts }: P
                     bounds={zoneBounds.find(({ zone }) => zone === effort.zone)}
                     effort={effort}
                 />
-            )}
-            {coverage === null ? null : (
-                <p data-testid="zone-effort-coverage" className="text-sm text-muted-foreground">
-                    {coverage}
-                </p>
             )}
         </div>
     )

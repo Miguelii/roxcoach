@@ -28,8 +28,8 @@ seconds, on a phone, from charts that are readable first and pretty second.
   opens on the last four complete weeks against the four before (distance, time or runs, with a bar per
   week to pick one and a four-week average line), the pace trend with the goal pace as a reference line, pace by heart rate zone
   (opening on the pace in the picked zone over the same four weeks against the four before), the
-  latest runs and average heart rate. Bike: the same cards for the rides, with the average speed in the place
-  of the pace and without the zones, see [the Bike tab design](../initiatives/2026-12-16-bike-tab/tech-spec.md).
+  latest runs and the training intensity (share of easy, moderate and hard time). Bike: the same cards for the rides, with the average speed in the place
+  of the pace, the average heart rate in the place of the intensity and without the zones, see [the Bike tab design](../initiatives/2026-12-16-bike-tab/tech-spec.md).
 - Strength mode: first one card per exercise for the top 4 most used by default, two columns on
   wide screens and one column on a phone, each with its picture, the latest top
   set (kg and its reps) and a chart of its top set over time with the reps of each top set as
@@ -167,7 +167,7 @@ invalid. Run keeps its separate pace-by-zone chart.
 The card shows the zones as five tiles of equal size on the same neutral background: a Z1 to Z5
 badge, the name, the bpm range as the main value and a neutral five-segment meter filled up to the
 zone's level. They are stacked rows in a narrow card and five columns in a wide one. Only the badge
-has color, from the `data-tone` palette (slate, blue, green, amber, red), next to its label. The
+has color, from the shared `ZONE_STYLES` (slate, blue, deep green, amber, red), next to its label. The
 calculation text is folded behind "How your zones are calculated".
 
 ## Backend
@@ -271,6 +271,12 @@ for a ride.
   nothing. `isComparable` needs `MIN_ZONE_COMPARISON_S` (1200 s) and `MIN_ZONE_COMPARISON_RUNS` (3) in
   both periods. Both use the bounds of the current profile, whose max and resting heart rate travel with
   it. Null without zones.
+- **Intensity** (`intensity`, built by `build-training-intensity.helper.ts`): the share of the running
+  time in each of the five zones, from the histograms and the current zones. `recent` and `previous`
+  are the two periods of `rollingPeriods`; `weeks` has one entry per complete week of the range, each with the
+  shares of that week and the three before it (`from`, `to`), so the last entry equals `recent`. Shares are
+  total time per zone over total time, in whole percentages that add up to 100 (largest remainder). They are
+  null below `MIN_ZONE_COMPARISON_S` or `MIN_ZONE_COMPARISON_RUNS` runs with heart rate. Null without zones.
 - **Goal**: the next upcoming `running` race (priority A first, then the earliest date) with a
   distance. `paceSecPerKm = target_time_s / (distance_m / 1000)`, plus race name, date and days left.
   `null` when there is none (Hyrox races have no distance, so they never give a goal pace).
@@ -350,7 +356,7 @@ components live in `apps/web/src/modules/dashboard/triathlon/`.
 | Tab      | Content, in reading order                                                                               |
 | -------- | ------------------------------------------------------------------------------------------------------- |
 | Overview | Next event, week strip, weekly goals, running summary, recent runs and rides                            |
-| Run      | Personal bests, training headline, pace by heart rate zone, pace trend, recent runs, average heart rate |
+| Run      | Personal bests, training headline, training intensity, pace by heart rate zone, pace trend, recent runs |
 | Bike     | Personal bests, training headline, average speed, recent rides, average heart rate                      |
 
 Run tab on a wide screen:
@@ -361,16 +367,16 @@ Run tab on a wide screen:
 +--------------------------------------+--------------------------------------+
 | Training headline (spans both columns)                                      |
 +--------------------------------------+--------------------------------------+
+| Training intensity, when data exists (spans both columns)                   |
++--------------------------------------+--------------------------------------+
 | Pace by heart rate zone (spans both columns)                                |
 +--------------------------------------+--------------------------------------+
 | Pace trend                           | Recent runs                          |
 +--------------------------------------+--------------------------------------+
-| Average heart rate, when data exists (spans both columns)                   |
-+--------------------------------------+--------------------------------------+
 ```
 
 The Bike tab uses the same grid without the zone row, with the average speed in the place of the pace trend. It
-has no zone card: on a bike the speed at a heart rate follows the hills and the wind more than the fitness.
+has no zone card or training intensity, and ends with the average heart rate: on a bike the speed at a heart rate follows the hills and the wind more than the fitness.
 
 Strength mode keeps the progress summary and Top exercises section full width. Exercise cards
 use two columns on wide screens, followed by training volume and workouts side by side. In the
@@ -542,7 +548,6 @@ control.
   that zone: "0:08 faster in your most run zone", or "in your most run zone with enough data" when a zone with
   more minutes cannot be compared. The Run tab can
   open on another zone, since it picks its own from the range.
-- Under the rows, the coverage line of the zone card, when there is a pace or too little data for one.
 - Without a pace it says why, in this order: no runs in the eight weeks ("No recorded runs in these weeks."),
   no heart rates in the profile (the link to Settings), no run with heart rate data ("None of these runs has
   heart rate data."), or the minimum ("Not enough data to compare. Needs 20 min and 3 runs in each period.").
@@ -611,23 +616,23 @@ borders, `display` headings, tabular numbers for every figure (`font-variant-num
 tabular-nums`). Chart colors are tokens (`var(--...)`), never raw hex, so dark mode follows
 `theme-dark.css`.
 
-| Series     | Token and treatment               | On white |
-| ---------- | --------------------------------- | -------- |
-| Pace trend | `--blue`, solid, round markers    | 7.6:1    |
-| 4-week avg | `--blue`, solid, no markers       | 7.6:1    |
-| Goal pace  | `--tangerine`, dashed 6 4, label  | 4.5:1    |
-| Z1         | `--slate`, solid, circle marker   | 8.1:1    |
-| Z2         | `--blue`, solid, square marker    | 7.6:1    |
-| Z3         | `--green`, solid, diamond marker  | 4.4:1    |
-| Z4         | `--tangerine`, solid, triangle    | 4.5:1    |
-| Z5         | `--tangerine-deep`, dashed, cross | 8.2:1    |
-| Exercise 1 | `--blue`, solid, circle marker    | 7.6:1    |
-| Exercise 2 | `--green`, solid, square marker   | 4.4:1    |
-| Exercise 3 | `--tangerine`, solid, diamond     | 4.5:1    |
-| Exercise 4 | `--slate`, solid, triangle        | 8.1:1    |
-| Exercise 5 | `--tangerine-deep`, dashed, cross | 8.2:1    |
+| Series     | Token and treatment                   | On white |
+| ---------- | ------------------------------------- | -------- |
+| Pace trend | `--blue`, solid, round markers        | 7.6:1    |
+| 4-week avg | `--blue`, solid, no markers           | 7.6:1    |
+| Goal pace  | `--tangerine`, dashed 6 4, label      | 4.5:1    |
+| Z1         | `--slate`, solid, circle marker       | 4.9:1    |
+| Z2         | `--blue`, solid, square marker        | 4.6:1    |
+| Z3         | `--green-deep`, solid, diamond marker | 8.5:1    |
+| Z4         | `--amber`, solid, triangle            | 2.0:1    |
+| Z5         | `--red`, dashed, cross                | 4.8:1    |
+| Exercise 1 | `--blue`, solid, circle marker        | 7.6:1    |
+| Exercise 2 | `--green`, solid, square marker       | 4.4:1    |
+| Exercise 3 | `--tangerine`, solid, diamond         | 4.5:1    |
+| Exercise 4 | `--slate`, solid, triangle            | 8.1:1    |
+| Exercise 5 | `--tangerine-deep`, dashed, cross     | 8.2:1    |
 
-`--amber` (1.9:1 on white) is not used for data. The contrast of every series against the card is
+`--amber` (2.0:1 on white) is used for data only as the Z4 color, where the order, the marker or a label also tells it apart. The contrast of every series against the card is
 verified in light and dark (3:1 minimum for lines, 4.5:1 for text) during implementation.
 
 Chart rules:
@@ -655,13 +660,20 @@ Chart rules:
   "About the same" up to 3 seconds) and the runs and minutes of each period. Below the minimum it says
   "Not enough data to compare", with the minutes (rounded down) and runs there are and no pace. A period with
   nothing in the zone says why: "no recorded runs", "no heart rate data in 12 runs" or "no runs in this zone".
-  The last line is the coverage, "Heart rate data in 11 of 14 runs, 8 of 12 before." (`coverageText`, shown also
-  when every run has data; a period without runs is left out). Low coverage never hides the comparison. Under
+  Missing heart rate data never hides the comparison. Under
   "All" it names the two periods once and gives one line per zone. The change is worked out from the
   rounded paces on screen. Copy in `zone-effort-utils.ts`; `effortSentence` is the chart label (under
   "All", one sentence per zone). The footnote says that the start of a run counts while the heart rate is still rising (so a low zone
   can look faster than it is), that terrain, heat and wind can also change the pace,
   and which max and resting heart rate the zones use.
+- The training intensity card (`training-intensity-card.tsx`) shows the share of easy (Z1 and Z2), moderate (Z3)
+  and hard (Z4 and Z5) time in the last four complete weeks, each with the share of the four before, over a stacked
+  bar per week from 0 to 100% with one segment per zone, in its zone color. A dashed line with a card-colored
+  outline (readable over the dark bars) marks 80% easy, a common rule of thumb explained in the footnote, never
+  a verdict. Below the minimum, "Not enough data to compare" takes the place of the shares; without the four weeks
+  before, only the "before" lines are left out. The card renders nothing without zones or without any bar.
+- `ZONE_STYLES` (`apps/web/src/lib/constants.ts`) is the only source of the zone colors: the zone reference tiles, the zone
+  chart, the training intensity and the activity page all read it.
 - The pace trend takeaway is the average pace of the range, "easy and hard runs together"
   (`paceSummary`), and gives no verdict: a different mix of runs moves it without any change in fitness.
 - Values are readable without hovering: the cards show latest value and change; tooltips are a bonus
@@ -736,6 +748,7 @@ sentence), [architecture.md](architecture.md) (module map and procedures), and t
   are not modelled.
 - The zones count from the first second of a run, when the heart rate still lags behind the pace, so the
   first minutes of a fast run fall in a low zone. The athlete chose to keep them in the comparison.
+- The training intensity covers four weeks, so a change takes four weeks to show in full.
 - A zone is wide, so running near its top or its bottom also moves the pace in the zone comparison.
 - Exercises are matched by Lyfta's exercise id or by exact normalized name, so a renamed exercise can
   split into two series.

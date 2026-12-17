@@ -15,6 +15,7 @@ import {
     measuredIn,
     type SportActivity,
 } from '@roxcoach/bff/modules/training/helpers/build-sport-volume.helper'
+import { buildTrainingIntensity } from '@roxcoach/bff/modules/training/helpers/build-training-intensity.helper'
 import {
     buildZoneComparison,
     zoneTotalsOf,
@@ -141,6 +142,12 @@ export function buildRunProgress({
         zoneBounds,
         hasZoneData: buckets.some((b) => b.zones.some((z) => z.paceSecPerKm !== null)),
         zoneComparison: buildZoneComparison({ runs, today, zoneBounds, heartRates }),
+        intensity: buildTrainingIntensity({
+            runs,
+            today,
+            weekStarts: buckets.map(({ start }) => start),
+            zoneBounds,
+        }),
         volume: {
             recent: withHeartRateCount(volume.recent, runs),
             previous: withHeartRateCount(volume.previous, runs),

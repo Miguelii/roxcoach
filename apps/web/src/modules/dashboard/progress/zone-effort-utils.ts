@@ -58,16 +58,6 @@ export const previousPeriodText = (
     return `${dateRangeLabel(previous.from, previous.to)}: ${pace}${evidenceText(previous, effort)}`
 }
 
-const coverageOf = ({ sessions, runsWithHeartRate }: RunPeriodDTO) =>
-    `Heart rate data in ${runsWithHeartRate} of ${runCount(sessions)}`
-
-export const coverageText = ({ recent, previous }: RunVolumeDTO) => {
-    if (previous.sessions === 0) return recent.sessions === 0 ? null : `${coverageOf(recent)}.`
-    if (recent.sessions === 0)
-        return `${coverageOf(previous)} from ${dateRangeLabel(previous.from, previous.to)}.`
-    return `${coverageOf(recent)}, ${previous.runsWithHeartRate} of ${previous.sessions} before.`
-}
-
 export const effortSentence = ({ recent, previous }: ZoneComparisonDTO, effort: ZoneEffortDTO) => {
     const { direction, text } = effortChange(effort)
     if (direction === null) return `Z${effort.zone}: not enough data to compare.`

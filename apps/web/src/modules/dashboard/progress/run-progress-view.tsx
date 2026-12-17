@@ -8,9 +8,12 @@ import { ChartCard } from '@/modules/dashboard/progress/chart-card'
 import { ChartFrame, ChartFrameSkeleton } from '@/modules/dashboard/progress/chart-frame'
 import { paceSummary } from '@/modules/dashboard/progress/progress-utils'
 import { EmptyRangeCard } from '@/modules/dashboard/progress/empty-range-card'
-import { HeartRateCard } from '@/modules/dashboard/progress/heart-rate-card'
 import { ProgressHero, ProgressHeroLoading } from '@/modules/dashboard/progress/progress-hero'
 import { RecentActivities } from '@/modules/dashboard/progress/recent-activities'
+import {
+    INTENSITY_TITLE,
+    TrainingIntensityCard,
+} from '@/modules/dashboard/progress/training-intensity-card'
 import { ZONE_TITLE, ZoneCard } from '@/modules/dashboard/progress/zone-card'
 
 type Props = {
@@ -55,14 +58,14 @@ export function RunProgressView({ data, items }: ViewProps) {
             <div className="lg:col-span-2">
                 <ProgressHero data={data} sport="run" />
             </div>
+            <div className="empty:hidden lg:col-span-2">
+                <TrainingIntensityCard intensity={data.intensity} />
+            </div>
             <div className="lg:col-span-2">
                 <ZoneCard data={data} />
             </div>
             <PaceCard data={data} />
             <RecentActivities items={items} categories={['run']} />
-            <div className="lg:col-span-2">
-                <HeartRateCard data={data} />
-            </div>
         </div>
     )
 }
@@ -76,6 +79,11 @@ export function RunProgressLoading() {
         >
             <div className="lg:col-span-2">
                 <ProgressHeroLoading sport="run" />
+            </div>
+            <div className="lg:col-span-2">
+                <ChartCard testId="training-intensity" title={INTENSITY_TITLE} takeaway={null}>
+                    <ChartFrameSkeleton />
+                </ChartCard>
             </div>
             <div className="lg:col-span-2">
                 <ChartCard testId="zone-chart" title={ZONE_TITLE} takeaway={null}>

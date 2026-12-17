@@ -115,6 +115,7 @@ const data = (overrides: Partial<RunProgressDTO> = {}): RunProgressDTO => ({
     zoneBounds: zoneBoundsBpm({ maxHr: 190, restingHr: 50 }),
     hasZoneData: true,
     zoneComparison: COMPARISON,
+    intensity: null,
     volume: VOLUME,
     goal: {
         raceId: 'r1',
@@ -508,6 +509,7 @@ describe('RunProgressView', () => {
         renderWithUrl(<RunProgressLoading />)
 
         expect(screen.queryByTestId('heart-rate-zones-loading')).toBeNull()
+        expect(screen.getByTestId('training-intensity-takeaway-loading')).toBeInTheDocument()
     })
 
     it('summarises the pace trend in a chart and never shows a table', () => {
@@ -609,15 +611,6 @@ describe('RunProgressView', () => {
         )
     })
 
-    it('says how many runs have heart rate data, for one zone and under All', () => {
-        view()
-        const coverage = 'Heart rate data in 9 of 9 runs, 7 of 8 before.'
-
-        expect(screen.getByTestId('zone-effort-coverage')).toHaveTextContent(coverage)
-        fireEvent.click(screen.getByTestId('zone-tab-all'))
-        expect(screen.getByTestId('zone-effort-coverage')).toHaveTextContent(coverage)
-    })
-
     it('names what else changes the pace and the heart rates behind the zones', () => {
         view()
 
@@ -667,21 +660,28 @@ describe('RunProgressView', () => {
         expect(screen.getByTestId(`zone-effort-icon-${direction}`)).toBeInTheDocument()
     })
 
-    it('shows the average heart rate chart only when some run has a heart rate', () => {
-        const { unmount } = view()
-        expect(screen.queryByTestId('heart-rate-chart')).toBeNull()
-        unmount()
-
+    it('shows the training intensity in the place of the average heart rate', () => {
         view({
             buckets: [
                 bucket('2026-10-12', 330, 360, 158),
                 bucket('2026-10-19', 325, 355, 156),
                 bucket('2026-11-02', 318, 350, 154),
             ],
+            intensity: {
+                recent: { 1: 24, 2: 60, 3: 9, 4: 5, 5: 2 },
+                previous: null,
+                weeks: [
+                    {
+                        start: '2026-11-02',
+                        from: '2026-10-12',
+                        to: '2026-11-08',
+                        shares: { 1: 24, 2: 60, 3: 9, 4: 5, 5: 2 },
+                    },
+                ],
+            },
         })
-        expect(screen.getByTestId('heart-rate-chart-takeaway')).toHaveTextContent(
-            'From 158 bpm to 154 bpm, weighted by time.'
-        )
-        expect(screen.getByTestId('heart-rate-chart-figure')).toBeInTheDocument()
+
+        expect(screen.getByTestId('training-intensity')).toBeInTheDocument()
+        expect(screen.queryByTestId('heart-rate-chart')).toBeNull()
     })
 })

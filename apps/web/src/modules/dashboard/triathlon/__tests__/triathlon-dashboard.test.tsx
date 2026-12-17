@@ -113,6 +113,18 @@ const RUN_PROGRESS: RunProgressDTO = {
     ],
     zoneBounds: zoneBoundsBpm({ maxHr: 190, restingHr: 50 }),
     hasZoneData: true,
+    intensity: {
+        recent: { 1: 24, 2: 60, 3: 9, 4: 5, 5: 2 },
+        previous: null,
+        weeks: [
+            {
+                start: '2026-11-23',
+                from: '2026-11-02',
+                to: '2026-11-29',
+                shares: { 1: 24, 2: 60, 3: 9, 4: 5, 5: 2 },
+            },
+        ],
+    },
     zoneComparison: null,
     volume: {
         recent: {
@@ -418,10 +430,10 @@ describe('TriathlonDashboard', () => {
         expectInOrder([
             'personal-bests',
             'progress-hero',
+            'training-intensity',
             'zone-chart',
             'pace-chart',
             'recent-runs',
-            'heart-rate-chart',
         ])
     })
 

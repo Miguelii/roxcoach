@@ -87,6 +87,23 @@ export type ZoneComparisonDTO = {
     zones: ZoneEffortDTO[]
 }
 
+// Whole percentages of the running time that add up to 100.
+export type ZoneSharesDTO = Record<ZoneNumber, number>
+
+// The shares of a week and the three before it, null with too little heart rate data.
+export type IntensityWeekDTO = {
+    start: string
+    from: string
+    to: string
+    shares: ZoneSharesDTO | null
+}
+
+export type IntensityDTO = {
+    recent: ZoneSharesDTO | null
+    previous: ZoneSharesDTO | null
+    weeks: IntensityWeekDTO[]
+}
+
 export type RunProgressDTO = {
     range: ProgressRange
     granularity: 'week' | 'month'
@@ -95,6 +112,7 @@ export type RunProgressDTO = {
     zoneBounds: HrZoneBounds[] | null
     hasZoneData: boolean
     zoneComparison: ZoneComparisonDTO | null
+    intensity: IntensityDTO | null
     volume: RunVolumeDTO
     goal: RunGoalDTO | null
     kpis: {

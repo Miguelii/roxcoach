@@ -3,6 +3,7 @@ import Link from 'next/link'
 import type { HrZoneBounds, ZoneNumber } from '@roxcoach/bff/core/constants/hr-zones.constants'
 import { HR_ZONES } from '@roxcoach/bff/core/constants/hr-zones.constants'
 import { Skeleton } from '@/components/ui/skeleton'
+import { ZONE_STYLES } from '@/lib/constants'
 import { cn } from '@/lib/utils'
 import { zoneRangeText } from '@/modules/dashboard/progress/zone-effort-utils'
 
@@ -26,14 +27,6 @@ const SECTION =
 const ZONE_GRID = 'grid gap-2 @3xl:grid-cols-5'
 const TILE_SIZE = 'min-h-17 rounded-[var(--radius-surface-inner)] @3xl:min-h-40'
 const TILE_ENTRANCE_STAGGER_MS = 40
-
-const ZONE_TONES: Record<ZoneNumber, string> = {
-    1: 'slate',
-    2: 'blue',
-    3: 'green',
-    4: 'amber',
-    5: 'red',
-}
 
 const METHOD_TEXT =
     'Karvonen uses heart rate reserve, calculated as max HR minus resting HR. The Z2, Z3, Z4 and Z5 floors are resting HR plus 60%, 70%, 80% and 90% of that reserve, respectively, rounded to the nearest bpm. Z1 includes everything below the Z2 floor, and Z5 has no upper limit.'
@@ -71,8 +64,8 @@ function ZoneTile({ zone, label, name, bounds }: ZoneTileProps) {
             )}
         >
             <span
-                data-tone={ZONE_TONES[zone]}
-                className="display flex size-10 shrink-0 items-center justify-center rounded-lg bg-tone text-base text-tone-ink"
+                style={{ backgroundColor: ZONE_STYLES[zone].color, color: ZONE_STYLES[zone].ink }}
+                className="display flex size-10 shrink-0 items-center justify-center rounded-lg text-base"
             >
                 {label}
             </span>

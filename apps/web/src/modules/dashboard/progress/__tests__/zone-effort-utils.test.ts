@@ -5,7 +5,6 @@ import type {
 } from '@roxcoach/bff/modules/training/types/progress'
 import { makeVolume } from '@/modules/dashboard/progress/__tests__/fixtures'
 import {
-    coverageText,
     effortChange,
     effortSentence,
     previousPeriodText,
@@ -94,18 +93,6 @@ describe('a period with nothing in the zone', () => {
         expect(previousPeriodText(makeVolume([14, 11], previous), nothing)).toBe(
             `19 Oct to 15 Nov: ${text}`
         )
-    })
-})
-
-describe('coverageText', () => {
-    it.each([
-        [[14, 11], [12, 8], 'Heart rate data in 11 of 14 runs, 8 of 12 before.'],
-        [[14, 14], [12, 12], 'Heart rate data in 14 of 14 runs, 12 of 12 before.'],
-        [[1, 1], [0, 0], 'Heart rate data in 1 of 1 run.'],
-        [[0, 0], [12, 8], 'Heart rate data in 8 of 12 runs from 19 Oct to 15 Nov.'],
-        [[0, 0], [0, 0], null],
-    ] as const)('says how many of %s and %s have heart rate data', (recent, previous, text) => {
-        expect(coverageText(makeVolume(recent, previous))).toBe(text)
     })
 })
 

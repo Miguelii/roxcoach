@@ -283,3 +283,10 @@ describe('buildRunProgress heart rate', () => {
         expect(dto.buckets[0]?.avgHrBpm).toBeNull()
     })
 })
+
+describe('buildRunProgress intensity', () => {
+    it('has one entry per complete week of the range, and none without zones', () => {
+        expect(buildRunProgress({ ...base, runs: [] }).intensity?.weeks).toHaveLength(12)
+        expect(buildRunProgress({ ...base, runs: [], zoneBounds: null }).intensity).toBeNull()
+    })
+})

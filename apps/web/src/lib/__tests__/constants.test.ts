@@ -3,6 +3,9 @@ import { ZONE_STYLES, type SeriesMarkerKind } from '@/lib/constants'
 
 describe('zone styles', () => {
     it('uses amber and red for the hardest zones', () => {
+        expect(ZONE_STYLES[1].color).toBe('var(--color-slate)')
+        expect(ZONE_STYLES[2].color).toBe('var(--color-blue)')
+        expect(ZONE_STYLES[3].color).toBe('var(--color-green-deep)')
         expect(ZONE_STYLES[4].color).toBe('var(--color-amber)')
         expect(ZONE_STYLES[5].color).toBe('var(--color-red)')
     })

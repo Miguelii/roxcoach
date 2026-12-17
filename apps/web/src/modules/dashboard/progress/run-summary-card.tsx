@@ -10,7 +10,6 @@ import { summaryPace, type SummaryPace } from '@/modules/dashboard/progress/run-
 import { formatValue, volumeChange } from '@/modules/dashboard/progress/volume-trend-utils'
 import { DirectionIcon } from '@/modules/dashboard/progress/zone-effort-summary'
 import {
-    coverageText,
     effortChange,
     MINIMUM_TEXT,
     NOT_ENOUGH_TEXT,
@@ -65,8 +64,6 @@ export function RunSummaryCard({ data, onOpenRun }: Props) {
     const { recent, previous, historyStartsOn } = data.volume
     const { delta, text } = volumeChange(data.volume, 'distance', 'run')
     const pace = summaryPace(data)
-    const coverage =
-        pace.kind === 'compared' || pace.kind === 'not-enough' ? coverageText(data.volume) : null
 
     return (
         <Shell testId="run-summary">
@@ -112,16 +109,11 @@ export function RunSummaryCard({ data, onOpenRun }: Props) {
                 <PaceRow pace={pace} />
             </dl>
             <div className={FOOTER}>
-                {coverage === null ? null : (
-                    <p data-testid="run-summary-coverage" className="text-sm text-muted-foreground">
-                        {coverage}
-                    </p>
-                )}
                 <Button
                     variant="outline"
                     data-testid="run-summary-open"
                     onClick={onOpenRun}
-                    className="h-11 w-full @min-[26rem]:w-auto md:h-11"
+                    className="h-11 w-full @min-[26rem]:ml-auto @min-[26rem]:w-auto md:h-11"
                 >
                     See your running
                 </Button>
