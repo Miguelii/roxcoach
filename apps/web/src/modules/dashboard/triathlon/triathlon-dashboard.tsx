@@ -5,6 +5,7 @@ import type { ProgressRange } from '@roxcoach/bff/core/constants/progress.consta
 import type { TriathlonView } from '@/modules/dashboard/constants'
 import { BikeTab, BikeTabLoading } from '@/modules/dashboard/triathlon/bike-tab'
 import { OverviewTab, OverviewTabLoading } from '@/modules/dashboard/triathlon/overview-tab'
+import { RangeTabs } from '@/modules/dashboard/progress/range-tabs'
 import { RunTab, RunTabLoading } from '@/modules/dashboard/triathlon/run-tab'
 import { TriathlonTabs } from '@/modules/dashboard/triathlon/triathlon-tabs'
 import { useTriathlonView } from '@/modules/dashboard/triathlon/use-triathlon-view'
@@ -23,7 +24,28 @@ type LoadingProps = {
     view: TriathlonView
 }
 
+type ToolbarProps = {
+    view: TriathlonView
+    onChange?: (view: TriathlonView) => void
+}
+
 const LAYOUT = 'space-y-4'
+
+const RANGE_LABELS: Record<Exclude<TriathlonView, 'overview'>, string> = {
+    run: 'Running progress',
+    bike: 'Cycling progress',
+}
+
+function TriathlonToolbar({ view, onChange }: ToolbarProps) {
+    return (
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <TriathlonTabs value={view} onChange={onChange} />
+            {view === 'overview' ? null : (
+                <RangeTabs testId="triathlon-range" label={RANGE_LABELS[view]} />
+            )}
+        </div>
+    )
+}
 
 // Only the open tab is mounted, so each tab creates only its own queries.
 function TabContent({ view, range, today, onOpenRun }: TabProps) {
@@ -49,7 +71,7 @@ export function TriathlonDashboard({ range, today }: Props) {
 
     return (
         <div data-testid="triathlon-dashboard" className={LAYOUT}>
-            <TriathlonTabs value={view} onChange={(next) => void setView(next)} />
+            <TriathlonToolbar view={view} onChange={(next) => void setView(next)} />
             <div ref={contentRef} tabIndex={-1} data-testid="triathlon-content">
                 <TabContent view={view} range={range} today={today} onOpenRun={openRun} />
             </div>
@@ -60,7 +82,7 @@ export function TriathlonDashboard({ range, today }: Props) {
 export function TriathlonDashboardLoading({ view }: LoadingProps) {
     return (
         <div data-testid="triathlon-dashboard-loading" aria-busy className={LAYOUT}>
-            <TriathlonTabs value={view} />
+            <TriathlonToolbar view={view} />
             <TabLoading view={view} />
         </div>
     )

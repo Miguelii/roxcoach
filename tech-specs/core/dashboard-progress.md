@@ -37,7 +37,7 @@ seconds, on a phone, from charts that are readable first and pretty second.
   `points` carry `topSetKg` and `topSetReps`). A filter chooses one exercise instead (any of the 12
   most used), then the training volume and workouts per week side by side on wide screens. The
   dashboard has no data tables: every series is a chart.
-- A shared time range (3 months, 6 months, 1 year) for every mode, picked on each chart.
+- A shared time range (3 months, 6 months, 1 year) for every mode, picked once above the cards in the Run and Bike tabs and on each chart in Strength mode.
 - Real time-in-zone data: heart rate zones come from the track points of the stored files, not from
   average heart rate.
 - Works on a phone first, accessible (keyboard, screen readers, reduced motion), light and dark.
@@ -346,7 +346,7 @@ fails to load, the other takes the full row. Both cards lay out their rows by th
 queries: one line per row from 26rem inside the card), because the sidebar and the pair make the width of the
 screen a poor guide. The week strip has two columns
 in Strength mode, and two on a phone and four from `lg` in Triathlon mode, so no grid cell is left
-empty. Mode-specific progress uses a two-column grid at `lg`.
+empty. Strength progress uses a two-column grid at `lg`.
 
 Triathlon mode has tabs below the header (`triathlon-tab-<view>`, at least 44 px tall on a phone). The
 tab is in the URL as `view` (`overview`, `run`, `bike`, default `overview`, `history: 'replace'`) and is
@@ -359,24 +359,38 @@ components live in `apps/web/src/modules/dashboard/triathlon/`.
 | Run      | Personal bests, training headline, training intensity, pace by heart rate zone, pace trend, recent runs |
 | Bike     | Personal bests, training headline, average speed, recent rides, average heart rate                      |
 
-Run tab on a wide screen:
+Run tab from `xl`:
 
 ```
 +--------------------------------------+--------------------------------------+
-| Personal bests (spans both columns)                                         |
+| Personal bests                       | Training headline                    |
 +--------------------------------------+--------------------------------------+
-| Training headline (spans both columns)                                      |
-+--------------------------------------+--------------------------------------+
-| Training intensity, when data exists (spans both columns)                   |
-+--------------------------------------+--------------------------------------+
-| Pace by heart rate zone (spans both columns)                                |
+| Training intensity, when data exists | Pace by heart rate zone              |
 +--------------------------------------+--------------------------------------+
 | Pace trend                           | Recent runs                          |
 +--------------------------------------+--------------------------------------+
 ```
 
-The Bike tab uses the same grid without the zone row, with the average speed in the place of the pace trend. It
-has no zone card or training intensity, and ends with the average heart rate: on a bike the speed at a heart rate follows the hills and the wind more than the fitness.
+Bike tab from `xl`:
+
+```
++--------------------------------------+--------------------------------------+
+| Personal bests                       | Training headline                    |
++-------------------------+------------+------------+-------------------------+
+| Average speed           | Average heart rate      | Recent rides            |
++-------------------------+-------------------------+-------------------------+
+```
+
+Both tabs use `CardGrid` and `CardCell` (`progress/card-grid.tsx`), a wrapping flex row and not grid columns: a
+card that renders nothing (no heart rate, a failed query) leaves no hole, the next card moves up and the last row
+fills the width. Between `lg` and `xl` only the pace trend (or the average speed) and the recent list share a row,
+and the other cards are full width. Below `lg` there is one column, in the reading order of the table above.
+Cards in a row have the same height, and the chart of the shorter one grows to fill it (`ChartFrame`). The personal
+best tiles (four in a row from 30rem) and the headline stats (two, three or five in a row) follow the width of
+their card, not the screen. The loading cards use the same cells.
+
+The Bike tab has no zone card or training intensity: on a bike the speed at a heart rate follows the hills and the
+wind more than the fitness.
 
 Strength mode keeps the progress summary and Top exercises section full width. Exercise cards
 use two columns on wide screens, followed by training volume and workouts side by side. In the
@@ -414,15 +428,14 @@ strength sessions in strength mode), or a link to
   mode in the drawer closes it. It is saved as it is picked, apart from the profile
   form. Changing it updates the UI immediately (optimistic cache update) and calls
   `athlete.setDashboardMode`; on failure it reverts and shows a toast.
-- The range (3M, 6M, 1Y) is not in the page header: it only changes the charts, so every chart
-  carries its own segmented control (`RangeTabs`, `progress/range-tabs.tsx`). They all read and
-  write the one `range` in the URL (nuqs, `useProgressRange`), so picking a range on one chart moves
-  every chart of the mode and refetches its progress query. Where it sits: the top right of every
-  `ChartCard` header (the zone picker of the zone card moves to a row under the header), beside the
-  metric tabs of the running headline, the top of the weekly bike card, beside the
-  exercise filter in the Top exercises heading, and in the empty card of the Run tab and of strength mode
-  (so a range with nothing in it is never a dead end). The strength progress summary is not a
-  chart: it follows the same range without a control of its own.
+- The range (3M, 6M, 1Y) is not in the page header, because it only changes the charts. Every control is the same
+  `RangeTabs` (`progress/range-tabs.tsx`) and reads and writes the one `range` in the URL (nuqs, `useProgressRange`).
+  The Run and Bike tabs have one (`triathlon-range`), in the row of the Overview, Run and Bike tabs: on the right from
+  `sm`, under them at full width on a phone (triggers 44 px tall). It stays when the range has no activity and while
+  the tab loads, so a range with nothing in it is never a dead end. The Overview has none: no card there follows the
+  range. In Strength mode the control is in the Top exercises heading (beside the exercise filter), in the header of
+  the volume and workouts charts (the `action` of `ChartCard`) and in the empty card. The strength progress summary
+  is not a chart: it follows the same range without a control of its own.
   On a phone each control is full width (triggers 44 px tall) under the title or tabs it belongs
   to. The range is kept in the URL so a refresh restores it. It is not saved in the profile.
   Default `12m`.

@@ -259,12 +259,12 @@ volume and workout charts. Loading placeholders follow the same layout.
 The **Triathlon** or **Strength** choice is a segmented control at the bottom of the
 desktop sidebar and in its own Settings tab, Dashboard (so a phone user, who has no sidebar, can change it); it is
 saved in `athlete_profiles.dashboard_mode` (applied at once, reverted with a toast if the save
-fails) and is not on the dashboard page. Every chart has its own range control (3M, 6M, 1Y), and they all share the one range kept in the URL
-(`range`, default `12m`), so picking it on one chart moves them all; the page header has none.
+fails) and is not on the dashboard page. The Run and Bike tabs have one range control (3M, 6M, 1Y) beside the tabs, and in Strength mode every chart has its own. They all share the one range kept in the URL
+(`range`, default `12m`), so picking it moves every chart; the page header has none.
 In triathlon mode the week summary and goals sit in the Overview tab with the next event, a running summary of the
 last four complete weeks (volume, consistency and pace at the same effort) beside
 the goals on a wide screen, and the latest runs and rides at full width. The Run tab shows personal bests, a headline on the last four complete weeks against the four before (with a bar per week to pick one), the training
-intensity (share of easy, moderate and hard time) and pace by heart rate zone at full width, then pace trend beside recent runs. The Bike tab shows the same cards for the rides: personal bests (20K, 40K, 60K, 90K), the four-week headline, average speed beside recent rides, and average heart rate.
+intensity (share of easy, moderate and hard time), pace by heart rate zone, pace trend and recent runs, two cards per row from `xl` (1280 px). The Bike tab shows the same cards for the rides: personal bests (20K, 40K, 60K, 90K), the four-week headline, then average speed, average heart rate and recent rides, three in a row from `xl`.
 Strength shows a progress summary, the top four
 exercises by default (or one exercise chosen from a dropdown on desktop and a bottom drawer on a
 phone), and training volume and workouts per week. Each exercise block shows its picture, latest

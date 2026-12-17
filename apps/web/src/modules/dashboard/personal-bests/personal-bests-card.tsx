@@ -76,7 +76,7 @@ type ResultPanelProps = SportProps & {
 
 const TITLE = 'Personal bests'
 const TEST_ID = 'personal-bests'
-const TILES_GRID = 'grid grid-cols-2 gap-2 lg:grid-cols-4'
+const TILES_GRID = 'grid grid-cols-2 gap-2 @min-[30rem]:grid-cols-4'
 
 const ChartSkeleton = () => <Skeleton className="h-full w-full" />
 
@@ -269,20 +269,22 @@ export function PersonalBestsCard({ data, range, sport, isPreviousRange = false 
     const showChart = item !== undefined && item.best !== null
 
     const tiles = (
-        <div role="group" aria-label="Distance" className={TILES_GRID}>
-            {data.distances.map((entry) => (
-                <DistanceTile
-                    key={entry.distance}
-                    item={entry}
-                    sport={sport}
-                    selected={entry.distance === distance}
-                    onPick={() => {
-                        setPicked(entry.distance)
-                        setPinnedStart(null)
-                        setPreviewStart(null)
-                    }}
-                />
-            ))}
+        <div className="@container">
+            <div role="group" aria-label="Distance" className={TILES_GRID}>
+                {data.distances.map((entry) => (
+                    <DistanceTile
+                        key={entry.distance}
+                        item={entry}
+                        sport={sport}
+                        selected={entry.distance === distance}
+                        onPick={() => {
+                            setPicked(entry.distance)
+                            setPinnedStart(null)
+                            setPreviewStart(null)
+                        }}
+                    />
+                ))}
+            </div>
         </div>
     )
 
@@ -323,10 +325,12 @@ export function PersonalBestsCard({ data, range, sport, isPreviousRange = false 
 export function PersonalBestsCardLoading({ sport }: SportProps) {
     return (
         <ChartCard testId={TEST_ID} title={TITLE} takeaway={null}>
-            <div data-testid="personal-bests-tiles-loading" className={TILES_GRID}>
-                {BEST_EFFORTS[sport].distances.map((entry) => (
-                    <Skeleton key={entry.id} className="h-24 rounded-xl" />
-                ))}
+            <div className="@container">
+                <div data-testid="personal-bests-tiles-loading" className={TILES_GRID}>
+                    {BEST_EFFORTS[sport].distances.map((entry) => (
+                        <Skeleton key={entry.id} className="h-24 rounded-xl" />
+                    ))}
+                </div>
             </div>
             <ChartFrameSkeleton />
         </ChartCard>

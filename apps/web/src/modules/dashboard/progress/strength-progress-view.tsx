@@ -122,6 +122,7 @@ export function StrengthProgressView({ data }: Props) {
             </section>
             <BucketChartCard
                 testId="volume-chart"
+                action={<RangeTabs testId="volume-chart-range" label={VOLUME_TITLE} />}
                 title={VOLUME_TITLE}
                 takeaway={`${formatVolumeKg(totalVolume) ?? '-'} lifted over ${rangeLabel(range)}.`}
                 ariaLabel={`Volume lifted per ${granularity}, ${formatVolumeKg(totalVolume) ?? '-'} in total.`}
@@ -138,6 +139,7 @@ export function StrengthProgressView({ data }: Props) {
             />
             <BucketChartCard
                 testId="workouts-chart"
+                action={<RangeTabs testId="workouts-chart-range" label={WORKOUTS_TITLE} />}
                 title={WORKOUTS_TITLE}
                 takeaway={`${totalWorkouts} workouts, ${round1(totalWorkouts / buckets.length)} per ${granularity}.`}
                 ariaLabel={`Workouts per ${granularity}, ${totalWorkouts} in total.`}
@@ -173,10 +175,20 @@ export function StrengthProgressLoading() {
                     <ExerciseCardLoading />
                 </div>
             </section>
-            <ChartCard testId="volume-chart" title={VOLUME_TITLE} takeaway={null}>
+            <ChartCard
+                testId="volume-chart"
+                action={<RangeTabs testId="volume-chart-range" label={VOLUME_TITLE} />}
+                title={VOLUME_TITLE}
+                takeaway={null}
+            >
                 <ChartFrameSkeleton />
             </ChartCard>
-            <ChartCard testId="workouts-chart" title={WORKOUTS_TITLE} takeaway={null}>
+            <ChartCard
+                testId="workouts-chart"
+                action={<RangeTabs testId="workouts-chart-range" label={WORKOUTS_TITLE} />}
+                title={WORKOUTS_TITLE}
+                takeaway={null}
+            >
                 <ChartFrameSkeleton />
             </ChartCard>
         </div>

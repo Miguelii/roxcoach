@@ -231,12 +231,6 @@ describe('PersonalBestsCard', () => {
         expect(legend).toHaveTextContent('Race result')
         expect(legend).toHaveTextContent('Other results')
     })
-
-    it('offers the shared range tabs', () => {
-        renderCard()
-
-        expect(screen.getByTestId('personal-bests-range-12m')).toBeInTheDocument()
-    })
 })
 
 const RIDES: PersonalBestsDTO = {

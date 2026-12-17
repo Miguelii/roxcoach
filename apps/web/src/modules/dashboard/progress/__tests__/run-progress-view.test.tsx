@@ -466,24 +466,15 @@ describe('RunProgressView', () => {
         expect(screen.getByTestId('run-progress-empty')).toHaveTextContent(
             'Upload a run to see your pace'
         )
-        expect(screen.getByTestId('run-progress-empty-range-6m')).toBeInTheDocument()
         expect(screen.queryByTestId('progress-hero')).toBeNull()
     })
 
-    it('says the range is empty when there are older runs, and keeps the range to pick another', () => {
+    it('says the range is empty when there are older runs', () => {
         view({ kpis: { ...data().kpis, runs: 0 }, buckets: [bucket('2026-11-09', null)] })
 
         expect(screen.getByTestId('run-progress-empty')).toHaveTextContent(
             'No recorded runs in the last 3 months. Pick a longer range or upload a run.'
         )
-        expect(screen.getByTestId('run-progress-empty-range-6m')).toBeInTheDocument()
-    })
-
-    it('puts a range control on the headline and on every chart', () => {
-        view()
-
-        for (const id of ['progress-hero', 'pace-chart', 'zone-chart'])
-            expect(screen.getByTestId(`${id}-range-12m`)).toHaveAttribute('aria-selected', 'true')
     })
 
     it('shows the cards in the order of a training app', () => {
@@ -510,6 +501,7 @@ describe('RunProgressView', () => {
 
         expect(screen.queryByTestId('heart-rate-zones-loading')).toBeNull()
         expect(screen.getByTestId('training-intensity-takeaway-loading')).toBeInTheDocument()
+        expect(screen.getByTestId('recent-activities-loading')).toHaveTextContent('Recent runs')
     })
 
     it('summarises the pace trend in a chart and never shows a table', () => {

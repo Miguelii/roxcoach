@@ -3,6 +3,7 @@
 import type { ProgressRange } from '@roxcoach/bff/core/constants/progress.constants'
 import { PersonalBests } from '@/modules/dashboard/personal-bests/personal-bests'
 import { PersonalBestsCardLoading } from '@/modules/dashboard/personal-bests/personal-bests-card'
+import { CardCell, CardGrid } from '@/modules/dashboard/progress/card-grid'
 import { RunProgress } from '@/modules/dashboard/progress/run-progress'
 import { RunProgressLoading } from '@/modules/dashboard/progress/run-progress-view'
 
@@ -13,18 +14,22 @@ type Props = {
 
 export function RunTab({ range, today }: Props) {
     return (
-        <div data-testid="triathlon-run" className="flex flex-col gap-4">
-            <PersonalBests range={range} sport="run" />
+        <CardGrid testId="triathlon-run">
+            <CardCell width="half">
+                <PersonalBests range={range} sport="run" />
+            </CardCell>
             <RunProgress range={range} today={today} />
-        </div>
+        </CardGrid>
     )
 }
 
 export function RunTabLoading() {
     return (
-        <div className="flex flex-col gap-4">
-            <PersonalBestsCardLoading sport="run" />
+        <CardGrid>
+            <CardCell width="half">
+                <PersonalBestsCardLoading sport="run" />
+            </CardCell>
             <RunProgressLoading />
-        </div>
+        </CardGrid>
     )
 }

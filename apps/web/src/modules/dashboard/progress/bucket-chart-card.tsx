@@ -1,6 +1,7 @@
 'use client'
 
 import dynamic from 'next/dynamic'
+import type { ReactNode } from 'react'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { BucketPoint } from '@/modules/dashboard/progress/bucket-chart'
 import { ChartCard } from '@/modules/dashboard/progress/chart-card'
@@ -17,6 +18,7 @@ type Props = {
     format: (value: number) => string
     formatAxis: (value: number) => string
     valueName: string
+    action?: ReactNode
 }
 
 const BucketChart = dynamic(
@@ -35,9 +37,10 @@ export function BucketChartCard({
     format,
     formatAxis,
     valueName,
+    action,
 }: Props) {
     return (
-        <ChartCard testId={testId} title={title} takeaway={takeaway}>
+        <ChartCard testId={testId} title={title} takeaway={takeaway} action={action}>
             <ChartFrame testId={`${testId}-figure`} label={ariaLabel}>
                 <BucketChart
                     kind={kind}

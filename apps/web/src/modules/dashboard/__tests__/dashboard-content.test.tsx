@@ -145,24 +145,28 @@ describe('DashboardContent', () => {
         )
     })
 
-    it('gives every chart its own range control, all following the one range', async () => {
+    it('moves every chart with the one range control of the tab', async () => {
+        const onUrlUpdate = vi.fn()
         render(<DashboardContent />, {
-            wrapper: withNuqsTestingAdapter({ hasMemory: true, searchParams: '?view=run' }),
+            wrapper: withNuqsTestingAdapter({
+                hasMemory: true,
+                searchParams: '?view=run',
+                onUrlUpdate,
+            }),
         })
 
-        expect(screen.getByTestId('progress-hero-range-12m')).toHaveAttribute(
-            'aria-selected',
-            'true'
-        )
-        fireEvent.click(screen.getByTestId('pace-chart-range-3m'))
+        expect(screen.getByTestId('triathlon-range-12m')).toHaveAttribute('aria-selected', 'true')
+        fireEvent.click(screen.getByTestId('triathlon-range-3m'))
 
         await waitFor(() =>
-            expect(screen.getByTestId('progress-hero-range-3m')).toHaveAttribute(
+            expect(screen.getByTestId('triathlon-range-3m')).toHaveAttribute(
                 'aria-selected',
                 'true'
             )
         )
-        expect(screen.getByTestId('zone-chart-range-3m')).toHaveAttribute('aria-selected', 'true')
+        expect(onUrlUpdate).toHaveBeenCalledWith(
+            expect.objectContaining({ queryString: '?view=run&range=3m' })
+        )
     })
 
     it('draws the page with loading cards while the profile loads and only the header when it fails', () => {

@@ -1,7 +1,8 @@
 import type { CalendarItem } from '@roxcoach/bff/modules/training/types'
 import type { SportProgressDTO } from '@roxcoach/bff/modules/training/types/progress'
+import { CardCell } from '@/modules/dashboard/progress/card-grid'
 import { EmptyRangeCard } from '@/modules/dashboard/progress/empty-range-card'
-import { HeartRateCard } from '@/modules/dashboard/progress/heart-rate-card'
+import { HeartRateCard, HeartRateCardLoading } from '@/modules/dashboard/progress/heart-rate-card'
 import { ProgressHero, ProgressHeroLoading } from '@/modules/dashboard/progress/progress-hero'
 import {
     RecentActivities,
@@ -14,34 +15,47 @@ type Props = {
     items: CalendarItem[]
 }
 
-const GRID = 'grid grid-cols-1 gap-4 lg:grid-cols-2'
-
 export function RideProgressView({ data, items }: Props) {
     if (data.totals.sessions === 0)
-        return <EmptyRangeCard range={data.range} hasSessions={data.hasSessions} sport="ride" />
+        return (
+            <CardCell width="full">
+                <EmptyRangeCard range={data.range} hasSessions={data.hasSessions} sport="ride" />
+            </CardCell>
+        )
 
     return (
-        <div data-testid="ride-progress" className={GRID}>
-            <div className="lg:col-span-2">
+        <div data-testid="ride-progress" className="contents">
+            <CardCell width="half">
                 <ProgressHero data={data} sport="ride" />
-            </div>
-            <SpeedCard data={data} />
-            <RecentActivities items={items} categories={['ride']} />
-            <div className="lg:col-span-2">
+            </CardCell>
+            <CardCell width="third">
+                <SpeedCard data={data} />
+            </CardCell>
+            <CardCell width="third" className="xl:order-last">
+                <RecentActivities items={items} categories={['ride']} />
+            </CardCell>
+            <CardCell width="third">
                 <HeartRateCard data={data} />
-            </div>
+            </CardCell>
         </div>
     )
 }
 
 export function RideProgressLoading() {
     return (
-        <div data-testid="ride-progress-loading" aria-busy className={GRID}>
-            <div className="lg:col-span-2">
+        <div data-testid="ride-progress-loading" aria-busy className="contents">
+            <CardCell width="half">
                 <ProgressHeroLoading sport="ride" />
-            </div>
-            <SpeedCardLoading />
-            <RecentActivitiesLoading categories={['ride']} />
+            </CardCell>
+            <CardCell width="third">
+                <SpeedCardLoading />
+            </CardCell>
+            <CardCell width="third" className="xl:order-last">
+                <RecentActivitiesLoading categories={['ride']} />
+            </CardCell>
+            <CardCell width="third">
+                <HeartRateCardLoading />
+            </CardCell>
         </div>
     )
 }

@@ -22,15 +22,21 @@ describe('ChartCard', () => {
         expect(screen.getByTestId('chart-body')).toBeInTheDocument()
     })
 
-    it('has its own range control in the header', () => {
-        renderWithUrl(
-            <ChartCard title="Pace" takeaway="Getting faster" testId="card">
+    it('shows the action it is given in the header, and none by default', () => {
+        const { unmount } = renderWithUrl(
+            <ChartCard title="Pace" testId="card" action={<button data-testid="card-action" />}>
                 <div data-testid="chart-body" />
             </ChartCard>
         )
+        expect(screen.getByTestId('card-action')).toBeInTheDocument()
+        unmount()
 
-        expect(screen.getByTestId('card-range-12m')).toHaveAttribute('aria-selected', 'true')
-        expect(screen.getByTestId('card-range-3m')).toHaveTextContent('3M')
+        renderWithUrl(
+            <ChartCard title="Pace" testId="card">
+                <div data-testid="chart-body" />
+            </ChartCard>
+        )
+        expect(screen.queryByTestId('card-range')).toBeNull()
     })
 
     it('keeps the title and shows a placeholder takeaway while loading', () => {

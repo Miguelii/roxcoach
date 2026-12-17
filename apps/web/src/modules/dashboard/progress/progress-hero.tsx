@@ -14,7 +14,6 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ChartFrame, ChartFrameSkeleton } from '@/modules/dashboard/progress/chart-frame'
 import { FourWeeksSummary } from '@/modules/dashboard/progress/four-weeks-summary'
 import { averageSpeed } from '@/modules/dashboard/progress/progress-utils'
-import { RangeTabs } from '@/modules/dashboard/progress/range-tabs'
 import { AVERAGE_COLOR } from '@/modules/dashboard/progress/series-styles'
 import { StepButtons } from '@/modules/dashboard/progress/step-buttons'
 import {
@@ -71,9 +70,10 @@ const SelectableBarChart = dynamic(
     { ssr: false, loading: () => <Skeleton className="h-full w-full" /> }
 )
 
-const SECTION = 'space-y-5 rounded-[var(--radius-surface)] shadow-soft bg-card p-4 md:p-6'
-const TOOLBAR = 'flex flex-col gap-3 sm:flex-row sm:items-center'
-const STATS = 'grid grid-cols-2 gap-x-4 gap-y-3 border-t border-hairline pt-4 sm:grid-cols-5'
+const SECTION =
+    'flex min-w-0 flex-col gap-5 rounded-[var(--radius-surface)] shadow-soft bg-card p-4 md:p-6'
+const STATS =
+    'grid grid-cols-2 gap-x-4 gap-y-3 border-t border-hairline pt-4 @sm:grid-cols-3 @xl:grid-cols-5'
 
 const averagePace = ({ distanceKm, movingTimeS }: VolumeTotalsDTO) =>
     distanceKm > 0 ? formatPaceSeconds(movingTimeS / distanceKm) : null
@@ -109,7 +109,7 @@ export function ProgressHero({ data, sport }: Props) {
 
     return (
         <section data-testid="progress-hero" aria-label="Training progress" className={SECTION}>
-            <Toolbar value={metric} sport={sport} onChange={setMetric} />
+            <MetricTabs value={metric} sport={sport} onChange={setMetric} />
 
             <div className="flex items-start justify-between gap-3">
                 <div
@@ -141,7 +141,7 @@ export function ProgressHero({ data, sport }: Props) {
                 />
             </div>
 
-            <div className="space-y-2">
+            <div className="flex grow flex-col gap-2">
                 <ChartFrame
                     testId="hero-figure"
                     label={
@@ -212,15 +212,6 @@ function Legend({ hasAverage }: LegendProps) {
     )
 }
 
-function Toolbar({ value, sport, onChange }: MetricTabsProps) {
-    return (
-        <div className={TOOLBAR}>
-            <MetricTabs value={value} sport={sport} onChange={onChange} />
-            <RangeTabs testId="progress-hero-range" label="Training progress" />
-        </div>
-    )
-}
-
 function MetricTabs({ value, sport, onChange }: MetricTabsProps) {
     return (
         <Tabs
@@ -229,7 +220,6 @@ function MetricTabs({ value, sport, onChange }: MetricTabsProps) {
                 const metric = asMetric(next)
                 if (metric !== undefined) onChange?.(metric)
             }}
-            className="sm:flex-1"
         >
             <TabsList aria-label="Chart metric" className="grid h-auto w-full grid-cols-3">
                 {METRICS.map((metric) => (
@@ -253,26 +243,28 @@ function Stats({ sport, totals }: StatsProps) {
         totals === null ? null : formatValue(metric, valueOf(totals, metric))
 
     return (
-        <dl data-testid="hero-stats" className={STATS}>
-            {METRICS.map((metric) => (
+        <div className="@container">
+            <dl data-testid="hero-stats" className={STATS}>
+                {METRICS.map((metric) => (
+                    <Stat
+                        key={metric}
+                        id={metric}
+                        label={metricLabel(metric, sport)}
+                        value={valueOfMetric(metric)}
+                    />
+                ))}
                 <Stat
-                    key={metric}
-                    id={metric}
-                    label={metricLabel(metric, sport)}
-                    value={valueOfMetric(metric)}
+                    id={rate.id}
+                    label={rate.label}
+                    value={totals === null ? null : (rate.averageOf(totals) ?? '-')}
                 />
-            ))}
-            <Stat
-                id={rate.id}
-                label={rate.label}
-                value={totals === null ? null : (rate.averageOf(totals) ?? '-')}
-            />
-            <Stat
-                id="heart-rate"
-                label="Avg HR"
-                value={totals === null ? null : heartRateOf(totals)}
-            />
-        </dl>
+                <Stat
+                    id="heart-rate"
+                    label="Avg HR"
+                    value={totals === null ? null : heartRateOf(totals)}
+                />
+            </dl>
+        </div>
     )
 }
 
@@ -301,7 +293,7 @@ export function ProgressHeroLoading({ sport }: LoadingProps) {
             aria-busy
             className={SECTION}
         >
-            <Toolbar value="distance" sport={sport} />
+            <MetricTabs value="distance" sport={sport} />
             <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 space-y-2">
                     <Skeleton className="h-3 w-20" />
@@ -311,7 +303,7 @@ export function ProgressHeroLoading({ sport }: LoadingProps) {
                 </div>
                 <StepButtons period="week" canGoBack={false} canGoForward={false} />
             </div>
-            <div className="space-y-2">
+            <div className="flex grow flex-col gap-2">
                 <ChartFrameSkeleton />
                 <Skeleton className="h-4 w-52 max-w-full" />
             </div>

@@ -535,6 +535,41 @@ describe('TriathlonDashboard Bike tab', () => {
     })
 })
 
+describe('Triathlon range control', () => {
+    it.each(['run', 'bike'])('shows one in the %s tab, above the cards', (view) => {
+        const { unmount } = setup(`?view=${view}`)
+
+        expectInOrder([`triathlon-tab-${view}`, 'triathlon-range', 'personal-bests'])
+        for (const id of ['personal-bests', 'progress-hero', 'pace-chart', 'speed-chart'])
+            expect(screen.queryByTestId(`${id}-range`)).toBeNull()
+        unmount()
+    })
+
+    it('stays when the range has no activity, so another can be picked', () => {
+        mocks.getRunProgressQuery.mockReturnValue(
+            loaded({ ...RUN_PROGRESS, kpis: { ...RUN_PROGRESS.kpis, runs: 0 } })
+        )
+        setup('?view=run')
+
+        expectInOrder(['triathlon-range', 'run-progress-empty'])
+    })
+
+    it('is absent from the Overview, where no card follows the range', () => {
+        setup()
+
+        expect(screen.queryByTestId('triathlon-range')).toBeNull()
+    })
+
+    it('keeps its place while the tab loads', () => {
+        const { unmount } = renderLoading('run')
+        expect(screen.getByTestId('triathlon-range')).toBeInTheDocument()
+        unmount()
+
+        renderLoading('overview')
+        expect(screen.queryByTestId('triathlon-range')).toBeNull()
+    })
+})
+
 describe('TriathlonDashboardLoading', () => {
     it('draws the tabs and the Overview layout', () => {
         renderLoading('overview')

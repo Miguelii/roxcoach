@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
 import { Skeleton } from '@/components/ui/skeleton'
-import { RangeTabs } from '@/modules/dashboard/progress/range-tabs'
 
 type Props = {
     title: string
@@ -8,18 +7,27 @@ type Props = {
     // Left out when the card opens its body with its own summary.
     takeaway?: string | null
     testId: string
+    action?: ReactNode
     controls?: ReactNode
     footnote?: ReactNode
     children: ReactNode
 }
 
-export function ChartCard({ title, takeaway, testId, controls, footnote, children }: Props) {
+export function ChartCard({
+    title,
+    takeaway,
+    testId,
+    action,
+    controls,
+    footnote,
+    children,
+}: Props) {
     return (
         <section
             data-testid={testId}
             aria-label={title}
             aria-busy={takeaway === null}
-            className="min-w-0 space-y-4 rounded-[var(--radius-surface)] shadow-soft bg-card p-4 md:p-5"
+            className="flex min-w-0 flex-col gap-4 rounded-[var(--radius-surface)] shadow-soft bg-card p-4 md:p-5"
         >
             <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0 space-y-1 sm:flex-1">
@@ -38,7 +46,7 @@ export function ChartCard({ title, takeaway, testId, controls, footnote, childre
                         </p>
                     )}
                 </div>
-                <RangeTabs testId={`${testId}-range`} label={title} />
+                {action}
             </header>
             {controls}
             {children}

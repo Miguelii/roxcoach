@@ -8,9 +8,9 @@ type Props = {
     interactive?: boolean
 }
 
-const FRAME = 'h-60 w-full min-w-0 md:h-72'
+const FRAME = 'h-60 w-full min-w-0 shrink-0 grow md:h-72'
 
-// Fixed height so loading never shifts the page; the label tells screen readers the message.
+// Fixed minimum height so loading never shifts the page, and it grows to fill a taller card; the label tells screen readers the message.
 export function ChartFrame({ label, testId, children, interactive = false }: Props) {
     return (
         <div

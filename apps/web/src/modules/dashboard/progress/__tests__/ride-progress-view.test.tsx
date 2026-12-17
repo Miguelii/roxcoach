@@ -3,7 +3,10 @@ import { render, screen } from '@testing-library/react'
 import { withNuqsTestingAdapter } from 'nuqs/adapters/testing'
 import type { SportProgressDTO } from '@roxcoach/bff/modules/training/types/progress'
 import { makeRideProgress } from '@/modules/dashboard/progress/__tests__/fixtures'
-import { RideProgressView } from '@/modules/dashboard/progress/ride-progress-view'
+import {
+    RideProgressLoading,
+    RideProgressView,
+} from '@/modules/dashboard/progress/ride-progress-view'
 
 const view = (overrides: Partial<SportProgressDTO> = {}) =>
     render(<RideProgressView data={makeRideProgress(overrides)} items={[]} />, {
@@ -36,12 +39,20 @@ describe('RideProgressView', () => {
         expect(screen.getByTestId('speed-chart')).toBeInTheDocument()
     })
 
-    it('asks for a ride when there is none, and keeps the range to pick another', () => {
+    it('reserves the place of every card while it loads', () => {
+        render(<RideProgressLoading />, { wrapper: withNuqsTestingAdapter() })
+
+        expect(screen.getByTestId('progress-hero-loading')).toBeInTheDocument()
+        expect(screen.getByTestId('speed-chart-takeaway-loading')).toBeInTheDocument()
+        expect(screen.getByTestId('heart-rate-chart-takeaway-loading')).toBeInTheDocument()
+        expect(screen.getByTestId('recent-activities-loading')).toHaveTextContent('Recent rides')
+    })
+
+    it('asks for a ride when there is none', () => {
         const { unmount } = view({ ...NO_RIDES, hasSessions: false })
         expect(screen.getByTestId('ride-progress-empty')).toHaveTextContent(
             'Upload a ride to see your speed.'
         )
-        expect(screen.getByTestId('ride-progress-empty-range-6m')).toBeInTheDocument()
         expect(screen.queryByTestId('progress-hero')).toBeNull()
         unmount()
 

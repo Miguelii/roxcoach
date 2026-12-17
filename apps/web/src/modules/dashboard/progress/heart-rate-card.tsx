@@ -1,11 +1,16 @@
 import type { SportProgressDTO } from '@roxcoach/bff/modules/training/types/progress'
 import { BucketChartCard } from '@/modules/dashboard/progress/bucket-chart-card'
+import { ChartCard } from '@/modules/dashboard/progress/chart-card'
+import { ChartFrameSkeleton } from '@/modules/dashboard/progress/chart-frame'
 import { bucketLabel, bucketRangeLabel } from '@/modules/dashboard/progress/progress-utils'
 import { HEART_RATE_COLOR } from '@/modules/dashboard/progress/series-styles'
 
 type Props = {
     data: Pick<SportProgressDTO, 'buckets' | 'granularity'>
 }
+
+const TEST_ID = 'heart-rate-chart'
+const TITLE = 'Average heart rate'
 
 export function HeartRateCard({ data }: Props) {
     const { buckets, granularity } = data
@@ -16,8 +21,8 @@ export function HeartRateCard({ data }: Props) {
 
     return (
         <BucketChartCard
-            testId="heart-rate-chart"
-            title="Average heart rate"
+            testId={TEST_ID}
+            title={TITLE}
             takeaway={
                 rates.length < 2
                     ? `${last} bpm.`
@@ -35,5 +40,13 @@ export function HeartRateCard({ data }: Props) {
             formatAxis={String}
             valueName="Heart rate"
         />
+    )
+}
+
+export function HeartRateCardLoading() {
+    return (
+        <ChartCard testId={TEST_ID} title={TITLE} takeaway={null}>
+            <ChartFrameSkeleton />
+        </ChartCard>
     )
 }
