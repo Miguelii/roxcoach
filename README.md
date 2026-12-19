@@ -4,9 +4,6 @@ A training app for endurance and strength athletes. Originally built to prepare 
 
 ## Architecture
 
-A pnpm monorepo with a Next.js web application,
-a type-safe BFF, and a dedicated sync engine.
-
 ![RoxCoach Architecture](tech-specs/assets/architecture.svg)
 
 | Directory          | Description                                       |
