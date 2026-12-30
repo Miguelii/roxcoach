@@ -280,7 +280,7 @@ The **Triathlon** or **Strength** choice is a segmented control at the bottom of
 desktop sidebar and in its own Settings tab, Dashboard (so a phone user, who has no sidebar, can change it); it is
 saved in `athlete_profiles.dashboard_mode` (applied at once, reverted with a toast if the save
 fails) and is not on the dashboard page. The Run and Bike tabs have one range control (3M, 6M, 1Y) beside the tabs, and in Strength mode every chart has its own. They all share the one range kept in the URL
-(`range`, default `12m`), so picking it moves every chart; the page header has none.
+(`range`, default `3m`), so picking it moves every chart; the page header has none.
 In triathlon mode the week summary and goals sit in the Overview tab with the next event, a running summary of the
 last four complete weeks (volume, consistency and pace at the same effort) beside
 the goals on a wide screen, and the latest runs and rides at full width. The Run tab shows personal bests, a headline on the last four complete weeks against the four before (with a bar per week to pick one), the training

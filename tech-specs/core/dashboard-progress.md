@@ -781,7 +781,7 @@ sentence), [architecture.md](architecture.md) (module map and procedures), and t
 ## Calls made by the author (to be checked)
 
 - Karvonen zones with fixed floors (60, 70, 80, 90%) and both heart rates required.
-- every range weekly (13, 26 and 52 weeks); default `12m`; range kept in the URL, not in the profile.
+- every range weekly (13, 26 and 52 weeks); default `3m`; range kept in the URL, not in the profile.
 - Zone points need 5 minutes of data; intervals over 10 s apart or slower than 0.5 m/s are dropped.
 - Goal pace comes from the next upcoming running race (priority A first).
 - Top 4 exercises by number of workouts by default, each in its own card with its own axis (loads
