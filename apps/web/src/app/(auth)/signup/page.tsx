@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { connection } from 'next/server'
 import { Suspense } from 'react'
-import { SignupCard } from '@/modules/auth/signup-card'
+import { SignupCard } from '@/modules/auth/components/signup-card'
 import { WebEnv } from '@roxcoach/env/web.env'
 
 export const metadata: Metadata = {

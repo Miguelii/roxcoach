@@ -8,8 +8,8 @@ import { WebEnv } from '@roxcoach/env/web.env'
 import { RuntimeEnv } from '@roxcoach/env/runtime.env'
 import { SITE_METADATA } from '@/lib/seo'
 import { cn } from '@/lib/utils'
-import { InstallPrompt } from '@/modules/pwa/install-prompt'
-import { StandaloneZoomLock } from '@/modules/pwa/standalone-zoom-lock'
+import { InstallPrompt } from '@/modules/pwa/components/install-prompt'
+import { StandaloneZoomLock } from '@/modules/pwa/components/standalone-zoom-lock'
 import { TrpcContextProvider } from '@/providers/trpc-provider'
 
 const geist = Geist({

@@ -65,7 +65,13 @@ packages/bff/src/
 apps/web/src/
   app/           routes
   components/ui/ shadcn components
-  modules/       frontend feature modules
+  modules/<feature>/   frontend feature modules, each with only the folders it needs
+    components/  <name>.tsx
+    hooks/       use-<name>.ts (form hooks hold their zod schema)
+    utils/       <theme>.utils.ts (pure functions)
+    helpers/     <name>.ts (requests, cache, cookies, browser APIs)
+    constants/   <theme>.constants.ts
+    __fixtures__/  test data shared by several folders or modules
   lib/           frontend-only utilities and constants
   types/         frontend types shared by several modules, and module augmentations (`.d.ts`)
   env/           client.ts
@@ -459,7 +465,7 @@ Follow BrewStock's rule: ownership follows usage.
 | --------------------------- | ------------------------------------------------------------------- |
 | Frontend and `packages/bff` | `packages/bff/src/core/{constants,helpers,utils}/<theme>.<kind>.ts` |
 | 2+ frontend modules         | `apps/web/src/lib/constants.ts`, `apps/web/src/lib/formatters.ts`   |
-| A single module             | Colocated `utils.ts` or `constants.ts`                              |
+| A single module             | Its own `utils/`, `helpers/` or `constants/` folder                 |
 
 Pace, duration, distance and load formatters are used by both the calendar and the coach prompt,
 so they live in `packages/bff/src/core/utils/formatters.utils.ts`.

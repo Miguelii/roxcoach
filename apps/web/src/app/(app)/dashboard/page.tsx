@@ -12,9 +12,9 @@ import {
     LOADING_DASHBOARD_MODE,
     loadProgressSearchParams,
     type TriathlonView,
-} from '@/modules/dashboard/constants'
-import { DashboardContent } from '@/modules/dashboard/dashboard-content'
-import { modeFromCookie, weekStripWindow } from '@/modules/dashboard/utils'
+} from '@/modules/dashboard/constants/dashboard.constants'
+import { DashboardContent } from '@/modules/dashboard/components/dashboard-content'
+import { modeFromCookie, weekStripWindow } from '@/modules/dashboard/utils/dashboard.utils'
 
 type Props = PageProps<'/dashboard'>
 

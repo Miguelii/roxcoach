@@ -85,10 +85,10 @@ Ownership follows usage.
 | ---------------------- | ---------------------------------------------------------------------------------- |
 | Frontend and `bff`     | `packages/bff/src/core/{constants,helpers,utils}/<theme>.<kind>.ts`, one per theme |
 | 2+ frontend modules    | `apps/web/src/lib/constants.ts`, `apps/web/src/lib/formatters.ts`                  |
-| A single module        | Colocated `utils.ts` or `constants.ts` next to the deepest consumer                |
+| A single module        | Its own `utils/`, `helpers/` or `constants/` folder (see [Module folders](#module-folders)) |
 
 - `packages/bff` never imports from `apps/web` (`@/lib`, `@/modules`, `@/components`, `@/hooks` or `@/app`). Anything the frontend and `bff` both need goes in `packages/bff/src/core/`, and those files must stay importable from client components (no `server-only`, except `core/db/server.ts`).
-- Never duplicate a formatter: read `packages/bff/src/core/utils/formatters.utils.ts`, `apps/web/src/lib/formatters.ts` and the module's own `utils.ts` first.
+- Never duplicate a formatter: read `packages/bff/src/core/utils/formatters.utils.ts`, `apps/web/src/lib/formatters.ts` and the module's own `utils/` first.
 - Formatters are pure and null-safe, and their name says what they format and how.
 
 ## Backend (`packages/bff/src`)
@@ -136,6 +136,18 @@ Server variables are declared and validated in `packages/env/src/` (`@roxcoach/e
 
 ## Frontend
 
+### Module folders
+
+Files in `apps/web/src/modules/<feature>/` are grouped by kind, never loose at the module root. Create only the folders the module needs.
+
+- `components/`: every `.tsx` file.
+- `hooks/`: `use-<name>.ts`.
+- `utils/`: pure functions, `<theme>.utils.ts`.
+- `helpers/`: code with effects or tied to a framework (requests, cache, cookies, browser APIs), `<name>.ts`.
+- `constants/`: labels, configuration and URL parsers, `<theme>.constants.ts`.
+- Tests go in a `__tests__/` inside the folder of the file they cover (`hooks/__tests__/use-race-form.test.ts`). Test data shared by several folders or modules goes in `__fixtures__/` at the module root.
+- Never nest a module inside another: an area that grows becomes a sibling with a prefix (`dashboard-progress`, `dashboard-triathlon`). A `components/` folder that grows too long is split by theme (`run/`, `ride/`, `strength/`, `shared/`).
+
 ### Props: ALWAYS a named `type Props`
 
 ```tsx
@@ -175,7 +187,7 @@ type Props = LayoutProps<'/dashboard'>
 
 Logic lives in a hook, UI in the component.
 
-- Hook file `use-<name>.ts`, colocated with the component. The zod schema and `FormValues` type live in the hook file.
+- Hook file `hooks/use-<name>.ts` in the component's module. The zod schema and `FormValues` type live in the hook file.
 - Use `zodResolver` with `useForm<FormValues>`.
 - The component uses the shadcn `Form` with `FormField` + `FormControl` + `FormMessage`, never raw inputs outside that pattern.
 - Select with react-hook-form: `value={field.value}` and `onValueChange={field.onChange}`.

@@ -1,4 +1,4 @@
-import { AuthVideo } from '@/modules/auth/auth-video'
+import { AuthVideo } from '@/modules/auth/components/auth-video'
 
 export default function AuthLayout({ children }: LayoutProps<'/'>) {
     return (

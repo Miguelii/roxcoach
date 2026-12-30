@@ -4,7 +4,7 @@ import { Suspense } from 'react'
 import { z } from 'zod'
 import { createCaller } from '@roxcoach/bff/trpc/caller'
 import { Skeleton } from '@/components/ui/skeleton'
-import { ActivityDetail } from '@/modules/activity/activity-detail'
+import { ActivityDetail } from '@/modules/activity/components/activity-detail'
 import { capitalizeFirstLetter } from '@/lib/utils'
 
 type Props = PageProps<'/activities/[id]'>

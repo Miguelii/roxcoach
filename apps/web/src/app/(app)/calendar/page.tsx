@@ -3,7 +3,7 @@ import { connection } from 'next/server'
 import { Suspense } from 'react'
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query'
 import { getServerTrpc } from '@/lib/trpc-server'
-import { CalendarPageContent } from '@/modules/calendar/calendar-page-content'
+import { CalendarPageContent } from '@/modules/calendar/components/calendar-page-content'
 
 export const metadata: Metadata = { title: 'Calendar' }
 

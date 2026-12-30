@@ -3,9 +3,9 @@ import { connection } from 'next/server'
 import { Suspense } from 'react'
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query'
 import { getServerTrpc } from '@/lib/trpc-server'
-import { requireRuns, requireValidIds } from '@/modules/compare-runs/compare-access'
-import { CompareRuns, CompareRunsLoading } from '@/modules/compare-runs/compare-runs'
-import { loadCompareSearchParams } from '@/modules/compare-runs/constants'
+import { requireRuns, requireValidIds } from '@/modules/compare-runs/helpers/compare-access'
+import { CompareRuns, CompareRunsLoading } from '@/modules/compare-runs/components/compare-runs'
+import { loadCompareSearchParams } from '@/modules/compare-runs/constants/compare-runs.constants'
 
 type Props = PageProps<'/activities/compare'>
 

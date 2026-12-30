@@ -2,10 +2,10 @@
 
 import { SyncIntegrations } from '@/components/sync-integrations'
 import { cn } from '@/lib/utils'
-import { UploadActivity } from '@/modules/activity/upload-activity'
-import { useSyncCoros } from '@/modules/coros/use-sync-coros'
-import { useSyncLyfta } from '@/modules/lyfta/use-sync-lyfta'
-import { useSyncZepp } from '@/modules/zepp/use-sync-zepp'
+import { UploadActivity } from '@/modules/activity/components/upload-activity'
+import { useSyncCoros } from '@/modules/coros/hooks/use-sync-coros'
+import { useSyncLyfta } from '@/modules/lyfta/hooks/use-sync-lyfta'
+import { useSyncZepp } from '@/modules/zepp/hooks/use-sync-zepp'
 
 type Props = {
     // From `sm` up, size to the buttons and keep them on one row, so the group can sit at the end

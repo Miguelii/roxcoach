@@ -4,11 +4,11 @@ import { Suspense } from 'react'
 import { getCachedClaims } from '@roxcoach/bff/modules/auth/services/get-cached-claims.service'
 import { AppShell, type ShellSession } from '@/components/app-shell'
 import { AppShellSkeleton } from '@/components/app-shell-skeleton'
-import { CoachChat } from '@/modules/coach/coach-chat'
-import { CoachPanelProvider } from '@/modules/coach/coach-panel-context'
-import { COACH_ENABLED_COOKIE } from '@/modules/coach/constants'
-import { DASHBOARD_MODE_COOKIE } from '@/modules/dashboard/constants'
-import { modeFromCookie } from '@/modules/dashboard/utils'
+import { CoachChat } from '@/modules/coach/components/coach-chat'
+import { CoachPanelProvider } from '@/modules/coach/components/coach-panel-context'
+import { COACH_ENABLED_COOKIE } from '@/modules/coach/constants/coach.constants'
+import { DASHBOARD_MODE_COOKIE } from '@/modules/dashboard/constants/dashboard.constants'
+import { modeFromCookie } from '@/modules/dashboard/utils/dashboard.utils'
 
 // The admin flag only decides whether the Logs link is shown: the proxy and adminProcedure gate
 // the page and its data. getClaims() checks the token expiry with Date.now(), which Cache

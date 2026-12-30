@@ -22,7 +22,7 @@ Manual sessions appear in the calendar and are visible to the coach exactly like
 
 ## Forms
 
-All forms use react-hook-form with zod in a colocated `use-<form>.ts` hook and shadcn components.
+All forms use react-hook-form with zod in a `use-<form>.ts` hook in the module's `hooks/` folder and shadcn components.
 
 **Manual session**
 

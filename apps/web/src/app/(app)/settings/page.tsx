@@ -2,8 +2,8 @@ import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { Suspense } from 'react'
 import { z } from 'zod'
-import { legacySettingsTabPath } from '@/modules/settings/utils'
-import { SettingsView } from '@/modules/settings/settings-view'
+import { legacySettingsTabPath } from '@/modules/settings/utils/settings.utils'
+import { SettingsView } from '@/modules/settings/components/settings-view'
 
 type Props = PageProps<'/settings'>
 

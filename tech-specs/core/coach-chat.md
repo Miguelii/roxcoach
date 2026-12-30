@@ -352,7 +352,7 @@ A client island, `CoachChat` (`apps/web/src/modules/coach/`), mounted in the aut
   bottom drawer titled "Conversations" on a phone, so a click outside or Escape closes it (only the
   menu: base-ui marks the Escape as handled, so the panel stays open). It holds "New conversation",
   then a "Recent" list where each row shows the title ("Untitled conversation" until the first
-  exchange names it) and when it was last updated (`formatConversationDate` in `utils.ts`: the time
+  exchange names it) and when it was last updated (`formatConversationDate` in `utils/conversation-date.utils.ts`: the time
   today, "Yesterday", "Nov 19" this year, "Nov 19, 2025" before). The open conversation is marked
   with a check and `aria-current`, and picking it again only closes the menu. Loading shows skeleton
   rows. The delete button of a row is always visible on touch screens and appears on hover or
@@ -364,9 +364,9 @@ A client island, `CoachChat` (`apps/web/src/modules/coach/`), mounted in the aut
 - Assistant text renders as markdown with `react-markdown`, loaded lazily (`lazy` in `coach-message.tsx`, preloaded when the launcher is hovered or focused; plain text shows meanwhile) so it stays out of the first-load bundle: raw HTML is not rendered (escaped),
   images are disallowed, links open in a new tab with `noopener noreferrer`. User text is plain.
 - A stop button cancels the stream (the partial text stays, marked "Incomplete reply").
-- Voice input: a mic button next to Send (`coach-voice-button.tsx`, hook `use-voice-recorder.ts`)
-  streams up to 60 seconds of audio to Gemini Live (`live-transcription.ts`, PCM helpers in
-  `pcm-audio.ts`) and writes the text into the message box while the athlete speaks, after what was
+- Voice input: a mic button next to Send (`coach-voice-button.tsx`, hook `hooks/use-voice-recorder.ts`)
+  streams up to 60 seconds of audio to Gemini Live (`helpers/live-transcription.ts`, PCM helpers in
+  `utils/pcm-audio.utils.ts`) and writes the text into the message box while the athlete speaks, after what was
   already typed. On desktop stopping leaves the text in the box. On phones (below `md`) a
   recording panel (`coach-voice-panel.tsx`) slides up under the box with the time, a waveform of the
   microphone level, discard, pause and resume (the 60 second cap counts recorded time only), and
@@ -383,7 +383,7 @@ A client island, `CoachChat` (`apps/web/src/modules/coach/`), mounted in the aut
   failed text goes back to an empty box (`failedText` from the hook) and sending it again reuses its
   user bubble. A conversation not found reads "That conversation no longer exists. Send again to
   start a new one." The
-  stream is read by a custom hook (`use-coach-chat.ts`), not by the AI SDK client.
+  stream is read by a custom hook (`hooks/use-coach-chat.ts`), not by the AI SDK client.
 - Draft text is not kept when the panel is closed.
 
 ## What this replaced

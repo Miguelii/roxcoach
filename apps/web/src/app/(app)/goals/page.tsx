@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { GoalsTab } from '@/modules/settings/goals-tab'
+import { GoalsTab } from '@/modules/settings/components/goals-tab'
 import { PageTitle } from '@/components/ui/page-title'
 
 export const metadata: Metadata = { title: 'Goals' }

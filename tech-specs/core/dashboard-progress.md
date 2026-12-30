@@ -355,7 +355,7 @@ empty. Strength progress uses a two-column grid at `lg`.
 Triathlon mode has tabs below the header (`triathlon-tab-<view>`, at least 44 px tall on a phone). The
 tab is in the URL as `view` (`overview`, `run`, `bike`, default `overview`, `history: 'replace'`) and is
 not saved in the profile. Only the open tab is mounted, so each tab loads only its own queries. The
-components live in `apps/web/src/modules/dashboard/triathlon/`.
+components live in `apps/web/src/modules/dashboard-triathlon/components/`.
 
 | Tab      | Content, in reading order                                                                               |
 | -------- | ------------------------------------------------------------------------------------------------------- |
@@ -385,7 +385,7 @@ Bike tab from `xl`:
 +-------------------------+-------------------------+-------------------------+
 ```
 
-Both tabs use `CardGrid` and `CardCell` (`progress/card-grid.tsx`), a wrapping flex row and not grid columns: a
+Both tabs use `CardGrid` and `CardCell` (`dashboard-progress/components/shared/card-grid.tsx`), a wrapping flex row and not grid columns: a
 card that renders nothing (no heart rate, a failed query) leaves no hole, the next card moves up and the last row
 fills the width. Between `lg` and `xl` only the pace trend (or the average speed) and the recent list share a row,
 and the other cards are full width. Below `lg` there is one column, in the reading order of the table above.
@@ -433,7 +433,7 @@ strength sessions in strength mode), or a link to
   form. Changing it updates the UI immediately (optimistic cache update) and calls
   `athlete.setDashboardMode`; on failure it reverts and shows a toast.
 - The range (3M, 6M, 1Y) is not in the page header, because it only changes the charts. Every control is the same
-  `RangeTabs` (`progress/range-tabs.tsx`) and reads and writes the one `range` in the URL (nuqs, `useProgressRange`).
+  `RangeTabs` (`dashboard-progress/components/shared/range-tabs.tsx`) and reads and writes the one `range` in the URL (nuqs, `useProgressRange`).
   The Run and Bike tabs have one (`triathlon-range`), in the row of the Overview, Run and Bike tabs: on the right from
   `sm`, under them at full width on a phone (triggers 44 px tall). It stays when the range has no activity and while
   the tab loads, so a range with nothing in it is never a dead end. The Overview has none: no card there follows the
@@ -531,7 +531,7 @@ metric tabs (distance, time, runs) change every figure, the bars and the line.
   recorded runs from 19 Oct to 15 Nov"), and when the history does not cover the eight weeks the card
   says from when the first run is, with no change; the mean week is left out
   only when that run is after the four weeks start. The copy is in
-  `volume-trend-utils.ts`.
+  `volume-trend.utils.ts`.
 - The week under way is never compared: it has its own line ("This week so far: 12.3 km") and a dashed
   bar.
 - A tap on a column picks its week, an empty one too, and the card shows that week against the one
@@ -543,17 +543,17 @@ metric tabs (distance, time, runs) change every figure, the bars and the line.
   weeks or one. Without a heart rate it reads "-".
 - The legend names the average line (only when there is one) and the dashed bar.
 - The Bike tab shows the same card with `sport="ride"`: the third tab is "Rides", the sentences speak of rides
-  (`SPORT_COPY`, `sport-copy.ts`) and the average speed (distance over moving time) takes the place of the pace.
+  (`SPORT_COPY`, `sport-copy.constants.ts`) and the average speed (distance over moving time) takes the place of the pace.
 
 ### Average speed
 
-`SpeedCard` (`progress/speed-card.tsx`), in the Bike tab only: the distance over the moving time of each week in
+`SpeedCard` (`dashboard-progress/components/ride/speed-card.tsx`), in the Bike tab only: the distance over the moving time of each week in
 km/h, with a line. The takeaway is the average of the range, "easy and hard rides together" (`speedSummary`), with
 no verdict: a different mix of rides moves it. There is no goal line.
 
 ### Running summary
 
-`RunSummary` (`progress/run-summary.tsx`, card in `run-summary-card.tsx`) sits in the Overview beside the weekly
+`RunSummary` (`dashboard-progress/run-summary.tsx`, card in `run-summary-card.tsx`) sits in the Overview beside the weekly
 goals. It reads the same `training.getRunProgress` as the Run tab (`useRunProgress`), so the numbers always
 match and the Run tab opens from the cache. Its periods never change with the range, so it has no range
 control. Its rows are in `run-summary-rows.tsx`.
@@ -561,7 +561,7 @@ control. Its rows are in `run-summary-rows.tsx`.
 - **Volume**: the distance of the last four complete weeks and the sentence of the training headline
   (`volumeChange`). **Consistency**: "4 of 4 weeks" with a run, and "4 of 4 before" when the history covers
   both periods.
-- **Pace** (`summaryPace`, `run-summary-utils.ts`): among the zones that can be compared, the one with the most
+- **Pace** (`summaryPace`, `run-summary.utils.ts`): among the zones that can be compared, the one with the most
   minutes over both periods (a tie goes to the lower zone), with the words of the zone card. The row says why
   that zone: "0:08 faster in your most run zone", or "in your most run zone with enough data" when a zone with
   more minutes cannot be compared. The Run tab can
@@ -579,10 +579,10 @@ control. Its rows are in `run-summary-rows.tsx`.
 
 The first card of the triathlon Run and Bike tabs, also when the range has no activity of the sport (the empty
 state follows it). It reads `training.getPersonalBests({ range, sport })` with the copy "Could not load your
-personal bests." and lives in `apps/web/src/modules/dashboard/personal-bests/`: `personal-bests.tsx`
+personal bests." and lives in `apps/web/src/modules/dashboard-personal-bests/`: `personal-bests.tsx`
 (query), `personal-bests-card.tsx` (card and loading layout), `personal-bests-chart.tsx` (Recharts,
 loaded with `next/dynamic`, `ssr: false`), `personal-best-marker.tsx` (marker shapes shared by the
-chart and its legend) and `personal-bests-utils.ts` (`defaultDistance`, `gapText`,
+chart and its legend) and `personal-bests.utils.ts` (`defaultDistance`, `gapText`,
 `averageSentence`, `monthTicks`, `periodBests`, `periodStartNear`). The server prefetches it with the progress of the sport when the URL opens
 the Run or the Bike tab.
 
@@ -667,7 +667,7 @@ Chart rules:
   with the most minutes (a tie goes to the lower zone), since the five zone paces sit close
   together and five overlaid lines cross into noise. With two or more zones the control ends with
   "All" (`zone-tab-all`): every zone's trend line together, without the bucket markers, each line
-  named at its last point ("Z2") so none relies on color alone. Helpers in `progress-utils.ts`:
+  named at its last point ("Z2") so none relies on color alone. Helpers in `progress.utils.ts`:
   `zonesWithData`, `defaultZone` and `zoneSeries`.
 - `zoneSeries` takes the zones to draw and starts all of them at the first bucket where any has
   data (the range does not open on empty months, and the series share their buckets). It gives
@@ -682,7 +682,7 @@ Chart rules:
   nothing in the zone says why: "no recorded runs", "no heart rate data in 12 runs" or "no runs in this zone".
   Missing heart rate data never hides the comparison. Under
   "All" it names the two periods once and gives one line per zone. The change is worked out from the
-  rounded paces on screen. Copy in `zone-effort-utils.ts`; `effortSentence` is the chart label (under
+  rounded paces on screen. Copy in `zone-effort.utils.ts`; `effortSentence` is the chart label (under
   "All", one sentence per zone). The info beside the title says that the start of a run counts while the heart rate is still rising (so a low zone
   can look faster than it is), that terrain, heat and wind can also change the pace,
   and which max and resting heart rate the zones use.

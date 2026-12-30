@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { RacesView } from '@/modules/races/races-view'
+import { RacesView } from '@/modules/races/components/races-view'
 import { PageTitle } from '@/components/ui/page-title'
 
 export const metadata: Metadata = { title: 'Events' }

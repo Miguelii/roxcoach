@@ -1,0 +1,29 @@
+import { formatClock } from '@roxcoach/bff/core/utils/formatters.utils'
+
+const DAY_MS = 86_400_000
+
+export const daysUntil = (today: string, date: string) =>
+    Math.round((Date.parse(`${date}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / DAY_MS)
+
+export const formatDaysToGo = (days: number) => {
+    if (days === 0) return 'Today'
+    if (days > 0) return `${days} ${days === 1 ? 'day' : 'days'} to go`
+    return `${-days} ${days === -1 ? 'day' : 'days'} ago`
+}
+
+const dateFormat = new Intl.DateTimeFormat('en-GB', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+})
+
+export const formatRaceDate = (date: string) => dateFormat.format(new Date(`${date}T00:00:00Z`))
+
+export const formatDelta = (goalS: number, resultS: number | null) => {
+    if (resultS === null) return null
+    const diff = resultS - goalS
+    if (diff === 0) return 'On goal'
+    return `${formatClock(Math.abs(diff))} ${diff > 0 ? 'slower' : 'faster'} than goal`
+}

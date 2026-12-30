@@ -22,9 +22,9 @@ import { useTRPC } from '@/lib/trpc'
 import { cn } from '@/lib/utils'
 import { MobileNav } from '@/components/mobile-nav'
 import { MoreNavDrawer } from '@/components/more-nav-drawer'
-import { DashboardModeDrawer } from '@/modules/dashboard/dashboard-mode-drawer'
-import { DashboardModeToggle } from '@/modules/dashboard/dashboard-mode-toggle'
-import { useCoachEnabled, useCoachPanel } from '@/modules/coach/coach-panel-context'
+import { DashboardModeDrawer } from '@/modules/dashboard/components/dashboard-mode-drawer'
+import { DashboardModeToggle } from '@/modules/dashboard/components/dashboard-mode-toggle'
+import { useCoachEnabled, useCoachPanel } from '@/modules/coach/components/coach-panel-context'
 
 export type ShellSession = {
     isAdmin: boolean

@@ -113,7 +113,7 @@ respected, screen-reader labels on every icon-only control and on every calendar
 - App shell loading: the authenticated layout never awaits the request. It starts `loadShellSession` (after `connection()`: the claims for the admin flag, and the `coach_enabled` and `dashboard_mode` cookies) and passes the promise down, so `AppShell` and each page's own static parts and loading states are in the prerendered static shell: a cold load paints the sidebar with its active item and the page frame at once, never an empty main area. Only the parts that show the session wait for it, each behind its own `Suspense`: the Logs link (nothing meanwhile), the coach toggle (a switch-sized skeleton; `useCoachEnabled` reads the promise unless the athlete changed it), the coach chat island, and the sidebar mode switch and phone mode drawer (the plain `DashboardModeToggle` meanwhile). A page that reads the URL above its own boundaries (`usePathname` suspends on a dynamic param such as `/activities/[id]`, and `useSearchParams` in a prerender) falls back to `AppShellSkeleton` (logo and primary links, no active item, admin link or coach toggle), the outer boundary of the layout.
   plus a Log out button at its bottom (a direct button, not a dropdown). On a phone the top bar
   shows the logo and, on its right, an outlined dashboard icon button ("Change dashboard") that opens
-  `DashboardModeDrawer` (`apps/web/src/modules/dashboard/dashboard-mode-drawer.tsx`, a bottom `DrawerFormLayout`
+  `DashboardModeDrawer` (`apps/web/src/modules/dashboard/components/dashboard-mode-drawer.tsx`, a bottom `DrawerFormLayout`
   without a footer) with the dashboard mode switch; picking a mode saves it and closes the drawer. On mobile use a compact top bar and a floating bottom
   navigation pill (`MobileNav` in `apps/web/src/components/mobile-nav.tsx`, the `GlassTabBar` of `@glass-sdk/liquid-glass`
   inside the `GlassScene` that `AppShell` renders as its root: light glass that refracts the page, a solid card under
@@ -219,7 +219,7 @@ right a white panel with a hairline border and the form centered. Below `lg` the
 hidden and the form is the bordered card centered on the white page; from `lg` the card drops its border and
 padding, since the white panel already frames it.
 
-The video (`AuthVideo`, `apps/web/src/modules/auth/auth-video.tsx`) is muted, looping, inline, decorative
+The video (`AuthVideo`, `apps/web/src/modules/auth/components/auth-video.tsx`) is muted, looping, inline, decorative
 (`aria-hidden`) and has `preload="none"` with `brag.jpg` as the poster. It only plays while its panel
 is visible (the `lg` media query) and the user has not asked to reduce motion, so a phone never
 downloads it; a refused play leaves the poster. A ghost icon button in the bottom left corner
@@ -248,7 +248,7 @@ refusal. The page is a 404 while sign-up is closed. See [signup-access-code.md](
 
 The dashboard is focused on training progress, not the calendar. Its title greets the athlete by
 first name for the hour in their profile timezone ("Good morning, Miguel": morning from 5:00,
-afternoon from 12:00, evening from 18:00, `greetingFor` and `hourIn` in `modules/dashboard/utils.ts`),
+afternoon from 12:00, evening from 18:00, `greetingFor` and `hourIn` in `modules/dashboard/utils/dashboard.utils.ts`),
 a skeleton while the profile loads and "Hello" when it fails. It shows the real-data weekly
 summary (time and sessions of this week, plus run and bike km in triathlon mode, with zeros when there is nothing yet), followed by
 this week's goals (full width in strength mode, beside the running summary in triathlon mode). The summary metrics fill their row without empty
@@ -493,7 +493,7 @@ rule and its limits). The code is in `apps/web/src/modules/compare-runs/`.
 - **Charts**: pace and heart rate over the distance with one shared cursor (pointer, touch, arrow
   keys). First run solid `blue`, second run dashed `slate`, and the same line markers on the cards,
   tiles, legends and splits. The axis and line helpers are shared with the run page
-  (`modules/activity/track-chart-geometry.ts`).
+  (`modules/activity/utils/track-chart-geometry.utils.ts`).
 - **Splits**: one row per full kilometre, only when the laps of both runs are kilometres.
 - **Data**: `training.getActivity` once per run and `training.listRuns` for the list. The server reads
   the runs of the URL and hands them over with a `HydrationBoundary`; changing a run reads only that
@@ -635,7 +635,7 @@ the [COROS MCP integration](../initiatives/2026-12-15-coros-mcp/tech-spec.md).
 
 Reuse shadcn components on base-ui only: Button, Card, Dialog, Sheet, Form, Input, Select, Tabs,
 Tooltip, Skeleton, Badge, Sonner for toasts. Selects take their label from the
-`SelectValue` children. New project-specific components live in `apps/web/src/modules/<feature>/`:
+`SelectValue` children. New project-specific components live in `apps/web/src/modules/<feature>/components/`.
 
 Dialogs are centered on desktop and open as bottom sheets on mobile, using the shared `Dialog`
 component. Dialogs inherit this behavior without page-specific positioning.

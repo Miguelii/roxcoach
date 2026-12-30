@@ -8,7 +8,7 @@ import {
     CoachPanelProvider,
     useCoachEnabled,
     useCoachPanel,
-} from '@/modules/coach/coach-panel-context'
+} from '@/modules/coach/components/coach-panel-context'
 import type { TrpcKeyed } from '@/lib/__mocks__/trpc-path'
 
 const mocks = vi.hoisted(() => ({

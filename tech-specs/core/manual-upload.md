@@ -141,12 +141,12 @@ see Known limitations).
 
 ## Upload drawer
 
-Component `UploadActivityDrawer` in `apps/web/src/modules/dashboard/upload-activity-drawer.tsx` (rendered by
+Component `UploadActivityDrawer` in `apps/web/src/modules/dashboard/components/upload-activity-drawer.tsx` (rendered by
 the shared `ActivityActions` component on Dashboard and Calendar). It opens from the right on
 desktop and from the bottom on mobile, using
 the shared `Drawer` default. Its title, close control, scrollable form body, Cancel button and
 Upload action use `DrawerFormLayout`, the same layout as the race form. The form logic lives in
-`use-upload-activity.ts` next to it (react-hook-form, zod schema). Test ids:
+`apps/web/src/modules/activity/hooks/use-upload-activity.ts` (react-hook-form, zod schema). Test ids:
 `upload-activity-button`, `upload-activity-drawer`, `upload-close`, `upload-cancel`,
 `upload-format-banner`,
 `upload-file-input`, `upload-file-name`, `upload-file-error`, `upload-submit`. Opened by an "Upload activity" button on

@@ -1,8 +1,8 @@
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import { z } from 'zod'
-import { CorosConnectToast } from '@/modules/coros/coros-connect-toast'
-import { IntegrationsTab } from '@/modules/settings/integrations-tab'
+import { CorosConnectToast } from '@/modules/coros/components/coros-connect-toast'
+import { IntegrationsTab } from '@/modules/settings/components/integrations-tab'
 import { PageTitle } from '@/components/ui/page-title'
 
 type Props = PageProps<'/integrations'>
