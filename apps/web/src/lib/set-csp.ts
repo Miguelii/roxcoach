@@ -11,7 +11,7 @@ const DEFAULT_CACHE_CONTROL = 'private, no-cache, no-store, must-revalidate'
 export const setCSP = (response: NextResponse) => {
     response.headers.set('Content-Security-Policy', generateCSP())
     // Keep a Cache-Control set upstream (Supabase's no-store on session refresh). Every page except
-    // /login is per-user, so the default must never allow shared caching either.
+    // the landing and auth pages is per-user, so the default must never allow shared caching either.
     if (!response.headers.has('Cache-Control')) {
         response.headers.set('Cache-Control', DEFAULT_CACHE_CONTROL)
     }

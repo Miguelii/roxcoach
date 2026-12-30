@@ -2,6 +2,7 @@ import {
     ADMIN_PATHS,
     AUTH_PAGE_PATH,
     DEFAULT_POST_AUTH_PATH,
+    LANDING_PAGE_PATH,
     PROTECTED_PATHS,
     PUBLIC_AUTH_PATHS,
 } from '@roxcoach/bff/core/constants/auth.constants'
@@ -40,6 +41,8 @@ export const decideAuthRedirect = ({
     if (!hasAccess && candidates.some((path) => isProtected(path))) return AUTH_PAGE_PATH
 
     if (!isAdmin && candidates.some((path) => isAdminPath(path))) return DEFAULT_POST_AUTH_PATH
+
+    if (hasAccess && pathname === LANDING_PAGE_PATH) return DEFAULT_POST_AUTH_PATH
 
     if (
         hasAccess &&

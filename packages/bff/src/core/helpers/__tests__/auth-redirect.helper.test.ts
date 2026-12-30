@@ -74,8 +74,14 @@ describe('decideAuthRedirect', () => {
         expect(decideAuthRedirect({ pathname, hasAccess: false, isAdmin: false })).toBeNull()
     })
 
-    it.each([true, false])('keeps / (hasAccess %s)', (hasAccess) => {
-        expect(decideAuthRedirect({ pathname: '/', hasAccess, isAdmin: false })).toBeNull()
+    it('sends the landing page to /dashboard with access', () => {
+        expect(decideAuthRedirect({ pathname: '/', hasAccess: true, isAdmin: false })).toBe(
+            '/dashboard'
+        )
+    })
+
+    it('keeps the landing page without access', () => {
+        expect(decideAuthRedirect({ pathname: '/', hasAccess: false, isAdmin: false })).toBeNull()
     })
 
     it.each([

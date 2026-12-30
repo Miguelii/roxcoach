@@ -71,7 +71,7 @@ page never reveals that the account exists in the other app.
 
 | Item              | Spec                                                                                     |
 | ----------------- | ---------------------------------------------------------------------------------------- |
-| Route             | `/login` (the only public page)                                                          |
+| Route             | `/login` (public, like `/` and `/signup`)                                                |
 | Fields            | email, password (react-hook-form + zod in `use-login-form.ts`)                           |
 | Submit            | `useMutation(trpc.auth.login.mutationOptions())`                                         |
 | Success           | redirect to `/dashboard`                                                                 |
@@ -81,7 +81,7 @@ page never reveals that the account exists in the other app.
 | Logout            | app shell action calling `auth.logout` (local scope), then redirect to `/login`          |
 
 The login form follows BrewStock's form pattern and visual style (see
-[ux-design.md](ux-design.md)). There is no marketing content on the page.
+[ux-design.md](ux-design.md)). There is no marketing content on the page: that lives on the landing page (`/`).
 
 ## Sign-up page
 
@@ -101,7 +101,8 @@ while the variable is set, sign-up is open to anyone (see the note at the top of
 2. `setCSP(response)` (`apps/web/src/lib/set-csp.ts`): sets the Content-Security-Policy header. It keeps any
    Cache-Control already on the response (Supabase's `private, no-cache, no-store` when the session was
    refreshed) and otherwise sets `private, no-cache, no-store, must-revalidate`, because every page
-   except `/login` is per-user and there are no public pages. A response is never marked `public`.
+   except the landing and auth pages is per-user. The landing page gets the same header: whether it is
+   shown or redirected depends on the session. A response is never marked `public`.
 
 Redirect rules in `sbProxy`:
 
@@ -112,16 +113,18 @@ Redirect rules in `sbProxy`:
 | No claims or no flag on an admin path                  | redirect to `/login`                |
 | Claims with the flag, no admin flag, on an admin path  | redirect to `/dashboard`            |
 | Claims with the flag and path is `/login` or `/signup` | redirect to `/dashboard`            |
+| Claims with the flag and path is exactly `/`           | redirect to `/dashboard`            |
 | Anything else                                          | pass through with refreshed cookies |
 
 The decision is the pure function `decideAuthRedirect` in
 `packages/bff/src/core/helpers/auth-redirect.helper.ts`. A protected prefix only matches on a path-segment
-boundary (`/calendar` and `/calendar/1` match, `/calendarx` does not). Redirects carry the refreshed
+boundary (`/calendar` and `/calendar/1` match, `/calendarx` does not). The landing page (`/`) matches
+exactly, never as a prefix; without the flag it is shown, also to a session of the other app. Redirects carry the refreshed
 session cookies and Supabase's no-cache headers, like the pass-through response, and `setCSP` keeps
 those headers, so a response that sets a session cookie is never cacheable.
 
 Constants in `packages/bff/src/core/constants/auth.constants.ts` (importable from client code):
-`AUTH_PAGE_PATH = '/login'`, `SIGNUP_PAGE_PATH = '/signup'`,
+`LANDING_PAGE_PATH = '/'`, `AUTH_PAGE_PATH = '/login'`, `SIGNUP_PAGE_PATH = '/signup'`,
 `PUBLIC_AUTH_PATHS = [AUTH_PAGE_PATH, SIGNUP_PAGE_PATH]`, `DEFAULT_POST_AUTH_PATH = '/dashboard'`,
 `PROTECTED_PATHS = ['/dashboard', '/calendar', '/activities', '/races', '/settings', '/goals', '/integrations']`,
 `ADMIN_PATHS = ['/logs']` (protected too, and also need the admin flag).

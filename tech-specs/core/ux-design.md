@@ -92,7 +92,7 @@ label; chart zones also differ by dash and marker.
 
 ## Product register and principles
 
-Register: product (a tool, not a marketing site). Personality: sharp, minimal, trustworthy, a
+Register: product (a tool, not a marketing site; the landing page is the one exception, see [Landing page](#landing-page)). Personality: sharp, minimal, trustworthy, a
 coach that respects your time.
 
 1. **Quiet authority.** Hierarchy, spacing and typography carry the design. No decoration.
@@ -177,8 +177,8 @@ respected, screen-reader labels on every icon-only control and on every calendar
 
 ## SEO and share cards
 
-The app is open source and its only public, indexable page is `/login`; every other page needs a
-session (the proxy sends crawlers to `/login`) and `/signup` stays `noindex` (access code only).
+The app is open source and its public, indexable pages are the landing page (`/`) and `/login`; every
+other page needs a session (the proxy sends crawlers to `/login`) and `/signup` stays `noindex` (access code only).
 
 - **Defaults** live in `SITE_METADATA` (`apps/web/src/lib/seo.ts`), exported as the root layout's
   `metadata`: title template `%s | Roxcoach`, a description under 160 characters, keywords,
@@ -187,16 +187,18 @@ session (the proxy sends crawlers to `/login`) and `/signup` stays `noindex` (ac
 - **Share card:** Open Graph (`og:type` website, site name, `en_US`) and X (`summary_large_image`)
   both use `public/assets/brag.jpg` (1920x1080), the poster of the README video
   `public/assets/brag.mp4`. Replacing the poster means replacing that file, same name and size.
+- **`/`** sets its own absolute title and `alternates.canonical: '/'`.
 - **`/login`** sets `alternates.canonical: '/login'`, since protected pages redirect there with a
   `?returnTo=` that would otherwise create duplicate URLs.
 - **`robots.txt`** (`apps/web/src/app/robots.ts`) allows everything except `/api/` and links the sitemap.
-  **`sitemap.xml`** (`apps/web/src/app/sitemap.ts`) lists only `/login`. Both are outside the proxy matcher.
+  **`sitemap.xml`** (`apps/web/src/app/sitemap.ts`) lists `/` and `/login`. Both are outside the proxy matcher.
 - Tests: `apps/web/src/app/__tests__/seo.test.ts`.
 
 ## Screens
 
 | Route                 | Access    | Job                                                                                   |
 | --------------------- | --------- | ------------------------------------------------------------------------------------- |
+| `/`                   | public    | landing page: what the app does, sign up or sign in                                   |
 | `/login`              | public    | sign in                                                                               |
 | `/signup`             | public    | create an account with an access code (404 while closed)                              |
 | `/dashboard`          | protected | training progress overview                                                            |
@@ -208,7 +210,25 @@ session (the proxy sends crawlers to `/login`) and `/signup` stays `noindex` (ac
 | `/integrations`       | protected | one tab per integration (Lyfta, Zepp, COROS when available; `?tab=zepp` opens Zepp)   |
 | `/settings`           | protected | profile, dashboard (`?tab=goals` and `?tab=integrations` redirect to the pages above) |
 
-`/` redirects to `/dashboard` when signed in, to `/login` otherwise.
+`/` redirects to `/dashboard` when signed in with access and shows the landing page otherwise.
+
+### Landing page
+
+`apps/web/src/modules/landing`, on `/` ([tech spec](../initiatives/2026-12-30-landing-page/tech-spec.md)). It is the only
+page with its own look, and nothing of it is used inside the app:
+
+- **Palette:** `.landing-theme` (`apps/web/src/styles/landing.css`) remaps the semantic tokens to a cream ground
+  (`#F7F5F3`), warm brown ink (`#37322F`) and hairlines at 12% of it. Components still use only semantic tokens.
+- **Faces:** Instrument Serif for the hero title, Inter for the rest, loaded
+  by `apps/web/src/app/(landing)/layout.tsx`.
+- **Layout:** one 1060 px column between two hairlines, hatched gutters beside the card rows. On a phone the
+  sections stack and nothing is cropped.
+- **Navigation:** the pill is sticky and follows the scroll on a translucent, blurred ground; the line that crosses
+  it stays at the top of the page.
+- **Rotating cards:** the active card fills a progress line for 6 s and passes to the next one. It pauses on hover
+  and keyboard focus, stops when a card is picked, and never starts under `prefers-reduced-motion`.
+- **Honest content:** app screens are drawn in code and labelled "Example data". No invented customers, quotes,
+  prices or usage numbers. Integrations and file formats are never named, since they change often.
 
 ### Auth layout (login and sign-up)
 

@@ -82,6 +82,7 @@ This folder is the source of truth for what gets built. It has two parts:
 | 2026-12-17 | Training intensity in the Run tab, in the place of the average heart rate        | [tech spec](initiatives/2026-12-17-training-intensity/tech-spec.md)           | [plan](initiatives/2026-12-17-training-intensity/implementation-plan.md)                                                                                                                           | Implemented                                               |
 | 2026-12-17 | Run tab: pace by run type, run type rules explained, chart notes in an info icon | [tech spec](initiatives/2026-12-17-running-evolution/tech-spec.md)            | -                                                                                                                                                                                                  | Implemented                                               |
 | 2026-12-30 | Web module folders: components, hooks, utils, helpers and constants per module   | [tech spec](initiatives/2026-12-30-web-module-folders/tech-spec.md)           | [plan](initiatives/2026-12-30-web-module-folders/implementation-plan.md)                                                                                                                           | Implemented                                               |
+| 2026-12-30 | Public landing page on `/`                                                       | [tech spec](initiatives/2026-12-30-landing-page/tech-spec.md)                 | [plan](initiatives/2026-12-30-landing-page/implementation-plan.md)                                                                                                                                 | Implemented                                               |
 
 ## Decisions log
 
@@ -94,6 +95,7 @@ This folder is the source of truth for what gets built. It has two parts:
 | Data sources   | Manual upload and manual logging, plus read-only manual Lyfta workout sync and Zepp run sync, on BullMQ by default with an explicit Trigger.dev contingency when the athlete presses Sync. No Strava sync, Garmin or Hevy                            |
 | Language       | UI copy and coach output in English. Code in English                                                                                                                                                                                                 |
 | Races          | One or many. Each has its own goal (target time). Hyrox, running, triathlon, duathlon, Ironman and other races supported                                                                                                                             |
+| Public pages   | A landing page on `/` and SEO for the public pages are in scope since 2026-12-30                                                                                                                                                                     |
 | Design         | Exactly BrewStock's design system (tokens, fonts, shadcn base-ui components)                                                                                                                                                                         |
 | Supabase       | Existing project shared with another app (free plan limit), own schema `roxcoach`, access flag `app_metadata.roxcoach`. Region is France                                                                                                             |
 | Backend layout | Same `_bff` structure as BrewStock                                                                                                                                                                                                                   |
@@ -101,7 +103,7 @@ This folder is the source of truth for what gets built. It has two parts:
 ## Out of scope for v1
 
 - Invite flow, per-user codes, email verification, password reset, OTP, OAuth login
-- Billing, public pages, SEO (the data model already supports more users)
+- Billing (the data model already supports more users)
 - MCP server (the coach is the in-app chat)
 - A weekly report, a stored plan and any scheduled job; syncs run in the background only when the athlete presses Sync
 - Push notifications

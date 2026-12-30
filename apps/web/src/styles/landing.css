@@ -1,0 +1,79 @@
+/* The public landing page only: the shared tokens with a warm cream and brown palette. */
+.landing-theme {
+    --paper: #f7f5f3;
+    --ink: #37322f;
+    --card: #ffffff;
+    --sunken: #eceae7;
+    --hairline: rgba(55, 50, 47, 0.12);
+    --hairline-strong: rgba(55, 50, 47, 0.18);
+    --muted-foreground: rgba(55, 50, 47, 0.8);
+    --shadow-soft: 0 0 0 1px rgba(55, 50, 47, 0.08), 0 1px 2px rgba(55, 50, 47, 0.06);
+    --shadow-lift: 0 0 0 1px rgba(55, 50, 47, 0.08), 0 14px 28px -14px rgba(55, 50, 47, 0.3);
+
+    --background: var(--paper);
+    --foreground: var(--ink);
+    --card-foreground: var(--ink);
+    --primary: var(--ink);
+    --primary-foreground: var(--paper);
+    --border: var(--hairline);
+
+    --font-geist: var(--font-inter);
+}
+
+@layer components {
+    .landing-serif {
+        font-family: var(--font-instrument-serif);
+        font-weight: 400;
+        line-height: 1.15;
+    }
+
+    .landing-hatch {
+        background-image: repeating-linear-gradient(
+            -45deg,
+            var(--hairline) 0 1px,
+            transparent 1px 5px
+        );
+    }
+
+    .landing-glow {
+        background:
+            radial-gradient(closest-side, var(--signal-soft), transparent) 0 0 / 62% 100% no-repeat,
+            radial-gradient(closest-side, var(--amber-soft), transparent) 100% 0 / 62% 100%
+                no-repeat;
+    }
+
+    .landing-rings {
+        background: repeating-radial-gradient(
+            circle at 50% 60%,
+            var(--hairline) 0 1px,
+            transparent 1px 5px
+        );
+        mask-image: radial-gradient(closest-side, #000, transparent);
+        opacity: 0.6;
+    }
+
+    .landing-pill-dark {
+        background-image: linear-gradient(rgba(255, 255, 255, 0.07), transparent);
+        box-shadow:
+            inset 0 0 0 2px rgba(255, 255, 255, 0.1),
+            0 1px 2px rgba(55, 50, 47, 0.16);
+    }
+
+    .landing-progress {
+        transform-origin: left;
+        animation: landing-progress 6s linear forwards;
+    }
+
+    .landing-rotation:is(:hover, :focus-within) .landing-progress {
+        animation-play-state: paused;
+    }
+}
+
+@keyframes landing-progress {
+    from {
+        transform: scaleX(0);
+    }
+    to {
+        transform: scaleX(1);
+    }
+}

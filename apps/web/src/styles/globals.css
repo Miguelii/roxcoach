@@ -4,6 +4,7 @@
 @import './font.css';
 @import './theme.css';
 @import './tone.css';
+@import './landing.css';
 
 html {
     scroll-behavior: smooth;

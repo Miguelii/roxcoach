@@ -44,7 +44,7 @@ describe('robots and sitemap', () => {
         expect(file.sitemap).toBe(`${SITE_URL}/sitemap.xml`)
     })
 
-    it('lists only the public sign-in page', () => {
-        expect(sitemap().map((entry) => entry.url)).toEqual([`${SITE_URL}/login`])
+    it('lists only the landing and sign-in pages', () => {
+        expect(sitemap().map((entry) => entry.url)).toEqual([`${SITE_URL}/`, `${SITE_URL}/login`])
     })
 })

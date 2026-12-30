@@ -1,3 +1,5 @@
+export const LANDING_PAGE_PATH = '/'
+
 export const AUTH_PAGE_PATH = '/login'
 
 export const SIGNUP_PAGE_PATH = '/signup'
